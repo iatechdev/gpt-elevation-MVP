@@ -16,27 +16,12 @@ const TOPICS = [
   { key: 'other',            es: 'Otro',              en: 'Other' },
 ]
 
-const APPROACHES = [
-  { key: 'reflective',   es: 'Reflexivo',    en: 'Reflective' },
-  { key: 'structured',   es: 'Estructurado', en: 'Structured' },
-  { key: 'spiritual',    es: 'Espiritual',   en: 'Spiritual' },
-  { key: 'practical',    es: 'Práctico',     en: 'Practical' },
-]
-
-const LANGUAGES = [
-  { key: 'es',   es: 'Español', en: 'Spanish' },
-  { key: 'en',   es: 'Inglés',  en: 'English' },
-  { key: 'both', es: 'Ambos',   en: 'Both' },
-]
-
 export function Onboarding() {
   const { lang } = useLanguage()
   const navigate  = useNavigate()
 
   const [step,       setStep]       = useState(1)
   const [topic,      setTopic]      = useState('')
-  const [approach,   setApproach]   = useState('')
-  const [language,   setLanguage]   = useState('')
   const [accepted,   setAccepted]   = useState(false)
   const [wantsMatch, setWantsMatch] = useState<boolean | null>(null)
   const [saving,     setSaving]     = useState(false)
@@ -60,7 +45,6 @@ export function Onboarding() {
     navigate('/app/dashboard')
   }
 
-  // ── Styles ────────────────────────────────────────────────────────────────
   const containerStyle: React.CSSProperties = {
     minHeight: '100vh',
     background: '#F9F9F7',
@@ -118,7 +102,6 @@ export function Onboarding() {
     marginTop: '0.75rem',
   }
 
-  // ── Stepper dots ──────────────────────────────────────────────────────────
   const Stepper = () => (
     <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '2rem' }}>
       {Array.from({ length: TOTAL }, (_, i) => (
@@ -148,23 +131,17 @@ export function Onboarding() {
     </p>
   )
 
-  // ── Steps ─────────────────────────────────────────────────────────────────
-
-  // Paso 1 — Bienvenida
   if (step === 1) return (
     <div style={containerStyle}>
       <div style={cardStyle}>
         <div style={{ textAlign: 'center', marginBottom: '2rem' }}>
-          <span style={{ fontSize: 10, letterSpacing: '0.3em', color: '#A8A29E', textTransform: 'uppercase' }}>
-            ELEVATION
-          </span>
+          <span style={{ fontSize: 10, letterSpacing: '0.3em', color: '#A8A29E', textTransform: 'uppercase' }}>ELEVATION</span>
         </div>
         <Stepper />
         <Title text={lang === 'es' ? '¡Bienvenido/a a Elevation!' : 'Welcome to Elevation!'} />
         <Subtitle text={lang === 'es'
           ? 'Un espacio donde la inteligencia artificial, los terapeutas humanos y vos trabajan juntos para construir tu bienestar.'
           : 'A space where AI, human therapists and you work together to build your wellbeing.'} />
-
         <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem', marginBottom: '1rem' }}>
           {[
             { icon: '🤖', text: lang === 'es' ? 'IA empática disponible 24/7' : 'Empathetic AI available 24/7' },
@@ -177,7 +154,6 @@ export function Onboarding() {
             </div>
           ))}
         </div>
-
         <button style={btnPrimary} onClick={() => setStep(2)}>
           {lang === 'es' ? 'Empezar →' : 'Get started →'}
         </button>
@@ -185,7 +161,6 @@ export function Onboarding() {
     </div>
   )
 
-  // Paso 2 — Motivación
   if (step === 2) return (
     <div style={containerStyle}>
       <div style={cardStyle}>
@@ -194,7 +169,6 @@ export function Onboarding() {
         <Subtitle text={lang === 'es'
           ? 'Elegí el tema principal que querés trabajar. Esto personaliza tu experiencia.'
           : 'Choose the main topic you want to work on. This personalizes your experience.'} />
-
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
           {TOPICS.map(t => (
             <button key={t.key} onClick={() => setTopic(t.key)} style={chipStyle(topic === t.key)}>
@@ -202,7 +176,6 @@ export function Onboarding() {
             </button>
           ))}
         </div>
-
         <button style={{ ...btnPrimary, opacity: topic ? 1 : 0.5 }} disabled={!topic} onClick={() => setStep(3)}>
           {lang === 'es' ? 'Continuar →' : 'Continue →'}
         </button>
@@ -213,16 +186,12 @@ export function Onboarding() {
     </div>
   )
 
-  // Paso 3 — Cómo funciona
   if (step === 3) return (
     <div style={containerStyle}>
       <div style={cardStyle}>
         <Stepper />
         <Title text={lang === 'es' ? 'Así funciona Elevation' : 'How Elevation works'} />
-        <Subtitle text={lang === 'es'
-          ? 'Cada día tiene tres momentos clave:'
-          : 'Each day has three key moments:'} />
-
+        <Subtitle text={lang === 'es' ? 'Cada día tiene tres momentos clave:' : 'Each day has three key moments:'} />
         <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem', marginBottom: '0.5rem' }}>
           {[
             { step: '1', icon: '😊', title: lang === 'es' ? 'Check-in' : 'Check-in', desc: lang === 'es' ? 'Registrás cómo llegás al día' : 'You log how you arrive to the day' },
@@ -238,10 +207,7 @@ export function Onboarding() {
             </div>
           ))}
         </div>
-
-        <button style={btnPrimary} onClick={() => setStep(4)}>
-          {lang === 'es' ? 'Entendido →' : 'Got it →'}
-        </button>
+        <button style={btnPrimary} onClick={() => setStep(4)}>{lang === 'es' ? 'Entendido →' : 'Got it →'}</button>
         <div style={{ textAlign: 'center' }}>
           <button style={btnSecondary} onClick={() => setStep(2)}>← {lang === 'es' ? 'Volver' : 'Back'}</button>
         </div>
@@ -249,16 +215,12 @@ export function Onboarding() {
     </div>
   )
 
-  // Paso 4 — Privacidad
   if (step === 4) return (
     <div style={containerStyle}>
       <div style={cardStyle}>
         <Stepper />
         <Title text={lang === 'es' ? 'Tu privacidad, primero' : 'Your privacy, first'} />
-        <Subtitle text={lang === 'es'
-          ? 'Elevation toma tu privacidad muy en serio:'
-          : 'Elevation takes your privacy very seriously:'} />
-
+        <Subtitle text={lang === 'es' ? 'Elevation toma tu privacidad muy en serio:' : 'Elevation takes your privacy very seriously:'} />
         <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem', marginBottom: '1.25rem' }}>
           {[
             lang === 'es' ? '🔒 Tus conversaciones están encriptadas con AES-256' : '🔒 Your conversations are AES-256 encrypted',
@@ -266,26 +228,16 @@ export function Onboarding() {
             lang === 'es' ? '👁 Solo vos y tu terapeuta ven tu información' : '👁 Only you and your therapist see your info',
             lang === 'es' ? '🗑 Podés eliminar tu cuenta y datos en cualquier momento' : '🗑 You can delete your account and data anytime',
           ].map((item, i) => (
-            <div key={i} style={{ fontSize: '0.875rem', color: '#44403C', padding: '0.6rem 0.85rem', background: '#F5F3EF', borderRadius: '0.65rem' }}>
-              {item}
-            </div>
+            <div key={i} style={{ fontSize: '0.875rem', color: '#44403C', padding: '0.6rem 0.85rem', background: '#F5F3EF', borderRadius: '0.65rem' }}>{item}</div>
           ))}
         </div>
-
         <label style={{ display: 'flex', alignItems: 'flex-start', gap: '0.75rem', cursor: 'pointer', marginBottom: '0.5rem' }}>
-          <input
-            type="checkbox"
-            checked={accepted}
-            onChange={e => setAccepted(e.target.checked)}
-            style={{ marginTop: '2px', accentColor: '#6B7D5C', width: 16, height: 16, flexShrink: 0 }}
-          />
+          <input type="checkbox" checked={accepted} onChange={e => setAccepted(e.target.checked)}
+            style={{ marginTop: '2px', accentColor: '#6B7D5C', width: 16, height: 16, flexShrink: 0 }} />
           <span style={{ fontSize: '0.82rem', color: '#78716C', lineHeight: 1.5 }}>
-            {lang === 'es'
-              ? 'Entiendo la política de privacidad y acepto los términos de uso de Elevation.'
-              : 'I understand the privacy policy and accept Elevation\'s terms of use.'}
+            {lang === 'es' ? 'Entiendo la política de privacidad y acepto los términos de uso de Elevation.' : 'I understand the privacy policy and accept Elevation\'s terms of use.'}
           </span>
         </label>
-
         <button style={{ ...btnPrimary, opacity: accepted ? 1 : 0.4 }} disabled={!accepted} onClick={() => setStep(5)}>
           {lang === 'es' ? 'Aceptar y continuar →' : 'Accept and continue →'}
         </button>
@@ -296,7 +248,6 @@ export function Onboarding() {
     </div>
   )
 
-  // Paso 5 — ¿Querés terapeuta?
   if (step === 5) return (
     <div style={containerStyle}>
       <div style={cardStyle}>
@@ -305,49 +256,18 @@ export function Onboarding() {
         <Subtitle text={lang === 'es'
           ? 'Podés explorar Elevation solo con la IA, o conectarte con un terapeuta certificado.'
           : 'You can explore Elevation with AI only, or connect with a certified therapist.'} />
-
         <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
-          <button
-            onClick={() => { setWantsMatch(true); setStep(6) }}
-            style={{
-              padding: '1rem',
-              border: `1.5px solid ${wantsMatch === true ? '#6B7D5C' : '#E7E5E4'}`,
-              background: wantsMatch === true ? '#EAF0E6' : '#fff',
-              borderRadius: '0.85rem',
-              textAlign: 'left',
-              cursor: 'pointer',
-              fontFamily: 'Inter, sans-serif',
-            }}
-          >
-            <div style={{ fontSize: '0.95rem', fontWeight: 600, color: '#1C1917' }}>
-              🧑‍⚕️ {lang === 'es' ? 'Sí, quiero encontrar mi terapeuta' : 'Yes, I want to find my therapist'}
-            </div>
-            <div style={{ fontSize: '0.78rem', color: '#78716C', marginTop: '0.25rem' }}>
-              {lang === 'es' ? 'Te ayudamos a encontrar el ideal para vos' : 'We\'ll help you find the right one for you'}
-            </div>
+          <button onClick={() => { setWantsMatch(true); setStep(6) }}
+            style={{ padding: '1rem', border: `1.5px solid ${wantsMatch === true ? '#6B7D5C' : '#E7E5E4'}`, background: wantsMatch === true ? '#EAF0E6' : '#fff', borderRadius: '0.85rem', textAlign: 'left', cursor: 'pointer', fontFamily: 'Inter, sans-serif' }}>
+            <div style={{ fontSize: '0.95rem', fontWeight: 600, color: '#1C1917' }}>🧑‍⚕️ {lang === 'es' ? 'Sí, quiero encontrar mi terapeuta' : 'Yes, I want to find my therapist'}</div>
+            <div style={{ fontSize: '0.78rem', color: '#78716C', marginTop: '0.25rem' }}>{lang === 'es' ? 'Te ayudamos a encontrar el ideal para vos' : 'We\'ll help you find the right one for you'}</div>
           </button>
-
-          <button
-            onClick={() => { setWantsMatch(false); setStep(6) }}
-            style={{
-              padding: '1rem',
-              border: `1.5px solid ${wantsMatch === false ? '#6B7D5C' : '#E7E5E4'}`,
-              background: wantsMatch === false ? '#EAF0E6' : '#fff',
-              borderRadius: '0.85rem',
-              textAlign: 'left',
-              cursor: 'pointer',
-              fontFamily: 'Inter, sans-serif',
-            }}
-          >
-            <div style={{ fontSize: '0.95rem', fontWeight: 600, color: '#1C1917' }}>
-              🤖 {lang === 'es' ? 'Por ahora solo quiero explorar' : 'For now I just want to explore'}
-            </div>
-            <div style={{ fontSize: '0.78rem', color: '#78716C', marginTop: '0.25rem' }}>
-              {lang === 'es' ? 'Podés conectarte con un terapeuta más adelante' : 'You can connect with a therapist later'}
-            </div>
+          <button onClick={() => { setWantsMatch(false); setStep(6) }}
+            style={{ padding: '1rem', border: `1.5px solid ${wantsMatch === false ? '#6B7D5C' : '#E7E5E4'}`, background: wantsMatch === false ? '#EAF0E6' : '#fff', borderRadius: '0.85rem', textAlign: 'left', cursor: 'pointer', fontFamily: 'Inter, sans-serif' }}>
+            <div style={{ fontSize: '0.95rem', fontWeight: 600, color: '#1C1917' }}>🤖 {lang === 'es' ? 'Por ahora solo quiero explorar' : 'For now I just want to explore'}</div>
+            <div style={{ fontSize: '0.78rem', color: '#78716C', marginTop: '0.25rem' }}>{lang === 'es' ? 'Podés conectarte con un terapeuta más adelante' : 'You can connect with a therapist later'}</div>
           </button>
         </div>
-
         <div style={{ textAlign: 'center' }}>
           <button style={btnSecondary} onClick={() => setStep(4)}>← {lang === 'es' ? 'Volver' : 'Back'}</button>
         </div>
@@ -355,7 +275,6 @@ export function Onboarding() {
     </div>
   )
 
-  // Paso 6 — ¡Listo!
   return (
     <div style={containerStyle}>
       <div style={{ ...cardStyle, textAlign: 'center' }}>
@@ -363,29 +282,15 @@ export function Onboarding() {
         <div style={{ fontSize: '3rem', marginBottom: '1rem' }}>🌿</div>
         <Title text={lang === 'es' ? '¡Todo listo!' : 'All set!'} />
         <Subtitle text={lang === 'es'
-          ? wantsMatch
-            ? 'Podés buscar tu terapeuta desde el dashboard cuando quieras. Empecemos con tu primer check-in.'
-            : 'Tu espacio de bienestar está listo. Empecemos con tu primer check-in del día.'
-          : wantsMatch
-            ? 'You can find your therapist from the dashboard anytime. Let\'s start with your first check-in.'
-            : 'Your wellness space is ready. Let\'s start with your first check-in of the day.'} />
-
+          ? wantsMatch ? 'Podés buscar tu terapeuta desde el dashboard cuando quieras. Empecemos con tu primer check-in.' : 'Tu espacio de bienestar está listo. Empecemos con tu primer check-in del día.'
+          : wantsMatch ? 'You can find your therapist from the dashboard anytime. Let\'s start with your first check-in.' : 'Your wellness space is ready. Let\'s start with your first check-in of the day.'} />
         <div style={{ background: '#F5F3EF', borderRadius: '0.85rem', padding: '1rem', marginBottom: '0.5rem' }}>
           <p style={{ fontFamily: 'Noto Serif, serif', fontStyle: 'italic', fontSize: '0.95rem', color: '#1C1917', lineHeight: 1.7, margin: 0 }}>
-            {lang === 'es'
-              ? '"El bienestar es un camino, no un destino. Cada día cuenta."'
-              : '"Wellbeing is a journey, not a destination. Every day counts."'}
+            {lang === 'es' ? '"El bienestar es un camino, no un destino. Cada día cuenta."' : '"Wellbeing is a journey, not a destination. Every day counts."'}
           </p>
         </div>
-
-        <button
-          style={{ ...btnPrimary, opacity: saving ? 0.6 : 1 }}
-          disabled={saving}
-          onClick={handleComplete}
-        >
-          {saving
-            ? (lang === 'es' ? 'Guardando...' : 'Saving...')
-            : (lang === 'es' ? '✓ Empezar mi primer check-in' : '✓ Start my first check-in')}
+        <button style={{ ...btnPrimary, opacity: saving ? 0.6 : 1 }} disabled={saving} onClick={handleComplete}>
+          {saving ? (lang === 'es' ? 'Guardando...' : 'Saving...') : (lang === 'es' ? '✓ Empezar mi primer check-in' : '✓ Start my first check-in')}
         </button>
       </div>
     </div>

@@ -4,7 +4,7 @@
 
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { colors, radius, shadow, spacing, typography, cardStyle, labelStyle } from '../../styles/tokens'
+import { colors, radius, spacing, typography, cardStyle, labelStyle } from '../../styles/tokens'
 
 const API = import.meta.env.VITE_BACKEND_URL || 'http://localhost:8080'
 const getToken = () => localStorage.getItem('elevation_token') || ''
@@ -205,7 +205,6 @@ export function AdminDashboard() {
             ) : (
               <div style={{ display: 'flex', flexDirection: 'column', gap: spacing.md }}>
 
-                {/* Prompts pendientes */}
                 <div style={{
                   padding: spacing.md, borderRadius: radius.md,
                   background: (alerts?.pendingPrompts ?? 0) > 0 ? colors.warningLight : colors.bgMuted,
@@ -224,7 +223,6 @@ export function AdminDashboard() {
                   </button>
                 </div>
 
-                {/* Terapeutas sin perfil */}
                 <div style={{
                   padding: spacing.md, borderRadius: radius.md,
                   background: (alerts?.therapistsWithoutProfile ?? 0) > 0 ? colors.infoLight : colors.bgMuted,
@@ -243,7 +241,6 @@ export function AdminDashboard() {
                   </button>
                 </div>
 
-                {/* Manifiesto ético */}
                 <div style={{
                   padding: spacing.md, borderRadius: radius.md,
                   background: colors.successLight, border: `0.5px solid #A8B5A2`,
@@ -260,7 +257,6 @@ export function AdminDashboard() {
             )}
           </div>
 
-          {/* Lista prompts pendientes */}
           {(alerts?.pendingPromptsList?.length ?? 0) > 0 && (
             <div style={cardStyle}>
               <div style={{ ...labelStyle, marginBottom: spacing.md }}>📋 Prompts pendientes</div>

@@ -1,6 +1,6 @@
 // frontend/src/pages/admin/AdminPrompts.tsx
 import { useState, useEffect, useCallback } from 'react'
-import { colors, radius, shadow, cardStyle, labelStyle, btnPrimaryStyle, btnSecondaryStyle, spacing, typography } from '../../styles/tokens'
+import { colors, radius, cardStyle, labelStyle, btnPrimaryStyle, btnSecondaryStyle, spacing, typography } from '../../styles/tokens'
 
 const API = import.meta.env.VITE_BACKEND_URL ?? 'http://localhost:8080'
 const token = () => localStorage.getItem('elevation_token') ?? ''
@@ -15,11 +15,11 @@ type Version   = {
 }
 
 const BADGE: Record<string, { label: string; bg: string; color: string }> = {
-  active:         { label: 'Activo',           bg: colors.successLight, color: colors.success },
-  pending_review: { label: 'Pendiente',         bg: colors.warningLight, color: colors.warning },
-  approved:       { label: 'Aprobado',          bg: colors.successLight, color: colors.success },
-  rejected:       { label: 'Rechazado',         bg: colors.dangerLight,  color: colors.danger  },
-  archived:       { label: 'Archivado',         bg: colors.bgMuted,      color: colors.textMuted },
+  active:         { label: 'Activo',   bg: colors.successLight, color: colors.success },
+  pending_review: { label: 'Pendiente', bg: colors.warningLight, color: colors.warning },
+  approved:       { label: 'Aprobado', bg: colors.successLight, color: colors.success },
+  rejected:       { label: 'Rechazado', bg: colors.dangerLight,  color: colors.danger  },
+  archived:       { label: 'Archivado', bg: colors.bgMuted,      color: colors.textMuted },
 }
 
 const fmtKey  = (k: string) => k.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase())
@@ -75,7 +75,7 @@ export function AdminPrompts() {
       await post(`/api/superadmin/prompt/${id}/approve`)
       setMsg({ text: '✓ Versión aprobada y activa en producción.', ok: true })
       loadVersions(selected!); loadPrompts()
-    } catch (e: any) { setMsg({ text: e.message, ok: false }) }
+    } catch (e: unknown) { setMsg({ text: (e as Error).message, ok: false }) }
   }
 
   const reject = async () => {
@@ -83,7 +83,7 @@ export function AdminPrompts() {
       await post(`/api/superadmin/prompt/${rejectId}/reject`, { note: rejectNote })
       setMsg({ text: '✓ Versión rechazada.', ok: true })
       setRejectId(null); setRejectNote(''); loadVersions(selected!)
-    } catch (e: any) { setMsg({ text: e.message, ok: false }) }
+    } catch (e: unknown) { setMsg({ text: (e as Error).message, ok: false }) }
   }
 
   const rollback = async (id: number) => {
@@ -91,7 +91,7 @@ export function AdminPrompts() {
       await post(`/api/superadmin/prompt/${id}/rollback`)
       setMsg({ text: '✓ Rollback exitoso.', ok: true })
       loadVersions(selected!); loadPrompts()
-    } catch (e: any) { setMsg({ text: e.message, ok: false }) }
+    } catch (e: unknown) { setMsg({ text: (e as Error).message, ok: false }) }
   }
 
   return (
@@ -105,7 +105,6 @@ export function AdminPrompts() {
 
       <div style={{ display: 'grid', gridTemplateColumns: '240px 1fr', gap: '1.25rem', alignItems: 'start' }}>
 
-        {/* Lista */}
         <div style={{ ...cardStyle, padding: spacing.md }}>
           <p style={{ ...labelStyle, marginBottom: spacing.md }}>Prompt Vault</p>
           {loading
@@ -126,7 +125,6 @@ export function AdminPrompts() {
           }
         </div>
 
-        {/* Detalle */}
         {!selected
           ? (
             <div style={{ ...cardStyle, display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: 240 }}>
@@ -139,7 +137,6 @@ export function AdminPrompts() {
               </h2>
               <p style={{ fontSize: 12, color: colors.textMuted, marginBottom: spacing.lg }}>Historial de versiones</p>
 
-              {/* Alerta */}
               {msg && (
                 <div style={{
                   background: msg.ok ? colors.successLight : colors.dangerLight,
@@ -149,7 +146,6 @@ export function AdminPrompts() {
                 }}>{msg.text}</div>
               )}
 
-              {/* Form rechazo */}
               {rejectId !== null && (
                 <div style={{ background: colors.dangerLight, borderRadius: radius.md, padding: spacing.lg, marginBottom: spacing.lg }}>
                   <p style={{ fontSize: 13, fontWeight: 500, color: colors.danger, marginBottom: spacing.sm }}>Motivo del rechazo (opcional)</p>
@@ -165,7 +161,6 @@ export function AdminPrompts() {
                 </div>
               )}
 
-              {/* Versiones */}
               {loadingV
                 ? <p style={{ fontSize: 13, color: colors.textMuted }}>Cargando...</p>
                 : versions.length === 0
@@ -178,7 +173,6 @@ export function AdminPrompts() {
                         padding: `${spacing.md} ${spacing.lg}`, marginBottom: spacing.md,
                         background: v.status === 'active' ? colors.successLight : colors.bgCard,
                       }}>
-                        {/* Cabecera */}
                         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: spacing.sm }}>
                           <div style={{ display: 'flex', alignItems: 'center', gap: spacing.sm }}>
                             <span style={{ fontSize: 14, fontWeight: 500, color: colors.text }}>v{v.version}</span>
@@ -186,7 +180,6 @@ export function AdminPrompts() {
                               {b.label}
                             </span>
                           </div>
-                          {/* Acciones */}
                           <div style={{ display: 'flex', gap: spacing.sm }}>
                             {v.status === 'pending_review' && (
                               <>
@@ -202,8 +195,6 @@ export function AdminPrompts() {
                             )}
                           </div>
                         </div>
-
-                        {/* Meta */}
                         <div style={{ fontSize: 12, color: colors.textMuted, display: 'flex', flexWrap: 'wrap', gap: '4px 24px' }}>
                           {v.proposed_by && <span>Propuesto por <strong style={{ color: colors.text }}>{v.proposed_by}</strong></span>}
                           {v.approved_by && <span>Aprobado por <strong style={{ color: colors.text }}>{v.approved_by}</strong> · {fmtDate(v.approved_at)}</span>}

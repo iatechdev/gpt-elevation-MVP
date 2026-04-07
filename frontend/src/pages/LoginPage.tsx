@@ -30,7 +30,7 @@ export function LoginPage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(body),
       })
-      const data = await res.json() as { error?: string; locked?: boolean; token?: string; role?: string; name?: string }
+      const data = await res.json() as { error?: string; locked?: boolean; token?: string; role?: string; name?: string; onboardingCompleted?: boolean }
 
       if (!res.ok) {
         setIsLocked(data.locked === true)
@@ -48,18 +48,17 @@ export function LoginPage() {
         localStorage.setItem('elevation_role',  data.role  ?? 'user')
         localStorage.setItem('elevation_name',  data.name  ?? '')
         const role = data.role ?? 'user'
-          if (role === 'admin' || role === 'superadmin') {
+        if (role === 'admin' || role === 'superadmin') {
           navigate('/admin/dashboard')
         } else if (role === 'therapist') {
           navigate('/therapist/dashboard')
         } else if (role === 'board') {
           navigate('/board/manifest')
         } else {
-          // HU-072 — redirigir al onboarding si no lo completó
           const onboardingDone = data.onboardingCompleted === true
           navigate(onboardingDone ? '/app/dashboard' : '/app/onboarding')
         }
-    }
+      }
     } catch {
       setAuthMessage(`❌ ${t('err_connection')}`)
     }
@@ -70,7 +69,6 @@ export function LoginPage() {
 
       <div style={{ width: '100%', maxWidth: 360, display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
 
-        {/* Lang switcher */}
         <div style={{ alignSelf: 'flex-end', display: 'flex', gap: 6, marginBottom: '1rem' }}>
           {(['es', 'en'] as const).map(l => (
             <button key={l} onClick={() => setLang(l)}
@@ -80,7 +78,6 @@ export function LoginPage() {
           ))}
         </div>
 
-        {/* Branding */}
         <header style={{ textAlign: 'center', marginBottom: '3rem' }}>
           <h1 style={{ fontFamily: 'Playfair Display, serif', fontWeight: 300, letterSpacing: '0.3em', fontSize: '1.5rem', color: '#1C1917', margin: 0 }}>
             {t('logo')}
@@ -91,7 +88,6 @@ export function LoginPage() {
           </p>
         </header>
 
-        {/* Form */}
         <form onSubmit={handleAuth} style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: '2rem' }}>
           {isRegistering && (
             <input type="text" value={name} onChange={e => setName(e.target.value)}
