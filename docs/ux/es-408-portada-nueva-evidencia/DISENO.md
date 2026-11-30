@@ -7,12 +7,34 @@
 En la barra negra del prototipo: pantalla (Registro 18+, Invitación, Portada, Nueva evidencia, Hoja de vida como **propuesta no construida**), tema, **catálogo de rutas** (con ejemplo rotulado / aún no disponible) y los estados de cada pantalla. El idioma ES/EN está en la cabecera. Registro e invitación: [`REGISTRO-18.md`](REGISTRO-18.md).
 
 ## 0. Versión 2 (27-nov): decisiones recibidas
+**Ajuste v3:** (a) el estado **principal** de la portada es rutas dentro del piloto **con «catálogo aún no disponible»** (paso 5 y lista en *En preparación*); el estado con ejemplos rotulados queda como vista futura, y esto resuelve la discrepancia de §3.3. (b) **«El profesional no lee el chat» no se publica como afirmación** hasta que QA lo verifique: salió del héroe (queda «Tu diario es privado») y las dos frases restantes (`landing.privacy.2`, `landing.faq.a2`) van marcadas en el prototipo y en `TEXTOS.md`. **Aviso para QA:** la portada y el registro de HOY ya lo afirman (`landing.faq.a2`, `access.privacy_note`), así que conviene verificarlo pronto. (c) La mejora de la hoja de vida es la propuesta **ES-411**, aparte y no construida.
+
 Transmitidas por Infra-Claude y registradas en ES-408 (comentario 13023) y ES-409:
 - **Promesa:** «Reconoce tu camino». **EN propuesto: «Recognise your path»** (grafía británica, como el resto del catálogo). Alternativas: «See your own path», «Know your path». **Pendiente de OK.**
 - **Público:** personas que quieren y necesitan buscar trabajo. EN propuesto: «For people who want and need to look for work.»
 - **Edad:** el piloto es **solo para mayores de 18**. La portada dice «El piloto es solo para mayores de 18 años» y no menciona 16 ni rangos (comprobado por prueba).
 - **Rutas:** salen en el piloto; la variante con rutas es la principal. La variante «sin rutas» se retira; queda el estado «catálogo aún no disponible».
 - **Sin promesa de conseguir trabajo:** se añade la marca «No promete empleo» junto a la promesa, porque el público se define por buscar trabajo.
+
+## 0 bis. Versión 4 (30-nov): afirmaciones de privacidad corregidas
+Fuentes: QA, ES-408 comentario 13048 (batería sobre la API en local, `main` fd14aaf7); Dev, ES-412 comentarios 13039 y 13040 (hechos leídos en el código). Releí en `origin/main` e740a49c que chat, recomendaciones, tras-sesión y emparejamiento llaman a la IA sin comprobar un consentimiento propio, que el borrado solo lo hace un proceso de mantenimiento y que no hay ruta para borrar mensajes del chat. **Esto anula, en lo que contradiga, la nota (b) del ajuste v3** (la marca «pendiente de QA» se retira). **La frase de «ni tu profesional ni la administración» es la sugerida por QA; la redacción final la decide el PO.**
+
+| Afirmación (clave) | Evidencia | Qué NO cubre |
+|---|---|---|
+| En la app, ni profesional ni administración leen chat ni diario (`chip_private`, `privacy.1`, `faq.a2`) | QA 13048: 274 rutas, 8.241 llamadas, 0 lecturas no autorizadas | Frontend, piloto/staging, rutas posteriores a fd14aaf7; operador; proveedor de IA. El chip solo nombra al profesional |
+| Qué ve el profesional si compartes, y la persona revisora (`privacy.share`) | QA 13048 punto 1; `routes/therapistRoutes.js:85-137` | Una evidencia que tú escribas con texto de una conversación cuenta como tuya y se puede compartir si la autorizas |
+| La administración ve datos de cuenta y promedios (`privacy.4`) | QA 13048 punto 3 (leído en el código); `routes/adminUsers.js:33-46` | — |
+| Qué envía el chat al proveedor (`privacy.3`, `faq.a2`) | `routes/chat.js:31,227,238,259`; ES-412 tabla E | No describe todo lo que va en las instrucciones. Retención, región y uso del proveedor: **no verificados** |
+| Qué IA no pide permiso aparte (`privacy.ai_permission`) | `routes/chat.js:259`, `recommendations.js:74`, `sessions.js:713`, `matching.js:169` sin comprobación de consentimiento; con permiso: `utils/insightProposal.js:21,120-123`, `resume_ai_reading` (`routes/resumes.js`) | No es una lista exhaustiva de flujos de IA (ver ES-412 tabla E). Que sea aceptable sin consentimiento es decisión de producto y del abogado |
+| Operador y proveedor quedan fuera (`privacy.2`) | QA 13048 puntos 4 y 5 | — |
+| Copia y solicitud de eliminación (`privacy.5`, `today.data`) | `routes/dataRights.js:27`; `utils/personalData.js:32,157-159` | Estado de la bandera en cada entorno no verificado; la copia es de cuentas de persona |
+| Borrado posterior, manual y sin plazo; registros que se conservan; sin plazo de conservación (`privacy.deletion`) | `utils/dataRights.js:113,117-136`, `utils/deletionProcessor.js:11-13`; ES-412 tablas B y D | Tareas programadas fuera del repo, respaldos, logs y proveedores: **no verificados**. «No hay plazo» = no encontrado en el código |
+
+**Frases mías retiradas por no ser ciertas:** «La IA solo analiza las fuentes que tú elijas y autorices» (`privacy.3`, `faq.a2`); «Tú decides qué guardas» (`lead`: los mensajes del chat se guardan y no hay ruta para borrarlos); «un registro que puedes editar o borrar» (las evidencias con origen en el chat no se editan); «Control sobre lo que sale de tu espacio privado» (`s4.g`: el chat va al proveedor de IA y administración ve promedios); «La aplicación muestra tus evidencias a tu cuenta» como única lista de quién ve qué.
+
+Además, el paso 5 del recorrido (`s5.b`) decía «ves rutas del catálogo» mientras el estado principal es «catálogo aún no disponible»: pasa a «Cuando haya un catálogo publicado…».
+
+**Textos que ya están publicados y no cambio aquí:** `landing.faq.a2`, `a4`, `a8`, `trust.2`, `trust.4` y `access.privacy_note` conviene que Alejo y el abogado los contrasten con ES-412.
 
 ## 1. Fuente y su peso
 - Un documento interno de feedback pre-piloto con **2 evaluadores** (muestra muy pequeña; sirve de señal, no de prueba). Casi no trata la portada: el análisis de portada es propio.
@@ -114,22 +136,19 @@ Se conservan: revisión previa con casilla, aviso «Una meta no es un resultado 
 Reutiliza tokens de Cartografía (`--cg-ground/panel/ink/muted/line/mark/contour/err/good`, `--cg-touch`), `--cg-wrap` de ES-406 y las familias Barlow; las piezas se corresponden con `TextField`, `TextAreaField`, `ScaleField`, `Banner`, `Card`, `Button`, `Chip`. **Nuevos:** superficies suaves (`--soft-mark`, `--soft-err`, `--soft-good`, `--soft-warm`), `--field` (fondo de campo), contador de caracteres, bloque «Obtienes», lista de estados «Disponible hoy» y bloque plegable de ejemplos.
 
 ## 5. Afirmación → evidencia en el código
+Las afirmaciones de **privacidad** están en la tabla de la sección **0 bis**. Aquí, el resto.
+
 | Afirmación de la portada | Evidencia | Alcance de lo verificado |
 |---|---|---|
 | Hay un asistente de IA, señalado como IA, no clínico | `routes/chat.js` (`server.js:121`); límites en `landing.trust.1` | Código y pantalla; sin conversar en esta tarea |
-| Diario privado; no se muestra a profesionales ni administración | `routes/diary.js:7,44` | Rutas de la aplicación. No cubre acceso de operación a la base (el contenido va cifrado, `:79`) |
-| Tu profesional no lee tu chat ni tu diario | `routes/diary.js:7`; textos vigentes `landing.faq.a2` y `access.privacy_note` | El diario verificado en código; **el chat no lo verifiqué ruta por ruta** → QA debe confirmarlo antes de publicar |
-| La IA analiza chat/diario/hoja de vida solo si los eliges y autorizas | `routes/insights.js:2` (fuentes elegidas), `utils/insightProposal.js:21,120-123` (permiso por fuente `insights_chat/diary/resume`; sin permiso, 403); `landing.faq.a2/a4` | Revisado el contrato de insights; la conversación misma sí envía tus mensajes a la IA |
 | Hoja de vida PDF ≤ 5 MB; la IA propone, tú confirmas | `routes/resumes.js:35-46`, `routes/resumeSkills.js:23`, `evidence/copy.ts` (`rs_intro`) | Código; no subí archivos |
 | Borrador / confirmada; solo las confirmadas evalúan | `utils/evidence.js:126-128,359`; `evidence/copy.ts` (`intro`) | Código |
-| Evidencias solo visibles para la cuenta dueña (y la persona revisora autorizada) | comentario y rutas de `routes/evidence.js:6-7`; `routes/professionalReviews.js:6-7` | Código; las pruebas de aislamiento son de QA (no las corrí) |
 | Mapa: lo plano no es déficit; el nivel no certifica | `skill-map/copy.ts:30,42` | Texto vigente del producto |
 | Brújula: eliges qué texto autorizas | `compass/copy.ts:2` | Texto y pantalla |
 | Las rutas comparan lo que piden con tu evidencia | `utils/routeEngine.js:24-62` | Código; no ejecutado con un catálogo real |
 | Piloto solo 18+ | decisión de Mauricio, ES-409 (13027) | **La casilla aún no está en `main`**: no publicar la frase antes de que ES-409 esté desplegado. El aviso y los términos aún no dicen la edad |
 | Rutas: vista preliminar, sin recordatorios, catálogo de ejemplo en pruebas | `career/CareerShell.tsx:19`, `career/copy.ts:100`, `utils/routeCatalog.js:377` | Código y captura de staging |
 | Ejercicios: sin publicar | captura `u16` | Estado de staging al 23-nov |
-| Mis datos: copia y eliminación «cuando esté habilitada» | `routes/dataRights.js:27` | No ejecutado |
 | Sin pago en línea; ES y EN; piloto cerrado | textos vigentes `landing.faq.a9/a10`, `landing.next.pilot.*` (ES-360) | No reverificado más allá de que son los textos aprobados |
 
 **Lo que la portada deliberadamente NO dice:** cumplimiento GDPR/AI Act, cifras de usuarios, testimonios, promesas de empleo o resultados, porcentajes, nada sobre detección de crisis.
@@ -143,7 +162,7 @@ Reutiliza tokens de Cartografía (`--cg-ground/panel/ink/muted/line/mark/contour
 - El prototipo es HTML/JS estático: no valida contra el servidor ni reproduce sus códigos de error (409, 401, 403) ni el aviso al salir.
 - Textos EN nuevos sin revisión de una persona nativa; textos legales sin revisión legal.
 - No ejecuté flujos de IA, exportación ni borrado en staging.
-- El chat frente al profesional no se verificó ruta por ruta (ver §5).
+- El chat y el diario frente a profesional y administración los verificó QA solo a través de la API, en local (§0 bis).
 
 ## 8. Decisiones que se piden
 1. OK a «Recognise your path» y al público en inglés.

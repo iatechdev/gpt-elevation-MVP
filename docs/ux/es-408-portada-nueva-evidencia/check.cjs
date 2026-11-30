@@ -12,7 +12,7 @@ const ok = (c, m) => { if (!c) fails.push(m) }
     const ctx = await b.newContext({ viewport: { width: w, height: w < 500 ? 780 : 900 } }); const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'error') errs.push(m.text()) })
     await p.addInitScript(l => { try { localStorage.setItem('es408_lang', l) } catch (e) {} }, lang)
     await p.goto(url); await p.click(`[data-set="theme:${theme}"]`)
-    const list = [['portada', 'sample'], ['portada', 'none'], ['cv', 'cv']].concat(['vacio', 'errores', 'guardando', 'error', 'borrador', 'revisar', 'exito'].map(s => ['evidencia', s]))
+    const list = [['portada', 'none'], ['portada', 'sample'], ['cv', 'cv']].concat(['vacio', 'errores', 'guardando', 'error', 'borrador', 'revisar', 'exito'].map(s => ['evidencia', s]))
     for (const [view, v] of list) {
       await p.click(`[data-set="view:${view}"]`)
       if (view === 'portada') await p.click(`[data-set="catalog:${v}"]`); else if (view === 'evidencia') await p.click(`[data-set="state:${v}"]`)
@@ -32,6 +32,8 @@ const ok = (c, m) => { if (!c) fails.push(m) }
   }
   /* flujos con teclado y reglas del servidor */
   const p = await b.newPage({ viewport: { width: 1024, height: 800 } }); await p.addInitScript(() => localStorage.setItem('es408_lang', 'es')); await p.goto(url); await p.click('[data-set="view:portada"]'); const home = (await p.textContent('#app')).toLowerCase(); ok(home.includes('reconoce tu camino'), 'promesa'); ok(home.includes('mayores de 18'), '18+ en portada'); ok(!/\b(16|70)\b|\d+\s*a\s*\d+\s*años/.test(home), 'la portada no menciona 16, 70 ni rangos'); ok(!/consigue (un )?(trabajo|empleo)|conseguir(ás)? trabajo/.test(home.split('no garantizan').join('')), 'sin promesa de empleo')
+  ok((await p.getAttribute('[data-set="catalog:none"]', 'aria-pressed')) === 'true', 'catálogo pendiente es el estado principal'); ok(home.includes('catálogo de rutas aún no está disponible'), 'aviso de catálogo'); ok(!home.includes('solo analiza'), 'sin «la IA solo analiza»'); ok(!home.includes('decides qué guardas'), 'sin «tú decides qué guardas»'); ok(!/nadie (más )?(puede|lo) /.test(home), 'sin «nadie puede leerlo»')
+  const faqText = (await p.textContent('#app')).toLowerCase(); ok(faqText.includes('sin pedirte un permiso aparte'), 'dice qué IA no pide permiso aparte'); ok(faqText.includes('no tiene plazo definido'), 'dice que el borrado no tiene plazo'); ok(faqText.includes('no cubre a quien opera el sistema'), 'dice lo que no cubre')
   await p.click('[data-set="view:evidencia"]')
   const txt = () => p.textContent('#app')
   await p.fill('#title', 'Prueba'); await p.click('[data-act="draft"]'); ok((await txt()).includes('Un borrador necesita'), 'borrador con solo título debe fallar')

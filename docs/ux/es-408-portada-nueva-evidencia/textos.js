@@ -20,9 +20,9 @@
     ["landing.portada.audience.a1", "nuevo", "Para personas que quieren y necesitan buscar trabajo.", "For people who want and need to look for work."],
     ["landing.portada.adults", "nuevo", "El piloto es solo para mayores de 18 años.", "The pilot is only for people 18 or older."],
     ["landing.portada.chip_nojob", "nuevo", "No promete empleo", "No job promises"],
-    ['landing.portada.lead', 'cambia', 'Cuenta una situación real. Elevation te ayuda a ver qué capacidades aparecen en ella y qué evidencia las respalda. Tú decides qué guardas y qué compartes.', 'Describe a real situation. Elevation helps you see which capabilities show up in it and what evidence supports them. You decide what you keep and what you share.'],
+    ["landing.portada.lead","cambia","Cuenta una situación real. Elevation te ayuda a ver qué capacidades aparecen en ella y qué evidencia las respalda. Tú decides qué evidencias confirmas y qué compartes con otras personas.","Describe a real situation. Elevation helps you see which capabilities show up in it and what evidence supports them. You decide which evidence you confirm and what you share with other people."],
     ['landing.portada.here', 'igual', 'Tú estás aquí', 'You are here'],
-    ['landing.portada.chip_private', 'nuevo', 'Tu diario y tu chat no los lee tu profesional', 'Your professional does not read your journal or chat'],
+    ["landing.portada.chip_private","nuevo","En la app, tu profesional no puede leer tu chat ni tu diario","In the app, your professional cannot read your chat or journal"],
     ['landing.portada.chip_nonclinical', 'nuevo', 'No es terapia ni diagnóstico', 'Not therapy or diagnosis'],
     ['landing.portada.relief_alt', 'nuevo', 'Ilustración de un relieve con un punto marcado como «Tú estás aquí».', 'Illustration of a relief map with a point marked “You are here”.'],
     /* ---------- 2 problema ---------- */
@@ -39,15 +39,15 @@
     ['landing.v2.journey.s1.g', 'nuevo', 'Un lugar para pensar en tu experiencia, con la IA señalada como IA.', 'A place to think about your experience, with the AI clearly labelled as AI.'],
     ['landing.v2.journey.s2.t', 'nuevo', 'Registra una evidencia', 'Record evidence'],
     ['landing.v2.journey.s2.b', 'nuevo', 'Describe una situación real: qué pasaba, de qué respondías, qué hiciste y qué entregaste. Tú revisas y confirmas.', 'Describe a real situation: what was happening, what you were responsible for, what you did and what you delivered. You review and confirm.'],
-    ['landing.v2.journey.s2.g', 'nuevo', 'Un registro tuyo, con sus límites, que puedes editar o borrar.', 'A record of your own, with its limits, that you can edit or delete.'],
+    ["landing.v2.journey.s2.g","nuevo","Un registro tuyo, con sus límites. Puedes borrarlo; las evidencias que vienen del chat no se pueden editar.","A record of your own, with its limits. You can delete it; evidence that comes from the chat cannot be edited."],
     ['landing.v2.journey.s3.t', 'nuevo', 'Mira tu mapa', 'See your map'],
     ['landing.v2.journey.s3.b', 'nuevo', 'Las capacidades se ven como un relieve. Solo las evidencias confirmadas cuentan para evaluarlas.', 'Capabilities appear as a relief map. Only confirmed evidence counts when assessing them.'],
     ['landing.v2.journey.s3.g', 'nuevo', 'Una imagen de qué respalda cada nivel. Lo plano no es un déficit y el nivel no certifica.', 'A picture of what supports each level. Flat ground is not a deficit, and the level does not certify anything.'],
     ['landing.v2.journey.s4.t', 'nuevo', 'Decide qué cruza a lo profesional', 'Decide what crosses to the professional side'],
     ['landing.v2.journey.s4.b', 'nuevo', 'La Brújula profesional te deja elegir qué texto autorizas. Para una revisión profesional, autorizas qué evidencias ve la persona revisora, con un código.', 'The Career compass lets you choose which text you authorise. For a professional review, you authorise which evidence the reviewer sees, using a code.'],
-    ['landing.v2.journey.s4.g', 'nuevo', 'Control sobre lo que sale de tu espacio privado.', 'Control over what leaves your private space.'],
+    ["landing.v2.journey.s4.g","nuevo","Control sobre qué evidencias y textos compartes con otras personas.","Control over which evidence and texts you share with other people."],
     ["landing.v2.journey.s5.t", "nuevo", "Mira caminos posibles y prueba un paso", "Look at possible paths and try one step"],
-    ["landing.v2.journey.s5.b", "nuevo", "Dices tus restricciones y ves rutas del catálogo, comparando lo que pide cada una con lo que ya respaldaste con evidencia. Eliges una y anotas un experimento corto. Los recordatorios todavía no existen.", "You state your constraints and see catalogue routes, comparing what each one asks for with what you have already backed with evidence. You choose one and note a short experiment. Reminders do not exist yet."],
+    ["landing.v2.journey.s5.b", "nuevo", "Cuando haya un catálogo publicado, dirás tus restricciones y verás rutas, comparando lo que pide cada una con lo que ya respaldaste con evidencia. Podrás elegir una y anotar un experimento corto. Los recordatorios todavía no existen.", "Once a catalogue is published, you will state your constraints and see routes, comparing what each one asks for with what you have already backed with evidence. You will be able to choose one and note a short experiment. Reminders do not exist yet."],
     ["landing.v2.journey.s5.g", "nuevo", "Opciones para comparar y ver qué te falta respaldar. Sin porcentajes ni promesas de empleo.", "Options to compare, and a view of what you have not backed yet. No percentages and no job promises."],
     ["landing.v2.routes.sample_tag", "nuevo", "Ejemplo de la pantalla · no son rutas reales", "Example of the screen · these are not real routes"],
     ["landing.v2.routes.sample_name", "nuevo", "Ruta de ejemplo {n}", "Example route {n}"],
@@ -78,11 +78,14 @@
     ['landing.trust.5.body', 'igual', 'Esto no es un servicio de urgencias. Contacta a los servicios de emergencia o de salud de tu país.', 'This is not an emergency service. Contact the emergency or health services in your country.'],
     /* ---------- 6 privacidad ---------- */
     ['landing.privacy.title', 'nuevo', 'Privacidad, en palabras simples', 'Privacy, in plain words'],
-    ['landing.privacy.1', 'nuevo', 'Tu diario es privado: la aplicación no se lo muestra a profesionales ni a administración.', 'Your journal is private: the app does not show it to professionals or administrators.'],
-    ['landing.privacy.2', 'nuevo', 'Tu profesional no lee tu chat con la IA ni tu diario.', 'Your professional does not read your AI chat or your journal.'],
-    ['landing.privacy.3', 'nuevo', 'La IA solo analiza el chat, el diario o la hoja de vida que tú elijas y autorices.', 'The AI only analyses the chat, journal or résumé that you choose and authorise.'],
-    ['landing.privacy.4', 'nuevo', 'La aplicación muestra tus evidencias a tu cuenta. Una persona revisora ve únicamente las que autorices.', 'The app shows your evidence to your account. A reviewer sees only what you authorise.'],
-    ['landing.privacy.5', 'nuevo', 'En «Mis datos» puedes pedir una copia o la eliminación de tu cuenta, cuando esa opción esté habilitada.', 'In “My data” you can request a copy or deletion of your account, when that option is enabled.'],
+    ["landing.privacy.1","nuevo","En la aplicación, ni tu profesional ni la administración pueden leer tu chat con la IA ni tu diario.","In the app, neither your professional nor the administrators can read your AI chat or your journal."],
+    ["landing.privacy.share","nuevo","Si activas compartir con tu profesional, ve tu nombre, tu correo, tus registros de ánimo y las valoraciones de tus sesiones, y puede pedir un resumen con IA de esas cifras. Una persona revisora ve el contenido de las evidencias que elijas.","If you turn on sharing with your professional, they see your name, email, mood records and session ratings, and can request an AI summary of those figures. A reviewer sees the content of the evidence you choose."],
+    ["landing.privacy.2","nuevo","Esto describe la aplicación. No cubre a quien opera el sistema (base de datos, claves y copias de seguridad) ni al proveedor de IA.","This describes the app. It does not cover whoever operates the system (database, keys and backups) or the AI provider."],
+    ["landing.privacy.3","nuevo","Para responderte, el chat envía a un proveedor de IA tu mensaje, mensajes recientes de la conversación y las entradas de diario que elijas.","To reply, the chat sends an AI provider your message, recent messages from the conversation and any journal entries you choose."],
+    ["landing.privacy.ai_permission","nuevo","La conversación, las recomendaciones, algunas funciones tras una sesión y la búsqueda de profesional usan IA sin pedirte un permiso aparte. Para leer tu hoja de vida, o para proponerte ideas a partir de tu chat, diario u hoja de vida, la app sí te pide un permiso específico.","The conversation, recommendations, some features after a session and the search for a professional use AI without asking for a separate permission. To read your résumé, or to suggest ideas from your chat, journal or résumé, the app does ask for a specific permission."],
+    ["landing.privacy.4","nuevo","La administración ve datos de tu cuenta y promedios de ánimo y de valoraciones, aunque no compartas nada con un profesional.","Administrators see your account data and mood and rating averages, even if you share nothing with a professional."],
+    ["landing.privacy.5","nuevo","En «Mis datos», cuando esté habilitado, puedes descargar una copia (sin los PDF de tus hojas de vida ni las notas de tu profesional) y pedir que se elimine tu cuenta.","In “My data”, when enabled, you can download a copy (without your résumé PDFs or your professional’s notes) and ask for your account to be deleted."],
+    ["landing.privacy.deletion","nuevo","Al pedirlo, tu cuenta se desactiva. El borrado de los datos se hace después, con un proceso manual que hoy no tiene plazo definido, y algunos registros se conservan, como las notas escritas por un profesional. Tampoco hay todavía un plazo de conservación para lo que guardas.","When you ask, your account is deactivated. The data is deleted later, through a manual process that currently has no defined deadline, and some records are kept, such as notes written by a professional. There is no retention period yet for what you save either."],
     ['landing.privacy.pending', 'cambia', 'El aviso de privacidad es un borrador: todavía no tiene revisión legal.', 'The privacy notice is a draft: it has not had legal review yet.'],
     ['landing.trust.policy', 'igual', 'Política de privacidad', 'Privacy policy'],
     /* ---------- 7 disponible hoy ---------- */
@@ -96,8 +99,8 @@
     ['landing.today.resume', 'nuevo', 'Hoja de vida y habilidades que declara', 'Résumé and the skills it states'],
     ['landing.today.map', 'nuevo', 'Mapa de capacidades', 'Capability map'],
     ['landing.today.compass', 'nuevo', 'Brújula profesional', 'Career compass'],
-    ['landing.today.data', 'cambia', 'Mis datos (copia y eliminación)', 'My data (copy and deletion)'],
-    ['landing.today.data_note', 'nuevo', 'Depende de que esa opción esté habilitada en el servidor.', 'Depends on that option being enabled on the server.'],
+    ["landing.today.data","cambia","Mis datos (copia y solicitud de eliminación)","My data (copy and deletion request)"],
+    ["landing.today.data_note","nuevo","Depende de que esté habilitado en el servidor. El borrado es posterior y manual.","Depends on it being enabled on the server. Deletion happens later and is manual."],
     ["landing.today.routes", "cambia", "Rutas, experimentos y plan", "Routes, experiments and plan"],
     ['landing.today.exercises', 'nuevo', 'Ejercicios opcionales', 'Optional exercises'],
     ['landing.today.exercises_note', 'nuevo', 'La pantalla existe; todavía no hay ejercicios publicados.', 'The screen exists; no exercises have been published yet.'],
@@ -109,7 +112,7 @@
     ['landing.faq.q1', 'igual', "¿Es terapia?", "Is this therapy?"],
     ['landing.faq.a1', 'cambia', 'No. El asistente de IA ofrece acompañamiento no clínico y orientación profesional. No diagnostica, no hace psicoterapia ni atiende urgencias.', 'No. The AI assistant offers non-clinical support and career guidance. It does not diagnose, provide psychotherapy or handle emergencies.'],
     ['landing.faq.q2', 'igual', '¿Mis conversaciones son privadas?', 'Are my conversations private?'],
-    ['landing.faq.a2', 'cambia', 'Tu profesional no lee tu chat con la IA ni tu diario. La IA solo analiza las fuentes que tú elijas y autorices.', 'Your professional does not read your AI chat or your journal. The AI only analyses the sources you choose and authorise.'],
+    ["landing.faq.a2","cambia","En la aplicación, ni tu profesional ni la administración pueden leer tu chat con la IA ni tu diario. Para responderte, el chat envía a un proveedor de IA tu mensaje, mensajes recientes y las entradas de diario que elijas.","In the app, neither your professional nor the administrators can read your AI chat or your journal. To reply, the chat sends an AI provider your message, recent messages and any journal entries you choose."],
     ['landing.faq.q5', 'igual', "¿El SkillMap certifica mis capacidades?", "Does SkillMap certify my capabilities?"],
     ['landing.faq.a5', 'igual', 'No. Muestra qué evidencia respalda cada capacidad. Aceptar una capacidad candidata no acredita un nivel.', 'No. It shows what evidence supports each capability. Accepting a candidate capability does not certify a level.'],
     ['landing.faq.q6', 'igual', "¿Me garantizan un empleo?", "Do you guarantee a job?"],
@@ -214,7 +217,7 @@
     ['evidence.uncertain_write', 'igual', 'Tu texto sigue aquí. Reintenta y no se duplica.', 'Your text is still here. Retry and it will not be duplicated.'],
     ['evidence.retry', 'igual', 'Reintentar', 'Retry'],
     ['evidence.list', 'igual', 'Volver a mis evidencias', 'Back to my evidence'],
-    ["cv.proposal.tag", "nuevo", "Propuesta · función nueva, no construida", "Proposal · new feature, not built"],
+    ["cv.proposal.tag", "nuevo", "Propuesta ES-411 · función nueva, no construida", "ES-411 proposal · new feature, not built"],
     ["cv.proposal.title", "nuevo", "Prepara tu hoja de vida con lo que puedes respaldar", "Prepare your résumé with what you can back up"],
     ["cv.proposal.lead", "nuevo", "Compara lo que dice tu hoja de vida con tus evidencias. Tú decides qué cambias.", "Compare what your résumé says with your evidence. You decide what to change."],
     ["cv.proposal.stated", "nuevo", "Tu hoja de vida declara", "Your résumé states"],
@@ -246,7 +249,9 @@
     ['landing.faq.q3, q4, q7, q8', 'q3 y q4 mencionan estados de funciones que hay que revisar; q7 y q8 se cubren en otras secciones.'],
     ['«Tu santuario digital» (frontend/index.html:7)', 'Título de pestaña; reemplazado por html.title.']
   ]
-  var api = { T: T, RETIRAR: RETIRAR }
+  /* Claves que no se publican hasta que QA las verifique. Vacía desde v4: QA (ES-408, comentario 13048) sostiene, a través de la aplicación, que profesional y administración no leen chat ni diario. */
+  var PENDIENTE_QA = []
+  var api = { T: T, RETIRAR: RETIRAR, PENDIENTE_QA: PENDIENTE_QA }
   if (typeof module !== 'undefined' && module.exports) module.exports = api
   else root.ES408 = api
 })(this)
