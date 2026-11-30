@@ -1,5 +1,6 @@
 // [QA-Claude-5] PR #392 (ES-359 PR6): aviso de sesión abierta en «Crear cuenta». Backend REAL de main + PostgreSQL desechable; cuentas sintéticas; sin IA.
 // Uso: via qa/run.sh e392-sesion.cjs <build> <db> ONLY=C1,C2,C3,C4,C5,C6,C7,C8,R (LABEL=pr|main: en main las comprobaciones del aviso son el control y solo se informan)
+require('./qa5-guard.cjs').local() // solo bucle local (ver qa5-guard.cjs)
 const L = require('./qa5-lib.cjs'); const { ck, info, mk, open, call, sleep, axeRun } = L
 const ONLY = process.env.ONLY ? process.env.ONLY.split(',') : null; const want = k => !ONLY || ONLY.includes(k)
 const PR = L.LABEL === 'pr'; const REG = '/login?mode=register'

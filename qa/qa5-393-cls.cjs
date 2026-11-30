@@ -1,4 +1,5 @@
 // [QA-Claude-5] #393: origen de los saltos de diseño de /app/dashboard a 390 px CPU x4 (API simulada). BASE=<preview>
+require('./qa5-guard.cjs').local() // solo bucle local (ver qa5-guard.cjs)
 const { chromium } = require(process.env.PLAYWRIGHT_MODULE)
 ;(async () => { const br = await chromium.launch(); const seen = {}
   for (let i = 0; i < 6; i++) { const ctx = await br.newContext({ viewport: { width: 390, height: 900 }, reducedMotion: 'reduce', timezoneId: 'America/Bogota' }); const page = await ctx.newPage(); const cdp = await ctx.newCDPSession(page); await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 })

@@ -1,5 +1,6 @@
 // [QA-Claude-5] ES-45 Fase 0: FRONTERA DE PRIVACIDAD (diario y crisis no llegan al proveedor de IA ni al motor profesional) con backend real + PostgreSQL desechable + proveedor SIMULADO con espía.
 // Uso: API=http://127.0.0.1:8410 NODE_PATH=<backend/node_modules> node qa/qa5-es45-privacidad.cjs   (el backend debe haber arrancado con AI_SPY_FILE=$QA_TOOLS/qa5/out/ai-spy.jsonl)
+require('./qa5-guard.cjs').local() // solo bucle local (ver qa5-guard.cjs)
 const fs = require('fs'); const crypto = require('crypto')
 const API = process.env.API; const SPY = (process.env.QA_TOOLS || '.') + '/qa5/out/ai-spy.jsonl'
 let ok = 0, bad = 0; const check = (l, c, ev) => { if (c) { ok++; console.log('OK    ' + l) } else { bad++; console.log('FALLA ' + l + (ev !== undefined ? ' · ' + String(ev).slice(0, 400) : '')) } }

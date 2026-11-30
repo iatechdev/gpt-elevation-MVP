@@ -1,4 +1,5 @@
 // [QA-Claude-5] Servidor estático del build + proxy /api → backend real (mismo origen), para la puerta de alcanzabilidad. Uso: DIST=<dist> API_PORT=8187 PORT=4402 node qa/qa5-402-serve.cjs
+require('./qa5-guard.cjs').local() // solo bucle local (ver qa5-guard.cjs)
 const http = require('http'), fs = require('fs'), path = require('path')
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.json': 'application/json', '.woff2': 'font/woff2', '.png': 'image/png' }
 http.createServer((q, r) => {

@@ -1,3 +1,4 @@
+import './qa5-guard-local.cjs' // destinos permitidos (ver qa5-guard.cjs): debe ser la primera importación
 import fs from 'node:fs';
 const { parseDeclared } = await import('file:///' + process.env.QA_TOOLS + '/qa5/pr390/frontend/src/evidence/resumeSkills.ts');
 const after = JSON.parse(fs.readFileSync('resume-skills-after.json','utf8')), before = JSON.parse(fs.readFileSync('resume-skills-before.json','utf8'));

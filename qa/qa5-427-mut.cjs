@@ -1,5 +1,6 @@
 // [QA-Claude-5] #427: MUTACIONES propias. Aplica cada mutación al código del PR (copia de trabajo local de QA, se restaura con git), construye, sirve y ejecuta la comprobación que debe detectarla. Backend real.
 // Uso: node qa/qa5-427-mut.cjs  (env PLAYWRIGHT_MODULE, DATABASE_URL, API, NODE_PATH como las demás)
+require('./qa5-guard.cjs').local() // solo bucle local (ver qa5-guard.cjs)
 const fs = require('fs'); const cp = require('child_process'); const crypto = require('crypto'); const path = require('path'); const { chromium } = require(process.env.PLAYWRIGHT_MODULE); const { Client } = require('pg')
 const REPO = (process.env.QA_TOOLS || '.') + '/qa5/pr402'; const FE = REPO + '/frontend'; const API = process.env.API; const pass = 'Qa5-' + crypto.randomBytes(8).toString('hex') + 'A1!'
 const call = async (tk, m, p, b) => { const r = await fetch(API + p, { method: m, headers: { 'content-type': 'application/json', ...(tk ? { Authorization: 'Bearer ' + tk } : {}) }, body: b === undefined ? undefined : JSON.stringify(b) }); let j = null; try { j = await r.json() } catch {} return { status: r.status, body: j } }

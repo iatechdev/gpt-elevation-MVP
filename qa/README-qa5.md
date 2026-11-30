@@ -11,3 +11,19 @@ Pruebas de verificación de PR, mutaciones y regresión escritas por QA-Claude-5
 `qa5-es45-recorrido.cjs` (recorrido completo, local), `qa5-es45-privacidad.cjs` (diario/crisis frente al proveedor), `qa5-es45-abuso.cjs` (registro/login con límites de producción, local), `qa5-es45-staging.cjs`, `qa5-es45-roles-staging.cjs`, `qa5-es45-abuso-staging.cjs`, `qa5-es45-explore.cjs`, `qa5-es45-carrera-dbg.cjs`, `qa5-es45-contexto-errores.cjs`.
 Resultados en Jira ES-45: comentarios 12977 (Fase 0 local), 12997 y 13000 (Fase A en staging, commit b2ad42b) y 13001 (informe final).
 **No verificado en ES-45:** propuesta de evidencia/habilidades con modelo real, tono con muestra mayor, vista del profesional del material autorizado, rol administración y junta, correo/invitaciones/recordatorios, 390 px y oscuro del recorrido de la persona, lector de pantalla y navegadores reales, purga física, catálogo real de rutas.
+
+## Guarda de destinos (ES-408; hallazgo P-01 de ES-40)
+
+El «staging» de Railway y `app.elevation-ia.com` son hoy el entorno del piloto: **no se escribe en ellos**. Todo `qa5-*.cjs`/`.mjs` carga `qa5-guard.cjs` como primera línea.
+
+- `local()` (por defecto): solo bucle local. Revisa las variables de entorno con URL, corta cualquier conexión de red de Node a otro host y hace que Chromium no resuelva otros nombres (salvo las tipografías de Google). Sale con código 2 antes de conectar. No hay variable para saltarla.
+- `readOnly([hosts])`: solo para la lista fija de `qa5-guard.test.cjs`; únicamente GET, HEAD y OPTIONS.
+- Los scripts `qa5-es45-*staging*` y `qa5-es45-cls-onboarding.cjs` ya **no corren contra staging**: su guarda anterior aceptaba el entorno del piloto. Para repetirlos, `STG=http://127.0.0.1:<puerto>`.
+- Si un script se copia a otra carpeta para ejecutarlo, hay que copiar también `qa5-guard.cjs`; sin ella no arranca.
+- Límite: no cubre procesos hijos que no carguen la guarda (por ejemplo, un backend lanzado sin ella o `curl` dentro de un `.sh`; la prueba estática exige que ningún `.sh` nombre una URL remota).
+
+Prueba: `node --test qa/qa5-guard.test.cjs` (con `PLAYWRIGHT_MODULE` incluye el caso de navegador).
+
+### Scripts de otras sesiones o del producto que escriben (no modificados)
+
+Lista orientativa por búsqueda de texto, no por ejecución. Escriben en la base que indique su configuración y no vi en ellos una restricción a bucle local: `backend/scripts/` `adopt-existing-schema.cjs`, `migrateCareerPlan.js`, `purgeProfessionalApplications.js`, `reencryptProfessional.js`, `reviewedPricingCopy.cjs`, `schema-sync-once.cjs`, `seedLandingContent.js`, `seedLegal.cjs`, `seedRouteCatalogSynthetic.js`, `seedSkillCatalogDraft.js`, `seedSkillCatalogTechnicalDraft.js`, `seedStagingDemo.js`. Varios son herramientas de operación que deben poder correr contra un entorno remoto; decide su dueño. Además nombran staging o el dominio: `e2e/lib/target.ts`, `e2e/tests/publico.spec.ts` y `docs/ux/auditoria-diagramacion/scripts/{measure,measure_roles,probe2,probe3,probe4,probe5}.mjs` (no revisé si escriben). En la rama sin fusionar `origin/qa3-es329-es310` hay scripts de `qa/` de otra sesión (no revisados).

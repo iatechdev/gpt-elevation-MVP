@@ -1,5 +1,6 @@
 // [QA-Claude-5] PR #421 (ES-303 PR B): CLS A/B INTERCALADO PR vs main (merge-base), CPU×4, backend REAL con latencia añadida a las respuestas de /api/me/review-shares y /api/reviewer/invites. Datos sintéticos.
 // Uso: PLAYWRIGHT_MODULE=... PR=http://127.0.0.1:4402 MAIN=http://127.0.0.1:4403 API=... RUNS=4 DELAYS=150,900 WIDTHS=390,1360,320 node qa/qa5-421-cls.cjs
+require('./qa5-guard.cjs').local() // solo bucle local (ver qa5-guard.cjs)
 const fs = require('fs'); const { chromium } = require(process.env.PLAYWRIGHT_MODULE)
 const PR = process.env.PR, MAIN = process.env.MAIN, RUNS = Number(process.env.RUNS || 4), DELAYS = (process.env.DELAYS || '150,900').split(',').map(Number), WIDTHS = (process.env.WIDTHS || '390,1360,320').split(',').map(Number)
 const U = JSON.parse(fs.readFileSync((process.env.QA_TOOLS || '.') + '/qa5/cred421.json', 'utf8')).users

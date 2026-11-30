@@ -1,5 +1,6 @@
 // QA-Claude-5 (reutiliza guion de QA-Claude-2) — PR #377 (ES-237 paso 3): mutaciones sobre un clon en la cabeza del PR. Capa 1: la suite de CI del frontend (test/*.test.mjs). Capa 2 (solo las que sobreviven): la integración con servidor REAL de Dev (scripts/es237-api-integration.cjs).
 // Uso: CLONE=<clon en la cabeza del PR> node qa/mut377.cjs   (restaura cada archivo)
+require('./qa5-guard.cjs').local() // solo bucle local (ver qa5-guard.cjs)
 const fs = require('fs'); const path = require('path'); const { spawnSync } = require('child_process'); const R = process.env.CLONE; const FR = path.join(R, 'frontend')
 const SC = 'frontend/src/career/serverClient.ts', PG = 'frontend/src/career/CareerPages.tsx', CP = 'frontend/src/career/copy.ts', AD = 'frontend/src/career/adapter.ts', CSS = 'frontend/src/career/career.css'
 const unit = () => { const files = fs.readdirSync(path.join(FR, 'test')).filter((f) => f.endsWith('.test.mjs')).map((f) => 'test/' + f); const r = spawnSync('node', ['--test', ...files], { cwd: FR, encoding: 'utf8', maxBuffer: 1 << 26 }); const m = /(?:ℹ|#) fail ([0-9]+)/.exec(r.stdout); return m ? Number(m[1]) : -1 }

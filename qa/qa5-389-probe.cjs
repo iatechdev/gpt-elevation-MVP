@@ -1,3 +1,4 @@
+require('./qa5-guard.cjs').local() // solo bucle local (ver qa5-guard.cjs)
 const L = require('./qa5-lib.cjs'); const { mk, open, call, sleep, dbq } = L
 ;(async () => { await L.DB.connect(); await L.launch(); const srv = await L.serve()
   const S = await mk('superadmin', 'S'); const U = await mk('user', 'U')

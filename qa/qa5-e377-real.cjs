@@ -1,5 +1,6 @@
 // QA-Claude-5 (reutiliza guion de QA-Claude-2) — PR #377 (ES-237 paso 3: el PLAN contra el servidor). /app/next-step en Chromium con VITE_CAREER_SOURCE=api contra el servidor REAL local de Dev (routers de ES-33 + PostgreSQL embebido); personas sintéticas; 0 IA; nada de staging.
 // Uso: PLAYWRIGHT_MODULE=... BASE=http://127.0.0.1:4361 API=http://127.0.0.1:8197 FRONT=<t2/frontend> OUT=<carpeta> [LABEL=pr|main] node qa/e377-real.cjs
+require('./qa5-guard.cjs').local() // solo bucle local (ver qa5-guard.cjs)
 const fs = require('fs'); const path = require('path'); const { chromium } = require(process.env.PLAYWRIGHT_MODULE); const BASE = process.env.BASE, API = process.env.API || 'http://127.0.0.1:8197', OUT = process.env.OUT || '.', LABEL = process.env.LABEL || 'pr'; const PR = LABEL === 'pr'
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms)); let ok = 0, bad = 0; const check = (name, cond, extra = '') => { if (cond) ok++; else { bad++; console.log(`FALLA [${LABEL}]`, name, String(extra).slice(0, 220)) } }
 // textos de las pantallas: se toman del propio script de Dev (es237-2b-check.cjs) para no retipearlos

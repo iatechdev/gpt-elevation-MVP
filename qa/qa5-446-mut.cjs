@@ -1,4 +1,5 @@
 // [QA-Claude-5] #446: mutaciones propias de backend/routes/passwordReset.js y adminUsers.js (copia de trabajo de QA; se restaura con git). Reinicia el backend en cada una.
+require('./qa5-guard.cjs').local() // solo bucle local (ver qa5-guard.cjs)
 const fs = require('fs'); const cp = require('child_process'); const B = (process.env.QA_TOOLS || '.') + '/qa5/main/backend'; const PR = B + '/routes/passwordReset.js', AU = B + '/routes/adminUsers.js'
 const sh = (c, env) => cp.spawnSync('bash', ['-c', c], { encoding: 'utf8', env: { ...process.env, ...env } })
 const M = [

@@ -1,5 +1,6 @@
 // [QA-Claude-5] PR #421 (ES-303 PR B): siembra sintética contra el backend real: 2 revisores (therapist), 3 personas (A con evidencias, B sin evidencias, C con una evidencia), consentimiento del puente y evidencias confirmadas.
 // Uso: DATABASE_URL=... API=http://127.0.0.1:8402 NODE_PATH=<backend/node_modules> node qa/qa5-421-seed.cjs  → escribe $QA_TOOLS/qa5/cred421.json
+require('./qa5-guard.cjs').local() // solo bucle local (ver qa5-guard.cjs)
 const crypto = require('crypto'); const fs = require('fs'); const { Client } = require('pg')
 const API = process.env.API || 'http://127.0.0.1:8402'
 const pass = 'Qa5-' + crypto.randomBytes(8).toString('hex') + 'A1!'

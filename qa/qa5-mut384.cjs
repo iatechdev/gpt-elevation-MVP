@@ -1,4 +1,5 @@
 // Mutaciones de #384 sobre tools/qa5/m384/backend/utils. Uso: node qa5-mut384.cjs P1..P9
+require('./qa5-guard.cjs').local() // solo bucle local (ver qa5-guard.cjs)
 const fs = require('fs'); const U = (process.env.QA_TOOLS || '.') + '/qa5/m384/backend/utils/'; const A = U + 'aiClient.js', S = U + 'promptSafety.js'
 const muts = {
   P1: [S, s => s.replace("const TAGS = /[\\u{E0000}-\\u{E007F}]/gu;", "const TAGS = /[\\u{E0001}-\\u{E007F}]/gu;")],

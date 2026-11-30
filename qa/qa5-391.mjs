@@ -1,5 +1,6 @@
 // [QA-Claude-5] PR #391 (ES-110): propiedades y casos duros de resumeDiff.ts (función pura). Sin dependencias; PRNG con semilla.
 // Uso: QA_SRC=<ruta a resumeDiff.ts> QA_SERVER=<ruta a backend/utils/resumeSkills.js> node --experimental-strip-types --no-warnings qa/qa5-391.mjs
+import './qa5-guard-local.cjs' // destinos permitidos (ver qa5-guard.cjs): debe ser la primera importación
 import fs from 'node:fs'
 const SRC = process.env.QA_SRC; const SERVER = process.env.QA_SERVER; const N = +(process.env.QA_N || 3000)
 let total = 0, fails = 0; const ck = (id, cond, detail = '') => { total++; if (!cond) fails++; console.log(`${cond ? 'OK   ' : 'FALLA'} ${id} ${cond ? '' : String(detail).slice(0, 300)}`) }

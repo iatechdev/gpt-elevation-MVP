@@ -1,4 +1,5 @@
 // [QA-Claude-5] CLS de /admin/dashboard y /admin/users (superadmin), 1360 y 390 px, CPU×4, 10 ejecuciones, PR frente a main. Una sola sesión.
+require('./qa5-guard.cjs').local() // solo bucle local (ver qa5-guard.cjs)
 const fs=require('fs');const {chromium}=require(process.env.PLAYWRIGHT_MODULE);const CRED=JSON.parse(fs.readFileSync(process.env.CRED,'utf8'))
 ;(async()=>{const br=await chromium.launch();const s=await (await fetch(process.env.API+'/api/login',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({email:CRED.super,password:CRED.pass})})).json()
 for(const route of ['/admin/dashboard','/admin/users'])for(const width of [1360,390])for(const [lab,base] of [['main',process.env.MAIN],['PR',process.env.BASE]]){const v=[]

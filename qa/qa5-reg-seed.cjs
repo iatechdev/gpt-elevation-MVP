@@ -1,5 +1,6 @@
 // [QA-Claude-5] Regresión local sobre main: siembra sintética de los 5 perfiles (user, therapist, admin, superadmin, board) con el backend REAL + PostgreSQL desechable.
 // Uso: DATABASE_URL=... API=http://127.0.0.1:8402 NODE_PATH=<backend/node_modules> node qa/qa5-reg-seed.cjs → $QA_TOOLS/qa5/cred-reg.json
+require('./qa5-guard.cjs').local() // solo bucle local (ver qa5-guard.cjs)
 const crypto = require('crypto'); const fs = require('fs'); const { Client } = require('pg'); const API = process.env.API || 'http://127.0.0.1:8402'
 const pass = 'Qa5-' + crypto.randomBytes(8).toString('hex') + 'A1!'
 const call = async (tk, m, p, b) => { const r = await fetch(API + p, { method: m, headers: { 'content-type': 'application/json', ...(tk ? { Authorization: 'Bearer ' + tk } : {}) }, body: b === undefined ? undefined : JSON.stringify(b) }); let j = null; try { j = await r.json() } catch {} return { status: r.status, body: j } }

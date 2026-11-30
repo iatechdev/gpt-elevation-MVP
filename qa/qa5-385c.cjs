@@ -1,5 +1,6 @@
 // [QA-Claude-5] PR #385: coste de la migración sobre una tabla GRANDE (AiUsages con N filas y duplicados) y su efecto sobre las escrituras concurrentes (LOCK TABLE … SHARE ROW EXCLUSIVE), y carrera «duplicado que entra durante la migración».
 // Uso: QA_BACKEND=<backend> QA_PG=... [ROWS=300000] [ITER=6] node qa/qa5-385c.cjs
+require('./qa5-guard.cjs').local() // solo bucle local (ver qa5-guard.cjs)
 const crypto = require('node:crypto'); const path = require('node:path'); const { spawn, spawnSync } = require('node:child_process')
 const BE = path.resolve(process.env.QA_BACKEND); const { Client } = require(path.join(BE, 'node_modules/pg')); const ROWS = +(process.env.ROWS || 300000); const ITER = +(process.env.ITER || 6)
 const PREV = '20261118010000-es344-prompt-isactive-consistency.cjs'

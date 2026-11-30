@@ -1,5 +1,6 @@
 // [QA-Claude-5] Utilidades comunes de las pruebas E2E (backend real + Postgres desechable + Chromium). Datos sintéticos, 0 IA.
 // Entorno: API (def. http://localhost:8198), WEB_PORT (def. 5278), DIST (carpeta del build), DATABASE_URL, PLAYWRIGHT_MODULE, BACKEND (carpeta backend para resolver 'pg'), AXE (ruta axe.min.js), LABEL.
+require('./qa5-guard.cjs').local() // solo bucle local (ver qa5-guard.cjs)
 const { createRequire } = require('module'); const fs = require('fs'), http = require('http'), path = require('path'), crypto = require('crypto')
 const { chromium } = require(process.env.PLAYWRIGHT_MODULE); const { Client } = createRequire(process.env.BACKEND + '/package.json')('pg')
 const API = process.env.API || 'http://localhost:8198', PORT = +(process.env.WEB_PORT || 5278), WEB = 'http://localhost:' + PORT, LABEL = process.env.LABEL || 'pr'

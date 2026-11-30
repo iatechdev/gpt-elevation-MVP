@@ -1,4 +1,5 @@
 // Mutaciones de #385 sobre tools/qa5/m385/backend/migrations/20261118020000-es288-requestid-unico.cjs. Uso: node qa5-mut385.cjs N1..N7
+require('./qa5-guard.cjs').local() // solo bucle local (ver qa5-guard.cjs)
 const fs = require('fs'); const F = (process.env.QA_TOOLS || '.') + '/qa5/m385/backend/migrations/20261118020000-es288-requestid-unico.cjs'
 const muts = {
   N1: s => s.replace("      await sequelize.query(`LOCK TABLE \"${target.table}\" IN SHARE ROW EXCLUSIVE MODE`, { transaction });\n", ""),

@@ -1,5 +1,6 @@
 // [QA-Claude-5] PR #415 (ES-364): CLS A/B INTERCALADO PR vs main (merge-base), CPU×4, backend REAL (/api/session real: token vencido = 401 real; válido = 200 real; «no disponible» = 503 simulado en la ruta). Datos sintéticos.
 // Uso: PLAYWRIGHT_MODULE=... PR=http://127.0.0.1:4402 MAIN=http://127.0.0.1:4403 API=http://127.0.0.1:8402 RUNS=4 DELAYS=150,900 WIDTHS=390,1360,320 node qa/qa5-415-cls.cjs
+require('./qa5-guard.cjs').local() // solo bucle local (ver qa5-guard.cjs)
 const fs = require('fs'); const crypto = require('crypto'); const { chromium } = require(process.env.PLAYWRIGHT_MODULE)
 const PR = process.env.PR, MAIN = process.env.MAIN, API = process.env.API, RUNS = Number(process.env.RUNS || 4), DELAYS = (process.env.DELAYS || '150,900').split(',').map(Number), WIDTHS = (process.env.WIDTHS || '390,1360,320').split(',').map(Number)
 const pass = 'Qa5-' + crypto.randomBytes(8).toString('hex') + 'A1!'
