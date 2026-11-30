@@ -25,6 +25,10 @@ export function isLoopback(address: string): boolean {
   try { return LOCAL_HOSTS.includes(new URL(address).hostname) } catch { return false }
 }
 
+// E415-1/2/3: `context.route` no ve las redirecciones, los WebSocket ni `page.request`. Esto cierra en la RED del navegador y de page.request: todo lo que no sea bucle local va a un proxy
+// que no existe (puerto 9) y falla. Se aplica con `test.use({ proxy })` en las pruebas que escriben.
+export const LOOPBACK_ONLY_PROXY = { server: 'http://127.0.0.1:9', bypass: '<-loopback>,localhost,127.0.0.1,[::1]' } // «<-loopback>» primero: sin él Chromium deja pasar todo 127.0.0.0/8 sin proxy
+
 /** Lanza si el destino no es bucle local. Se llama antes de iniciar sesión o escribir. */
 export function assertWritesAllowed(base: string = resolveBaseUrl()): void {
   if (!isLoopback(base)) throw new Error(`${WRITES_REFUSED} Destino: ${new URL(base).hostname}.`)

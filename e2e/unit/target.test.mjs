@@ -3,9 +3,10 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { allowRequest, assertWritesAllowed, credentialsFor, DEFAULT_TARGET, isLoopback, resolveBaseUrl, WRITES_REFUSED } from '../lib/target.ts'
+import { allowRequest, assertWritesAllowed, credentialsFor, DEFAULT_TARGET, isLoopback, LOOPBACK_ONLY_PROXY, resolveBaseUrl, WRITES_REFUSED } from '../lib/target.ts'
 
-const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8')
+const NL = String.fromCharCode(10)
+const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8').split(String.fromCharCode(13)).join('')
 const LOCAL = ['http://localhost:8080', 'http://127.0.0.1:5173', 'http://[::1]:3000', 'https://localhost']
 // El entorno del piloto, el dominio público y otros destinos: aquí nunca se inicia sesión ni se escribe.
 const REMOTE = [
@@ -68,6 +69,9 @@ test('estructura: las pruebas por perfil se omiten fuera de bucle local y login(
   assert.ok(!roles.includes('route.continue()'), 'continue() se saltaría el bloqueo: se usa fallback()')
   // Toda prueba por perfil inicia sesión a través de login(): no hay otro camino que rellene el acceso.
   assert.equal((roles.match(/input\[type="password"\]/g) || []).length, 1)
+  // E415-1/2/3: el cierre en la red (redirecciones, WebSocket, page.request). Su comportamiento real lo prueba tests/guarda.spec.ts (necesita navegador).
+  assert.ok(roles.includes(NL + 'test.use({ proxy: LOOPBACK_ONLY_PROXY })'), 'las pruebas que escriben usan el proxy que solo deja pasar bucle local')
+  assert.deepEqual(LOOPBACK_ONLY_PROXY, { server: 'http://127.0.0.1:9', bypass: '<-loopback>,localhost,127.0.0.1,[::1]' })
   assert.ok(publico.includes('writing: false'))
   assert.ok(!/railway[.]app/.test(config), 'la configuración no trae ningún destino remoto')
   assert.ok(!/DEFAULT_STAGING/.test(read('../lib/target.ts') + config))

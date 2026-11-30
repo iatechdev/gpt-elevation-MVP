@@ -1,10 +1,11 @@
 import { test, expect, type Page } from '@playwright/test'
-import { allowRequest, assertWritesAllowed, credentialsFor, isLoopback, resolveBaseUrl, WRITES_REFUSED } from '../lib/target'
+import { allowRequest, assertWritesAllowed, credentialsFor, isLoopback, LOOPBACK_ONLY_PROXY, resolveBaseUrl, WRITES_REFUSED } from '../lib/target'
 
 // ES-147 · Acceso por perfil (persona, terapeuta, administrador, superadministrador) con cuentas SINTÉTICAS. ES-415: SOLO contra bucle local; contra un remoto se omiten todas.
 // Las credenciales llegan solo por variables de entorno (E2E_<ROL>_EMAIL / E2E_<ROL>_PASSWORD); nunca se imprimen.
 // En serie y solo en escritorio: el acceso está limitado a 10 por minuto por dirección y el envío real al chat consume IA.
 test.describe.configure({ mode: 'serial' })
+test.use({ proxy: LOOPBACK_ONLY_PROXY }) // E415-1/2/3: ni redirecciones, ni WebSocket, ni page.request salen de bucle local
 test.beforeEach(() => { test.skip(!isLoopback(resolveBaseUrl()), WRITES_REFUSED) })
 test.beforeEach(({}, info) => { test.skip(info.project.name !== 'escritorio', 'Solo se ejecuta en escritorio (evita accesos repetidos y gasto de IA).') })
 

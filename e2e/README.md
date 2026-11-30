@@ -37,7 +37,9 @@ npm run test:guard                  # solo la guarda de destino (sin navegador n
 
 - Sin `E2E_BASE_URL` la suite va a `http://localhost:8080`. Nunca a un remoto por defecto.
 - Todo lo que **inicia sesión o escribe** (`tests/roles.spec.ts`) corre **solo contra bucle local** (`localhost`, `127.0.0.1`, `[::1]`). Contra un remoto esas pruebas se omiten con el motivo, no se entregan credenciales y `login()` lanza un error. No hay variable para saltarse la regla.
-- Con la app local, las peticiones del navegador hacia cualquier otro host se **bloquean** (por si el frontend local está compilado contra una API remota). Esto no cubre lo que haga el **servidor** local: no lo configure con la base de datos ni con claves del piloto.
+- En las pruebas que escriben, **nada sale de bucle local desde el navegador ni desde `page.request`** (por si el frontend local está compilado contra una API remota o algo local redirige fuera): además del filtro de peticiones (que avisa con «Bloqueado (ES-415)»), todo lo que no sea `localhost`, `127.0.0.1` o `[::1]` va a un proxy inexistente. Así se cubren también las **redirecciones** 302/307, los **WebSocket** y `page.request` con URL absoluta o redirigido.
+- `tests/guarda.spec.ts` lo comprueba con un navegador real, sin necesitar la aplicación: 8 formas de salir, primero sin guarda (todas llegan) y luego con ella (ninguna). `npm test -- guarda.spec.ts`.
+- Nada de esto cubre lo que haga el **servidor** local: no lo configure con la base de datos ni con claves del piloto.
 - `app.elevation-ia.com` y cualquier otro host se rechazan al cargar la configuración. Un `https://backend-staging-*.up.railway.app` solo se admite si se pide en `E2E_BASE_URL`, y solo para las pruebas públicas de lectura (toda petición que no sea GET, HEAD u OPTIONS se corta). **Mientras el piloto use ese entorno, no lo corra sin autorización de Infra.**
 
 Variables de entorno:
