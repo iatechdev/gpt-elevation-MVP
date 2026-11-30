@@ -1,6 +1,6 @@
 import { test, expect, type Page } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
-import { resolveBaseUrl } from '../lib/target'
+import { allowRequest, resolveBaseUrl } from '../lib/target'
 
 // ES-147 · Pruebas base de UX/UI sobre las pantallas PÚBLICAS (sin iniciar sesión, sin escribir datos).
 const LANGS = ['es', 'en'] as const
@@ -15,6 +15,8 @@ async function open(page: Page, path: string, lang: 'es' | 'en') {
   const errors: string[] = []
   page.on('pageerror', (e) => errors.push(e.message))
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()) })
+  // ES-415: contra un remoto estas pruebas solo leen; cualquier otra petición se corta antes de salir.
+  await page.context().route('**/*', (route) => allowRequest({ url: route.request().url(), method: route.request().method(), writing: false }) ? route.fallback() : route.abort())
   const response = await page.goto(path, { waitUntil: 'networkidle' })
   expect(response?.status(), `HTTP de ${path}`).toBeLessThan(400)
   return errors

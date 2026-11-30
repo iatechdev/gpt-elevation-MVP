@@ -1,16 +1,25 @@
 import { test, expect, type Page } from '@playwright/test'
-import { credentialsFor } from '../lib/target'
+import { allowRequest, assertWritesAllowed, credentialsFor, isLoopback, resolveBaseUrl, WRITES_REFUSED } from '../lib/target'
 
-// ES-147 · Acceso por perfil (persona, terapeuta, administrador, superadministrador) con cuentas SINTÉTICAS de staging.
+// ES-147 · Acceso por perfil (persona, terapeuta, administrador, superadministrador) con cuentas SINTÉTICAS. ES-415: SOLO contra bucle local; contra un remoto se omiten todas.
 // Las credenciales llegan solo por variables de entorno (E2E_<ROL>_EMAIL / E2E_<ROL>_PASSWORD); nunca se imprimen.
 // En serie y solo en escritorio: el acceso está limitado a 10 por minuto por dirección y el envío real al chat consume IA.
 test.describe.configure({ mode: 'serial' })
+test.beforeEach(() => { test.skip(!isLoopback(resolveBaseUrl()), WRITES_REFUSED) })
 test.beforeEach(({}, info) => { test.skip(info.project.name !== 'escritorio', 'Solo se ejecuta en escritorio (evita accesos repetidos y gasto de IA).') })
 
 const MARKER = `[e2e-${Date.now()}]`
 const MESSAGE = `Hola, ¿cómo estás? ${MARKER}`
 
 async function login(page: Page, role: 'USER' | 'THERAPIST' | 'ADMIN' | 'SUPERADMIN') {
+  assertWritesAllowed()
+  // ES-415: una aplicación local puede estar compilada contra una API remota; desde el navegador nada sale de esta máquina.
+  await page.context().route('**/*', (route) => {
+    const request = route.request()
+    if (allowRequest({ url: request.url(), method: request.method(), writing: true })) return route.fallback()
+    console.error(`Bloqueado (ES-415): la aplicación intentó llamar a ${new URL(request.url()).host}. Apunte su API a bucle local.`)
+    return route.abort()
+  })
   const creds = credentialsFor(role)
   test.skip(!creds, `Faltan E2E_${role}_EMAIL / E2E_${role}_PASSWORD`)
   await page.addInitScript(() => { try { localStorage.setItem('elv_lang', 'es') } catch { /* sin almacenamiento */ } })
@@ -31,7 +40,7 @@ test('Persona: acceso, y un envío sin confirmar (429) se conserva al recargar y
   // 1) Simula el fallo 429 del servidor SIN llegar a él (no gasta IA): el envío queda "sin confirmar".
   await page.route('**/api/chat', (route) => route.request().method() === 'POST'
     ? route.fulfill({ status: 429, contentType: 'application/json', body: JSON.stringify({ error: 'Demasiadas solicitudes.' }) })
-    : route.continue())
+    : route.fallback())
   await page.goto('/app/chat?mode=compass', { waitUntil: 'networkidle' })
   await page.fill('textarea', MESSAGE)
   await page.getByRole('button', { name: 'Enviar' }).click()
