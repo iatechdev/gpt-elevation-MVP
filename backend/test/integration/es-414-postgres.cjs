@@ -41,7 +41,7 @@ async function serve(cert) {
   if (pg) { await pg.stop(); pg = null; }
   const { default: EmbeddedPostgres } = await import(pathToFileURL(require.resolve('embedded-postgres')).href);
   const dir = file(`data-${cert || 'plano'}`);
-  const instance = new EmbeddedPostgres({ databaseDir: dir, user: 'es414', password, port, persistent: false, onLog: () => {}, onError: () => {} });
+  const instance = new EmbeddedPostgres({ databaseDir: dir, user: 'es414', password, port, persistent: true, onLog: () => {}, onError: () => {} }); // persistent: en Windows, borrar la carpeta al parar falla con EBUSY y abortaba los casos siguientes; se borra todo al final
   await instance.initialise();
   if (cert) {
     for (const ext of ['crt', 'key']) { fs.copyFileSync(file(`${cert}.${ext}`), path.join(dir, `server.${ext}`)); fs.chmodSync(path.join(dir, `server.${ext}`), 0o600); }
