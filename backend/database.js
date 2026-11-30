@@ -1,5 +1,6 @@
 require('dotenv').config();
 const { Sequelize } = require('sequelize');
+const { verifiedSsl, connectionUrl } = require('./utils/dbSsl');
 
 const dbHost = process.env.DB_HOST || '';
 
@@ -14,15 +15,16 @@ const pool = {
   idle: 10000,
 };
 
-// SSL activo salvo que DB_SSL=false (solo para una base local sin SSL)
+// SSL activo salvo que DB_SSL=false (solo para una base local sin SSL). ES-414: con DB_SSL_CA, además se valida el certificado del servidor (ver utils/dbSsl.js).
 const useSsl = process.env.DB_SSL !== 'false';
-const sslOptions = useSsl ? { ssl: { require: true, rejectUnauthorized: false } } : {};
+const verified = verifiedSsl(process.env.DATABASE_URL ? { url: process.env.DATABASE_URL } : { host: dbHost }); // lanza si DB_SSL_CA está mal: no se arranca sin validar
+const sslOptions = verified ? { ssl: verified } : useSsl ? { ssl: { require: true, rejectUnauthorized: false } } : {};
 
 let sequelize;
 
 if (process.env.DATABASE_URL) {
   // Railway + Supabase — cadena de conexión del pooler (DATABASE_URL)
-  sequelize = new Sequelize(process.env.DATABASE_URL, {
+  sequelize = new Sequelize(connectionUrl(process.env.DATABASE_URL), {
     dialect: 'postgres',
     logging: false,
     pool,

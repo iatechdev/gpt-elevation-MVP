@@ -5,11 +5,12 @@ const path = require('path');
 const { spawnSync } = require('child_process');
 const { Client } = require('pg');
 const { needsAdoption } = require('./adopt-existing-schema.cjs');
+const { verifiedSsl, connectionUrl } = require('../utils/dbSsl');
 
 async function main() {
   if (!process.env.DATABASE_URL) { console.error('migrate-deploy: falta DATABASE_URL.'); process.exit(2); }
-  const ssl = process.env.DB_SSL === 'false' ? false : { rejectUnauthorized: false };
-  const client = new Client({ connectionString: process.env.DATABASE_URL, ssl });
+  const ssl = verifiedSsl({ url: process.env.DATABASE_URL }) || (process.env.DB_SSL === 'false' ? false : { rejectUnauthorized: false });
+  const client = new Client({ connectionString: connectionUrl(process.env.DATABASE_URL), ssl });
   await client.connect();
   let sinAdoptar;
   try { sinAdoptar = await needsAdoption(client); } finally { await client.end(); }

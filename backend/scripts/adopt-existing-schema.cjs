@@ -6,6 +6,7 @@
 // Las demás migraciones pendientes son idempotentes (CREATE ... IF NOT EXISTS) y las aplica `npm run db:migrate`.
 // Nunca imprime la URL de conexión ni credenciales.
 const { Client } = require('pg');
+const { verifiedSsl, connectionUrl } = require('../utils/dbSsl');
 
 const BASELINE = '20261001000000-baseline.js';
 const ES95 = '20261029000000-es95-professional-applications.js';
@@ -57,8 +58,8 @@ async function needsAdoption(client) {
 async function main() {
   if (!process.env.DATABASE_URL) { console.error('Falta DATABASE_URL.'); process.exit(2); }
   const apply = process.argv.includes('--apply');
-  const ssl = process.env.DB_SSL === 'false' ? false : { rejectUnauthorized: false };
-  const client = new Client({ connectionString: process.env.DATABASE_URL, ssl });
+  const ssl = verifiedSsl({ url: process.env.DATABASE_URL }) || (process.env.DB_SSL === 'false' ? false : { rejectUnauthorized: false });
+  const client = new Client({ connectionString: connectionUrl(process.env.DATABASE_URL), ssl });
   await client.connect();
   try {
     const plan = await diagnose(client);

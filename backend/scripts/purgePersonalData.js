@@ -18,9 +18,12 @@ if (!/^postgres(ql)?:$/.test(target.protocol) || !target.hostname) stop('DATABAS
 console.error(`Environment: ${target.hostname}:${target.port || '5432'}${target.pathname || ''}`); // sin usuario ni contraseña
 
 const { Sequelize } = require('sequelize');
-const sequelize = new Sequelize(databaseUrl, {
+const { verifiedSsl, connectionUrl } = require('../utils/dbSsl'); // ES-414
+let verified;
+try { verified = verifiedSsl({ url: databaseUrl }); } catch (error) { stop(error.message); }
+const sequelize = new Sequelize(connectionUrl(databaseUrl), {
   dialect: 'postgres', logging: false, pool: { max: 2, min: 0, acquire: 30000, idle: 10000 },
-  dialectOptions: process.env.DB_SSL === 'false' ? {} : { ssl: { require: true, rejectUnauthorized: false } },
+  dialectOptions: verified ? { ssl: verified } : process.env.DB_SSL === 'false' ? {} : { ssl: { require: true, rejectUnauthorized: false } },
 });
 // Los modelos importan `../database`: se les entrega ESTA conexión (y nunca la de database.js, que carga dotenv y puede caer en DB_*).
 const databaseModule = require.resolve('../database');

@@ -1,6 +1,7 @@
 // ES-117 · Falla si alguna tabla de `public` queda sin RLS, o si anon/authenticated conservan privilegios sobre tablas, secuencias o funciones.
 // Uso: DATABASE_URL=... node scripts/check-rls.cjs   (solo lectura; no imprime datos, solo nombres de objetos)
 const { Client } = require('pg');
+const { verifiedSsl, connectionUrl } = require('../utils/dbSsl');
 
 const API_ROLES = ['anon', 'authenticated'];
 
@@ -27,7 +28,8 @@ module.exports = { findExposure };
 if (require.main === module) {
   (async () => {
     if (!process.env.DATABASE_URL) throw new Error('Falta DATABASE_URL');
-    const client = new Client({ connectionString: process.env.DATABASE_URL, ssl: process.env.DB_SSL === 'false' ? false : undefined });
+    const ssl = verifiedSsl({ url: process.env.DATABASE_URL }) || (process.env.DB_SSL === 'false' ? false : undefined);
+    const client = new Client({ connectionString: connectionUrl(process.env.DATABASE_URL), ssl });
     await client.connect();
     try {
       const { withoutRls, granted } = await findExposure(client);
