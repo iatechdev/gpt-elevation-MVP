@@ -16,7 +16,7 @@ const fs = require('node:fs');
   const errors = []; let count = 0;
   const check = (label) => { count++; console.log('PASS ' + label); };
   const T = {
-    es: { email: 'Correo electrónico', password: 'Contraseña', name: 'Nombre', errName: 'Escribe tu nombre.', errEmail: 'Escribe un correo válido', errPassword: 'Escribe tu contraseña.', failed: 'No se pudo completar el acceso', rate: 'Demasiados intentos', locked: 'Cuenta bloqueada temporalmente', registered: 'Registro exitoso', needs: 'Tu contraseña necesita', noPay: 'Por ahora no hay pago en línea', sent: 'Si existe una cuenta con ese correo', show: 'Mostrar', hide: 'Ocultar', signInTitle: 'Entrar', forgotTitle: 'Recuperar contraseña', privacy: 'Privacidad' },
+    es: { email: 'Correo electrónico', password: 'Contraseña', name: 'Nombre', errName: 'Escribe tu nombre.', errEmail: 'Escribe un correo válido', errPassword: 'Escribe tu contraseña.', failed: 'No se pudo completar el acceso', rate: 'Demasiados intentos', locked: 'Cuenta bloqueada temporalmente', registered: 'Registro exitoso', needs: 'Tu contraseña necesita', noPay: 'Por ahora no hay pago en línea', sent: 'Si existe una cuenta con ese correo', show: 'Mostrar', hide: 'Ocultar', signInTitle: 'Iniciar sesión', forgotTitle: 'Recuperar contraseña', privacy: 'Privacidad' },
     en: { email: 'Email address', password: 'Password', name: 'Name', errName: 'Enter your name.', errEmail: 'Enter a valid email', errPassword: 'Enter your password.', failed: 'Access could not be completed', rate: 'Too many attempts', locked: 'Account temporarily locked', registered: 'Registration successful', needs: 'Your password needs', noPay: 'There is no online payment for now', sent: 'If an account exists for that email', show: 'Show', hide: 'Hide', signInTitle: 'Sign in', forgotTitle: 'Reset your password', privacy: 'Privacy' },
   };
 
@@ -115,7 +115,7 @@ const fs = require('node:fs');
       assert.equal(seen.register.length, 1); assert.deepEqual(Object.keys(seen.register[0]).sort(), ['acceptedTerms', 'adultDeclarationVersion', 'declaredAdult', 'email', 'name', 'password', 'termsVersion'], `contrato del registro con ES-409 (${tag})`);
       assert.equal(await page.evaluate(() => document.activeElement?.getAttribute('role')), 'status', `foco al aviso de cuenta creada (${tag})`);
       await context.close(); }
-    check(`crear cuenta (${tag}): axe 0, errores por campo en orden, requisitos, aviso de pago, nota de privacidad sin consentimiento, una casilla de aceptación, contrato con acceptedTerms+termsVersion`);
+    check(`crear cuenta (${tag}): axe 0, errores por campo en orden, requisitos, aviso de pago, nota de privacidad sin consentimiento, casillas de edad y de aceptación, contrato con términos y declaración de edad`);
 
     // 4. Recuperar: correo inválido, misma respuesta 202, red caída y 429 conservan el correo y devuelven el foco
     { const { context, page, seen } = await open('/forgot-password', width, lang, { scheme });
