@@ -92,13 +92,15 @@ const STATUS = Object.freeze({
 });
 
 // Veredicto global. Solo es verde si corrieron TODOS los jobs y ningún job que bloquea falló. Una corrida parcial nunca es verde.
-function verdict(results, planned) {
+function verdict(results, planned, review = []) {
   const ran = new Set(results.map((job) => job.name));
   const missing = planned.filter((name) => !ran.has(name));
   const blockingFailures = results.filter((job) => job.failed && !job.continueOnError).map((job) => job.name);
   if (blockingFailures.length) return { code: 'ROJO', exit: 1, missing, blockingFailures };
-  if (missing.length) return { code: 'PARCIAL', exit: 3, missing, blockingFailures };
-  return { code: 'VERDE EN LO REPRODUCIBLE', exit: 0, missing, blockingFailures };
+  // ci.yml o el propio comando cambiaron respecto de main: quien juzga no puede ser juzgado por el mismo PR. Se decide a mano.
+  if (review.length) return { code: 'REVISIÓN HUMANA', exit: 4, missing, blockingFailures, review };
+  if (missing.length) return { code: 'PARCIAL', exit: 3, missing, blockingFailures, review };
+  return { code: 'VERDE EN LO REPRODUCIBLE', exit: 0, missing, blockingFailures, review };
 }
 
 module.exports = { buildPlan, usePort, verdict, fingerprint, PlanError, OVERRIDES, ACTIONS, NEEDS_REGISTRY, STATUS };

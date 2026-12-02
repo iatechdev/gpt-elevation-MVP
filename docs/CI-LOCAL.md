@@ -39,7 +39,7 @@ node scripts/ci-local/run.cjs --head=<sha o rama> --node-dir=<carpeta de Node 22
 | `--list` | Muestra el plan leído de `ci.yml` sin ejecutar nada |
 | `--keep` | No borra el worktree temporal (para investigar) |
 
-Salida: `0` verde en lo reproducible · `1` rojo o conflicto de fusión · `3` parcial · `2` el comando no pudo ejecutarse (por ejemplo, `ci.yml` tiene algo que no sabe reproducir).
+Salida: `0` verde en lo reproducible · `1` rojo o conflicto de fusión · `3` parcial · `4` revisión humana · `2` el comando no pudo ejecutarse (por ejemplo, `ci.yml` tiene algo que no sabe reproducir).
 
 ## Informe
 
@@ -83,6 +83,26 @@ node --test scripts/ci-local/ci-local.test.cjs
 ```
 
 `ci.yml` todavía **no** ejecuta esa prueba (ES-416 no toca el workflow).
+
+## Seguridad: ejecuta el código del PR en tu equipo
+
+**El PR que se prueba se ejecuta tal cual, sin sandbox.** `npm ci` (sin `--ignore-scripts` en frontend, backend y a11y-guard), las pruebas y los servidores que levantan corren código del PR con los mismos permisos de quien lanza el comando, y con `HOME`/`USERPROFILE`/`APPDATA` visibles. El bloqueo de red cubre solo los procesos Node de los pasos de prueba, no los de instalación y auditoría.
+
+- Úsalo **solo con PRs de ramas de confianza** (el equipo), nunca con ramas de terceros.
+- Si hay dudas, ejecútalo en una cuenta de Windows sin credenciales o en Windows Sandbox.
+- **Lánzalo desde una copia limpia de `main`**, no desde el checkout del PR: el árbol del PR aporta el código y el `ci.yml` que se prueban, pero el comando que juzga debe ser el de `main`.
+
+## Quien juzga no puede ser juzgado por el mismo PR (REVISIÓN HUMANA, código 4)
+
+El plan se lee del `ci.yml` del árbol fusionado **y también del de `main`**. El resultado **no es verde** (`REVISIÓN HUMANA`, salida 4, con el diff en el informe y en el resumen) si:
+
+- el `ci.yml` fusionado es distinto, en lo que sea, del de `main`;
+- el PR quita un job que `main` tiene (ese job cuenta como no ejecutado);
+- el PR modifica `scripts/ci-local`;
+- el comando que se está ejecutando difiere del de `main`, o `main` aún no lo tiene;
+- un job no tiene ningún paso `run` (falla: no prueba nada).
+
+Un fallo real sigue siendo `ROJO` (salida 1). Cambiar `ci.yml` o el comando exige que una persona lea el diff y decida; esa decisión no la toma el comando.
 
 ## Aislamiento
 

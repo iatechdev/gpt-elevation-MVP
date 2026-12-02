@@ -143,6 +143,33 @@ const tail = (file, lines = 60) => { try { return fs.readFileSync(file, 'utf8').
 // Líneas que explican un fallo de node:test, para no depender solo del final del registro.
 const failures = (file) => { try { return [...new Set(fs.readFileSync(file, 'utf8').split(/\r?\n/).filter((l) => /^\s*(✖|not ok)|^ℹ (tests|pass|fail|cancelled|skipped) |^# (tests|pass|fail) /.test(l)))].slice(0, 80).join('\n'); } catch { return ''; } };
 
+// QA-488-01: se compara contra la BASE (main), no solo contra el árbol del PR. Devuelve los motivos por los que el resultado no puede ser verde.
+function reviewReasons({ repo, base, source, mergedText, plan, tools, scriptsDir }) {
+  const reasons = []; let diff = '';
+  const baseText = capture('git', ['show', `${base}:.github/workflows/ci.yml`], { cwd: repo });
+  if (baseText.code !== 0) { reasons.push('No se pudo leer el ci.yml de main: no hay con qué comparar.'); return { reasons, baseJobs: [], diff }; }
+  const baseJobs = Object.keys(tools.yaml.load(baseText.stdout) .jobs || {});
+  const planned = new Set(plan.map((j) => j.name));
+  const removed = baseJobs.filter((name) => !planned.has(name));
+  if (removed.length) reasons.push(`El PR quita jobs de ci.yml que main exige: ${removed.join(', ')}. No se ejecutan.`);
+  if (baseText.stdout.trim() !== mergedText.trim()) {
+    reasons.push('ci.yml del árbol fusionado es distinto del de main: quien se juzga puede haber cambiado su propio juez. Léase el diff.');
+    diff = capture('git', ['diff', '--no-color', base, 'HEAD', '--', '.github/workflows/ci.yml'], { cwd: source }).stdout.split('\n').slice(0, 150).join('\n');
+  }
+  const changedTool = capture('git', ['diff', '--name-only', base, 'HEAD', '--', 'scripts/ci-local'], { cwd: source }).stdout;
+  if (changedTool) reasons.push(`El PR modifica scripts/ci-local (${changedTool.split('\n').length} archivo(s)): el comando que lo juzga puede ser el del propio PR.`);
+  const inBase = capture('git', ['ls-tree', '-r', '--name-only', base, 'scripts/ci-local'], { cwd: repo }).stdout.split('\n').filter(Boolean);
+  if (!inBase.length) reasons.push('main todavía no tiene scripts/ci-local: este comando viene de una rama, no de main.');
+  else {
+    const differs = [...new Set([...inBase.map((f) => path.basename(f)), ...fs.readdirSync(scriptsDir).filter((f) => /\.cjs$/.test(f))])].filter((name) => {
+      const here = path.join(scriptsDir, name); const wanted = capture('git', ['rev-parse', `${base}:scripts/ci-local/${name}`], { cwd: repo });
+      return !fs.existsSync(here) || wanted.code !== 0 || capture('git', ['hash-object', here], { cwd: repo }).stdout !== wanted.stdout;
+    });
+    if (differs.length) reasons.push(`El comando que se está ejecutando difiere del de main (${differs.join(', ')}): lánzalo desde una copia limpia de main.`);
+  }
+  return { reasons, baseJobs, diff };
+}
+
 // Comprobación propia del CI local, que NO está en ci.yml: cubre la diferencia de mayúsculas entre Windows y Linux. Corre siempre y bloquea.
 const EXTRA_JOB = 'adicional-mayusculas';
 function runCaseCheck(source) {
@@ -157,6 +184,11 @@ function runCaseCheck(source) {
 async function runJob(job, context) {
   const { bash, nodeDir, source, work, logs, tools, log, stamp } = context;
   const result = { name: job.name, continueOnError: job.continueOnError, steps: [], failed: false, postgres: null };
+  if (!job.steps.some((s) => s.kind !== 'uses')) { // un job sin ningún paso `run` no prueba nada: no puede salir OK
+    result.failed = true; result.error = 'El job no tiene ningún paso run: no ejecuta nada y no puede darse por bueno.';
+    result.steps = job.steps.map((s) => ({ index: s.index, title: s.name || s.uses, command: `uses: ${s.uses}`, exit: null, seconds: 0, status: STATUS.omitted, note: 'sin pasos run' }));
+    return result;
+  }
   const runnerTemp = path.join(work, `rt-${job.name}`); fs.mkdirSync(runnerTemp, { recursive: true });
   const summaryFile = path.join(runnerTemp, 'step-summary.md'); fs.writeFileSync(summaryFile, '');
   const deadline = job.timeoutMinutes ? Date.now() + job.timeoutMinutes * 60000 : null;
@@ -231,6 +263,7 @@ function renderReport(meta, results, final) {
     `| Jobs de ci.yml | ${meta.planned.join(', ')} |`, `| Jobs de ci.yml ejecutados | ${results.filter((j) => !j.extra).map((j) => j.name).join(', ') || 'ninguno'} |`,
     `| Comprobaciones adicionales (no están en ci.yml) | ${results.filter((j) => j.extra).map((j) => `${j.name}: ${j.failed ? 'FALLÓ' : 'OK'}`).join(', ') || 'ninguna'} |`, ''];
   if (final.missing.length) lines.push(`**Jobs NO ejecutados:** ${final.missing.join(', ')}. Esta corrida no sirve como CI completo.`, '');
+  if (final.review?.length) lines.push('## REVISIÓN HUMANA: este resultado no vale como verde', '', ...final.review.map((r) => `- ${r}`), '', ...(meta.reviewDiff ? ['```diff', meta.reviewDiff, '```', ''] : []));
   if (final.blockingFailures.length) lines.push(`**Jobs que bloquean y fallaron:** ${final.blockingFailures.join(', ')}.`, '');
   lines.push('## Resumen por job', '', '| Job | Resultado | Pasos OK | Con adaptación | Fallidos | Omitidos | No reproducibles |', '|---|---|---|---|---|---|---|');
   const count = (job, ...statuses) => job.steps.filter((s) => statuses.includes(s.status)).length;
@@ -294,8 +327,10 @@ async function main(argv) {
     const tree = git(source, 'rev-parse', 'HEAD^{tree}');
     const backendPackage = JSON.parse(fs.readFileSync(path.join(source, 'backend', 'package.json'), 'utf8'));
     const tools = ensureTools(backendPackage, nodeDir, log);
-    const plan = buildPlan(tools.yaml.load(fs.readFileSync(path.join(source, '.github', 'workflows', 'ci.yml'), 'utf8')));
-    const planned = plan.map((j) => j.name);
+    const mergedText = fs.readFileSync(path.join(source, '.github', 'workflows', 'ci.yml'), 'utf8');
+    const plan = buildPlan(tools.yaml.load(mergedText));
+    const review = reviewReasons({ repo, base, source, mergedText, plan, tools, scriptsDir: __dirname });
+    const planned = [...new Set([...review.baseJobs, ...plan.map((j) => j.name)])];
     const unknown = (options.jobs || []).filter((name) => !planned.includes(name));
     if (unknown.length) throw new Error(`Jobs que no están en ci.yml: ${unknown.join(', ')}. Hay: ${planned.join(', ')}.`);
     const selected = options.jobs ? plan.filter((j) => options.jobs.includes(j.name)) : plan;
@@ -311,8 +346,8 @@ async function main(argv) {
       bash: capture(bash, ['--version']).stdout.split('\n')[0],
     };
     const write = (finished) => {
-      const final = verdict(results, planned);
-      meta = { head, base, tree, merge: mergeKind, started, finished, os: `${os.version()} ${os.release()} ${process.arch}`, ...versions, postgres: results.map((j) => j.postgres?.version).find(Boolean), planned };
+      const final = verdict(results, planned, review.reasons);
+      meta = { head, base, tree, merge: mergeKind, started, finished, os: `${os.version()} ${os.release()} ${process.arch}`, ...versions, review: review.reasons, reviewDiff: review.diff, postgres: results.map((j) => j.postgres?.version).find(Boolean), planned };
       fs.writeFileSync(path.join(out, 'informe.md'), renderReport(meta, results, final));
       fs.writeFileSync(path.join(out, 'resumen-pr.md'), renderSummary({ ...meta, differences: DIFFERENCES }, results, final, { paths: { REPO: repo, TRABAJO: work, INFORME: out } }));
       fs.writeFileSync(path.join(out, 'informe.json'), JSON.stringify({ meta, verdict: final, jobs: results }, null, 2));
@@ -344,4 +379,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { parseArgs, cleanEnv, renderReport, SYSTEM_VARS, DIFFERENCES };
+module.exports = { parseArgs, cleanEnv, renderReport, reviewReasons, SYSTEM_VARS, DIFFERENCES };

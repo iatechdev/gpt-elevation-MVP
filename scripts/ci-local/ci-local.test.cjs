@@ -264,3 +264,76 @@ test('ES-416: --pr y --head son excluyentes y --pr exige un número', () => {
   assert.throws(() => parseArgs(['--pr=484', '--head=abc']), /no los dos/);
   assert.throws(() => parseArgs(['--pr=abc']), /Opción desconocida/);
 });
+
+test('QA-488-01: ci.yml o scripts/ci-local distintos de main, o jobs quitados, dejan REVISIÓN HUMANA (exit 4), nunca verde', () => {
+  const planned = ['uno', 'dos'];
+  const ok = planned.map((name) => ({ name, continueOnError: false, failed: false, steps: [] }));
+  assert.deepEqual([verdict(ok, planned, []).code, verdict(ok, planned, []).exit], ['VERDE EN LO REPRODUCIBLE', 0]);
+  for (const reasons of [['ci.yml cambió'], ['quita un job'], ['scripts/ci-local cambió']]) assert.deepEqual([verdict(ok, planned, reasons).code, verdict(ok, planned, reasons).exit], ['REVISIÓN HUMANA', 4]);
+  assert.equal(verdict([{ ...ok[0], failed: true }, ok[1]], planned, ['x']).code, 'ROJO', 'un fallo real sigue siendo rojo');
+  assert.equal(verdict(ok.slice(0, 1), planned, []).code, 'PARCIAL');
+  const { renderReport } = require('./run.cjs');
+  const text = renderReport({ head: 'h', base: 'b', tree: 't', merge: 'm', started: 's', finished: 'f', os: 'o', node: 'n', npm: 'p', bash: 'x', planned, review: ['ci.yml cambió'], reviewDiff: '-job: beta' }, ok, verdict(ok, planned, ['ci.yml cambió']));
+  assert.match(text, /REVISIÓN HUMANA: este resultado no vale como verde/); assert.match(text, /-job: beta/);
+  const summary = renderSummary({ head: 'h', base: 'b', tree: 't', merge: 'm', started: 's', finished: 'f', os: 'o', node: 'n', npm: 'p', planned, differences: [], review: ['ci.yml cambió'], reviewDiff: '-job: beta' }, ok, verdict(ok, planned, ['ci.yml cambió']), { paths: {} });
+  assert.match(summary, /REVISIÓN HUMANA — no usar como verde/); assert.match(summary, /-job: beta/);
+});
+
+test('QA-488-01: un job sin ningún paso run no puede salir OK', () => {
+  const workflow = load(); workflow.jobs.vacio = { 'runs-on': 'ubuntu-latest', steps: [{ uses: 'actions/checkout@v4' }] };
+  const planned = buildPlan(workflow).find((j) => j.name === 'vacio');
+  assert.equal(planned.steps.some((s) => s.kind !== 'uses'), false);
+  const source = fs.readFileSync(path.join(__dirname, 'run.cjs'), 'utf8');
+  assert.match(source, /if \(!job\.steps\.some\(\(s\) => s\.kind !== 'uses'\)\)[\s\S]{0,200}result\.failed = true/);
+});
+
+test('QA-488-02: el resumen no deja pasar variables *_SECRET, JSON con password, Bearer, bloques PEM ni el nombre del equipo', () => {
+  const host = require('node:os').hostname();
+  const cases = {
+    'JWT_SECRET=0123456789abcdef0123456789abcdef': '0123456789abcdef', 'DATA_ENCRYPTION_KEY=abcdef0123456789abcdef0123456789': 'abcdef0123456789',
+    'NPM_TOKEN=npm_abcdefghijklmnop': 'npm_abcdefgh', 'SMTP_PASS_WORD: hunter22222': 'hunter22222', 'db_password = "p4ssw0rd-largo"': 'p4ssw0rd', 'SUPABASE_SERVICE_ROLE_KEY=eyxxxxxxxxxxxxxxxx': 'eyxxxxxxxxxxxx',
+    '{"password":"clave-en-json","user":"a"}': 'clave-en-json', "{ 'api_key': 'abcd1234efgh' }": 'abcd1234efgh', 'Authorization: Bearer abcdefghijklmnopqrstuvwxyz': 'abcdefghijklmnop', 'authorization: Basic dXNlcjpwYXNzd29yZA==': 'dXNlcjpwYXNz',
+    '-----BEGIN PRIVATE KEY-----\nMIIEvQIBADANBgkqhkiG9w0BAQEFAASC\n-----END PRIVATE KEY-----': 'MIIEvQIBADANBg', '-----BEGIN RSA PRIVATE KEY-----\nMIIEowIBAAKCAQEA': 'MIIEowIBAAKC',
+    ['\\\\' + host + '\\recurso\\x']: host, ['servidor ' + host + ' falló']: host, 'C:\\Users\\Ana Pérez\\Documents\\x': 'Ana', 'C:\\Users\\Juan Carlos Gómez\\x': 'Gómez',
+  };
+  for (const [dirty, leak] of Object.entries(cases)) assert.ok(!sanitize(dirty, { paths: {}, user: 'zzzzzz' }).includes(leak), `${leak} ← ${sanitize(dirty, { paths: {}, user: 'zzzzzz' })}`);
+  const keep = 'ES-12: token válido (JWT) no caduca; fallan 3 pruebas en 127.0.0.1:5000, commit 3cf9ab6e, auth.test.cjs';
+  assert.equal(sanitize(keep, { paths: {}, user: 'zzzzzz' }), keep);
+});
+
+test('QA-488-01: reviewReasons compara contra la BASE en un repositorio git real (job quitado, ci.yml distinto, scripts/ci-local distinto, sin paso run)', () => {
+  const { reviewReasons } = require('./run.cjs');
+  const os = require('node:os');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ci-local-base-'));
+  const scripts = path.join(dir, 'tool'); fs.mkdirSync(scripts);
+  const git = (...args) => { const r = spawnSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@localhost', ...args], { cwd: dir, encoding: 'utf8' }); assert.equal(r.status, 0, `${args.join(' ')}: ${r.stderr}`); return r.stdout.trim(); };
+  const write = (file, text) => { fs.mkdirSync(path.dirname(path.join(dir, file)), { recursive: true }); fs.writeFileSync(path.join(dir, file), text); };
+  const workflow = (jobs) => `name: CI\non: [push]\njobs:\n${jobs.map((j) => `  ${j}:\n    runs-on: ubuntu-latest\n    steps:\n      - run: node -v\n`).join('')}`;
+  const tools = { yaml };
+  git('init', '--quiet'); write('.github/workflows/ci.yml', workflow(['alfa', 'beta'])); write('scripts/ci-local/a.cjs', '1;\n'); fs.writeFileSync(path.join(scripts, 'a.cjs'), '1;\n');
+  git('add', '.'); git('commit', '--quiet', '-m', 'base'); const base = git('rev-parse', 'HEAD');
+  const review = () => { const text = fs.readFileSync(path.join(dir, '.github/workflows/ci.yml'), 'utf8'); return reviewReasons({ repo: dir, base, source: dir, mergedText: text, plan: buildPlan(yaml.load(text)), tools, scriptsDir: scripts }); };
+  const commit = (message) => { git('add', '.'); git('commit', '--quiet', '-m', message); };
+
+  assert.deepEqual(review().reasons, []); // idéntico a la base: nada que revisar
+  assert.deepEqual(review().baseJobs, ['alfa', 'beta']);
+  write('.github/workflows/ci.yml', workflow(['alfa'])); commit('quita beta');
+  let found = review(); assert.ok(found.reasons.some((r) => /quita jobs.*beta/.test(r)), found.reasons.join('|')); assert.match(found.diff, /-  beta:/);
+  write('.github/workflows/ci.yml', workflow(['alfa', 'beta']).replace('node -v', 'node -v # distinto')); commit('cambia texto');
+  found = review(); assert.deepEqual(found.reasons.map((r) => r.slice(0, 22)), ['ci.yml del árbol fusio']); assert.match(found.diff, /\+.*distinto/);
+  write('.github/workflows/ci.yml', workflow(['alfa', 'beta'])); commit('vuelve');
+  assert.deepEqual(review().reasons, []);
+  write('scripts/ci-local/a.cjs', '2;\n'); commit('cambia la herramienta');
+  assert.ok(review().reasons.some((r) => /modifica scripts\/ci-local/.test(r)));
+  assert.ok(!review().reasons.some((r) => /difiere del de main/.test(r)), 'la copia que se ejecuta sigue siendo la de main: solo el PR la cambia');
+  fs.writeFileSync(path.join(scripts, 'a.cjs'), '2;\n');
+  assert.ok(review().reasons.some((r) => /difiere del de main \(a\.cjs\)/.test(r)), 'la copia que se ejecuta ya no es la de main');
+  fs.writeFileSync(path.join(scripts, 'extra.cjs'), '3;\n');
+  assert.ok(review().reasons.some((r) => /difiere del de main \(.*extra\.cjs/.test(r)), 'un archivo de más también cuenta');
+  git('rm', '-r', '--quiet', 'scripts'); commit('quita la herramienta');
+  const nobase = git('rev-parse', 'HEAD'); write('x.txt', '1'); commit('otro');
+  const text = fs.readFileSync(path.join(dir, '.github/workflows/ci.yml'), 'utf8');
+  assert.ok(reviewReasons({ repo: dir, base: nobase, source: dir, mergedText: text, plan: buildPlan(yaml.load(text)), tools, scriptsDir: scripts }).reasons.some((r) => /todavía no tiene scripts\/ci-local/.test(r)));
+  assert.ok(reviewReasons({ repo: dir, base: '0'.repeat(40), source: dir, mergedText: text, plan: [], tools, scriptsDir: scripts }).reasons.some((r) => /No se pudo leer el ci\.yml de main/.test(r)));
+  fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5 });
+});
