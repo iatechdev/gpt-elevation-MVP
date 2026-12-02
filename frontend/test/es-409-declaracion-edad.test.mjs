@@ -38,6 +38,12 @@ test('ES-409: casilla propia, sin premarcar, antes de la de términos, con la ay
   assert.match(card, /aria-describedby=\{error \? 'access-adult-help access-adult-error' : 'access-adult-help'\}/)
   for (const [name, page] of [['registro', login], ['invitación', invite]]) {
     assert.ok(page.indexOf('<AdultCheck ') > 0 && page.indexOf('<AdultCheck ') < page.indexOf('<TermsCheck '), name)
+    // QA409-2: la casilla se dibuja de verdad (no detrás de `false &&` ni de una condición ajena) y comparte condición con la de términos
+    const lineOf = token => page.split(String.fromCharCode(10)).find(line => line.includes(token)) ?? ''
+    const adultLine = lineOf('<AdultCheck '), termsLine = lineOf('<TermsCheck ')
+    assert.doesNotMatch(adultLine, /(false|null|undefined|0)\s*&&/,`${name}: la casilla no puede quedar desactivada`)
+    assert.equal(adultLine.includes('isRegistering &&'), termsLine.includes('isRegistering &&'), `${name}: misma condición que la casilla de términos`)
+    assert.ok(adultLine.includes('checked={adult}'), `${name}: enlazada al estado`); assert.ok(adultLine.includes('inputRef={adultInput}'), `${name}: enlazada al foco`)
     assert.match(page, /useState\(false\)\n\s*const \[terms/, `${name}: sin premarcar`)
     assert.match(page, /declaredAdult: true, adultDeclarationVersion: ADULT_VERSION/, name)
     assert.doesNotMatch(page, /type="date"|birth/i, name)

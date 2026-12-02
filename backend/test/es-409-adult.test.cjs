@@ -44,3 +44,14 @@ test('ES-409: no se guarda ni se pide fecha de nacimiento; la declaración entra
   assert.match(read('utils/personalData.js'), /'adultDeclarationVersion', 'adultDeclaredAt'/);
   assert.match(read('utils/deletionProcessor.js'), /adultDeclarationVersion: null, adultDeclaredAt: null/);
 });
+
+test('ES-409 (QA409-3): sin versión vigente, enviar una declaración da adult_not_available; sin declaración y sin versión no se exige nada', () => {
+  const original = adult.current;
+  try {
+    for (const config of [{ version: null, required: false }, { version: '', required: true }]) {
+      adult.current = () => config;
+      assert.equal(code({ declaredAdult: true, adultDeclarationVersion: VERSION }), 'adult_not_available', JSON.stringify(config));
+      assert.equal(adult.validate({}), null, 'sin declaración y sin versión vigente no se exige');
+    }
+  } finally { adult.current = original; }
+});

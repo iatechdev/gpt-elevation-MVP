@@ -78,4 +78,21 @@ test('ES-409 PostgreSQL + HTTP: registro e invitación exigen la declaración de
     const ok = await accept(token, DECLARE); assert.equal(ok.status, 201, JSON.stringify(ok.body));
     const saved = await user(email); assert.equal(saved.adultDeclarationVersion, VERSION); assert.ok(saved.adultDeclaredAt instanceof Date);
   });
+
+  await t.test('exportación y purga (ES-23, QA409-1): la declaración se exporta con la cuenta y la purga deja versión y fecha en NULL', async () => {
+    const email = mail(); assert.equal((await register(email, DECLARE)).status, 201);
+    const { personalData } = require('../../utils/personalData'); const User = require('../../User'); const { requestDeletion } = require('../../utils/dataRights'); const { processDeletion } = require('../../utils/deletionProcessor');
+    const mine = await user(email);
+    const data = await personalData(await User.findByPk(mine.id), 'es'); assert.equal(data.profile.adultDeclarationVersion, VERSION); assert.ok(data.profile.adultDeclaredAt, 'la fecha se exporta');
+    await requestDeletion(mine.id); const request = (await q('SELECT id FROM "DeletionRequests" WHERE "UserId"=$1', [mine.id]))[0].id; await processDeletion(request, { quiescent: true });
+    const purged = (await q('SELECT "adultDeclarationVersion" v, "adultDeclaredAt" d, active FROM "Users" WHERE id=$1', [mine.id]))[0];
+    assert.equal(purged.v, null); assert.equal(purged.d, null); assert.equal(purged.active, false);
+  });
+
+  await t.test('cuentas anteriores sin declaración (NULL) no se bloquean: entran como antes y la exportación muestra el campo vacío (D2)', async () => {
+    const old = await mkUser('user');
+    assert.equal((await http(old, 'GET', '/api/session')).status, 200);
+    const { personalData } = require('../../utils/personalData'); const User = require('../../User');
+    const data = await personalData(await User.findByPk(old.id), 'es'); assert.equal(data.profile.adultDeclarationVersion, null); assert.equal(data.profile.adultDeclaredAt, null);
+  });
 });
