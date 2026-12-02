@@ -48,27 +48,40 @@ function install(mode, allowedHosts) {
 
   if (mode === 'ro') {
     const checkMethod = (host, method) => { if (!isLocal(host) && !SAFE.has(String(method || 'GET').toUpperCase())) stop(`${method} a ${host} en modo solo lectura`) }
-    for (const lib of [http, https]) {
-      const request = lib.request
-      lib.request = function guardedRequest(input, options, cb) {
-        const o = typeof input === 'string' || input instanceof URL ? { ...(typeof options === 'object' ? options : {}), hostname: new URL(input).hostname } : (input || {})
-        checkMethod(o.hostname || o.host, o.method)
-        return request.apply(this, arguments)
-      }
+    // E408-2: se mira lo que de verdad se va a enviar (línea de petición y host ya resueltos por Node), no los argumentos: así da igual si se usó
+    // http.request, http.get, new http.ClientRequest o una URL pisada por `options`. https usa la misma cabecera saliente.
+    const storeHeader = http.OutgoingMessage.prototype._storeHeader
+    if (typeof storeHeader !== 'function') stop('esta versión de Node no permite vigilar el método en modo solo lectura')
+    http.OutgoingMessage.prototype._storeHeader = function guardedStoreHeader(firstLine, ...rest) {
+      if (this instanceof http.ClientRequest) checkMethod(this.host, String(firstLine).split(' ')[0])
+      return storeHeader.call(this, firstLine, ...rest)
     }
+    const h2 = require('http2'); const h2connect = h2.connect
+    h2.connect = function guardedHttp2(authority, ...rest) { const host = new URL(String(authority)).hostname; if (!isLocal(host)) stop(`HTTP/2 a ${host} en modo solo lectura`); return h2connect.call(this, authority, ...rest) }
+    const RealWebSocket = globalThis.WebSocket
+    if (RealWebSocket) globalThis.WebSocket = class extends RealWebSocket { constructor(url, ...rest) { const host = new URL(String(url)).hostname; if (!isLocal(host)) stop(`WebSocket a ${host} en modo solo lectura`); super(url, ...rest) } }
     const realFetch = globalThis.fetch
     if (realFetch) globalThis.fetch = (input, init) => { const url = new URL(typeof input === 'string' || input instanceof URL ? input : input.url); checkMethod(url.hostname, (init && init.method) || (input && input.method)); return realFetch(input, init) }
   }
 
   const rules = ['MAP * ~NOTFOUND', 'EXCLUDE localhost', 'EXCLUDE 127.0.0.1', 'EXCLUDE [::1]', ...[...BROWSER_STATIC, ...allowed].map((h) => 'EXCLUDE ' + h)].join(', ')
+  // E408-3: un hilo nuevo no hereda los parches de este; ningún script qa5 usa hilos, así que se rechazan.
+  const threads = require('worker_threads')
+  threads.Worker = class BlockedWorker { constructor() { stop('un hilo (worker_threads), que no heredaría la guarda') } }
+
   const guardContext = async (context) => {
-    if (mode === 'ro') await context.route('**/*', (route) => { const r = route.request(); const host = new URL(r.url()).hostname; return !isLocal(host) && !SAFE.has(r.method()) ? route.abort('blockedbyclient') : route.fallback() })
+    if (mode === 'ro') {
+      await context.route('**/*', (route) => { const r = route.request(); const host = new URL(r.url()).hostname; return !isLocal(host) && !SAFE.has(r.method()) ? route.abort('blockedbyclient') : route.fallback() })
+      if (typeof context.routeWebSocket !== 'function') stop('esta versión de Playwright no permite vigilar WebSocket en modo solo lectura')
+      await context.routeWebSocket((url) => !isLocal(new URL(url).hostname), (socket) => socket.close({ code: 4001, reason: 'guarda qa5' }))
+    }
     return context
   }
+  const roOptions = (o) => (mode === 'ro' ? { ...(o || {}), serviceWorkers: 'block' } : o) // un service worker se saltaría el filtro de peticiones
   const wrapBrowser = (browser) => {
     if (mode !== 'ro') return browser
     const newContext = browser.newContext.bind(browser)
-    browser.newContext = async (...a) => guardContext(await newContext(...a))
+    browser.newContext = async (o) => guardContext(await newContext(roOptions(o)))
     browser.newPage = async (...a) => { const context = await browser.newContext(...a); return context.newPage() }
     return browser
   }
@@ -79,15 +92,19 @@ function install(mode, allowedHosts) {
       if (!type || typeof type.launch !== 'function' || patched.has(type)) continue
       patched.add(type)
       const launch = type.launch.bind(type); const persistent = type.launchPersistentContext.bind(type)
-      const withRules = (o = {}) => (name === 'chromium' ? { ...o, args: [...(o.args || []).filter((x) => !String(x).startsWith('--host-resolver-rules')), '--host-resolver-rules=' + rules] } : o)
+      // E408-1: Firefox y WebKit no admiten las reglas de resolución; se rechazan (ningún script qa5 los usa).
+      if (name !== 'chromium') { for (const method of ['launch', 'launchPersistentContext', 'launchServer', 'connect', 'connectOverCDP']) type[method] = () => stop(`el navegador ${name}, que la guarda no puede restringir (usa chromium)`); continue }
+      const withRules = (o = {}) => ({ ...o, args: [...(o.args || []).filter((x) => !String(x).startsWith('--host-resolver-rules')), '--host-resolver-rules=' + rules] })
       type.launch = async (o) => wrapBrowser(await launch(withRules(o)))
-      type.launchPersistentContext = async (dir, o) => guardContext(await persistent(dir, withRules(o)))
+      type.launchPersistentContext = async (dir, o) => guardContext(await persistent(dir, roOptions(withRules(o))))
+      type.launchServer = () => stop('un servidor de navegador')
       type.connect = () => stop('conexión a un navegador remoto')
       type.connectOverCDP = () => stop('conexión a un navegador remoto')
     }
   }
   const load = Module._load
   Module._load = function guardedLoad(request, ...rest) { const loaded = load.call(this, request, ...rest); if (/playwright/i.test(String(request))) patchPlaywright(loaded); return loaded }
+  Module.syncBuiltinESMExports() // que `import { Worker } from 'node:worker_threads'` o `import { connect } from 'node:http2'` vean los parches
 }
 
 module.exports = { local: () => install('local', []), readOnly: (hosts) => { if (!Array.isArray(hosts) || !hosts.length) stop('modo lectura sin lista de hosts'); install('ro', hosts) }, isLocal }

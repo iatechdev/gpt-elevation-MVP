@@ -20,7 +20,9 @@ El «staging» de Railway y `app.elevation-ia.com` son hoy el entorno del piloto
 - `readOnly([hosts])`: solo para la lista fija de `qa5-guard.test.cjs`; únicamente GET, HEAD y OPTIONS.
 - Los scripts `qa5-es45-*staging*` y `qa5-es45-cls-onboarding.cjs` ya **no corren contra staging**: su guarda anterior aceptaba el entorno del piloto. Para repetirlos, `STG=http://127.0.0.1:<puerto>`.
 - Si un script se copia a otra carpeta para ejecutarlo, hay que copiar también `qa5-guard.cjs`; sin ella no arranca.
-- Límite: no cubre procesos hijos que no carguen la guarda (por ejemplo, un backend lanzado sin ella o `curl` dentro de un `.sh`; la prueba estática exige que ningún `.sh` nombre una URL remota).
+- Firefox y WebKit se rechazan en los dos modos (no admiten las reglas de resolución): los scripts usan Chromium. `worker_threads` también se rechaza, porque un hilo no heredaría la guarda (E408-1 y E408-3).
+- En `readOnly()` el método se comprueba en la línea de petición que Node va a enviar; HTTP/2 y WebSocket a hosts no locales se cortan, y el navegador va sin service workers y con WebSocket cerrado (E408-2).
+- Límites que quedan: procesos hijos que no carguen la guarda (un backend lanzado sin ella, o `curl` dentro de un `.sh`; la prueba estática exige que ningún `.sh` nombre una URL remota). En modo solo lectura, además: un socket `net`/`tls` escrito a mano o un `createConnection` propio hacia un host permitido podría enviar cualquier cosa, y en el navegador no se filtran las peticiones que nacen de una redirección (por ejemplo, un 307 que conserve un POST). Por eso el modo solo lectura se limita a la lista fija de scripts, que se revisan al cambiar.
 
 Prueba: `node --test qa/qa5-guard.test.cjs` (con `PLAYWRIGHT_MODULE` incluye el caso de navegador).
 
