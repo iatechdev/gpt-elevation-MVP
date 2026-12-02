@@ -24,7 +24,7 @@ Identidad «amanecer» **de la portada pública**: paleta índigo/violeta/coral/
 Corrección a `DISENO-V7.md`: Inter **sí** está empaquetada en el producto (`@fontsource-variable/inter`); solo el prototipo usa la del sistema, así que el producto se verá ligeramente distinto.
 
 ## 3. Decisiones que el Tech Lead / PO deben cerrar antes de repartir
-1. **Secciones de la portada actual** que la v7 no dibuja como tales: `Features`, `SkillMap`, `Languages`, `NextStep`, `Professionals` (bandera) y `LandingTrust`/`LandingFaq` (bandera). La v7 cubre parte con «Qué hacemos», «Disponible hoy», el bloque profesional y las preguntas. Propuesta: la v7 las sustituye, respetando las banderas de profesionales y confianza. **No retirar nada sin confirmación.**
+1. **DECIDIDO (Mauricio): la v7 sustituye las secciones actuales** `Features`, `SkillMap`, `Languages`, `NextStep`, `Professionals` y `LandingTrust`/`LandingFaq`. Su contenido queda cubierto por «Qué hacemos», «Disponible hoy», el bloque profesional, privacidad y preguntas de la v7. Se respetan las banderas de profesionales y confianza sobre los bloques equivalentes (propuesta de UX, a confirmar en el ticket), y el pie conserva sus enlaces legales y el manifiesto.
 2. **Activación:** propuesta, bandera `VITE_ENABLE_LANDING_V7` (apagada por defecto) para poder volver atrás sin revertir código.
 3. **18+:** no publicar la frase hasta que ES-409 esté desplegado.
 4. **Privacidad (PO), EN de «Recognise your path», rutas «aún no disponible»:** pendientes.
