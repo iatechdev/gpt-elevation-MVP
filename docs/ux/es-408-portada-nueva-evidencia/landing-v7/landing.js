@@ -122,8 +122,10 @@
   }
   function page() {
     var nav = [['que', 'v5.nav.what'], ['demo', 'v5.nav.demo'], ['recorrido', 'v5.nav.journey'], ['privacidad', 'landing.nav.privacy'], ['hoy', 'landing.nav.today'], ['preguntas', 'landing.nav.faq']]
-    return '<header class="hd"><div class="wrap"><a class="brand" href="#" data-noop aria-label="Elevation">Elevation<i>.</i></a><nav class="nav" aria-label="' + (S.lang === 'es' ? 'Portada' : 'Home') + '">' + nav.map(function (n) { return '<a href="#' + n[0] + '" data-go="' + n[0] + '">' + t(n[1]) + '</a>' }).join('') + '</nav><div class="end"><div class="seg" role="group" aria-label="' + t('landing.header.language') + '"><button data-lang="es" aria-pressed="' + (S.lang === 'es') + '">ES</button><button data-lang="en" aria-pressed="' + (S.lang === 'en') + '">EN</button></div><button class="btn btn--ghost signin" data-noop>' + t('landing.next.signin') + '</button></div></div></header><main id="main" tabindex="-1">' + hero() + '<div class="wrap">' + glance() + demo() + journey() + privacy() + today() + pro() + faq() + '</div>' + final() + '</main><footer class="ft"><div class="wrap"><span>' + t('landing.not.1') + '</span><span><a href="#" data-noop>' + t('landing.footer.manifest') + '</a> · <a href="#" data-noop>' + t('landing.trust.policy') + '</a> · <a href="#" data-noop>' + t('landing.footer.terms') + '</a></span></div></footer>'
+    return '<header class="hd"><div class="wrap"><a class="brand" href="#" data-noop aria-label="Elevation">Elevation<i>.</i></a><nav class="nav" id="nav" aria-label="' + (S.lang === 'es' ? 'Portada' : 'Home') + '">' + nav.map(function (n) { return '<a href="#' + n[0] + '" data-go="' + n[0] + '">' + t(n[1]) + '</a>' }).join('') + '</nav><div class="end">' + burger() + '<div class="seg" role="group" aria-label="' + t('landing.header.language') + '"><button data-lang="es" aria-pressed="' + (S.lang === 'es') + '">ES</button><button data-lang="en" aria-pressed="' + (S.lang === 'en') + '">EN</button></div><button class="btn btn--ghost signin" data-noop>' + t('landing.next.signin') + '</button></div></div></header><main id="main" tabindex="-1">' + hero() + '<div class="wrap">' + glance() + demo() + journey() + privacy() + today() + pro() + faq() + '</div>' + final() + '</main><footer class="ft"><div class="wrap"><span>' + t('landing.not.1') + '</span><span><a href="#" data-noop>' + t('landing.footer.manifest') + '</a> · <a href="#" data-noop>' + t('landing.trust.policy') + '</a> · <a href="#" data-noop>' + t('landing.footer.terms') + '</a></span></div></footer>'
   }
+  function burger() { var es = S.lang === 'es'; return '<button type="button" class="burger" data-menu aria-expanded="false" aria-controls="nav" aria-label="' + (es ? 'Abrir menú' : 'Open menu') + '"><span class="bars" aria-hidden="true"><i></i><i></i><i></i></span></button>' }
+  function setMenu(open) { var b = $('[data-menu]'), n = $('#nav'); if (!b || !n) return; b.setAttribute('aria-expanded', String(open)); b.setAttribute('aria-label', S.lang === 'es' ? (open ? 'Cerrar menú' : 'Abrir menú') : (open ? 'Close menu' : 'Open menu')); n.classList.toggle('open', open); b.classList.toggle('on', open) }
   function bar() {
     var es = S.lang === 'es'
     return '<div class="wrap"><b>ES-408 · ' + (es ? 'portada v7 «amanecer» · diseño, no es producto' : 'home v7 “dawn” · design, not product') + '</b><span>' + (es ? 'Tema' : 'Theme') + '</span><span class="seg" role="group" aria-label="' + (es ? 'Tema' : 'Theme') + '">' + [['auto', 'Auto'], ['light', es ? 'Día' : 'Day'], ['dark', es ? 'Noche' : 'Night']].map(function (o) { return '<button data-theme="' + o[0] + '" aria-pressed="' + (S.theme === o[0]) + '">' + o[1] + '</button>' }).join('') + '</span></div>'
@@ -151,8 +153,10 @@
     var io = new IntersectionObserver(function (en) { if (en[0].isIntersecting) { p.classList.add('in'); io.disconnect() } }, { threshold: .35 }); io.observe(p)
   }
   document.addEventListener('click', function (e) {
-    var el = e.target.closest('[data-lang],[data-theme],[data-go],[data-step],[data-dec],[data-nav],[data-noop],[data-stage],[data-replay],[data-pause]'); if (!el) return
+    var el = e.target.closest('[data-lang],[data-theme],[data-go],[data-step],[data-dec],[data-nav],[data-noop],[data-stage],[data-replay],[data-pause],[data-menu]'); if (!el) return
     var ds = el.dataset
+    if ('menu' in ds) { setMenu($('[data-menu]').getAttribute('aria-expanded') !== 'true'); return }
+    if (ds.go) setMenu(false)
     if (ds.lang) { S.lang = ds.lang; try { localStorage.setItem('v7_lang', S.lang) } catch (x) {} render(false); return }
     if (ds.theme) { S.theme = ds.theme; render(false); return }
     if (ds.go) { e.preventDefault(); var s = document.getElementById(ds.go); if (s) { s.setAttribute('tabindex', '-1'); s.scrollIntoView({ block: 'start' }); s.focus({ preventScroll: true }) } return }
@@ -166,6 +170,8 @@
     else if (ds.nav === 'prev') { S.step = Math.max(0, S.step - 1); renderDemo('[data-nav="prev"]') }
     else if (ds.nav === 'restart') { S.step = 0; S.decision = null; renderDemo('[data-nav="next"]') }
   })
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { var b = $('[data-menu]'); if (b && b.getAttribute('aria-expanded') === 'true') { setMenu(false); b.focus() } } })
+  window.addEventListener('resize', function () { if (window.innerWidth > 900) setMenu(false) })
   document.addEventListener('toggle', function (e) { var k = e.target.getAttribute && e.target.getAttribute('data-d'); if (k) S.open[k] = e.target.open }, true)
   window.__v7 = S
   render(true)
