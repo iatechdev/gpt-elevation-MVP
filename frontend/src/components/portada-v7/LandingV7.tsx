@@ -28,12 +28,12 @@ export default function LandingV7({ lang, values }: { lang: LandingLanguage; val
         {/* Huecos de las secciones (D–F). Se conservan las anclas enlazadas hoy y las banderas de profesionales y confianza. */}
         <div id="como-funciona" data-slot="como-funciona" tabIndex={-1} />
         <div id="ejemplo" data-slot="demostracion" tabIndex={-1} />
-        <div id="recorrido" data-slot="recorrido" tabIndex={-1}><Journey /></div>
-        {trust && <div id="privacidad" data-slot="privacidad" tabIndex={-1}><Privacy /></div>}
-        <div data-slot="disponible"><Today /></div>
-        {professionals && <div data-slot="profesionales"><Professional /></div>}
-        {trust && <div data-slot="preguntas"><Faq /></div>}
-        <div id={trust ? undefined : 'privacidad'} data-slot="cierre" tabIndex={trust ? undefined : -1}><Closing professionals={professionals} /></div>
+        <div id="recorrido" data-slot="recorrido" tabIndex={-1}><Journey text={text} /></div>
+        {trust && <div id="privacidad" data-slot="privacidad" tabIndex={-1}><Privacy text={text} /></div>}
+        <div data-slot="disponible"><Today text={text} /></div>
+        {professionals && <div data-slot="profesionales"><Professional text={text} /></div>}
+        {trust && <div data-slot="preguntas"><Faq text={text} /></div>}
+        <div id={trust ? undefined : 'privacidad'} data-slot="cierre" tabIndex={trust ? undefined : -1}><Closing text={text} professionals={professionals} /></div>
       </div>
     </PublicFrame>
   )

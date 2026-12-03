@@ -19,7 +19,6 @@ let lang = 'es'
 const cache = new Map()
 function load(file) {
   if (file.endsWith('.css')) return {}
-  if (file === resolve(root, 'i18n/useLanguage.ts')) return { useLanguage: () => ({ lang, t: (k) => k }) }
   if (file.endsWith('.json')) return { __esModule: true, default: JSON.parse(readFileSync(file, 'utf8')) }
   if (cache.has(file)) return cache.get(file)
   const exports = {}; cache.set(file, exports)
@@ -33,7 +32,9 @@ function load(file) {
   return exports
 }
 const DIR = 'components/portada-v7/'
-const section = (name, props) => renderToStaticMarkup(createElement(MemoryRouter, null, createElement(load(resolve(root, `${DIR}${name}.tsx`))[name], props)))
+// El mismo `text` que arma el contenedor: resolvedor real de la v7, sin textos guardados.
+const { landingV7Text } = load(resolve(root, 'content/landingV7Content.ts'))
+const section = (name, props) => renderToStaticMarkup(createElement(MemoryRouter, null, createElement(load(resolve(root, `${DIR}${name}.tsx`))[name], { text: (key) => landingV7Text(key, lang), ...props })))
 const NAMES = ['Journey', 'Privacy', 'Today', 'Professional', 'Faq', 'Closing']
 const escape = (t) => renderToStaticMarkup(createElement('i', null, t)).slice(3, -4)
 const says = (html, key) => assert.ok(html.includes(escape(byKey[key][lang])), `${key} (${lang})`)
@@ -68,10 +69,10 @@ test('ES-425: preguntas usan las respuestas v7 de a1 y a2; el cierre solo ofrece
 
 test('ES-425: el contenedor monta cada sección en su hueco y respeta las banderas; nada de texto fuera del catálogo; solo la v7 las importa', () => {
   const box = read(`${DIR}LandingV7.tsx`)
-  assert.match(box, /\{trust && <div id="privacidad"[^\n]*<Privacy \/>/)
-  assert.match(box, /\{professionals && <div data-slot="profesionales"><Professional \/>/)
-  assert.match(box, /\{trust && <div data-slot="preguntas"><Faq \/>/)
-  for (const tag of ['<Journey />', '<Today />', '<Closing professionals={professionals} />']) assert.ok(box.includes(tag), tag)
+  assert.match(box, /\{trust && <div id="privacidad"[^\n]*<Privacy text=\{text\} \/>/)
+  assert.match(box, /\{professionals && <div data-slot="profesionales"><Professional text=\{text\} \/>/)
+  assert.match(box, /\{trust && <div data-slot="preguntas"><Faq text=\{text\} \/>/)
+  for (const tag of ['<Journey text={text} />', '<Today text={text} />', '<Closing text={text} professionals={professionals} />']) assert.ok(box.includes(tag), tag)
   for (const name of NAMES) assert.doesNotMatch(read(`${DIR}${name}.tsx`), />\s*[A-Za-zÁÉÍÓÚáéíóú][^<>{}=()]{3,}<\//, `${name}: sin texto escrito en el JSX`)
   assert.doesNotMatch(read('pages/LandingPage.tsx'), /Journey|Privacy|landingV7Content|landing-content-v7/)
 })

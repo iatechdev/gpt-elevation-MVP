@@ -1,11 +1,9 @@
 // ES-425 · «Disponible hoy»: una sola escala de estado (Disponible / En preparación). Rutas, en preparación mientras no haya catálogo real.
-import { useV7Text } from './useV7Text'
 import { TODAY_ROWS } from './filas'
 import './secciones.css'
 import './Today.css'
 
-export function Today() {
-  const text = useV7Text()
+export function Today({ text }: { text: (key: string) => string }) {
   const t = (key: string) => text(`landing.portada.today.${key}`)
   return (
     <section className="v7-sec" aria-labelledby="v7-today">
