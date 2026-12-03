@@ -11,11 +11,12 @@ ENV VITE_ENABLE_COMPASS_CHAT=$VITE_ENABLE_COMPASS_CHAT
 ARG VITE_ENABLE_PILOT_FEEDBACK_LIVE
 ENV VITE_ENABLE_PILOT_FEEDBACK_LIVE=$VITE_ENABLE_PILOT_FEEDBACK_LIVE
 # ES-237 (ES-400): rutas, experimentos y plan (/app/next-step). Vacía = apagada. Solo se enciende en Railway staging (D1, 23-nov-2026); producción no la define.
-ARG VITE_ENABLE_LANDING_V7
-ENV VITE_ENABLE_LANDING_V7=$VITE_ENABLE_LANDING_V7
-
 ARG VITE_ENABLE_CAREER_PREVIEW
 ENV VITE_ENABLE_CAREER_PREVIEW=$VITE_ENABLE_CAREER_PREVIEW
+
+# ES-419: portada v7. Vacía = apagada (portada de siempre). No encender en el entorno del piloto hasta que estén sus secciones (tickets D–F).
+ARG VITE_ENABLE_LANDING_V7
+ENV VITE_ENABLE_LANDING_V7=$VITE_ENABLE_LANDING_V7
 
 COPY . .
 
