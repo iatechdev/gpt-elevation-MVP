@@ -1,11 +1,9 @@
 // ES-425 · Privacidad: frase grande, tres hechos y el detalle plegado. Textos corregidos (QA 13048 / ES-412), PENDIENTES de aprobación del PO.
 import { Link } from 'react-router-dom'
-import { useV7Text } from './useV7Text'
 import './secciones.css'
 import './Privacy.css'
 
-export function Privacy() {
-  const text = useV7Text()
+export function Privacy({ text }: { text: (key: string) => string }) {
   const t = (key: string) => text(`landing.portada.privacy.${key}`)
   return (
     <section className="v7-sec v7-band" aria-labelledby="v7-privacy">

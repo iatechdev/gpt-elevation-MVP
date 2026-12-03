@@ -1,5 +1,4 @@
 // ES-425 · «El recorrido»: cinco paradas; la quinta (rutas) está en preparación y dice que el catálogo aún no está disponible.
-import { useV7Text } from './useV7Text'
 import './secciones.css'
 import './Journey.css'
 
@@ -7,8 +6,7 @@ const POINTS = [[10, 8], [30, 30], [50, 52], [70, 72], [90, 92]] as const
 const y = (value: number) => 150 - value * 1.3
 const path = (points: ReadonlyArray<readonly [number, number]>) => points.map(([x, v], i) => `${i ? 'L' : 'M'}${x * 10} ${y(v)}`).join(' ')
 
-export function Journey() {
-  const text = useV7Text()
+export function Journey({ text }: { text: (key: string) => string }) {
   const t = (key: string) => text(`landing.portada.${key}`)
   return (
     <section className="v7-sec" aria-labelledby="v7-journey">

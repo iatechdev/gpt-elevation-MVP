@@ -1,11 +1,9 @@
 // ES-425 · Cierre con acceso. Sin la frase de mayores de 18 (espera a ES-409). El fondo usa los colores del amanecer, sin segundo lienzo.
 import { Link } from 'react-router-dom'
-import { useV7Text } from './useV7Text'
 import './secciones.css'
 import './Closing.css'
 
-export function Closing({ professionals }: { professionals: boolean }) {
-  const text = useV7Text()
+export function Closing({ text, professionals }: { text: (key: string) => string; professionals: boolean }) {
   const t = (key: string) => text(`landing.portada.${key}`)
   return (
     <section className="v7-sec v7-final" aria-labelledby="v7-final">
