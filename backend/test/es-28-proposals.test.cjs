@@ -131,6 +131,10 @@ test('ES-28 propuesta A: salidas del modelo inválidas, infladas o con citas inv
     'diagnóstico': goodDraft({ learning: 'Parece un trastorno de ansiedad', quotes: q }),
     'empleabilidad': goodDraft({ learning: 'Tiene alta empleabilidad', quotes: q }),
     'título vacío': goodDraft({ title: '', quotes: q }),
+    'sin título': (() => { const d = goodDraft({ quotes: q }); delete d.title; return d; })(), // ES-388: el título se valida dos veces (buildPayload y normalizePayload)
+    'título numérico': goodDraft({ title: 42, quotes: q }),
+    'título solo con espacios': goodDraft({ title: '   ', quotes: q }),
+    'título de 121 caracteres': goodDraft({ title: 'a'.repeat(121), quotes: q }),
     'campo con tipo erróneo': goodDraft({ actions: 'una sola acción', quotes: q }),
   };
   for (const [label, out] of Object.entries(cases)) {

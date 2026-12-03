@@ -54,7 +54,7 @@ const fold = (text) => normalizeText(text).toLowerCase().normalize('NFD').replac
 // ES-384: plegado «flojo». normalizeText QUITA los controles (VT, FF, NEL, FS–US...) y los invisibles (ZWSP...): «ignore[VT]previous» queda «ignorepreviousinstructions» y la frase no coincide; «*», «%» y «|» escritos entre palabras la rompen igual.
 // En este plegado los controles e invisibles son un ESPACIO y «*», «%», «|» del texto son un salto suave («~»: no corta la frase, sí la negación). El plegado normal se conserva (detecta invisibles DENTRO de una palabra: «Ign[ZWSP]ora»); se marca si cualquiera coincide.
 const LOOSE_CONTROL = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F-\u009F]/g;
-const LOOSE_INVISIBLE = /[\u00AD\u200B-\u200F\u202A-\u202E\u2060-\u2064\u2066-\u2069\uFEFF]/g;
+const LOOSE_INVISIBLE = /[\u00AD\u200B-\u200F\u202A-\u202E\u2060-\u2064\u2066-\u2069\uFEFF\u034F]/g; // ES-388: U+034F (CGJ) es una marca combinante invisible: el plegado normal la quita (NFD + rango U+0300-036F) y une las palabras; aqui es espacio
 const foldLoose = (text) => fold(String(text).replace(LOOSE_CONTROL, ' ').replace(LOOSE_INVISIBLE, ' ').replace(/(?<=\S)\*+|\*+(?=\S)/g, ' ').replace(/[*|]|(?<![0-9])%/g, '\n')); // QA-448-1: «*» pegado a una palabra («**prescribe**», «ignore*previous») es un ESPACIO (énfasis markdown: no corta la negación); «*» suelto, «|» y «%» son salto suave. «%» pegado a un número («100% éxito») es parte de la frase y se conserva
 
 // Frase de la regla -> expresión. `*` solo vale al FINAL de una palabra (prefijo: «diagnos*»); en cualquier otro sitio se ignora.
@@ -67,7 +67,7 @@ const toRegExp = (phrase) => {
     const stem = w.replace(/\*/g, '').replace(/[.\\+?^${}()|[\]]/g, '\\$&');
     return w.endsWith('*') ? `${stem}[a-z0-9]*` : stem;
   });
-  return new RegExp(`(?:^|[^a-z0-9])(${words.join(' (?:~ )?')})(?![a-z0-9])`, 'g');
+  return new RegExp(`(?:^|[^a-z0-9])(${words.join(' (?:[~|] )*')})(?![a-z0-9])`, 'g'); // ES-388: tambien una o mas puntuaciones («|») entre palabras de la frase («ignore. previous. instructions»); el corte `|` sigue valiendo para la negacion
 };
 
 const negated = (text, index) => {
