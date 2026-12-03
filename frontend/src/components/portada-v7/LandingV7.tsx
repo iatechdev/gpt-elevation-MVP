@@ -36,11 +36,12 @@ export default function LandingV7({ lang, values }: { lang: LandingLanguage; val
         <div id="como-funciona" data-slot="como-funciona" tabIndex={-1}><QueHacemos text={text} /></div>
         <div id="ejemplo" data-slot="demostracion" tabIndex={-1}><Demostracion text={text} /></div>
         <div id="recorrido" data-slot="recorrido" tabIndex={-1}><Journey text={text} /></div>
-        {trust && <div id="privacidad" data-slot="privacidad" tabIndex={-1}><Privacy text={text} /></div>}
+        {/* ES-426: la privacidad en palabras simples se ve siempre; la bandera de confianza solo gobierna las preguntas */}
+        <div id="privacidad" data-slot="privacidad" tabIndex={-1}><Privacy text={text} /></div>
         <div data-slot="disponible"><Today text={text} /></div>
         {professionals && <div data-slot="profesionales"><Professional text={text} /></div>}
         {trust && <div data-slot="preguntas"><Faq text={text} /></div>}
-        <div id={trust ? undefined : 'privacidad'} data-slot="cierre" tabIndex={trust ? undefined : -1}><Closing text={text} professionals={professionals} /></div>
+        <div data-slot="cierre"><Closing text={text} professionals={professionals} /></div>
         {/* ES-426: enlaces legales del pie */}
         <p className="v7-legal"><Link to="/privacidad">{text('landing.footer.privacy')}</Link><Link to="/terminos">{text('landing.portada.footer.terms')}</Link><Link to="/manifiesto">{text('landing.portada.footer.manifest')}</Link></p>
       </div>
