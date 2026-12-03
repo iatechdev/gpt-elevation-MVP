@@ -50,3 +50,15 @@ test('ES-422: el servidor publica los textos nuevos y solo superadministración 
   assert.equal((await request('GET', '/api/landing-content?lang=es')).body[body.key], body.value);
   assert.equal((await request('PUT', '/api/landing-content', { role: 'superadmin', body: { ...body, key: 'landing.portada.adults' } })).status, 400, 'la clave omitida no se acepta');
 });
+
+test('ES-422 (QA492-3): los textos de la v7 van en su propio archivo y la entrada del frontend no los importa', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const root = path.join(__dirname, '..', '..');
+  const base = require('../../shared/landing-content.json');
+  const v7 = require('../../shared/landing-content-v7.json');
+  assert.equal(v7.length, 124);
+  assert.deepEqual(base.filter((e) => v7.some((n) => n.key === e.key)), []);
+  assert.equal(base.length + v7.length, catalog.length);
+  assert.doesNotMatch(fs.readFileSync(path.join(root, 'frontend/src/content/landingContent.ts'), 'utf8'), /landing-content-v7/);
+});
