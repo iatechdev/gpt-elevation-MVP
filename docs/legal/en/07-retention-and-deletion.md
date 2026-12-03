@@ -9,7 +9,7 @@ We keep your data only while it is needed to provide the service and meet legal 
 ## 2. While your account is active
 | Data | Retention |
 | --- | --- |
-| Account, context, conversations, journal, mood, ratings, evidence, skills map, résumés, permissions | While the account is active [TO BE COMPLETED PC-06: maximum period for inactive accounts, if any]. |
+| Account, context, conversations, journal, mood, ratings, evidence, skills map, professional profile, résumés, permissions | While the account is active [TO BE COMPLETED PC-06: maximum period for inactive accounts, if any]. |
 | Sessions (access token) | Expire after **8 hours**. |
 | Password-reset links | Single use; expire after **30 minutes** by default. |
 | File download links | Signed, short-lived (15 minutes by default). |
@@ -22,7 +22,7 @@ We keep your data only while it is needed to provide the service and meet legal 
 1. **When your request is registered**, sessions and data transfer are blocked; the account becomes inactive.
 2. Your request is recorded and you receive a **receipt**.
 3. **The purge of your data is NOT automatic or immediate:** today it is a maintenance command that **the team runs manually** (with integrations stopped) after receiving the request. Time to run it: [TO BE COMPLETED PC-13: execution deadline; no immediacy or number of days is promised].
-4. **When the purge runs, your content data is deleted**: conversations and turns, journal, mood, ratings, recommendations, evidence and its versions, professional-bridge context and versions, declared context, résumés and derived skills, plan requests, matching questionnaire, AI usage and permissions with their history, and generated exports.
+4. **When the purge runs, your content data is deleted**: conversations and turns, journal, mood, ratings, recommendations, evidence and its versions, professional profile and its evidence links, professional-bridge context and versions, declared context, résumés and derived skills, plan requests, matching questionnaire, AI usage and permissions with their history, and generated exports.
 5. Your **user remains as a “tombstone”**: name and email are replaced, the password is replaced, motivation and assignments are cleared, and the version and date of your acceptance of the terms are erased [LEGAL REVIEW RL-05: see question E301-2 in `../PREGUNTAS-ABOGADO.md`]. The internal identifier and a mark that the account was deleted are kept, to prevent reactivation and keep other records consistent.
 6. From your **application as a professional** (if you made one) we only keep its status and dates; we delete name, email, licence, message, profile and résumé.
 

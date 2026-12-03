@@ -167,6 +167,38 @@ test('ES-27 borrar vacía el contenido de todas las versiones, deja de ser visib
   assert.equal((await request('DELETE', `/api/evidence/${body.id}`, A)).status, 404);
 });
 
+test('ES-27: una edición solo confirma el reintento de la misma evidencia y versión base', async (t) => {
+  const { state } = setup();
+  const request = await startApp(t);
+  const { body: first } = await post(request, A, save(full({ title: 'Primera' })));
+  const secondCreate = save({ title: 'Segunda', situation: 'Pendiente' }, 'draft');
+  const { body: second } = await post(request, A, secondCreate);
+  const edit = save(full({ title: 'Edición de primera' }), 'confirmed', { baseVersion: 1 });
+  assert.equal((await put(request, A, first.id, edit)).status, 201);
+
+  for (const [id, body] of [
+    [second.id, edit],
+    [second.id, { ...edit, requestId: secondCreate.requestId }],
+    [first.id, { ...edit, baseVersion: 2 }],
+  ]) {
+    const response = await put(request, A, id, body);
+    assert.deepEqual([response.status, response.body.code], [409, 'request_id_conflict']);
+  }
+  const denied = await put(request, B, first.id, edit);
+  assert.equal(denied.status, 404);
+  const secondHistory = (await request('GET', `/api/evidence/${second.id}`, A)).body;
+  assert.deepEqual(secondHistory.versions.map(({ version, status, payload }) => [version, status, payload.title]), [[1, 'draft', 'Segunda']]);
+  assert.equal(state.tables.DerivedInvalidation.length, 1);
+
+  const subsequent = save(full({ title: 'Edición posterior' }), 'confirmed', { baseVersion: 2 });
+  assert.equal((await put(request, A, first.id, subsequent)).status, 201);
+  const retry = await put(request, A, first.id, edit);
+  assert.deepEqual([retry.status, retry.body.id, retry.body.version, retry.body.created], [200, first.id, 2, false]);
+  assert.equal(state.tables.EvidenceVersion.length, 4);
+  assert.equal((await request('DELETE', `/api/evidence/${first.id}`, A)).status, 200);
+  assert.equal((await put(request, A, first.id, edit)).status, 404);
+});
+
 test('ES-27 aislamiento: un ID ajeno es 404 en leer, editar y borrar; otros roles no ven nada', async (t) => {
   setup();
   const request = await startApp(t);

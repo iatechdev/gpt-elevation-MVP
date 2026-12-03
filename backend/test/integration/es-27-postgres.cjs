@@ -78,6 +78,25 @@ test('ES-27 PostgreSQL: cifrado real, unicidad, ediciones concurrentes y revocac
     assert.equal(await Invalidation.count({ where: { UserId: 2, sourceType: 'evidence', sourceId: created.id, reason: 'edited' } }), 1);
   });
 
+  await t.test('dos evidencias del mismo dueño no comparten el resultado de una edición', async () => {
+    const first = await evidence.create(20, body());
+    const second = await evidence.create(20, body());
+    const edit = body({ learning: 'Edición sintética' }, 'confirmed', { baseVersion: 1 });
+    const results = await Promise.allSettled([
+      evidence.update(20, first.id, edit),
+      evidence.update(20, second.id, edit),
+    ]);
+    const success = results.find((result) => result.status === 'fulfilled');
+    assert.equal(results.filter((result) => result.status === 'fulfilled').length, 1);
+    assert.equal(results.find((result) => result.status === 'rejected').reason.code, 'request_id_conflict');
+    const index = results.indexOf(success);
+    const winner = [first, second][index];
+    const other = [first, second][1 - index];
+    const retry = await evidence.update(20, winner.id, edit);
+    assert.deepEqual([retry.id, retry.version, retry.created], [winner.id, 2, false]);
+    assert.equal((await evidence.get(20, other.id)).currentVersion, 1);
+  });
+
   await t.test('crear con el mismo requestId a la vez deja una sola evidencia', async () => {
     const same = body();
     const results = await Promise.all(Array.from({ length: 8 }, () => evidence.create(3, same)));

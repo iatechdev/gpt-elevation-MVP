@@ -100,14 +100,18 @@ test('ES-418: recorrido automático una sola vez (0, 0,9 s, 3,4 s); en pausa o s
   assert.deepEqual(still, [2]); assert.equal(scheduled.length, 2)
 })
 
-test('ES-418: el componente oculta el lienzo, dice el estado en texto sin textos propios, carga el motor aparte y NO está montado en la portada', () => {
+test('ES-418: el lienzo es decorativo, el motor carga aparte y solo la portada de vista previa monta la escena', () => {
   const component = read(`${DIR}AmanecerScene.tsx`)
   assert.match(component, /<canvas [^>]*aria-hidden="true"/)
   assert.match(component, /<p className="sc-status" role="status">\{status\}<\/p>/)
   assert.match(component, /useAfterFirstPaint\(\)/); assert.match(component, /import\('\.\/engine'\)/)
   assert.doesNotMatch(component, /^import \{[^}]*createScene[^}]*\} from '\.\/engine'/m, 'el motor no entra en el bloque inicial')
   assert.doesNotMatch(component.replace(/\{status\}/g, ''), />\s*[A-Za-zÁÉÍÓÚáéíóú][^<>{}]*<\//, 'sin texto escrito en el JSX')
-  for (const page of ['../src/pages/LandingPage.tsx', '../src/components/portada/Portada.tsx', '../src/components/portada/PortadaBody.tsx']) assert.doesNotMatch(read(page), /amanecer|AmanecerScene/)
+  const landing = read('../src/pages/LandingPage.tsx')
+  assert.match(landing, /VITE_ENABLE_DAWN_LANDING === 'true' \? <DawnLanding \/> : <ClassicLanding \/>/)
+  assert.match(read('../src/components/portada/DawnLanding.tsx'), /<DawnHero c=\{c\} \/>/)
+  assert.match(read('../src/components/portada/DawnHero.tsx'), /<AmanecerScene stage=\{stage\} paused=\{paused\} reducedMotion=\{reducedMotion\}/)
+  for (const page of ['../src/components/portada/Portada.tsx', '../src/components/portada/PortadaBody.tsx']) assert.doesNotMatch(read(page), /AmanecerScene/)
   for (const source of [component, read(`${DIR}engine.ts`), read(`${DIR}hooks.ts`)]) assert.doesNotMatch(source, /fetch\(|localStorage|sessionStorage|\d+\s?%['"`<]/)
   const css = read(`${DIR}scene.css`)
   for (const key of engine.COLOR_KEYS) assert.equal(css.split(`${engine.cssVariable(key)}:`).length - 1, 3, `${key}: claro, oscuro del sistema y oscuro elegido`)

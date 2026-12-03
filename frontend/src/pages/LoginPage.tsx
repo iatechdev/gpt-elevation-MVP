@@ -100,7 +100,8 @@ export function LoginPage() {
 
       if (isRegistering) {
         if (res.status !== 201) throw new Error('Invalid registration response')
-        setAuthMessage({ key: 'landing.access.registered', success: true })
+        const successCopy = import.meta.env.VITE_ENABLE_DAWN_LANDING === 'true' ? 'access.dawn.created' : 'landing.access.registered'
+        setAuthMessage({ key: successCopy, success: true })
         setParams(accessParams(false, selectedPlan), { replace: true })
         setPassword('')
         setName('')
@@ -159,8 +160,11 @@ export function LoginPage() {
     setAuthMessage(null); setErrors({}); setPassword(''); setShowPassword(false); setTerms(false)
   }
 
+  const intro = import.meta.env.VITE_ENABLE_DAWN_LANDING === 'true'
+    ? t(isRegistering ? 'access.dawn.sign_up_intro' : 'access.dawn.sign_in_intro')
+    : t('login_subtitle')
   return (
-    <AccessCard title={isRegistering ? text('landing.access.register') : t('access.sign_in')} intro={t('login_subtitle')}>
+    <AccessCard title={isRegistering ? text('landing.access.register') : t('access.sign_in')} intro={intro}>
       {entry.result.status === 'checking' && <p role="status" className="ac-notice">{text('landing.access.checking')}</p>}
       {entry.result.status === 'checking' && <div className={isRegistering ? 'ac-hold ac-hold--register' : 'ac-hold'} aria-hidden="true" />}{/* E392-2: reserva la altura del formulario mientras se verifica la sesión; el pie no salta al aparecer */}
       {entry.result.status === 'invalid' && <p role="status" className="ac-notice">{text('landing.access.expired')}</p>}
@@ -192,7 +196,7 @@ export function LoginPage() {
           </p>}
           {isRegistering && <p className="ac-note">{t('access.no_payment')}</p>}
           <button type="submit" className="ac-submit" disabled={isLocked || submitting}>
-            {isLocked ? text('landing.access.locked') : submitting ? text('landing.access.submitting') : isRegistering ? text('landing.access.register') : t('btn_login')}
+            {isLocked ? text('landing.access.locked') : submitting ? text('landing.access.submitting') : isRegistering ? text('landing.access.register') : t(import.meta.env.VITE_ENABLE_DAWN_LANDING === 'true' ? 'access.sign_in' : 'btn_login')}
           </button>
           {isRegistering && <p className="ac-note">{t('access.privacy_note')} <Link to="/privacidad">{t('access.privacy_link')}</Link>.</p>}
         </form>

@@ -2,7 +2,13 @@ import { parseList, parseDetail, parseAck, type Payload } from './model'
 export class EvidenceError extends Error {
   readonly status: number
   readonly fields: string[]
-  constructor(status: number, fields: string[] = []) { super('Evidence request failed'); this.status = status; this.fields = fields }
+  readonly requestIdConflict: boolean
+  constructor(status: number, fields: string[] = [], requestIdConflict = false) {
+    super('Evidence request failed')
+    this.status = status
+    this.fields = fields
+    this.requestIdConflict = requestIdConflict
+  }
 }
 export type CreateBody = { payload: Payload; status: 'draft' | 'confirmed'; requestId: string }
 export type UpdateBody = CreateBody & { baseVersion: number }
@@ -17,7 +23,9 @@ export function evidenceApi(baseUrl: string, token: string, fetcher: typeof fetc
     if (!res.ok) {
       const fields = value && typeof value === 'object' && 'missing' in value && Array.isArray(value.missing)
         ? value.missing.filter((v): v is string => typeof v === 'string' && ['title', 'situation', 'responsibility', 'actions', 'delivered', 'observedEffect'].includes(v)) : []
-      throw new EvidenceError(res.status, fields)
+      const requestIdConflict = res.status === 409 && typeof value === 'object' && value !== null
+        && 'code' in value && value.code === 'request_id_conflict'
+      throw new EvidenceError(res.status, fields, requestIdConflict)
     }
     return value
   }

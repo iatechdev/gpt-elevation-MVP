@@ -160,7 +160,8 @@ function OnboardingContent() {
             : phase === 'confirmed' ? <div ref={statusRef} tabIndex={-1} role="status" className="elv-card context-confirmed">
               <h2>{t('context_saved')}</h2><div className="context-actions"><button className="elv-btn elv-btn-primary" onClick={() => setPhase('ready')}>{t('context_edit')}</button><Link className="elv-btn" to={HISTORY_PATH}>{t('resume_manage')}</Link><Link className="elv-btn" to="/app/evidence/resume-skills">{t('evidence.rs_banner_cta')}</Link></div>
               <section className="context-next" aria-labelledby="context-next-title"><h3 id="context-next-title">{t('context_next_title')}</h3><p>{t('context_next_text')}</p>
-                <button className="elv-btn elv-btn-primary" onClick={() => leave('/app/skill-map')}>{t('context_next_map')}</button> <button className="elv-btn" onClick={() => leave('/app/dashboard')}>{t('context_next_home')}</button></section>
+                {import.meta.env.VITE_ENABLE_DAWN_LANDING === 'true' && <button className="elv-btn elv-btn-primary" onClick={() => leave('/app/evidence/new')}>{lang === 'es' ? 'Registrar una evidencia' : 'Record evidence'}</button>}
+                <button className={import.meta.env.VITE_ENABLE_DAWN_LANDING === 'true' ? 'elv-btn' : 'elv-btn elv-btn-primary'} onClick={() => leave('/app/skill-map')}>{t('context_next_map')}</button> <button className="elv-btn" onClick={() => leave('/app/dashboard')}>{t('context_next_home')}</button></section>
             </div> : <>
               <ResumeStarter t={t} disabled={busy || conflict} historyPath={HISTORY_PATH} onResult={receive} onManual={goManual} />
               {analysis && <div ref={resultRef} tabIndex={-1} className="rs-card rs-tint" aria-labelledby="rs-found">

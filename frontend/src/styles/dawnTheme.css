@@ -1,0 +1,27 @@
+.dawn-site, .dawn-access {
+  --dawn-paper: #faf7ff;
+  --dawn-card: #fffdfd;
+  --dawn-ink: #201b42;
+  --dawn-muted: #57516c;
+  --dawn-violet: #5034a5;
+  --dawn-link: #4b2d9c;
+  --dawn-tint: #efebfc;
+  --dawn-peach: #fce8da;
+  --dawn-line: #d9d1ec;
+  --dawn-serif: "Playfair Display", Georgia, serif;
+  --dawn-body: Inter, system-ui, sans-serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  .dawn-site, .dawn-access {
+    --dawn-paper: #15142c;
+    --dawn-card: #201d3b;
+    --dawn-ink: #f8f4ff;
+    --dawn-muted: #d1c7e7;
+    --dawn-violet: #6444bb;
+    --dawn-link: #ddceff;
+    --dawn-tint: #262448;
+    --dawn-peach: #422c49;
+    --dawn-line: #5a5079;
+  }
+}

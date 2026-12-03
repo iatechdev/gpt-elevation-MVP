@@ -56,6 +56,7 @@ El permiso de **investigación** (`research`) existe como opción separada y opc
 
 ## 5. Qué es privado
 
+- **Tu perfil profesional es privado dentro de la aplicación.** Desde tu cuenta puedes editarlo y consultar la evidencia que respalda las capacidades vinculadas.
 - **Tus conversaciones y tu diario son solo tuyos.** El equipo profesional, la administración y la superadministración no los ven.
 - **Lo que podría indicar una crisis no se comparte con nadie.** El nivel de riesgo detectado vive solo durante esa solicitud: no se guarda, no se registra y no pasa a ningún profesional, administrador ni tercero. No hay alertas automáticas a nadie.
 - **Un profesional solo ve lo que tú autorizas**, y solo lo que autorizas (documento 05). Puedes retirar cada permiso cuando quieras.
@@ -68,7 +69,7 @@ Solo en estos casos y siempre con tu permiso expreso, por separado:
 1. **Tu profesional (terapeuta o facilitador) asignado**, si autorizas compartir con él tu correo, tu ánimo y tus valoraciones (no verá tus chats, tu diario ni tu mapa de carrera). El permiso está ligado a **esa persona**: si cambia tu profesional, el nuevo no hereda la autorización.
 2. **El puente profesional**: lo que tú eliges cruzar desde tu exploración privada hacia tu trabajo de carrera, texto por texto.
 3. **Un revisor** que tú designas para ver material que marcas, con posibilidad de objetar su revisión.
-4. **La IA**, para leer tu chat, tu diario o tu hoja de vida con el fin de proponerte ideas, solo si das ese permiso por fuente (ver sección 7).
+4. **La IA**, para leer tu chat, tu diario o tu hoja de vida con el fin de proponerte ideas, solo si das ese permiso por fuente (ver sección 7). En el piloto también puedes pedir sugerencias sobre una evidencia manual confirmada, con un permiso aparte.
 
 No hay transferencia a empresas empleadoras ni a terceros comerciales.
 
@@ -80,6 +81,7 @@ Las respuestas del asistente las genera un modelo de lenguaje de **Anthropic** (
 - **Si un mensaje tuyo muestra un indicio grave de crisis,** ese turno no se envía al modelo: te respondemos con un mensaje de seguridad fijo (tampoco se reenvía en mensajes posteriores).
 - **Recomendaciones de bienestar:** un resumen de tus últimos 7 registros de ánimo (cuántos hay, promedio y tendencia), sin texto tuyo.
 - **Análisis de habilidades:** las evidencias que confirmaste (entre otros datos: título, situación, responsabilidad, acciones, objetivo, resultado, aprendizaje y la autonomía que declaraste) y la rúbrica del catálogo, cuando pides el análisis de tu mapa. No se envían tu diario, tu ánimo ni tus conversaciones.
+- **Sugerencias de capacidades a partir de una evidencia manual (piloto):** cuando das permiso y pides sugerencias, Claude recibe fragmentos de la versión confirmada que elegiste. Pueden incluir la situación, tu responsabilidad, tus acciones, lo que entregaste y el efecto observado, según lo que hayas registrado y pase los controles de privacidad. Puedes retirar el permiso en Mis evidencias. Al retirarlo, se detienen los análisis nuevos, se eliminan las capacidades aceptadas en este recorrido y sus vínculos en tu perfil quedan pendientes de revisión. El texto que escribiste en tu perfil se conserva. La retención de los datos ya enviados a Anthropic está pendiente de confirmación (VF-02).
 - **Propuesta de capacidades desde tu contexto profesional** (función de servidor, hoy sin pantalla propia): los campos del contexto profesional que aprobaste en El Puente (motivaciones, valores, intereses, energía, condiciones deseadas y restricciones). [VERIFICAR VF-19: confirmar con Mauricio si esta función se activará para personas usuarias y cuándo; si no, retirar esta viñeta.]
 - **Lectura de tus fuentes (solo si lo autorizas, fuente por fuente):** hasta 20 mensajes de tu chat, hasta 10 entradas de tu diario o el texto de tu hoja de vida sin datos de contacto, para proponerte ideas.
 - **Emparejamiento con un profesional:** las respuestas cortas que elegiste, sin tu ánimo.
@@ -101,7 +103,7 @@ Además de Anthropic, usamos proveedores que tratan datos por nuestra cuenta (en
 
 ## 8. Cuánto tiempo los guardamos
 
-Resumen (detalle en el documento 07): conservamos tus datos mientras tu cuenta esté activa. Si pides eliminar tu cuenta, **purgamos tus datos de contenido** (conversaciones, diario, evidencias, hojas de vida, ánimo, valoraciones, permisos, solicitudes de plan…), dejamos tu usuario como registro sin nombre ni correo, y **conservamos lo que escribió un profesional sobre ti** (notas clínicas o de sesión) porque es su registro profesional [PC-14]. Los plazos exactos están por definir: [POR COMPLETAR PC-06].
+Resumen (detalle en el documento 07): conservamos tus datos mientras tu cuenta esté activa. Si pides eliminar tu cuenta, **purgamos tus datos de contenido** (conversaciones, diario, evidencias, perfil profesional, hojas de vida, ánimo, valoraciones, permisos, solicitudes de plan…), dejamos tu usuario como registro sin nombre ni correo, y **conservamos lo que escribió un profesional sobre ti** (notas clínicas o de sesión) porque es su registro profesional [PC-14]. Los plazos exactos están por definir: [POR COMPLETAR PC-06].
 
 ## 9. Tus derechos y cómo ejercerlos
 

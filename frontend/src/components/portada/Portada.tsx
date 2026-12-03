@@ -33,10 +33,7 @@ export function Hero({ text }: { text: Text }) {
         <h1 id="pt-hero-title">{p('hero_pre')} <em>{p('hero_em')}</em></h1>
         <p className="pt-lead">{p('lead')}</p>
         {/* ES-360: dos acciones con el nombre de lo que ocurre al pulsarlas. «Probar un ejemplo» baja a la demostración fija (sin cuenta); «Crear cuenta» va al registro. */}
-        <div className="pt-actions">
-          <a className="cg-btn" href="#ejemplo" onClick={goToExample}>{p('cta_try')}</a>
-          <Link className="cg-btn cg-btn--ghost" to="/login?mode=register">{p('cta_create')}</Link>
-        </div>
+        <HeroActions text={text} />
       </div>
       <div className="pt-legend">
         <span className="cg-tag">{p('legend')}</span>
@@ -48,5 +45,14 @@ export function Hero({ text }: { text: Text }) {
         </ul>
       </div>
     </section>
+  )
+}
+
+export function HeroActions({ text }: { text: Text }) {
+  return (
+    <div className="pt-actions">
+      <a className="cg-btn" href="#ejemplo" onClick={goToExample}>{text('landing.portada.cta_try')}</a>
+      <Link className="cg-btn cg-btn--ghost" to="/login?mode=register">{text('landing.portada.cta_create')}</Link>
+    </div>
   )
 }

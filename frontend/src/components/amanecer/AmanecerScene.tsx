@@ -1,4 +1,4 @@
-// ES-418 · Escena «amanecer» de la portada v7. TODAVÍA NO SE MONTA en la portada (eso es el héroe, ticket D de ES-408 §7).
+// ES-418 · Escena «amanecer» de la portada v7.
 // El lienzo es decorativo (aria-hidden); el estado se dice en texto con `status`, que pone quien la usa desde el catálogo ES/EN.
 // El motor de dibujo se carga aparte y después del primer pintado.
 import { useEffect, useRef, useState } from 'react'

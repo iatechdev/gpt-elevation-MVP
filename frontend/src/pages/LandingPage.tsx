@@ -2,6 +2,7 @@ import { lazy, Suspense } from 'react'
 import { useLanguage } from '../i18n/useLanguage'
 import { PublicFrame } from '../shell/frames'
 import { Hero } from '../components/portada/Portada'
+import { DawnLanding } from '../components/portada/DawnLanding'
 import { useLandingContent } from '../content/useLandingContent'
 
 // Lo conservado de ES-61…74 (planes, confianza, preguntas, proyecto, acceso y cierre) va en su propio bloque: se pide a la vez que la portada, sin bloquear el primer pintado ni pesar en el arranque.
@@ -11,7 +12,7 @@ const LandingTail = lazy(() => import('../components/landing/LandingTail'))
 
 /** ES-155 (tramo C): la portada pasa a Cartografía dentro del marco público (cabecera, idioma, un solo main, pie). Reemplaza el héroe, el ejemplo y el recorrido de ES-61…74;
  *  los planes, la confianza y las preguntas, el proyecto, el acceso y el cierre SE CONSERVAN debajo (mismo contenido del CMS `landing.*`, con los colores del sistema). */
-export function LandingPage() {
+function ClassicLanding() {
   const { lang, t } = useLanguage()
   const landing = useLandingContent(lang)
   const text = landing.text
@@ -25,4 +26,8 @@ export function LandingPage() {
       </Suspense>
     </PublicFrame>
   )
+}
+
+export function LandingPage() {
+  return import.meta.env.VITE_ENABLE_DAWN_LANDING === 'true' ? <DawnLanding /> : <ClassicLanding />
 }

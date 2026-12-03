@@ -13,6 +13,9 @@ ENV VITE_ENABLE_PILOT_FEEDBACK_LIVE=$VITE_ENABLE_PILOT_FEEDBACK_LIVE
 # ES-237 (ES-400): rutas, experimentos y plan (/app/next-step). Vacía = apagada. Solo se enciende en Railway staging (D1, 23-nov-2026); producción no la define.
 ARG VITE_ENABLE_CAREER_PREVIEW
 ENV VITE_ENABLE_CAREER_PREVIEW=$VITE_ENABLE_CAREER_PREVIEW
+# Portada de amanecer para la compilación de vista previa.
+ARG VITE_ENABLE_DAWN_LANDING
+ENV VITE_ENABLE_DAWN_LANDING=$VITE_ENABLE_DAWN_LANDING
 
 COPY . .
 

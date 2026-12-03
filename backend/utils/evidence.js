@@ -257,7 +257,12 @@ async function update(userId, id, body) {
     const ev = await Evidence.findOne({ where: { id, UserId: userId, deletedAt: null }, transaction, lock: Transaction.LOCK.UPDATE });
     if (!ev) throw notFound();
     const repeated = await EvidenceVersion.findOne({ where: { UserId: userId, requestId: body.requestId }, transaction });
-    if (repeated) return { id: ev.id, version: repeated.version, status: repeated.status, created: false };
+    if (repeated) {
+      if (repeated.EvidenceId !== ev.id || repeated.version !== body.baseVersion + 1) {
+        throw new EvidenceError(409, 'request_id_conflict', 'El identificador ya se usó para otro guardado.', 'This request ID was already used for another save.');
+      }
+      return { id: ev.id, version: repeated.version, status: repeated.status, created: false };
+    }
     if (body.baseVersion !== ev.currentVersion) {
       throw new EvidenceError(409, 'version_conflict', 'La evidencia cambió. Recárgala antes de editar.', 'The evidence changed. Reload it before editing.', { currentVersion: ev.currentVersion });
     }
@@ -309,7 +314,7 @@ async function remove(userId, id) {
     if (!ev) throw notFound();
     const rows = await EvidenceVersion.findAll({ where: { EvidenceId: ev.id }, transaction });
     const emptied = encriptarV2('{}');
-    for (const row of rows) await row.update({ payload: emptied, origins: [] }, { transaction });
+    for (const row of rows) await row.update({ payload: emptied, origins: [], capabilityDecisions: null }, { transaction });
     await ev.update({ deletedAt: new Date() }, { transaction });
     await DerivedInvalidation.create({ UserId: userId, sourceType: 'evidence', sourceId: ev.id, reason: 'deleted' }, { transaction });
     return { deleted: true };

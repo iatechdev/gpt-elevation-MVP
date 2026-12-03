@@ -37,6 +37,8 @@
 | Almacenamiento de archivos en Supabase Storage (bucket privado) | `backend/utils/storage.js` |
 | Proveedor de IA: Anthropic (modelo Claude) | `backend/utils/anthropic.js`, dependencia `@anthropic-ai/sdk` |
 | Solicitud de profesional minimizada al purgar (solo estado y fechas) | contrato 18 (ES-293) |
+| Piloto: las sugerencias requieren permiso revocable y una solicitud explícita sobre una versión confirmada de una evidencia manual. La revocación elimina las decisiones y deja los vínculos del perfil pendientes de revisión. | `backend/utils/evidenceCapabilities.js`, `backend/routes/evidence.js`, `backend/utils/professionalProfile.js` |
+| Piloto: el perfil profesional está cifrado, se exporta al titular y se elimina al procesar la solicitud de borrado. | `backend/ProfessionalProfile.js`, `backend/routes/professionalProfile.js`, `backend/test/integration/es-23-postgres.cjs` (exportación, purga y reaplicación local) |
 
 ## Discrepancias encontradas (no se tocó el producto)
 

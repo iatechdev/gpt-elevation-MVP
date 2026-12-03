@@ -3,23 +3,33 @@ import { useId, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { useLanguage } from '../i18n/useLanguage'
 import { PublicFrame } from '../shell/frames'
+import { Frame } from '../shell/Frame'
 import './accessCartografia.css'
+import './accessDawn.css'
 
 /** Marco público de Cartografía (marca, idioma, pie) + una tarjeta centrada con el título. Lo usan entrar, crear cuenta y recuperar acceso. */
 export function AccessCard({ title, intro, children }: { title: string; intro?: string; children: ReactNode }) {
   const titleId = useId()
+  const { t } = useLanguage()
+  const content = (
+    <div className="ac-wrap">
+      <section className="ac-card" aria-labelledby={titleId}>
+        <header className="ac-heading">
+          <h1 id={titleId}>{title}</h1>
+          {intro && <p>{intro}</p>}
+        </header>
+        {children}
+      </section>
+    </div>
+  )
+  if (import.meta.env.VITE_ENABLE_DAWN_LANDING !== 'true') return <PublicFrame migrated>{content}</PublicFrame>
+
   return (
-    <PublicFrame migrated>
-      <div className="ac-wrap">
-        <section className="ac-card" aria-labelledby={titleId}>
-          <header className="ac-heading">
-            <h1 id={titleId}>{title}</h1>
-            {intro && <p>{intro}</p>}
-          </header>
-          {children}
-        </section>
-      </div>
-    </PublicFrame>
+    <div className="dawn-access">
+      <Frame theme="system" nav={<Link className="ac-home" to="/">{t('access.dawn.home')}</Link>}>
+        {content}
+      </Frame>
+    </div>
   )
 }
 
