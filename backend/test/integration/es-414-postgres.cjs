@@ -39,6 +39,7 @@ let port;
 // Un servidor por certificado: se vuelve a crear con la configuración TLS que toque (cert = null -> sin TLS).
 async function serve(cert) {
   if (pg) { await pg.stop(); pg = null; }
+  port = await freePort(); // puerto nuevo en cada servidor: el anterior puede tardar en soltarlo
   const { default: EmbeddedPostgres } = await import(pathToFileURL(require.resolve('embedded-postgres')).href);
   const dir = file(`data-${cert || 'plano'}`);
   const instance = new EmbeddedPostgres({ databaseDir: dir, user: 'es414', password, port, persistent: true, onLog: () => {}, onError: () => {} }); // persistent: en Windows, borrar la carpeta al parar falla con EBUSY y abortaba los casos siguientes; se borra todo al final
@@ -47,7 +48,7 @@ async function serve(cert) {
     for (const ext of ['crt', 'key']) { fs.copyFileSync(file(`${cert}.${ext}`), path.join(dir, `server.${ext}`)); fs.chmodSync(path.join(dir, `server.${ext}`), 0o600); }
     fs.appendFileSync(path.join(dir, 'postgresql.conf'), [``, 'ssl = on', "ssl_cert_file = 'server.crt'", "ssl_key_file = 'server.key'", ''].join(NL));
   }
-  await instance.start();
+  await instance.start().catch((error) => { throw new Error(`el PostgreSQL de prueba (${cert || 'sin TLS'}) no arrancó: ${error?.message || 'sin detalle'}`); });
   pg = instance;
 }
 
@@ -89,7 +90,6 @@ test('ES-414: TLS real contra PostgreSQL real', { timeout: 600000 }, async (t) =
   makeServerCert('srv-localhost', 'ca-buena', 'DNS:localhost');
   makeServerCert('srv-otro-nombre', 'ca-buena', 'DNS:otro.es414.test');
   makeServerCert('srv-ip', 'ca-buena', 'IP:127.0.0.1');
-  port = await freePort();
   const byParts = (ca) => ({ DB_HOST: 'localhost', DB_PORT: String(port), DB_USER: 'es414', DB_PASS: password, DB_NAME: 'postgres', DB_SSL_CA: ca });
   try {
     await serve('srv-localhost');
