@@ -10,6 +10,12 @@ import QueHacemos from './QueHacemos'
 import { landingV7Text } from '../../content/landingV7Content'
 import type { LandingLanguage, LandingValues } from '../../content/landingContent'
 import './landing-v7.css'
+import { Journey } from './Journey'
+import { Privacy } from './Privacy'
+import { Today } from './Today'
+import { Professional } from './Professional'
+import { Faq } from './Faq'
+import { Closing } from './Closing'
 
 export default function LandingV7({ lang, values }: { lang: LandingLanguage; values: LandingValues | null }) {
   // ES-422: las claves de la v7 viven en landing-content-v7.json (bloque diferido); las compartidas se resuelven como siempre. Los huecos reciben este `text`.
@@ -24,11 +30,12 @@ export default function LandingV7({ lang, values }: { lang: LandingLanguage; val
         {/* Huecos de las secciones (D–F). Se conservan las anclas enlazadas hoy y las banderas de profesionales y confianza. */}
         <div id="como-funciona" data-slot="como-funciona" tabIndex={-1}><QueHacemos text={text} /></div>
         <div id="ejemplo" data-slot="demostracion" tabIndex={-1}><Demostracion text={text} /></div>
-        {trust && <div id="privacidad" data-slot="privacidad" tabIndex={-1} />}
-        <div data-slot="disponible" />
-        {professionals && <div data-slot="profesionales" />}
-        {trust && <div data-slot="preguntas" />}
-        <div id={trust ? undefined : 'privacidad'} data-slot="cierre" tabIndex={trust ? undefined : -1} />
+        <div id="recorrido" data-slot="recorrido" tabIndex={-1}><Journey /></div>
+        {trust && <div id="privacidad" data-slot="privacidad" tabIndex={-1}><Privacy /></div>}
+        <div data-slot="disponible"><Today /></div>
+        {professionals && <div data-slot="profesionales"><Professional /></div>}
+        {trust && <div data-slot="preguntas"><Faq /></div>}
+        <div id={trust ? undefined : 'privacidad'} data-slot="cierre" tabIndex={trust ? undefined : -1}><Closing professionals={professionals} /></div>
       </div>
     </PublicFrame>
   )
