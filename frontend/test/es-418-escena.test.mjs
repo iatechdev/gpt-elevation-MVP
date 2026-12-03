@@ -108,7 +108,7 @@ test('ES-418: el lienzo es decorativo, el motor carga aparte y solo la portada d
   assert.doesNotMatch(component, /^import \{[^}]*createScene[^}]*\} from '\.\/engine'/m, 'el motor no entra en el bloque inicial')
   assert.doesNotMatch(component.replace(/\{status\}/g, ''), />\s*[A-Za-zÁÉÍÓÚáéíóú][^<>{}]*<\//, 'sin texto escrito en el JSX')
   const landing = read('../src/pages/LandingPage.tsx')
-  assert.match(landing, /VITE_ENABLE_DAWN_LANDING === 'true' \? <DawnLanding \/> : <ClassicLanding \/>/)
+  assert.match(landing, /!LandingV7 && import\.meta\.env\.VITE_ENABLE_DAWN_LANDING === 'true' \? <DawnLanding \/> : <ClassicLanding \/>/)
   assert.match(read('../src/components/portada/DawnLanding.tsx'), /<DawnHero c=\{c\} \/>/)
   assert.match(read('../src/components/portada/DawnHero.tsx'), /<AmanecerScene stage=\{stage\} paused=\{paused\} reducedMotion=\{reducedMotion\}/)
   for (const page of ['../src/components/portada/Portada.tsx', '../src/components/portada/PortadaBody.tsx']) assert.doesNotMatch(read(page), /AmanecerScene/)
