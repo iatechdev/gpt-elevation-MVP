@@ -5,6 +5,8 @@ import { PublicFrame } from '../../shell/frames'
 import { professionalsEnabled } from '../../content/landingProfessionals'
 import { trustFaqEnabled } from '../../content/landingTrustFaq'
 import { useScrollToHash } from '../portada/useScrollToHash'
+import Demostracion from './Demostracion'
+import QueHacemos from './QueHacemos'
 import './landing-v7.css'
 
 export default function LandingV7({ text }: { text: (key: string) => string }) {
@@ -25,8 +27,8 @@ export default function LandingV7({ text }: { text: (key: string) => string }) {
           </div>
         </section>
         {/* Huecos de las secciones (D–F). Se conservan las anclas enlazadas hoy y las banderas de profesionales y confianza. */}
-        <div id="como-funciona" data-slot="como-funciona" tabIndex={-1} />
-        <div id="ejemplo" data-slot="demostracion" tabIndex={-1} />
+        <div id="como-funciona" data-slot="como-funciona" tabIndex={-1}><QueHacemos text={text} /></div>
+        <div id="ejemplo" data-slot="demostracion" tabIndex={-1}><Demostracion text={text} /></div>
         {trust && <div id="privacidad" data-slot="privacidad" tabIndex={-1} />}
         <div data-slot="disponible" />
         {professionals && <div data-slot="profesionales" />}
