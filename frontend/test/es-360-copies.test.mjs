@@ -136,7 +136,7 @@ test('ES-360 portada: la promesa dice qué puede hacer la persona y qué paso da
     if (entry.key === 'landing.skillmap.routes.body') continue // dice «Sin porcentajes de empleabilidad ni de reemplazo por IA» (negación aprobada)
     if (entry.key === 'landing.skillmap.p3.body') continue // «no ... predice si conseguirás empleo» (negación)
     if (entry.key === 'landing.footer.notice') continue // «No es terapia» (negación)
-    if (['landing.portada.chip_nonclinical', 'landing.portada.not.1', 'landing.portada.faq.a1'].includes(entry.key)) { assert.match(entry[lang], /^(Nob|Not |It is not )/, `${entry.key} (${lang}) sigue siendo una negación`); continue } // ES-422: «no es diagnóstico», «no diagnostica»
+    if (['landing.portada.chip_nonclinical', 'landing.portada.not.1', 'landing.portada.faq.a1'].includes(entry.key)) { assert.match(entry[lang], /^(No\b|Not |It is not )/, `${entry.key} (${lang}) sigue siendo una negación`); continue } // ES-422: «no es diagnóstico», «no diagnostica»
     assert.doesNotMatch(entry[lang], claims, `${entry.key} (${lang})`)
   }
 })
