@@ -64,3 +64,7 @@
   .v7-hero__text { margin: 5.5rem 0 0 max(16px, calc((100% - var(--cg-wrap)) / 2)); padding: 0; background: none; }
   .v7-herobar { margin: 0 max(16px, calc((100% - var(--cg-wrap)) / 2)) 1.1rem; }
 }
+/* QA-497-01: entre 901 y 1199 px la columna de texto termina antes del rótulo «Tu siguiente paso» (la bandera está al 60 % del ancho). */
+@media (min-width: 901px) and (max-width: 1199px) { .v7-hero__text { max-width: calc(60% - 110px); } }
+/* ES-439: en móvil, «Tu siguiente paso» queda a la izquierda de la barra de niveles y «Tú estás aquí» pasa encima del punto para que el rótulo de abajo no se corte. */
+@media (max-width: 700px) { .v7-lbl--flag { transform: translate(-80%, -5.4rem); } .v7-lbl--here { transform: translate(-92%, -2.4rem); } .v7-lbl--reach { transform: translate(-86%, 1.1rem); } }
