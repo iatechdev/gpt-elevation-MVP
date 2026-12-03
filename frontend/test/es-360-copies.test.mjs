@@ -13,7 +13,7 @@ import { PUBLIC_NAV } from '../src/shell/nav.ts'
 import { dataCopy } from '../src/space/dataCopy.ts'
 
 const read = path => readFileSync(new URL(path, import.meta.url), 'utf8')
-const catalog = JSON.parse(read('../../shared/landing-content.json'))
+const catalog = [...JSON.parse(read('../../shared/landing-content.json')), ...JSON.parse(read('../../shared/landing-content-v7.json'))]
 const byKey = Object.fromEntries(catalog.map(entry => [entry.key, entry]))
 const root = new URL('../src/components/', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')
 const load = createLoader()
@@ -28,7 +28,7 @@ test('ES-360 marcadores internos: ningún texto del catálogo trae notas de dise
   const oldScale = /Disponibilidad por confirmar|Availability to be confirmed|Próximamente|Coming soon|Consulta disponibilidad|Check availability/
   for (const entry of visible) for (const lang of ['es', 'en']) {
     assert.doesNotMatch(entry[lang], internal, `${entry.key} (${lang})`)
-    assert.doesNotMatch(entry[lang], /\bTODO\b/, `${entry.key} (${lang})`) // ES-422: el marcador, en mayúsculas; «todo» es una palabra española
+    assert.doesNotMatch(entry[lang], lang === 'es' ? /\bTODO\b/ : /\bTODO\b/i, `${entry.key} (${lang})`) // ES-422: en español «todo» es una palabra; en inglés es el marcador
     assert.doesNotMatch(entry[lang], oldScale, `${entry.key} (${lang})`)
   }
 })
@@ -127,6 +127,12 @@ test('ES-360 grafía: «SkillMap» en todo el catálogo, el menú y las etiqueta
   assert.doesNotMatch(read('../src/pages/admin/landingLabels.ts'), /Skill Map/)
 })
 
+// ES-422 (QA492-1): estos tres textos mencionan diagnóstico PARA NEGARLO. Se admite solo la redacción exacta aprobada: cualquier cambio vuelve a revisarse.
+const NEGATIONS = {
+  'landing.portada.chip_nonclinical': { es: 'No es terapia ni diagnóstico', en: 'Not therapy or diagnosis' },
+  'landing.portada.not.1': { es: 'No es terapia, diagnóstico ni atención de urgencias.', en: 'It is not therapy, diagnosis or emergency care.' },
+  'landing.portada.faq.a1': { es: 'No. El asistente de IA ofrece acompañamiento no clínico y orientación profesional. No diagnostica, no hace psicoterapia ni atiende urgencias.', en: 'No. The AI assistant offers non-clinical support and career guidance. It does not diagnose, provide psychotherapy or handle emergencies.' },
+}
 test('ES-360 portada: la promesa dice qué puede hacer la persona y qué paso dar; el mapa no certifica ni predice empleo; sin porcentajes, diagnóstico ni empleabilidad', () => {
   assert.equal(byKey['landing.portada.hero_pre'].es, 'Reconoce lo que sabes hacer a partir de tu'); assert.equal(byKey['landing.portada.hero_em'].es, 'experiencia.')
   assert.equal(byKey['landing.portada.cta_try'].es, 'Probar un ejemplo'); assert.equal(byKey['landing.portada.cta_create'].es, 'Crear cuenta')
@@ -136,9 +142,10 @@ test('ES-360 portada: la promesa dice qué puede hacer la persona y qué paso da
     if (entry.key === 'landing.skillmap.routes.body') continue // dice «Sin porcentajes de empleabilidad ni de reemplazo por IA» (negación aprobada)
     if (entry.key === 'landing.skillmap.p3.body') continue // «no ... predice si conseguirás empleo» (negación)
     if (entry.key === 'landing.footer.notice') continue // «No es terapia» (negación)
-    if (['landing.portada.chip_nonclinical', 'landing.portada.not.1', 'landing.portada.faq.a1'].includes(entry.key)) { assert.match(entry[lang], /^(No\b|Not |It is not )/, `${entry.key} (${lang}) sigue siendo una negación`); continue } // ES-422: «no es diagnóstico», «no diagnostica»
+    if (Object.hasOwn(NEGATIONS, entry.key)) { assert.equal(entry[lang], NEGATIONS[entry.key][lang], `${entry.key} (${lang}): solo se admite el texto aprobado, que niega`); continue }
     assert.doesNotMatch(entry[lang], claims, `${entry.key} (${lang})`)
   }
+  for (const key of Object.keys(NEGATIONS)) assert.ok(byKey[key], `excepción sin texto: ${key}`)
 })
 
 test('ES-360 bilingüe: cada clave del diseño existe en ES y EN, no vacía, sin mezclar idiomas en los textos nuevos', () => {
