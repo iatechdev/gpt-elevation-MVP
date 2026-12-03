@@ -17,7 +17,7 @@ const assert = require('node:assert/strict'); const fs = require('node:fs')
   for (const lang of ['es', 'en']) for (const scheme of ['light', 'dark']) for (const w of [1440, 1024, 390, 320]) await run(`${lang} ${scheme} ${w}`, { lang, scheme, w }, async page => {
     await page.waitForTimeout(4200)
     assert.equal(await page.locator('.v7-chip[aria-pressed="true"]').count(), 1); assert.equal(await page.locator('.v7-chip').nth(2).getAttribute('aria-pressed'), 'true', 'el recorrido llega a la tercera etapa')
-    assert.match(await page.locator('.sc-status').innerText(), /3/)
+    assert.match(await page.locator('.v7-hero .sc-status').innerText(), /3/)
     assert.deepEqual(await axe(page), [], 'axe'); assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'sin desborde')
     assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll('.v7-hero button, .v7-hero a')].filter(e => { const r = e.getBoundingClientRect(); return r.height < 44 || r.width < 44 }).map(e => e.textContent)), [], '≥ 44 px')
     const clipped = await page.evaluate(() => [...document.querySelectorAll('.v7-lbl[data-on="true"], .v7-lbl--here')].filter(e => { const r = e.getBoundingClientRect(); const b = document.querySelector('.v7-viz').getBoundingClientRect(); return r.left < b.left - 1 || r.right > b.right + 1 }).map(e => e.textContent)); assert.deepEqual(clipped, [], 'rótulos dentro de la escena')
@@ -27,11 +27,11 @@ const assert = require('node:assert/strict'); const fs = require('node:fs')
   })
   await run('pausa detiene el dibujo', { w: 1440 }, async page => {
     await page.waitForTimeout(1500); await page.getByRole('button', { name: 'Pausar animación' }).click(); await page.waitForTimeout(400)
-    const shot = () => page.evaluate(() => document.querySelector('.sc-canvas').toDataURL()); const a = await shot(); await page.waitForTimeout(900); assert.equal(await shot(), a, 'lienzo quieto'); await page.getByRole('button', { name: 'Reanudar animación' }).waitFor()
+    const shot = () => page.evaluate(() => document.querySelector('.v7-hero .sc-canvas').toDataURL()); const a = await shot(); await page.waitForTimeout(900); assert.equal(await shot(), a, 'lienzo quieto'); await page.getByRole('button', { name: 'Reanudar animación' }).waitFor()
   })
   await run('movimiento reducido: etapa final y quieto', { w: 1440, reduced: true }, async page => {
     await page.waitForTimeout(1500); assert.equal(await page.locator('.v7-chip').nth(2).getAttribute('aria-pressed'), 'true')
-    const shot = () => page.evaluate(() => document.querySelector('.sc-canvas').toDataURL()); const a = await shot(); await page.waitForTimeout(900); assert.equal(await shot(), a)
+    const shot = () => page.evaluate(() => document.querySelector('.v7-hero .sc-canvas').toDataURL()); const a = await shot(); await page.waitForTimeout(900); assert.equal(await shot(), a)
   })
   await run('motor que no carga: queda el fondo, el texto y los controles', { w: 1440, noEngine: true }, async page => {
     await page.waitForTimeout(2000); assert.ok(await page.locator('.v7-viz__fallback').isVisible()); assert.match(await page.locator('.v7-viz__fallback').evaluate(e => getComputedStyle(e).backgroundImage), /gradient/)
