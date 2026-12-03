@@ -24,10 +24,11 @@ const html = element => renderToStaticMarkup(createElement(MemoryRouter, null, e
 const visible = catalog
 
 test('ES-360 marcadores internos: ningún texto del catálogo trae notas de diseño, planes de prueba, estados de la escala vieja ni marcadores pendientes (ES y EN)', () => {
-  const internal = /sintétic|synthetic|dato de prueba|test data|plan de prueba|test plan|espacio reservado|space reserved|fotograf|photograph|POR COMPLETAR|POR REVISAR|TO BE COMPLETED|\bTODO\b|lorem|\[\[|\{\{|\bundefined\b|\bNaN\b|\bnull\b|qa-/i
+  const internal = /sintétic|synthetic|dato de prueba|test data|plan de prueba|test plan|espacio reservado|space reserved|fotograf|photograph|POR COMPLETAR|POR REVISAR|TO BE COMPLETED|lorem|\[\[|\{\{|\bundefined\b|\bNaN\b|\bnull\b|qa-/i
   const oldScale = /Disponibilidad por confirmar|Availability to be confirmed|Próximamente|Coming soon|Consulta disponibilidad|Check availability/
   for (const entry of visible) for (const lang of ['es', 'en']) {
     assert.doesNotMatch(entry[lang], internal, `${entry.key} (${lang})`)
+    assert.doesNotMatch(entry[lang], /\bTODO\b/, `${entry.key} (${lang})`) // ES-422: el marcador, en mayúsculas; «todo» es una palabra española
     assert.doesNotMatch(entry[lang], oldScale, `${entry.key} (${lang})`)
   }
 })
@@ -135,6 +136,7 @@ test('ES-360 portada: la promesa dice qué puede hacer la persona y qué paso da
     if (entry.key === 'landing.skillmap.routes.body') continue // dice «Sin porcentajes de empleabilidad ni de reemplazo por IA» (negación aprobada)
     if (entry.key === 'landing.skillmap.p3.body') continue // «no ... predice si conseguirás empleo» (negación)
     if (entry.key === 'landing.footer.notice') continue // «No es terapia» (negación)
+    if (['landing.portada.chip_nonclinical', 'landing.portada.not.1', 'landing.portada.faq.a1'].includes(entry.key)) { assert.match(entry[lang], /^(No\b|Not |It is not )/, `${entry.key} (${lang}) sigue siendo una negación`); continue } // ES-422: «no es diagnóstico», «no diagnostica»
     assert.doesNotMatch(entry[lang], claims, `${entry.key} (${lang})`)
   }
 })
