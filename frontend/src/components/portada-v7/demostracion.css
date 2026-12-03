@@ -1,5 +1,6 @@
 /* ES-424: «Míralo funcionar». Todo limitado a .v7; los colores salen de las variables --v7-* de landing-v7.css. El título y .v7-tag están en que-hacemos.css. */
-.v7 .v7-demo__lead { max-width: 40rem; margin: 0 0 1.4rem; color: var(--v7-muted); }
+.v7 .v7-demo :where(p) { max-width: none; margin: 0; color: var(--v7-ink); line-height: 1.55; }
+.v7 .v7-demo__lead { max-width: 40rem; margin: 0 0 1.4rem; color: var(--v7-muted); font-size: 1.2rem; }
 .v7 .v7-demo__box { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); overflow: hidden; border: 1px solid var(--v7-line); border-radius: 1.25rem; background: var(--v7-card); box-shadow: var(--v7-shadow); }
 .v7 .v7-steps { display: grid; align-content: start; gap: 0.3rem; margin: 0; padding: 0.6rem; list-style: none; border-right: 1px solid var(--v7-line); }
 .v7 .v7-step { display: grid; grid-template-columns: 2.6rem minmax(0, 1fr); gap: 0.2rem 0.8rem; width: 100%; min-height: var(--cg-touch); padding: 0.9rem 1rem; border: 0; border-radius: 1rem; background: none; color: var(--v7-ink); font: inherit; text-align: left; cursor: pointer; }

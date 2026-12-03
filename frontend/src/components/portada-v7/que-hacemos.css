@@ -1,4 +1,6 @@
 /* ES-424: «Qué hacemos». Todo limitado a .v7; los colores salen de las variables --v7-* de landing-v7.css. */
+/* Base propia de los párrafos (ES-423 quitó «.v7 p»). `:where` no suma especificidad: las reglas de abajo la ajustan. */
+.v7 .v7-que :where(p) { max-width: none; margin: 0; color: var(--v7-ink); font-size: 1.1rem; line-height: 1.55; }
 .v7 .v7-tag { display: flex; align-items: center; gap: 0.6rem; margin: 0 0 0.9rem; font: 600 0.8125rem var(--v7-font-body); letter-spacing: 0.14em; text-transform: uppercase; color: var(--v7-muted); }
 .v7 .v7-tag::before { content: ''; flex: none; width: 0.6rem; height: 0.6rem; border-radius: 50%; background: linear-gradient(135deg, var(--v7-gold), var(--v7-coral)); }
 .v7 .v7-que h2, .v7 .v7-demo h2 { margin: 0 0 1.4rem; font: 400 clamp(2.1rem, 4.6vw, 3.5rem)/1.05 var(--v7-font-display); text-transform: none; letter-spacing: 0; color: var(--v7-ink); }
