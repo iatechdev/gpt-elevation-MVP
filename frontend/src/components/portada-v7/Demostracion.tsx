@@ -3,16 +3,13 @@
 import { useEffect, useReducer, useRef } from 'react'
 import { AmanecerScene } from '../amanecer/AmanecerScene'
 import { demoReducer, nextBlocked, quotedPhrase, rises, splitAround, START, type Step } from './demoLogic'
-import type { LandingValues } from '../../content/landingContent'
-import { useV7Text } from './useV7Text'
 import './demostracion.css'
 
 // Posiciones de las capacidades sobre el mapa, en % (prototipo ES-408). «Coordinar» es la que se levanta.
 const CAPS = [['coord', 34, 78, true], ['plan', 80, 62, false], ['listen', 58, 70, false], ['present', 14, 56, false]] as const
 const STEPS = [0, 1, 2, 3] as const
 
-export default function Demostracion({ values }: { values?: LandingValues | null }) {
-  const text = useV7Text(values)
+export default function Demostracion({ text }: { text: (key: string) => string }) {
   const p = (key: string) => text(`landing.portada.${key}`)
   const [demo, dispatch] = useReducer(demoReducer, START)
   const { step, decision } = demo

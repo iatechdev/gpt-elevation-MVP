@@ -1,14 +1,11 @@
 // ES-424: «Qué es Elevation, en 20 segundos» y «Lo que Elevation no es» de la portada v7 (ES-408). Solo textos del catálogo `landing.*`.
-import type { LandingValues } from '../../content/landingContent'
-import { useV7Text } from './useV7Text'
 import './que-hacemos.css'
 
 const Icon = ({ d, circle }: { d: string; circle?: boolean }) => (
   <svg className="v7-gl__ic" viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true" focusable="false">{circle && <circle cx="16" cy="11" r="5" />}<path d={d} /></svg>
 )
 
-export default function QueHacemos({ values }: { values?: LandingValues | null }) {
-  const text = useV7Text(values)
+export default function QueHacemos({ text }: { text: (key: string) => string }) {
   const p = (key: string) => text(`landing.portada.${key}`)
   return (
     <section className="v7-que" aria-labelledby="v7-que-title">

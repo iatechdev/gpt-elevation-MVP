@@ -60,9 +60,9 @@ test('ES-424: sin red ni guardado; solo textos del catálogo (todas las claves e
     assert.equal(landingV7Text(key, lang), catalog.get(key)[lang], `${key} ${lang}`)
     assert.equal(landingV7Text(key, lang, { [key]: 'Editado' }), 'Editado', key)
   }
-  assert.ok(read('../src/components/portada-v7/useV7Text.ts').includes('landingV7Text(key, lang, values)'))
-  for (const name of ['QueHacemos.tsx', 'Demostracion.tsx']) assert.ok(read(`../src/components/portada-v7/${name}`).includes('const text = useV7Text(values)'), name)
-  assert.ok(read('../src/pages/LandingPage.tsx').includes('<LandingV7 text={text} values={landing.values} />'))
+  // El contenedor (ES-423) resuelve con landingV7Text y los textos del CMS, y los huecos reciben ese mismo `text`: las secciones no piden nada por su cuenta.
+  assert.ok(read('../src/components/portada-v7/LandingV7.tsx').includes('const text = (key: string) => landingV7Text(key, lang, values)'))
+  for (const name of ['QueHacemos.tsx', 'Demostracion.tsx']) { const code = read(`../src/components/portada-v7/${name}`); assert.ok(code.includes('({ text }: { text: (key: string) => string })') && !/useV7Text|useLandingContent/.test(code), name) }
 })
 
 test('ES-424: cada sección en su archivo y CSS limitado a .v7; en el contenedor solo se montan sus huecos; el mapa es la escena quieta y sin sendero', () => {
@@ -72,7 +72,7 @@ test('ES-424: cada sección en su archivo y CSS limitado a .v7; en el contenedor
     for (const s of selectors.flatMap((x) => x.split(',')).map((x) => x.trim())) assert.match(s, /^\.v7 /, `${sheet}: ${s}`)
   }
   const container = read('../src/components/portada-v7/LandingV7.tsx')
-  assert.ok(container.includes('data-slot="como-funciona" tabIndex={-1}><QueHacemos values={values} />'))
-  assert.ok(container.includes('data-slot="demostracion" tabIndex={-1}><Demostracion values={values} />'))
+  assert.ok(container.includes('data-slot="como-funciona" tabIndex={-1}><QueHacemos text={text} />'))
+  assert.ok(container.includes('data-slot="demostracion" tabIndex={-1}><Demostracion text={text} />'))
   assert.match(files[1][1], /<AmanecerScene plain paused stage=\{risen \? 1 : 0\}/)
 })
