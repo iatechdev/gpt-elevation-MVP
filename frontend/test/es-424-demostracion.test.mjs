@@ -76,3 +76,11 @@ test('ES-424: cada sección en su archivo y CSS limitado a .v7; en el contenedor
   assert.ok(container.includes('data-slot="demostracion" tabIndex={-1}><Demostracion text={text} />'))
   assert.match(files[1][1], /<AmanecerScene plain paused stage=\{risen \? 1 : 0\}/)
 })
+
+test('V7-1: el salto al ancla se repite al navegar (no solo al montar) y enfoca la sección salvo en la carga; vale para la portada actual y la v7', () => {
+  const hook = read('../src/components/portada/useScrollToHash.ts')
+  assert.ok(hook.includes('const { hash, key } = useLocation()'))
+  assert.ok(hook.includes('}, [hash, key])'), 'depende del ancla y de la navegación, no solo del montaje')
+  assert.ok(hook.includes("if (key !== 'default') target?.focus({ preventScroll: true })"))
+  for (const user of ['../src/components/portada/PortadaBody.tsx', '../src/components/landing/LandingTail.tsx', '../src/components/portada-v7/LandingV7.tsx']) assert.ok(read(user).includes('useScrollToHash()'), user)
+})
