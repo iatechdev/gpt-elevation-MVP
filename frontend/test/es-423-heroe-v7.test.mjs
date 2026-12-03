@@ -5,10 +5,11 @@ import fs from 'node:fs'
 
 const read = file => fs.readFileSync(new URL(file, import.meta.url), 'utf8')
 const hero = read('../src/components/portada-v7/HeroV7.tsx'), box = read('../src/components/portada-v7/LandingV7.tsx'), css = read('../src/components/portada-v7/hero-v7.css')
-const catalog = read('../../shared/landing-content.json')
+const catalog = read('../../shared/landing-content.json') + read('../../shared/landing-content-v7.json')
 
 test('ES-423: el contenedor monta el héroe y el héroe monta la escena con etapa, pausa, movimiento reducido y estado en texto', () => {
   assert.match(box, /<HeroV7 text=\{text\} \/>/)
+  assert.match(box, /const text = \(key: string\) => landingV7Text\(key, lang, values\)/) // ES-422: sin esto las claves de la v7 saldrían como su nombre
   assert.match(hero, /<AmanecerScene stage=\{stage\} paused=\{paused\} reducedMotion=\{reducedMotion\} status=/)
   assert.match(hero, /useSceneAutoplay\(\{ paused, reducedMotion \}\)/)
 })

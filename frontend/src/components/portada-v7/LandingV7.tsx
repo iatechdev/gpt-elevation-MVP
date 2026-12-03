@@ -5,9 +5,13 @@ import { professionalsEnabled } from '../../content/landingProfessionals'
 import { trustFaqEnabled } from '../../content/landingTrustFaq'
 import { useScrollToHash } from '../portada/useScrollToHash'
 import HeroV7 from './HeroV7'
+import { landingV7Text } from '../../content/landingV7Content'
+import type { LandingLanguage, LandingValues } from '../../content/landingContent'
 import './landing-v7.css'
 
-export default function LandingV7({ text }: { text: (key: string) => string }) {
+export default function LandingV7({ lang, values }: { lang: LandingLanguage; values: LandingValues | null }) {
+  // ES-422: las claves de la v7 viven en landing-content-v7.json (bloque diferido); las compartidas se resuelven como siempre. Los huecos reciben este `text`.
+  const text = (key: string) => landingV7Text(key, lang, values)
   const professionals = professionalsEnabled(import.meta.env.VITE_ENABLE_LANDING_PROFESSIONALS)
   const trust = trustFaqEnabled(import.meta.env.VITE_ENABLE_LANDING_TRUST_FAQ)
   useScrollToHash()
