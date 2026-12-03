@@ -3,9 +3,11 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import { demoReducer, nextBlocked, quotedPhrase, rises, splitAround, START } from '../src/components/portada-v7/demoLogic.ts'
+import { landingV7Text } from '../src/content/landingV7Content.ts'
 
 const read = (file) => fs.readFileSync(new URL(file, import.meta.url), 'utf8')
-const catalog = new Map(JSON.parse(read('../../shared/landing-content.json')).map((e) => [e.key, e]))
+// Las claves nuevas están en el JSON de la v7 (ES-422); las compartidas, en el de siempre. Se resuelven con la MISMA función que usan las secciones.
+const catalog = new Map([...JSON.parse(read('../../shared/landing-content.json')), ...JSON.parse(read('../../shared/landing-content-v7.json'))].map((e) => [e.key, e]))
 const files = ['QueHacemos.tsx', 'Demostracion.tsx', 'demoLogic.ts'].map((f) => [f, read(`../src/components/portada-v7/${f}`)])
 const run = (...actions) => actions.reduce(demoReducer, START)
 
@@ -53,6 +55,14 @@ test('ES-424: sin red ni guardado; solo textos del catálogo (todas las claves e
     assert.doesNotMatch(`${entry.es} ${entry.en}`, /%|\b18\b/, key)
   }
   assert.doesNotMatch(source, /p\('adults'\)/)
+  // `landingText` no conoce las claves v7 (lanzaría): cada clave debe resolverse con landingV7Text en los dos idiomas, y un texto del CMS la sustituye.
+  for (const key of keys) for (const lang of ['es', 'en']) {
+    assert.equal(landingV7Text(key, lang), catalog.get(key)[lang], `${key} ${lang}`)
+    assert.equal(landingV7Text(key, lang, { [key]: 'Editado' }), 'Editado', key)
+  }
+  assert.ok(read('../src/components/portada-v7/useV7Text.ts').includes('landingV7Text(key, lang, values)'))
+  for (const name of ['QueHacemos.tsx', 'Demostracion.tsx']) assert.ok(read(`../src/components/portada-v7/${name}`).includes('const text = useV7Text(values)'), name)
+  assert.ok(read('../src/pages/LandingPage.tsx').includes('<LandingV7 text={text} values={landing.values} />'))
 })
 
 test('ES-424: cada sección en su archivo y CSS limitado a .v7; en el contenedor solo se montan sus huecos; el mapa es la escena quieta y sin sendero', () => {
@@ -62,7 +72,7 @@ test('ES-424: cada sección en su archivo y CSS limitado a .v7; en el contenedor
     for (const s of selectors.flatMap((x) => x.split(',')).map((x) => x.trim())) assert.match(s, /^\.v7 /, `${sheet}: ${s}`)
   }
   const container = read('../src/components/portada-v7/LandingV7.tsx')
-  assert.match(container, /data-slot="como-funciona" tabIndex=\{-1\}><QueHacemos text=\{text\} \/>/)
-  assert.match(container, /data-slot="demostracion" tabIndex=\{-1\}><Demostracion text=\{text\} \/>/)
+  assert.ok(container.includes('data-slot="como-funciona" tabIndex={-1}><QueHacemos values={values} />'))
+  assert.ok(container.includes('data-slot="demostracion" tabIndex={-1}><Demostracion values={values} />'))
   assert.match(files[1][1], /<AmanecerScene plain paused stage=\{risen \? 1 : 0\}/)
 })

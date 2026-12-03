@@ -12,5 +12,5 @@ export function useLandingContent(lang: LandingLanguage) {
   }, [lang])
   // Never show the previous language while its replacement is loading.
   const values = loaded?.lang === lang ? loaded.values : null
-  return { text: (key: string) => landingText(key, lang, values) }
+  return { text: (key: string) => landingText(key, lang, values), values } // `values`: textos del CMS, para quien resuelve claves de otro catálogo (portada v7)
 }
