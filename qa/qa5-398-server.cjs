@@ -1,6 +1,7 @@
 // [QA-Claude-5] Servidor de pruebas para #398 (ES-110 PR 2): rutas REALES del backend (consents, contexto, hojas de vida, habilidades de la hoja, evidencia) con verificarToken real, PostgreSQL REAL (migraciones),
 // IA SIMULADA (costo 0: el «modelo» lee la línea «QA-SKILLS: a|b|c» del documento) y CORS para el navegador. Endpoint SOLO DE PRUEBA: POST /__test/persona crea una persona sintética y devuelve su token.
 // Uso: QA_BACKEND=<backend del PR> QA_PG=postgres://...@127.0.0.1:54361/postgres PORT=8197 node qa/qa5-398-server.cjs   (imprime «LISTO <puerto>»)
+require('./qa5-guard.cjs').local() // solo bucle local (ver qa5-guard.cjs)
 const crypto = require('node:crypto'); const { once } = require('node:events'); const path = require('node:path'); const { spawnSync } = require('node:child_process')
 const BE = path.resolve(process.env.QA_BACKEND); const req = (p) => require(path.join(BE, p))
 const { Client } = req('node_modules/pg'); const { Sequelize } = req('node_modules/sequelize')

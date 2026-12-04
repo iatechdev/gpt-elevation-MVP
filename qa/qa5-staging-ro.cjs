@@ -1,7 +1,8 @@
 // [QA-Claude-5] Verificación de STAGING de SOLO LECTURA, sin cuenta (autorizada por Mauricio en este chat, 22-nov-2026). Solo GET/HEAD y navegación a páginas públicas; ningún POST, ningún login, ninguna cuenta.
 // Uso: BASE=$STG PLAYWRIGHT_MODULE=... AXE=... node qa/qa5-staging-ro.cjs
+require('./qa5-guard.cjs').readOnly(['backend-staging-e3a6.up.railway.app', 'app.elevation-ia.com']) // solo GET/HEAD/OPTIONS (ver qa5-guard.cjs)
 const fs = require('fs'); const { chromium } = require(process.env.PLAYWRIGHT_MODULE); const axeSource = fs.readFileSync(process.env.AXE, 'utf8'); const BASE = process.env.BASE
-if (!/^https:\/\/backend-staging-[a-z0-9]+\.up\.railway\.app$/.test(BASE)) { console.error('Solo el staging autorizado'); process.exit(2) }
+if (!/^https:\/\/(app\.elevation-ia\.com|backend-staging-e3a6\.up\.railway\.app)$/.test(BASE)) { console.error('Solo los destinos de lectura autorizados'); process.exit(2) }
 let ok = 0, bad = 0; const check = (l, c, ev) => { if (c) { ok++; console.log('OK    ' + l) } else { bad++; console.log('FALLA ' + l + (ev !== undefined ? ' · ' + String(ev).slice(0, 300) : '')) } }
 const info = (...a) => console.log('INFO ', ...a)
 const get = async (p, init = {}) => { const r = await fetch(BASE + p, { method: 'GET', redirect: 'manual', ...init }); const t = await r.text().catch(() => ''); return { status: r.status, headers: r.headers, text: t } }

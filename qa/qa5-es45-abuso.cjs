@@ -1,5 +1,6 @@
 // [QA-Claude-5] ES-45 Fase 0: ABUSO Y LÍMITES DEL REGISTRO ABIERTO (POST /api/register y /api/login) con backend real, límites de producción (sin sobrescrituras) y PostgreSQL desechable.
 // Uso: MODE=hostile|limit API=http://127.0.0.1:8410 node qa/qa5-es45-abuso.cjs   (reinicia el backend con restart45.sh prod entre modos: el contador por IP es de memoria)
+require('./qa5-guard.cjs').local() // solo bucle local (ver qa5-guard.cjs)
 const crypto = require('crypto'); const API = process.env.API; const MODE = process.env.MODE || 'hostile'
 let ok = 0, bad = 0; const check = (l, c, ev) => { if (c) { ok++; console.log('OK    ' + l) } else { bad++; console.log('FALLA ' + l + (ev !== undefined ? ' · ' + String(ev).slice(0, 400) : '')) } }
 const info = (...a) => console.log('INFO ', ...a)

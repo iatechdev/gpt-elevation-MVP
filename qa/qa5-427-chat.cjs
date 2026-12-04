@@ -1,5 +1,6 @@
 // [QA-Claude-5] PR #427 (ES-359 PR4, menú del chat sobre el cajón + «Cerrar sesión» con despedida y revocación). Backend REAL + PostgreSQL desechable + build fresco + Chromium. Datos sintéticos, sin IA.
 // Uso: PLAYWRIGHT_MODULE=... AXE=... BASE=http://127.0.0.1:4402 API=http://127.0.0.1:8402 DATABASE_URL=... NODE_PATH=<backend/node_modules> node qa/qa5-427-chat.cjs   (BASE=4403 = control en main para lo que existe allí)
+require('./qa5-guard.cjs').local() // solo bucle local (ver qa5-guard.cjs)
 const fs = require('fs'); const crypto = require('crypto'); const { chromium } = require(process.env.PLAYWRIGHT_MODULE); const axeSource = fs.readFileSync(process.env.AXE, 'utf8'); const { Client } = require('pg')
 const BASE = process.env.BASE, API = process.env.API; const SECT = (process.env.SECT || 'menu,logout,otros').split(',')
 let ok = 0, bad = 0; const check = (l, c, ev) => { if (c) { ok++; console.log('OK    ' + l) } else { bad++; console.log('FALLA ' + l + (ev !== undefined ? ' · ' + String(ev).slice(0, 420) : '')) } }

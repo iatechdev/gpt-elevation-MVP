@@ -1,4 +1,5 @@
 // [QA-Claude-5] sonda de #402: ¿qué se ve a 1920/1360 px y dónde queda el nav lateral?
+require('./qa5-guard.cjs').local() // solo bucle local (ver qa5-guard.cjs)
 const fs=require('fs');const {chromium}=require(process.env.PLAYWRIGHT_MODULE);const CRED=JSON.parse(fs.readFileSync(process.env.CRED,'utf8'));
 (async()=>{const br=await chromium.launch();const API=process.env.API,BASE=process.env.BASE
 const s=await (await fetch(API+'/api/login',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({email:CRED.persona,password:CRED.pass})})).json()

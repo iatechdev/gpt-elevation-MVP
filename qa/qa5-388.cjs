@@ -1,5 +1,6 @@
 // [QA-Claude-5] PR #388 (E380-1, ES-279): PUT /api/landing-content solo guarda claves PUBLICABLES. Backend REAL (server.js) + PostgreSQL desechable; Chromium para la pantalla «Textos públicos»; IA 0.
 // Uso: qa/qa5-run.sh qa5-388.cjs <pr388|main> <base> [ONLY=B1,B2,...]   (en main, B1 es CONTROL: se informa)
+require('./qa5-guard.cjs').local() // solo bucle local (ver qa5-guard.cjs)
 const L = require('./qa5-lib.cjs'); const { ck, info, mk, open, call, sleep, axeRun, dbq } = L
 const ONLY = process.env.ONLY ? process.env.ONLY.split(',') : null; const want = k => !ONLY || ONLY.includes(k)
 const PR = L.LABEL === 'pr'

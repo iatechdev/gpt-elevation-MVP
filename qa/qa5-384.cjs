@@ -1,6 +1,7 @@
 // [QA-Claude-5] PR #384 (ES-287): el bloque «Tags» de Unicode (U+E0000–E007F) no llega al proveedor de IA. Propiedades unitarias de stripInvisible/sanitizeBody/fenceUntrusted y comportamiento de callClaude (aiClient real)
 // con PostgreSQL real y el proveedor simulado que CAPTURA lo que se enviaría. Sin llamadas reales a la IA.
 // Uso: QA_BACKEND=<backend> QA_PG=postgres://...@127.0.0.1:54361/postgres node qa/qa5-384.cjs
+require('./qa5-guard.cjs').local() // solo bucle local (ver qa5-guard.cjs)
 const crypto = require('node:crypto'); const path = require('node:path'); const { spawnSync } = require('node:child_process')
 const BE = path.resolve(process.env.QA_BACKEND); const req = (p) => require(path.join(BE, p)); const { Client } = req('node_modules/pg'); const { Sequelize } = req('node_modules/sequelize')
 let total = 0, fails = 0; const ck = (id, cond, d = '') => { total++; if (!cond) fails++; console.log(`${cond ? 'OK   ' : 'FALLA'} ${id} ${cond ? '' : String(d).slice(0, 300)}`) }

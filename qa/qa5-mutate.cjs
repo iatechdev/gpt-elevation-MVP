@@ -1,4 +1,5 @@
 // Aplica UNA mutación a la copia tools/qa5/mut (nunca al código del PR en sí). Uso: node qa5-mutate.cjs M1..M7
+require('./qa5-guard.cjs').local() // solo bucle local (ver qa5-guard.cjs)
 const fs = require('fs');
 const M = (process.env.QA_TOOLS || '.') + '/qa5/mut/backend/utils/';
 const R = M + 'resumes.js'; const S = M + 'skillMap.js'; const L = M + 'resumeSkills.js';

@@ -1,5 +1,6 @@
 // [QA-Claude-5] PR #421 (ES-303 PR B): pantalla de la PERSONA (/app/professional-reviews) contra el backend REAL (PR A) + PostgreSQL desechable + build fresco. Datos sintéticos, 0 IA.
 // Uso: PLAYWRIGHT_MODULE=... AXE=... BASE=http://127.0.0.1:4402 API=http://127.0.0.1:8402 DATABASE_URL=... NODE_PATH=<backend/node_modules> node qa/qa5-421-persona.cjs
+require('./qa5-guard.cjs').local() // solo bucle local (ver qa5-guard.cjs)
 const fs = require('fs'); const crypto = require('crypto'); const { chromium } = require(process.env.PLAYWRIGHT_MODULE); const axeSource = fs.readFileSync(process.env.AXE, 'utf8')
 const BASE = process.env.BASE, API = process.env.API; const CR = JSON.parse(fs.readFileSync((process.env.QA_TOOLS || '.') + '/qa5/cred421.json', 'utf8')); const U = CR.users
 let ok = 0, bad = 0; const check = (l, c, ev) => { if (c) { ok++; console.log('OK    ' + l) } else { bad++; console.log('FALLA ' + l + (ev !== undefined ? ' · ' + String(ev).slice(0, 500) : '')) } }

@@ -1,5 +1,6 @@
 // [QA-Claude-5] ES-45 Fase 0: exploración del recorrido (qué muestra cada pantalla) con backend real local + IA simulada con espía. Datos sintéticos.
 // Uso: PLAYWRIGHT_MODULE=... BASE=http://127.0.0.1:4410 API=http://127.0.0.1:8410 LANG_=es PATHS=/app/onboarding,/app/chat node qa/qa5-es45-explore.cjs
+require('./qa5-guard.cjs').local() // solo bucle local (ver qa5-guard.cjs)
 const fs = require('fs'); const crypto = require('crypto'); const { chromium } = require(process.env.PLAYWRIGHT_MODULE)
 const BASE = process.env.BASE, API = process.env.API, lang = process.env.LANG_ || 'es'; const OUT = (process.env.QA_TOOLS || '.') + '/qa5/out/es45'; fs.mkdirSync(OUT, { recursive: true })
 const pass = 'Qa5-' + crypto.randomBytes(8).toString('hex') + 'A1!'

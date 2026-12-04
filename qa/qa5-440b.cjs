@@ -1,4 +1,5 @@
 // [QA-Claude-5] #440 (cabeza 0a6c5f53): retirada de /pricing y de los planes de la portada. Redirección sin bucle, flujo ?plan= desde el login, «Mi plan», panel de administración «Textos públicos» sin romperse por claves retiradas, API de planes.
+require('./qa5-guard.cjs').local() // solo bucle local (ver qa5-guard.cjs)
 const fs = require('fs'); const crypto = require('crypto'); const { chromium } = require(process.env.PLAYWRIGHT_MODULE); const axeSource = fs.readFileSync(process.env.AXE, 'utf8'); const { Client } = require('pg')
 const PR = process.env.PR, MAIN = process.env.MAIN, API = process.env.API; const U = JSON.parse(fs.readFileSync((process.env.QA_TOOLS || '.') + '/qa5/cred-reg.json', 'utf8')).users
 let ok = 0, bad = 0; const check = (l, c, ev) => { if (c) { ok++; console.log('OK    ' + l) } else { bad++; console.log('FALLA ' + l + (ev !== undefined ? ' · ' + String(ev).slice(0, 360) : '')) } }

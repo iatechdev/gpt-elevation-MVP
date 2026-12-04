@@ -1,3 +1,4 @@
+require('./qa5-guard.cjs').local() // solo bucle local (ver qa5-guard.cjs)
 const fs=require('fs');const {chromium}=require(process.env.PLAYWRIGHT_MODULE);const U=JSON.parse(fs.readFileSync((process.env.QA_TOOLS || '.') + '/qa5/cred-reg.json')).users;const BASE='http://127.0.0.1:4402'
 ;(async()=>{const br=await chromium.launch();for(const [k,path] of [['user','/app/dashboard'],['therapist','/therapist/dashboard'],['admin','/admin/dashboard'],['superadmin','/admin/dashboard'],['board','/manifiesto']])for(const width of [1360,390]){
 const ctx=await br.newContext({viewport:{width,height:900}});const page=await ctx.newPage();const u=U[k];await page.addInitScript(([tk,rl,nm])=>{localStorage.setItem('elevation_token',tk);localStorage.setItem('elevation_role',rl);localStorage.setItem('elevation_name',nm);localStorage.setItem('elv_lang','es')},[u.token,u.role,u.name]);

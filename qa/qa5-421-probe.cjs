@@ -1,4 +1,5 @@
 // [QA-Claude-5] #421: sondas de foco del diálogo «Anular» y de duplicados del aviso de tope. Backend real. Datos sintéticos.
+require('./qa5-guard.cjs').local() // solo bucle local (ver qa5-guard.cjs)
 const fs = require('fs'); const crypto = require('crypto'); const { chromium } = require(process.env.PLAYWRIGHT_MODULE)
 const BASE = process.env.BASE, API = process.env.API; const U = JSON.parse(fs.readFileSync((process.env.QA_TOOLS || '.') + '/qa5/cred421.json', 'utf8')).users
 const call = async (tk, m, p, b) => { const r = await fetch(API + p, { method: m, headers: { 'content-type': 'application/json', Authorization: 'Bearer ' + tk }, body: b === undefined ? undefined : JSON.stringify(b) }); let j = null; try { j = await r.json() } catch {} return { status: r.status, body: j } }

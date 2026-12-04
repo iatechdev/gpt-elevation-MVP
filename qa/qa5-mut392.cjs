@@ -1,4 +1,5 @@
 // Mutaciones de #392 sobre la copia tools/qa5/pr392 (cabeza fusionada, solo local). Uso: node qa5-mut392.cjs MA..MG
+require('./qa5-guard.cjs').local() // solo bucle local (ver qa5-guard.cjs)
 const fs = require('fs'); const D = (process.env.QA_TOOLS || '.') + '/qa5/pr392/frontend/src/'; const LP = D + 'pages/LoginPage.tsx'; const SN = D + 'access/sessionNotice.ts'
 const muts = {
   MA: [LP, s => s.replace('if (!isRegistering) return <Navigate to={destination} replace />', 'if (!isRegistering && destination === null) return <Navigate to={destination} replace />')],                       // «Entrar» con sesión ya no redirige

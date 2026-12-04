@@ -1,4 +1,5 @@
 // [QA-Claude-5] #421: sondas de fallos de «Retirar acceso» / «Actualizar evidencias» (texto mostrado) y alcanzabilidad por rol desde el menú. Backend real. Datos sintéticos.
+require('./qa5-guard.cjs').local() // solo bucle local (ver qa5-guard.cjs)
 const fs = require('fs'); const { chromium } = require(process.env.PLAYWRIGHT_MODULE)
 const BASE = process.env.BASE; const U = JSON.parse(fs.readFileSync((process.env.QA_TOOLS || '.') + '/qa5/cred421.json', 'utf8')).users
 const open = async (br, user, lang, path, route) => { const ctx = await br.newContext({ viewport: { width: 1360, height: 900 }, reducedMotion: 'reduce' }); const page = await ctx.newPage(); const u = U[user]

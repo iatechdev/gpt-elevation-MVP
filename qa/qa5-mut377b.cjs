@@ -1,4 +1,5 @@
 // Mutaciones del comportamiento nuevo de #377 (cabeza 1e609cd9…) sobre tools/qa5/pr377. Uso: node qa5-mut377b.cjs W1..W5
+require('./qa5-guard.cjs').local() // solo bucle local (ver qa5-guard.cjs)
 const fs = require('fs'); const F = (process.env.QA_TOOLS || '.') + '/qa5/pr377/frontend/src/career/CareerPages.tsx'
 const muts = {
   W1: s => s.replace("    onPending(waiting())\n", ""),                                                        // sin plan en espera: vuelve el salto

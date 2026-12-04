@@ -1,5 +1,6 @@
 // [QA-Claude-5] PR #440 (ES-360, revisión de copies) vs main (control). Backend REAL + PG desechable (BD limpia de LandingContents + planes sembrados) + builds frescos + Chromium. Datos sintéticos, sin IA.
 // Uso: PR=http://127.0.0.1:4402 MAIN=http://127.0.0.1:4403 API=http://127.0.0.1:8402 DATABASE_URL=... NODE_PATH=... PLAYWRIGHT_MODULE=... AXE=... SECT=portada,demo,acceso,nav,datos,barrido,cls node qa/qa5-440.cjs
+require('./qa5-guard.cjs').local() // solo bucle local (ver qa5-guard.cjs)
 const fs = require('fs'); const crypto = require('crypto'); const { chromium } = require(process.env.PLAYWRIGHT_MODULE); const axeSource = fs.readFileSync(process.env.AXE, 'utf8'); const { Client } = require('pg')
 const PR = process.env.PR, MAIN = process.env.MAIN, API = process.env.API; const SECT = (process.env.SECT || 'portada,demo,acceso,nav,datos,barrido,cls').split(',')
 let ok = 0, bad = 0; const check = (l, c, ev) => { if (c) { ok++; console.log('OK    ' + l) } else { bad++; console.log('FALLA ' + l + (ev !== undefined ? ' · ' + String(ev).slice(0, 360) : '')) } }

@@ -1,5 +1,6 @@
 // [QA-Claude-5] PR #446 (ES-379): POST /api/admin/usuarios/:id/reset-link espera al envío y responde con emailSent. Backend REAL + PG desechable + proveedor de correo FALSO (qa/qa5-446-mail.cjs). Datos sintéticos.
 // Uso: MODE=ok|none|nobase API=http://127.0.0.1:8402 DATABASE_URL=... NODE_PATH=... node qa/qa5-446.cjs   (el backend se arranca con restart446.sh <modo>; cred-reg.json de qa5-reg-seed.cjs)
+require('./qa5-guard.cjs').local() // solo bucle local (ver qa5-guard.cjs)
 const fs = require('fs'); const crypto = require('crypto'); const { Client } = require('pg'); const API = process.env.API; const MODE = process.env.MODE || 'ok'
 const OUT = (process.env.QA_TOOLS || '.') + '/qa5/out'; const U = JSON.parse(fs.readFileSync((process.env.QA_TOOLS || '.') + '/qa5/cred-reg.json', 'utf8')).users
 let ok = 0, bad = 0; const check = (l, c, ev) => { if (c) { ok++; console.log('OK    ' + l) } else { bad++; console.log('FALLA ' + l + (ev !== undefined ? ' · ' + String(ev).slice(0, 380) : '')) } }

@@ -1,4 +1,5 @@
 // [QA-Claude-5] #404: estado del interruptor de la fuente tras el aviso «permiso retirado» (¿sigue mostrando «Autorizado»?). Backend real; propuesta de IA simulada.
+require('./qa5-guard.cjs').local() // solo bucle local (ver qa5-guard.cjs)
 const fs=require('fs');const {chromium}=require(process.env.PLAYWRIGHT_MODULE);const BASE=process.env.BASE,API=process.env.API,CRED=JSON.parse(fs.readFileSync(process.env.CRED,'utf8'))
 ;(async()=>{const s=await(await fetch(API+'/api/login',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({email:CRED.persona,password:CRED.pass})})).json();const T=s.token
 const api=(m,p,b)=>fetch(API+p,{method:m,headers:{'content-type':'application/json',Authorization:'Bearer '+T},body:b?JSON.stringify(b):undefined}).then(r=>r.json().catch(()=>null))
