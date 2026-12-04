@@ -153,11 +153,13 @@ details{border-top:1px solid var(--line)}summary{display:flex;align-items:center
 @media (max-width:360px){.wrap{padding-inline:12px}.brand{font-size:1.45rem}}
 @media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
 @media (prefers-reduced-motion:reduce){.profile .ln{stroke-dashoffset:0;transition:none}.profile .fill{opacity:.13;transition:none}.profile .pt{transform:translate(-50%,50%) scale(1);transition:none}.profile .ln.dash{opacity:1;transition:none}*{transition-duration:.01ms!important}}
-/* Corrección 4-dic: ningún texto del cierre va encima del dibujo; la escena es su propia franja, debajo. */
-.final{display:flex;flex-direction:column;background:linear-gradient(180deg,var(--bg),var(--soft-ind))}
+/* Cierre: una sola escena. El texto ocupa su cielo y la montaña se dibuja por debajo (--low = parte del alto que ocupa el paisaje). */
+.final{--low:.60;background:var(--bg);min-height:clamp(640px,92svh,960px)}
+.final canvas{position:absolute;inset:0;width:100%;height:100%;opacity:1}
 .final::after{display:none}
-.final canvas{position:relative;order:2;width:100%;height:clamp(200px,26vw,380px)}
-.final .wrap{order:1;padding-block:clamp(3rem,7vw,5rem) 1.5rem}
+.final .wrap{position:relative;z-index:2;padding-block:clamp(2.5rem,6vh,4.5rem) 0;text-align:center}
+.final h2{margin-inline:auto;max-width:18ch;font-size:clamp(2.4rem,5vw,4.6rem)}.final p{margin-inline:auto}.final .row{justify-content:center}
+@media (max-width:900px){.final{--low:.40;min-height:760px}}
 /* Héroe: el velo va detrás del texto y lo sigue, sin franja vertical. */
 :root{--velo-t:rgba(245,246,252,.84)}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]){--velo-t:rgba(9,12,38,.80)}}
@@ -165,3 +167,5 @@ details{border-top:1px solid var(--line)}summary{display:flex;align-items:center
 .herotxt .btn--ghost{background:var(--card)}
 @media (min-width:901px){.hero6::after{display:none}.herotxt{position:relative;isolation:isolate}.herotxt::before{content:"";position:absolute;inset:0 -2.5rem;z-index:-1;border-radius:3rem;background:var(--velo-t);filter:blur(40px);pointer-events:none}.adults{width:fit-content;background:var(--card-a);border-radius:999px;padding:.25rem .9rem}}
 @media (max-width:900px){.heroviz{margin-bottom:3.5rem}}
+/* demostración apilada: el mapa deja ver los botones sin perderse */
+@media (max-width:1100px){.maprel{aspect-ratio:auto;height:clamp(220px,42svh,440px)}}

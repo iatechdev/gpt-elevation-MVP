@@ -39,11 +39,11 @@
     T.resize = function () {
       var r = canvas.getBoundingClientRect(); if (!r.width || !r.height) return
       var dpr = Math.min(window.devicePixelRatio || 1, T.dprCap); canvas.width = Math.round(r.width * dpr); canvas.height = Math.round(r.height * dpr)
-      T.W = canvas.width; T.H = canvas.height; T.dpr = dpr; T.sy = parseFloat(getComputedStyle(canvas).getPropertyValue('--sy')) || 1; buildTrail(); T.draw(T.t)
+      T.W = canvas.width; T.H = canvas.height; T.dpr = dpr; T.sy = parseFloat(getComputedStyle(canvas).getPropertyValue('--sy')) || 1; T.oy = 0; if (o.low) { T.sy = parseFloat(getComputedStyle(canvas).getPropertyValue('--low')) || .55; T.oy = T.H * (1 - T.sy) } buildTrail(); T.draw(T.t)
     }
     function buildTrail() {
       if (!T.trailOn) { T.dense = null; return }
-      var k = trailKeys().map(function (q) { return [q[0] * T.W, q[1] * T.H * T.sy] }), d = [], i, j, p0, p1, p2, p3, u, cum = [0], L = 0
+      var k = trailKeys().map(function (q) { return [q[0] * T.W, T.oy + q[1] * T.H * T.sy] }), d = [], i, j, p0, p1, p2, p3, u, cum = [0], L = 0
       for (i = 0; i < k.length - 1; i++) { p0 = k[Math.max(0, i - 1)]; p1 = k[i]; p2 = k[i + 1]; p3 = k[Math.min(k.length - 1, i + 2)]
         for (j = 0; j < 12; j++) { u = j / 12; d.push([.5 * ((2 * p1[0]) + (-p0[0] + p2[0]) * u + (2 * p0[0] - 5 * p1[0] + 4 * p2[0] - p3[0]) * u * u + (-p0[0] + 3 * p1[0] - 3 * p2[0] + p3[0]) * u * u * u), .5 * ((2 * p1[1]) + (-p0[1] + p2[1]) * u + (2 * p0[1] - 5 * p1[1] + 4 * p2[1] - p3[1]) * u * u + (-p0[1] + 3 * p1[1] - 3 * p2[1] + p3[1]) * u * u * u)]) } }
       d.push(k[k.length - 1])
@@ -59,25 +59,26 @@
       var st = parseFloat(c.stars) || 0
       if (st > .01) { ctx.fillStyle = '#fff'; for (i = 0; i < 70; i++) { x = (Math.sin(i * 91.7) * .5 + .5) * W; y = (Math.sin(i * 53.3 + 1) * .5 + .5) * H * .5; ctx.globalAlpha = st * (1 - p * .9) * (.35 + .65 * (Math.sin(i * 7 + t * .8) * .5 + .5)); ctx.fillRect(x, y, (1 + i % 2) * d, (1 + i % 2) * d) } ctx.globalAlpha = 1 }
       /* sol: sale por detrás de las montañas con la luz */
-      var sx = (.52 + nx * .008) * W, sy = (.80 - .50 * p) * H, gr = H * (.22 + .30 * p)
+      var sx = (.52 + nx * .008) * W, sy = T.oy + (.80 - .50 * p) * H * (T.oy ? T.sy : 1), gr = H * (.22 + .30 * p)
       g = ctx.createRadialGradient(sx, sy, 0, sx, sy, gr); g.addColorStop(0, alpha(c.glow, .85 * p)); g.addColorStop(.35, alpha(c.glow, .38 * p)); g.addColorStop(1, alpha(c.glow, 0)); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H)
       if (p > .02) { ctx.fillStyle = alpha(c.sun, Math.min(1, p * 1.4)); ctx.beginPath(); ctx.arc(sx, sy, H * .042, 0, 7); ctx.fill() }
       /* nubes a la deriva */
-      for (i = 0; i < 3; i++) { var cx = ((i * .37 + .1 + (T.drift ? t * (.004 + i * .0015) : 0)) % 1.5 - .25 + nx * .012) * W, cy = (.16 + i * .1) * H, cw = (.16 + i * .04) * W
+      for (i = 0; i < 3; i++) { var cx = ((i * .37 + .1 + (T.drift ? t * (.004 + i * .0015) * (o.speed || 1) : 0)) % 1.5 - .25 + nx * .012) * W, cy = (.16 + i * .1) * H, cw = (.16 + i * .04) * W
         g = ctx.createRadialGradient(cx, cy, 0, cx, cy, cw); g.addColorStop(0, alpha(c.cloud, .55 * (.45 + .55 * p))); g.addColorStop(1, alpha(c.cloud, 0)); ctx.save(); ctx.translate(0, cy); ctx.scale(1, .22); ctx.translate(0, -cy); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, cw, 0, 7); ctx.fill(); ctx.restore() }
+      if (o.birds) { ctx.save(); ctx.strokeStyle = c.markRing; ctx.globalAlpha = .75; ctx.lineWidth = 2 * d; ctx.lineCap = "round"; for (i = 0; i < 5; i++) { var bx = (((t * .055 + i * .045 + (i % 2) * .02) % 1.3) - .12) * W, by = (T.oy ? T.oy + .045 * H : .2 * H) + (i % 3) * 14 * d + Math.sin(t * 1.3 + i) * 6 * d, bw = (9 + (i % 3) * 2) * d, fl = Math.sin(t * 7 + i * 1.7) * bw * .45; ctx.beginPath(); ctx.moveTo(bx - bw, by - fl); ctx.quadraticCurveTo(bx - bw * .4, by - bw * .35, bx, by); ctx.quadraticCurveTo(bx + bw * .4, by - bw * .35, bx + bw, by - fl); ctx.stroke() } ctx.restore() }
       /* cordilleras lejanas (niebla hacia el horizonte) */
-      var hor = mix(c.hor0, c.hor1, p); ctx.save(); ctx.scale(1, T.sy)
+      var hor = mix(c.hor0, c.hor1, p); ctx.save(); ctx.translate(0, T.oy); ctx.scale(1, T.sy)
       ridgePath(far, nx * W * .018, 90); g = ctx.createLinearGradient(0, H * .5, 0, H * .84); g.addColorStop(0, mix(c.far0, c.far1, p)); g.addColorStop(1, hor); ctx.fillStyle = g; ctx.fill()
       ridgePath(mid, nx * W * .03, 100); g = ctx.createLinearGradient(0, H * .6, 0, H * .86); g.addColorStop(0, mix(c.mid_r0, c.mid_r1, p)); g.addColorStop(1, hor); ctx.fillStyle = g; ctx.fill()
       /* la montaña */
-      ridgePath(ridge, 0, 160); ctx.save(); ctx.clip()
+      var mk = o.rise ? .42 + .58 * Math.min(1, p / .62) : 1; ctx.save(); ctx.translate(0, H * .86); ctx.scale(1, mk); ctx.translate(0, -H * .86); ridgePath(ridge, 0, 160); ctx.save(); ctx.clip()
       g = ctx.createLinearGradient(0, H * .25, 0, H * .85); g.addColorStop(0, mix(c.mass0, c.mass1, p)); g.addColorStop(1, mix(c.massB0, c.massB1, p)); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H)
       g = ctx.createLinearGradient(sx, 0, sx + W * .42, 0); g.addColorStop(0, alpha(c.lit, .85 * p)); g.addColorStop(1, alpha(c.lit, 0)); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H)
       ctx.fillStyle = alpha(c.snow, .88 * p); ctx.beginPath(); ctx.moveTo(0, 0); for (i = 0; i <= 120; i++) ctx.lineTo(i / 120 * W, (.355 + .022 * nz(i / 120, 5) + Math.abs(nz(i / 120 * 3, 2)) * .01) * H); ctx.lineTo(W, 0); ctx.closePath(); ctx.fill()
       ctx.restore()
       ctx.beginPath(); for (i = 0; i <= 160; i++) { i ? ctx.lineTo(i / 160 * W, ridge(i / 160) * H) : ctx.moveTo(0, ridge(0) * H) }
       g = ctx.createLinearGradient(sx, 0, sx + W * .5, 0); g.addColorStop(0, alpha(c.rim, .95 * p)); g.addColorStop(1, alpha(c.rim, 0)); ctx.strokeStyle = g; ctx.lineWidth = 2.2 * d; ctx.lineJoin = 'round'; ctx.stroke()
-      /* prado y pinos */
+      ctx.restore(); /* prado y pinos */
       ridgePath(mead, 0, 90); g = ctx.createLinearGradient(0, H * .78, 0, H); g.addColorStop(0, mix(c.mead0, c.mead1, p)); g.addColorStop(1, mix(c.meadB0, c.meadB1, p)); ctx.fillStyle = g; ctx.fill()
       ctx.fillStyle = mix(c.tree0, c.tree1, p)
       for (i = 0; i < 46; i++) { x = (i * .0231 + .013 * Math.sin(i * 3.1)); if (x > 1) continue; if (T.you && Math.abs(x - T.you.x) < .075) continue; var th = (.026 + .024 * (Math.sin(i * 12.9) * .5 + .5)) * H, tx = x * W, ty = mead(x) * H + 3 * d
@@ -85,7 +86,7 @@
       ctx.restore()
       /* tu luz: lo que ya puedes respaldar */
       if (T.reach.on && T.reach.r > .003) {
-        var rx = T.reach.x * W, ry = T.reach.y * H * T.sy + 10 * d, a = T.reach.r * H * 1.55, b = a * .26
+        var rx = T.reach.x * W, ry = T.oy + T.reach.y * H * T.sy + 10 * d, a = T.reach.r * H * 1.55, b = a * .26
         ctx.save(); ctx.translate(rx, ry); ctx.scale(1, b / a); g = ctx.createRadialGradient(0, 0, 0, 0, 0, a); g.addColorStop(0, c.reachA); g.addColorStop(1, c.reachB); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, a, 0, 7); ctx.fill(); ctx.restore()
         ctx.setLineDash([7 * d, 8 * d]); ctx.lineDashOffset = -t * 16 * d; ctx.strokeStyle = c.ring; ctx.lineWidth = 2 * d; ctx.beginPath(); ctx.ellipse(rx, ry, a, b, 0, 0, 7); ctx.stroke(); ctx.setLineDash([])
       }
@@ -98,7 +99,7 @@
         ctx.setLineDash([.5 * d, 9 * d]); ctx.lineDashOffset = -t * 22 * d; ctx.strokeStyle = c.trail; ctx.lineWidth = 3.6 * d; ctx.stroke(); ctx.restore()
       }
       /* tú estás aquí */
-      if (T.you) { var mx = T.you.x * W, my = T.you.y * H * T.sy, pulse = T.reduced || T.paused ? .5 : (t * .7) % 1
+      if (T.you) { var mx = T.you.x * W, my = T.oy + T.you.y * H * T.sy, pulse = T.reduced || T.paused ? .5 : (t * .7) % 1
         ctx.fillStyle = c.mark; ctx.globalAlpha = .4 * (1 - pulse); ctx.beginPath(); ctx.arc(mx, my, (10 + pulse * 28) * d, 0, 7); ctx.fill(); ctx.globalAlpha = 1
         ctx.beginPath(); ctx.arc(mx, my, 9 * d, 0, 7); ctx.fillStyle = c.mark; ctx.fill(); ctx.lineWidth = 3.5 * d; ctx.strokeStyle = c.markRing; ctx.stroke() }
       /* bandera: tu siguiente paso */

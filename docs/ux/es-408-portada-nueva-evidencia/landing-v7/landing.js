@@ -68,16 +68,17 @@
     var not = ['1', '2', '3', '4'].map(function (n) { return '<li>' + t('landing.not.' + n) + '</li>' }).join('')
     return '<section id="que" class="sec" aria-labelledby="h-que"><p class="tag">' + t('v5.nav.what') + '</p><h2 id="h-que">' + t('v5.glance.title') + '</h2><div class="glance"><div class="gl">' + IC.pen + '<h3>' + t('v5.glance.do.t') + '</h3><p>' + t('v5.glance.do.b') + '</p></div><div class="gl">' + IC.who + '<h3>' + t('v5.glance.who.t') + '</h3><p>' + t('landing.portada.audience.a1') + '</p><p class="muted">' + t('landing.portada.adults') + '</p></div><div class="gl">' + IC.map + '<h3>' + t('v5.glance.get.t') + '</h3><p>' + t('v5.glance.get.b') + '</p></div></div><div class="notis"><div class="glass"><h3>' + t('landing.not.title') + '</h3><ul class="bul">' + not + '</ul></div><div class="risk"><h3>' + t('landing.trust.5.title') + '</h3><p>' + t('landing.trust.5.body') + '</p></div></div></section>'
   }
-  var DOTS = [['coord', 34, GEO.mead(.34) * 100 + 5, 1], ['plan', 80, (GEO.ridge(.80) + .1) * 100], ['listen', 58, (GEO.ridge(.58) + .14) * 100], ['present', 14, GEO.far(.14) * 100 + 5]]
+  var DOTS = [['coord', 34, GEO.mead(.34) * 100, 1], ['plan', 80, 72], ['listen', 60, 78], ['present', 14, 66]]
   function demoStage() {
     var s = S.step, d = S.decision
     var phrase = S.lang === 'es' ? 'reorganizamos la entrega' : 'we rearranged the delivery', quote = esc(t('landing.portada.try_value')), card = ''
     if (s === 0) card = '<div class="qcard"><p class="tag">' + t('landing.portada.try_label') + ' <span class="badge badge--ex">' + t('landing.portada.try_example') + '</span></p><blockquote>' + quote + '</blockquote></div>'
-    if (s === 1) card = '<div class="qcard"><blockquote>' + quote.replace(esc(phrase), '<mark class="hl">' + esc(phrase) + '</mark>') + '</blockquote><p class="tag">' + t('landing.portada.hint_title') + '</p><p><b>' + t('v5.demo.cap_label') + ': ' + t('v5.demo.cap.coord') + '</b></p><div class="row"><button class="btn btn--mark" type="button" data-dec="yes" aria-pressed="' + (d === 'yes') + '">' + t('landing.portada.hint_yes') + '</button><button class="btn btn--ghost" type="button" data-dec="no" aria-pressed="' + (d === 'no') + '">' + t('landing.portada.hint_no') + '</button></div>' + (d ? '' : '<p class="muted small" id="choose">' + t('v5.demo.choose') + '</p>') + '</div>'
-    if (s === 2) card = '<div class="res ' + (d === 'no' ? 'res--no' : '') + '" role="status"><p><b>' + t(d === 'no' ? 'v5.demo.s3.no' : 'v5.demo.s3.yes') + '</b></p></div>'
+    if (s === 1 || s === 2) card = '<div class="qcard"><blockquote>' + quote.replace(esc(phrase), '<mark class="hl">' + esc(phrase) + '</mark>') + '</blockquote><p class="tag">' + t('landing.portada.hint_title') + '</p><p><b>' + t('v5.demo.cap_label') + ': ' + t('v5.demo.cap.coord') + '</b></p><div class="row"><button class="btn btn--mark" type="button" data-dec="yes" aria-pressed="' + (d === 'yes') + '">' + t('landing.portada.hint_yes') + '</button><button class="btn btn--ghost" type="button" data-dec="no" aria-pressed="' + (d === 'no') + '">' + t('landing.portada.hint_no') + '</button></div>' + (d ? '' : '<p class="muted small" id="choose">' + t('v5.demo.choose') + '</p>') + '</div>'
+    if (s === 1) card = card.slice(0, card.indexOf('<div class="row">')) + '</div>'
+    if (s === 2 && d) card += '<div class="res ' + (d === 'no' ? 'res--no' : '') + '" role="status"><p><b>' + t(d === 'no' ? 'v5.demo.s3.no' : 'v5.demo.s3.yes') + '</b></p></div>'
     if (s === 3) card = '<div class="legend"><span><i style="border-style:dashed"></i>' + t('v5.demo.nolevel') + '</span>' + (d === 'yes' ? '<span><i class="fill"></i>' + t('v5.demo.level1') + '</span>' : '') + '</div><div class="notice" style="margin:0">' + t('landing.v2.routes.unavailable') + '</div>'
     var last = s === 3
-    return card + '<p class="muted small" style="margin:0">' + t('v5.demo.note') + '</p><div class="ctl"><span class="count">' + t('v5.demo.step', { n: s + 1 }) + '</span><span class="row">' + (s > 0 ? '<button class="btn btn--ghost" type="button" data-nav="prev">' + t('v5.demo.prev') + '</button>' : '') + (last ? '<button class="btn" type="button" data-nav="restart">' + t('v5.demo.restart') + '</button>' : '<button class="btn" type="button" data-nav="next"' + (s === 1 && !d ? ' disabled aria-describedby="choose"' : '') + '>' + t('v5.demo.next') + '</button>') + '</span></div>'
+    return card + '<p class="muted small" style="margin:0">' + t('v5.demo.note') + '</p><div class="ctl"><span class="count">' + t('v5.demo.step', { n: s + 1 }) + '</span><span class="row">' + (s > 0 ? '<button class="btn btn--ghost" type="button" data-nav="prev">' + t('v5.demo.prev') + '</button>' : '') + (last ? '<button class="btn" type="button" data-nav="restart">' + t('v5.demo.restart') + '</button>' : '<button class="btn" type="button" data-nav="next"' + (s === 2 && !d ? ' disabled aria-describedby="choose"' : '') + '>' + t('v5.demo.next') + '</button>') + '</span></div>'
   }
   function demo() {
     var items = [1, 2, 3, 4].map(function (n) { return '<li><button type="button" class="stepbtn" data-step="' + (n - 1) + '"' + (S.step === n - 1 ? ' aria-current="step"' : '') + '><span class="n" aria-hidden="true">' + n + '</span><b>' + t('v5.demo.s' + n + '.t') + '</b><span class="d">' + stepText(n) + '</span></button></li>' }).join('')
@@ -85,10 +86,10 @@
     var dots = DOTS.map(function (d) { return '<span class="cdot' + (d[3] ? ' main' : '') + '" style="left:' + d[1] + '%;top:' + d[2] + '%"><i></i><em>' + t('v5.demo.cap.' + d[0]) + '</em></span>' }).join('')
     return '<section id="demo" class="sec" aria-labelledby="h-demo"><p class="tag">' + t('v5.nav.demo') + '</p><h2 id="h-demo">' + t('v5.demo.title') + '</h2><p class="muted lead">' + t('v5.demo.lead') + '</p><div class="demo glass"><ol class="steps" aria-label="' + t('v5.demo.title') + '">' + items + '</ol><div class="stage"><div class="maprel' + (rise ? ' rise' : '') + '" id="maprel" role="img" aria-label="' + esc(alt) + '"><canvas id="dcanvas" aria-hidden="true"></canvas>' + dots + '</div><div id="stagecard" class="stagecard" aria-live="polite">' + demoStage() + '</div></div></div></section>'
   }
-  function stepText(n) { return t(n === 3 ? (S.decision === 'no' ? 'v5.demo.s3.no' : 'v5.demo.s3.yes') : n === 4 ? 'v5.demo.s4.b' : 'v5.demo.s' + n + '.b') }
+  function stepText(n) { return t(n === 3 && !S.decision ? 'v5.demo.choose' : n === 3 ? (S.decision === 'no' ? 'v5.demo.s3.no' : 'v5.demo.s3.yes') : n === 4 ? 'v5.demo.s4.b' : 'v5.demo.s' + n + '.b') }
   function mountDemo() {
     var c = $('#dcanvas'); if (!c) return
-    T.demo = Scene.create(c, { colors: colors, reach: { x: .34, y: GEO.mead(.34) }, pointer: false, drift: false }); T.demo.reduced = REDUCED
+    T.demo = Scene.create(c, { rise: true, speed: 7, birds: true, colors: colors, reach: { x: .34, y: GEO.mead(.34) }, mark: { x: .34, y: GEO.mead(.34) }, pointer: false }); T.demo.reduced = REDUCED
     var rise = S.decision === 'yes' && S.step >= 2; T.demo.setTargets([rise ? .62 : 0], rise ? .15 : 0); if (S.step >= 3) T.demo.jump()
   }
   function journey() {
@@ -118,7 +119,10 @@
   }
   function mountFinal() {
     var c = $('#fcanvas'); if (!c) return
-    T.final = Scene.create(c, { colors: colors, p0: 1, pointer: false, drift: false }); T.final.reduced = true; T.final.setTargets([1]); T.final.jump()
+    var you = Scene.geo.trailKeys()[0]
+    T.final = Scene.create(c, { low: true, speed: 5, birds: true, colors: colors, mark: { x: you[0], y: you[1] }, trail: true, flag: true, reach: { x: you[0], y: you[1] }, p0: .25 }); T.final.reduced = REDUCED; T.final.paused = S.paused
+    var dawn = function () { T.final.setTargets([1], .16, 2, 1) }
+    if (REDUCED || !('IntersectionObserver' in window)) { dawn(); T.final.jump() } else { var io = new IntersectionObserver(function (en) { if (en[0].isIntersecting) { dawn(); io.disconnect() } }, { threshold: .3 }); io.observe(c) }
   }
   function page() {
     var nav = [['que', 'v5.nav.what'], ['demo', 'v5.nav.demo'], ['recorrido', 'v5.nav.journey'], ['privacidad', 'landing.nav.privacy'], ['hoy', 'landing.nav.today'], ['preguntas', 'landing.nav.faq']]
@@ -164,7 +168,7 @@
     if (ds.stage != null) { clearTimers(); applyStage(+ds.stage); return }
     if ('replay' in ds) { autoplay(); return }
     if ('pause' in ds) { S.paused = !S.paused; if (T.hero) T.hero.setPaused(S.paused); if (S.paused) { clearTimers(); applyStage(S.stage, true) } var b = $('[data-pause]'); b.setAttribute('aria-pressed', String(S.paused)); b.innerHTML = (S.paused ? IC.play : IC.pause) + '<span>' + t(S.paused ? 'v6.hero.play' : 'v6.hero.pause') + '</span>'; return }
-    if (ds.step != null) { var n = +ds.step; if (n === 2 && !S.decision) n = 1; S.step = n; renderDemo(); return }
+    if (ds.step != null) { var n = +ds.step; S.step = n; renderDemo(); return }
     if (ds.dec) { S.decision = ds.dec; renderDemo('[data-dec="' + ds.dec + '"]'); return }
     if (ds.nav === 'next') { S.step = Math.min(3, S.step + 1); renderDemo('[data-nav="next"]') }
     else if (ds.nav === 'prev') { S.step = Math.max(0, S.step - 1); renderDemo('[data-nav="prev"]') }
