@@ -68,6 +68,16 @@ html:has(.v7) { font-size: clamp(100%, 77.5% + 0.36vw, 118.75%); }
   .v7 .v7-gl:hover, .v7 .v7-stop:hover, .v7 .v7-pro:hover { transform: translateY(-3px); box-shadow: var(--v7-shadow); }
   .v7 .v7-today li:hover { background: var(--v7-soft-ind); }
 }
-/* QA499-1 (y ES-440): en ventanas bajas la montaña y sus rótulos suben para que la barra «Así se levanta tu mapa» no los tape; más aún donde la barra ocupa dos filas. */
-@media (min-width: 901px) and (max-height: 780px) { .v7 .v7-hero, .v7 .v7-hero .sc-scene { --sy: 0.74; } } /* el lienzo tiene su propio --sy (scene.css): van juntos */
-@media (min-width: 901px) and (max-width: 1100px) and (max-height: 780px) { .v7 .v7-hero, .v7 .v7-hero .sc-scene { --sy: 0.68; } } /* el lienzo tiene su propio --sy (scene.css): van juntos */
+/* QA499-1 y ES-440: en escritorio la barra «Así se levanta tu mapa» tiene su propia fila y la escena (dibujo y rótulos) solo la fila de arriba: no pueden solaparse a ningún tamaño.
+   El mínimo de la fila va en rem para que bajo el punto «Tú estás aquí» (31 % del alto) quepan sus dos rótulos (≈6 rem), también con letra grande. El fondo continúa la pradera y el velo. */
+@media (min-width: 901px) {
+  .v7 .v7-hero { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(27rem, 1fr) auto; row-gap: 0.8rem; background-color: var(--sc-mead-b1); background-image: linear-gradient(90deg, var(--v7-veil) 0%, var(--v7-veil) 30%, transparent 58%); transition: background-color 2s; }
+  /* el color de abajo sigue la luz de la etapa («Hoy», «Con una evidencia») para que no se vea el corte */
+  .v7 .v7-hero:has(.sc-scene[data-stage="0"]) { background-color: var(--sc-mead-b0); }
+  .v7 .v7-hero:has(.sc-scene[data-stage="1"]) { background-color: color-mix(in srgb, var(--sc-mead-b1) 62%, var(--sc-mead-b0)); }
+  .v7 .v7-viz { grid-area: 1 / 1 / 2 / 2; } /* con posición absoluta hay que dar el final: «1 / 1» llegaría hasta abajo */
+  .v7 .v7-gauge { top: max(17%, 7.5rem); bottom: 32%; } /* «Nivel» queda bajo la cabecera */
+  .v7 .v7-hero__text { grid-area: 1 / 1; align-self: start; justify-self: start; }
+  .v7 .v7-herobar { grid-area: 2 / 1; }
+}
+@media (prefers-reduced-motion: reduce) { .v7 .v7-hero { transition: none; } }

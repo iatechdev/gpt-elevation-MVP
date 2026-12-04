@@ -71,21 +71,39 @@ const SIZES = [[1920, 1200], [1920, 960], [1440, 900], [1366, 768], [1280, 800],
     if (lang === 'es' && motion === 'no-preference') console.log(`${width}x${height}: letra ${m.root}, héroe ${m.hero}, medida ${Math.round(m.vw - 2 * col)}`)
     scenes++; await page.close()
   }
-  // QA499-1 (y ES-440): en ventanas bajas la barra «Así se levanta tu mapa» no tapa los rótulos, y estos no pisan el texto, la barra de niveles ni la cabecera.
-  for (const lang of ['es', 'en']) for (const [width, height] of [[1366, 650], [1536, 730], [1280, 650], [1280, 720], [1100, 650], [1024, 600], [901, 600], [901, 700], [1366, 768]]) {
-    const page = await browser.newPage({ viewport: { width, height }, reducedMotion: 'reduce' })
+  // QA499-1 y ES-440: barrido de alturas 600–1200 (cada 20 px): la barra de controles no toca la escena ni los rótulos, y estos no pisan texto, barra de niveles, cabecera ni entre sí.
+  for (const lang of ['es', 'en']) for (const width of [901, 1024, 1280, 1366, 1536, 1920]) {
+    const page = await browser.newPage({ viewport: { width, height: 600 }, reducedMotion: 'reduce' })
     await page.addInitScript((l) => localStorage.setItem('elv_lang', l), lang)
     await page.route('**/api/**', (r) => r.fulfill({ status: 404, contentType: 'application/json', body: '{}' }))
-    await page.goto(BASE + '/'); await page.waitForSelector('.v7-final'); await page.evaluate(() => document.fonts.ready); await page.waitForTimeout(500)
-    const bad = await page.evaluate(() => {
-      const r = (e) => e.getBoundingClientRect(), hit = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom
-      const others = [...document.querySelectorAll('.v7-herobar, .v7-gauge, .cg-header, .v7-hero__text :is(h1, h1 em, p, a, li)')]
-      return [...document.querySelectorAll('.v7-lbl')].filter((l) => getComputedStyle(l).opacity !== '0').flatMap((l) => others.filter((o) => hit(r(l), r(o))).map((o) => l.textContent + ' pisa ' + (o.className || o.tagName)))
-    })
-    ok(bad.length === 0, `${lang} ${width}x${height} rótulos libres: ${bad.join('; ')}`)
-    const sy = await page.evaluate(() => ['.v7-marks', '.v7-hero canvas'].map((q) => getComputedStyle(document.querySelector(q)).getPropertyValue('--sy').trim()))
-    ok(parseFloat(sy[0]) === parseFloat(sy[1]), `${lang} ${width}x${height} rótulos y dibujo con la misma altura (${sy})`)
-    scenes++; await page.close()
+    await page.goto(BASE + '/'); await page.waitForSelector('.v7-final'); await page.evaluate(() => document.fonts.ready); await page.waitForTimeout(400)
+    const failed = []
+    for (let height = 600; height <= 1200; height += 20) {
+      await page.setViewportSize({ width, height }); await page.waitForTimeout(80)
+      const bad = await page.evaluate(() => {
+        const r = (e) => e.getBoundingClientRect(), hit = (a, b) => a.left < b.right - 0.5 && b.left < a.right - 0.5 && a.top < b.bottom - 0.5 && b.top < a.bottom - 0.5
+        const viz = r(document.querySelector('.v7-viz')), bar = r(document.querySelector('.v7-herobar'))
+        const labels = [...document.querySelectorAll('.v7-lbl')].filter((l) => getComputedStyle(l).opacity !== '0')
+        const others = [...document.querySelectorAll('.v7-herobar, .v7-gauge, .v7-gauge b, .cg-header, .v7-hero__text :is(h1, h1 em, p, a, li)')]
+        const out = []
+        if (labels.length !== 3) out.push('rótulos ' + labels.length)
+        if (viz.bottom > bar.top + 0.5) out.push('la barra pisa la escena')
+        labels.forEach((l, i) => {
+          const a = r(l)
+          if (a.bottom > viz.bottom + 0.5 || a.top < viz.top || a.left < viz.left || a.right > viz.right) out.push(l.textContent + ' fuera')
+          for (const o of others) if (hit(a, r(o))) out.push(l.textContent + ' pisa ' + (o.className || o.tagName))
+          if (labels.slice(i + 1).some((o) => hit(a, r(o)))) out.push(l.textContent + ' pisa otro rótulo')
+        })
+        for (const t of document.querySelectorAll('.v7-hero__text :is(h1, p, a, li)')) if (hit(r(t), bar)) out.push('la barra pisa el texto')
+        const head = r(document.querySelector('.cg-header')), level = r(document.querySelector('.v7-gauge b'))
+        if (scrollY === 0 && hit(head, level)) out.push('cabecera pisa el nivel')
+        return [...new Set(out)]
+      })
+      if (bad.length) failed.push(`${height}: ${bad.join(', ')}`)
+      scenes++
+    }
+    ok(failed.length === 0, `${lang} ${width} barrido de alturas: ${failed.slice(0, 4).join(' | ')} (${failed.length})`)
+    await page.close()
   }
   // QA499-2: con letra base del navegador de 24 px no hay desplazamiento horizontal en escritorio.
   for (const lang of ['es', 'en']) for (const [width, height] of [[1024, 768], [1366, 768], [1920, 960]]) {
