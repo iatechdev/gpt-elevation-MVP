@@ -44,6 +44,22 @@ const ok = (cond, name) => { if (!cond) { console.log(`FALLA ${name}`); fails++ 
     if (lang === 'es' && scheme === 'light') console.log(`alto ${width}: cerrada ${closed.h}, abierta ${opened.h}, ancho ${closed.w}`)
     scenes++; await page.close()
   }
+  // QA-498-01: en portátiles el panel abierto queda a la vista, sin quedar bajo la cabecera y sin mover el foco.
+  for (const motion of ['reduce', 'no-preference']) for (const [width, height] of [[1366, 768], [1280, 720], [1536, 730], [390, 700]]) for (const step of [0, 4]) {
+    const page = await browser.newPage({ viewport: { width, height }, reducedMotion: motion })
+    await page.route('**/api/**', r => r.fulfill({ status: 404, contentType: 'application/json', body: '{}' }))
+    await page.goto(BASE + '/'); await page.waitForSelector('#recorrido .v7-stop'); await page.evaluate(() => document.fonts.ready); await page.waitForTimeout(500)
+    const button = page.locator('#recorrido .v7-stop__more').nth(step)
+    await button.evaluate((b, wide) => (wide ? document.querySelector('#recorrido') : b).scrollIntoView({ block: wide ? 'start' : 'end', behavior: 'instant' }), width >= 1100)
+    await button.focus(); await page.keyboard.press('Enter'); await page.waitForTimeout(900)
+    const m = await page.evaluate(() => {
+      const d = [...document.querySelectorAll('#recorrido .v7-detail')].find(e => !e.hidden).getBoundingClientRect()
+      const h = document.querySelector('.cg-header'), sticky = getComputedStyle(h).position === 'sticky'
+      return { t: d.top, b: d.bottom, top: sticky ? h.getBoundingClientRect().bottom : 0, vh: innerHeight, focus: document.activeElement.className }
+    })
+    ok(m.t >= m.top - 1 && m.b <= m.vh + 1 && m.focus === 'v7-stop__more', `${motion} ${width}x${height} paso ${step + 1}: panel a la vista (${Math.round(m.t)}-${Math.round(m.b)}, cabecera ${Math.round(m.top)}, alto ${m.vh}, foco ${m.focus})`)
+    scenes++; await page.close()
+  }
   await browser.close()
   console.log(`${scenes} escenas; ${fails ? `${fails} fallas` : 'todo OK'}`); process.exit(fails ? 1 : 0)
 })()

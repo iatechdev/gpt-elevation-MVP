@@ -25,6 +25,12 @@ export function Journey({ text }: { text: (key: string) => string }) {
   const t = (key: string) => text(`landing.portada.${key}`)
   const wide = useWide()
   const [open, setOpen] = useState<number | null>(null)
+  // QA-498-01: si el panel abre fuera de la ventana, se desplaza lo justo para verlo (el foco se queda en el botón).
+  useEffect(() => {
+    if (open === null) return
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    document.getElementById(`v7-journey-d${open}`)?.scrollIntoView({ block: 'nearest', behavior: still ? 'instant' : 'smooth' })
+  }, [open])
   const detail = (n: number) => (
     <div key={n} className="v7-detail" id={`v7-journey-d${n}`} role="region" aria-labelledby={`v7-journey-s${n}`} hidden={open !== n}>
       {wide && <p className="v7-detail__title" aria-hidden="true">{t(`journey.s${n}.t`)}</p>}

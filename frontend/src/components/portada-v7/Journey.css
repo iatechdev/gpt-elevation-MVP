@@ -21,7 +21,7 @@
 .v7 .v7-sec p.v7-stop__unavail { margin: 0.7rem 0 0; padding: 0.6rem 0.8rem; border-radius: 0.8rem; background: var(--v7-soft-gold); font-size: 0.9rem; }
 .v7 .v7-stop__more { align-self: flex-start; min-height: var(--cg-touch); min-width: var(--cg-touch); margin-top: auto; padding: 0; border: 0; background: none; color: var(--v7-ind); font: 600 1rem var(--v7-font-body); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
 .v7 .v7-stop__more:focus-visible { outline: var(--cg-focus) solid var(--v7-ind2); outline-offset: 3px; }
-.v7 .v7-detail { display: grid; gap: 0.8rem 2.5rem; margin-top: 0.5rem; padding: 1.2rem 1.4rem; border-radius: 1.25rem; background: var(--v7-soft-ind); }
+.v7 .v7-detail { display: grid; gap: 0.8rem 2.5rem; margin-top: 0.5rem; scroll-margin: 5.5rem 0 0.75rem; padding: 1.2rem 1.4rem; border-radius: 1.25rem; background: var(--v7-soft-ind); }
 .v7 .v7-detail[hidden] { display: none; }
 .v7 .v7-detail p { max-width: 62ch; margin: 0; }
 .v7 .v7-detail b { display: block; color: var(--v7-ind); font-size: 0.8rem; letter-spacing: 0.08em; text-transform: uppercase; }
