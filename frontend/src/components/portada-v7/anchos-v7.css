@@ -71,7 +71,7 @@ html:has(.v7) { font-size: clamp(100%, 77.5% + 0.36vw, 118.75%); }
 /* QA499-1 y ES-440: en escritorio la barra «Así se levanta tu mapa» tiene su propia fila y la escena (dibujo y rótulos) solo la fila de arriba: no pueden solaparse a ningún tamaño.
    El mínimo de la fila va en rem para que bajo el punto «Tú estás aquí» (31 % del alto) quepan sus dos rótulos (≈6 rem), también con letra grande. El fondo continúa la pradera y el velo. */
 @media (min-width: 901px) {
-  .v7 .v7-hero { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(27rem, 1fr) auto; row-gap: 0.8rem; background-color: var(--sc-mead-b1); background-image: linear-gradient(90deg, var(--v7-veil) 0%, var(--v7-veil) 30%, transparent 58%); transition: background-color 2s; }
+  .v7 .v7-hero { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(27rem, 1fr) auto; row-gap: 0.8rem; background-color: var(--sc-mead-b1); transition: background-color 2s; }
   /* el color de abajo sigue la luz de la etapa («Hoy», «Con una evidencia») para que no se vea el corte */
   .v7 .v7-hero:has(.sc-scene[data-stage="0"]) { background-color: var(--sc-mead-b0); }
   .v7 .v7-hero:has(.sc-scene[data-stage="1"]) { background-color: color-mix(in srgb, var(--sc-mead-b1) 62%, var(--sc-mead-b0)); }
@@ -81,3 +81,9 @@ html:has(.v7) { font-size: clamp(100%, 77.5% + 0.36vw, 118.75%); }
   .v7 .v7-herobar { grid-area: 2 / 1; }
 }
 @media (prefers-reduced-motion: reduce) { .v7 .v7-hero { transition: none; } }
+/* Contraste del texto del héroe (QA499-3): el velo llega, con toda su opacidad, hasta donde puede llegar la columna de texto (la misma cuenta que su margen y su ancho máximo) y se difumina después.
+   Va en la capa de la escena, DEBAJO de los rótulos. Aun con negro (claro) o blanco (oscuro) detrás, el texto pasa de 4,5:1. La fila de la barra usa el mismo degradado para que no haya corte. */
+@media (min-width: 901px) {
+  .v7 .v7-hero { --v7-texto-fin: calc(max(var(--v7-gutter), (100% - var(--cg-wrap)) / 2) + min(46rem, 60% - 95px - var(--v7-gutter))); background-image: linear-gradient(90deg, var(--v7-veil) var(--v7-texto-fin), transparent calc(var(--v7-texto-fin) + 9rem)); }
+  .v7 .v7-marks::before { background: linear-gradient(90deg, var(--v7-veil) var(--v7-texto-fin), transparent calc(var(--v7-texto-fin) + 9rem)); }
+}

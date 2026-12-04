@@ -3,6 +3,33 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright')
 const BASE = process.env.BASE || 'http://127.0.0.1:4173'
 let fails = 0, scenes = 0
 const ok = (cond, name) => { if (!cond) { console.log(`FALLA ${name}`); fails++ } }
+// Contraste real del texto del héroe: se oculta el texto, se fotografía lo que queda detrás de cada línea y se toma el peor píxel contra el color de la letra.
+async function contrast(page) {
+  const lines = await page.evaluate(() => [...document.querySelectorAll('.v7-hero__text :is(.v7-eyebrow, h1, h1 em, .v7-sentence)')].flatMap((e) => {
+    const color = getComputedStyle(e).color
+    return [...e.childNodes].filter((n) => n.nodeType === 3 && n.textContent.trim()).flatMap((n) => {
+      const range = document.createRange(); range.selectNodeContents(n)
+      return [...range.getClientRects()].map((r) => ({ x: r.left, y: r.top, w: r.width, h: r.height, color }))
+    })
+  }))
+  const hide = await page.addStyleTag({ content: '.v7-hero__text :is(.v7-eyebrow, h1, h1 em, .v7-sentence) { color: transparent !important; }' })
+  const shot = (await page.screenshot()).toString('base64')
+  await hide.evaluate((n) => n.remove())
+  return page.evaluate(async ([png, list]) => {
+    const img = new Image(); img.src = 'data:image/png;base64,' + png; await img.decode()
+    const canvas = document.createElement('canvas'); canvas.width = img.width; canvas.height = img.height
+    const g = canvas.getContext('2d', { willReadFrequently: true }); g.drawImage(img, 0, 0)
+    const lum = (r, gr, b) => { const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4 }; return 0.2126 * f(r) + 0.7152 * f(gr) + 0.0722 * f(b) }
+    let worst = 21
+    for (const l of list) {
+      const w = Math.floor(Math.min(l.w, img.width - l.x)), h = Math.floor(Math.min(l.h, img.height - l.y))
+      if (w < 1 || h < 1 || l.y < 0) continue
+      const text = lum(...l.color.match(/\d+/g).slice(0, 3).map(Number)), d = g.getImageData(Math.floor(l.x), Math.floor(l.y), w, h).data
+      for (let i = 0; i < d.length; i += 4) { const back = lum(d[i], d[i + 1], d[i + 2]); worst = Math.min(worst, (Math.max(text, back) + 0.05) / (Math.min(text, back) + 0.05)) }
+    }
+    return { worst: Math.round(worst * 100) / 100, lines: list.length }
+  }, [shot, lines])
+}
 const SIZES = [[1920, 1200], [1920, 960], [1440, 900], [1366, 768], [1280, 800], [1024, 768], [768, 1024], [390, 844]]
 ;(async () => {
   const browser = await chromium.launch({ ignoreDefaultArgs: ['--hide-scrollbars'] })
@@ -78,6 +105,7 @@ const SIZES = [[1920, 1200], [1920, 960], [1440, 900], [1366, 768], [1280, 800],
     await page.route('**/api/**', (r) => r.fulfill({ status: 404, contentType: 'application/json', body: '{}' }))
     await page.goto(BASE + '/'); await page.waitForSelector('.v7-final'); await page.evaluate(() => document.fonts.ready); await page.waitForTimeout(400)
     const failed = []
+    let lowest = 21
     for (let height = 600; height <= 1200; height += 20) {
       await page.setViewportSize({ width, height }); await page.waitForTimeout(80)
       const bad = await page.evaluate(() => {
@@ -99,10 +127,18 @@ const SIZES = [[1920, 1200], [1920, 960], [1440, 900], [1366, 768], [1280, 800],
         if (scrollY === 0 && hit(head, level)) out.push('cabecera pisa el nivel')
         return [...new Set(out)]
       })
+      const k = await contrast(page); lowest = Math.min(lowest, k.worst)
+      if (k.worst < 4.5 || k.lines < 4) bad.push(`contraste ${k.worst} (${k.lines} líneas)`)
       if (bad.length) failed.push(`${height}: ${bad.join(', ')}`)
       scenes++
     }
     ok(failed.length === 0, `${lang} ${width} barrido de alturas: ${failed.slice(0, 4).join(' | ')} (${failed.length})`)
+    console.log(`contraste mínimo ${lang} ${width} claro: ${lowest}`)
+    await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'reduce' })
+    for (const height of [600, 650, 720, 800, 960, 1200]) {
+      await page.setViewportSize({ width, height }); await page.waitForTimeout(200)
+      const k = await contrast(page); ok(k.worst >= 4.5, `${lang} ${width}x${height} oscuro: contraste ${k.worst}`); scenes++
+    }
     await page.close()
   }
   // QA499-2: con letra base del navegador de 24 px no hay desplazamiento horizontal en escritorio.
