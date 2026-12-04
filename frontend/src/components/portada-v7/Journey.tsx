@@ -26,11 +26,11 @@ export function Journey({ text }: { text: (key: string) => string }) {
   const wide = useWide()
   const [open, setOpen] = useState<number | null>(null)
   const profile = useRef<HTMLDivElement>(null)
-  const [drawn, setDrawn] = useState(false)
+  // Sin IntersectionObserver la línea nace dibujada.
+  const [drawn, setDrawn] = useState(() => typeof window !== 'undefined' && !('IntersectionObserver' in window))
   useEffect(() => {
     const node = profile.current
-    if (!node) return
-    if (!('IntersectionObserver' in window)) { setDrawn(true); return }
+    if (!node || !('IntersectionObserver' in window)) return
     const observer = new IntersectionObserver((entries) => { if (entries.some((e) => e.isIntersecting)) { setDrawn(true); observer.disconnect() } }, { threshold: 0.4 })
     observer.observe(node)
     return () => observer.disconnect()
