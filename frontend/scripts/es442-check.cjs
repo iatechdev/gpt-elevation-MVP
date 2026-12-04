@@ -71,6 +71,33 @@ const SIZES = [[1920, 1200], [1920, 960], [1440, 900], [1366, 768], [1280, 800],
     if (lang === 'es' && motion === 'no-preference') console.log(`${width}x${height}: letra ${m.root}, héroe ${m.hero}, medida ${Math.round(m.vw - 2 * col)}`)
     scenes++; await page.close()
   }
+  // QA499-1 (y ES-440): en ventanas bajas la barra «Así se levanta tu mapa» no tapa los rótulos, y estos no pisan el texto, la barra de niveles ni la cabecera.
+  for (const lang of ['es', 'en']) for (const [width, height] of [[1366, 650], [1536, 730], [1280, 650], [1280, 720], [1100, 650], [1024, 600], [901, 600], [901, 700], [1366, 768]]) {
+    const page = await browser.newPage({ viewport: { width, height }, reducedMotion: 'reduce' })
+    await page.addInitScript((l) => localStorage.setItem('elv_lang', l), lang)
+    await page.route('**/api/**', (r) => r.fulfill({ status: 404, contentType: 'application/json', body: '{}' }))
+    await page.goto(BASE + '/'); await page.waitForSelector('.v7-final'); await page.evaluate(() => document.fonts.ready); await page.waitForTimeout(500)
+    const bad = await page.evaluate(() => {
+      const r = (e) => e.getBoundingClientRect(), hit = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom
+      const others = [...document.querySelectorAll('.v7-herobar, .v7-gauge, .cg-header, .v7-hero__text :is(h1, h1 em, p, a, li)')]
+      return [...document.querySelectorAll('.v7-lbl')].filter((l) => getComputedStyle(l).opacity !== '0').flatMap((l) => others.filter((o) => hit(r(l), r(o))).map((o) => l.textContent + ' pisa ' + (o.className || o.tagName)))
+    })
+    ok(bad.length === 0, `${lang} ${width}x${height} rótulos libres: ${bad.join('; ')}`)
+    const sy = await page.evaluate(() => ['.v7-marks', '.v7-hero canvas'].map((q) => getComputedStyle(document.querySelector(q)).getPropertyValue('--sy').trim()))
+    ok(parseFloat(sy[0]) === parseFloat(sy[1]), `${lang} ${width}x${height} rótulos y dibujo con la misma altura (${sy})`)
+    scenes++; await page.close()
+  }
+  // QA499-2: con letra base del navegador de 24 px no hay desplazamiento horizontal en escritorio.
+  for (const lang of ['es', 'en']) for (const [width, height] of [[1024, 768], [1366, 768], [1920, 960]]) {
+    const page = await browser.newPage({ viewport: { width, height } })
+    const cdp = await page.context().newCDPSession(page); await cdp.send('Page.enable'); await cdp.send('Page.setFontSizes', { fontSizes: { standard: 24 } })
+    await page.addInitScript((l) => localStorage.setItem('elv_lang', l), lang)
+    await page.route('**/api/**', (r) => r.fulfill({ status: 404, contentType: 'application/json', body: '{}' }))
+    await page.goto(BASE + '/'); await page.waitForSelector('.v7-final'); await page.evaluate(() => document.fonts.ready); await page.waitForTimeout(500)
+    const m = await page.evaluate(() => ({ root: parseFloat(getComputedStyle(document.documentElement).fontSize), over: document.documentElement.scrollWidth - document.documentElement.clientWidth }))
+    ok(m.root >= 24 && m.over <= 0, `${lang} letra 24 ${width}: raíz ${m.root}, sobra ${m.over}`)
+    scenes++; await page.close()
+  }
   await browser.close()
   console.log(`${scenes} escenas; ${fails ? `${fails} fallas` : 'todo OK'}`); process.exit(fails ? 1 : 0)
 })()

@@ -41,8 +41,9 @@ html:has(.v7) { font-size: clamp(100%, 77.5% + 0.36vw, 118.75%); }
 @media (max-width: 1100px) { .v7 .v7-profile { display: none; } }
 @media (min-width: 1101px) { .v7 .v7-profile { height: clamp(8rem, 11vw, 13rem); } }
 /* hoy y preguntas */
-@media (min-width: 700px) { .v7 .v7-today { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (min-width: 1366px) { .v7 .v7-today { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+/* QA499-2: en em para que con letra grande del navegador (24 px) bajen las columnas en vez de desbordar (700 y 1366 px con letra de 16). */
+@media (min-width: 43.75em) { .v7 .v7-today { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 85.375em) { .v7 .v7-today { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 @media (min-width: 1280px) {
   .v7 .v7-faq { columns: 2; column-gap: 3rem; }
   .v7 .v7-faq h2 { column-span: all; }
@@ -67,3 +68,6 @@ html:has(.v7) { font-size: clamp(100%, 77.5% + 0.36vw, 118.75%); }
   .v7 .v7-gl:hover, .v7 .v7-stop:hover, .v7 .v7-pro:hover { transform: translateY(-3px); box-shadow: var(--v7-shadow); }
   .v7 .v7-today li:hover { background: var(--v7-soft-ind); }
 }
+/* QA499-1 (y ES-440): en ventanas bajas la montaña y sus rótulos suben para que la barra «Así se levanta tu mapa» no los tape; más aún donde la barra ocupa dos filas. */
+@media (min-width: 901px) and (max-height: 780px) { .v7 .v7-hero, .v7 .v7-hero .sc-scene { --sy: 0.74; } } /* el lienzo tiene su propio --sy (scene.css): van juntos */
+@media (min-width: 901px) and (max-width: 1100px) and (max-height: 780px) { .v7 .v7-hero, .v7 .v7-hero .sc-scene { --sy: 0.68; } } /* el lienzo tiene su propio --sy (scene.css): van juntos */
