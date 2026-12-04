@@ -1,0 +1,76 @@
+// ES-442: una sola medida, «Tú decides» y animaciones. Uso: BASE=... SHOTS=carpeta node scripts/es442-check.cjs (build con las banderas v7, profesionales y preguntas).
+const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright')
+const BASE = process.env.BASE || 'http://127.0.0.1:4173'
+let fails = 0, scenes = 0
+const ok = (cond, name) => { if (!cond) { console.log(`FALLA ${name}`); fails++ } }
+const SIZES = [[1920, 1200], [1920, 960], [1440, 900], [1366, 768], [1280, 800], [1024, 768], [768, 1024], [390, 844]]
+;(async () => {
+  const browser = await chromium.launch({ ignoreDefaultArgs: ['--hide-scrollbars'] })
+  for (const lang of ['es', 'en']) for (const [width, height] of SIZES) for (const motion of ['no-preference', 'reduce']) {
+    if (motion === 'reduce' && lang === 'en') continue
+    const page = await browser.newPage({ viewport: { width, height }, reducedMotion: motion, colorScheme: motion === 'reduce' ? 'dark' : 'light' })
+    await page.addInitScript((l) => {
+      localStorage.setItem('elv_lang', l)
+      // cuenta los dibujos de cada lienzo para saber si el mapa sigue redibujando
+      const fill = CanvasRenderingContext2D.prototype.fillRect
+      CanvasRenderingContext2D.prototype.fillRect = function (...a) { this.canvas.__draws = (this.canvas.__draws || 0) + 1; return fill.apply(this, a) }
+    }, lang)
+    const errors = []; page.on('pageerror', (e) => errors.push(e.message))
+    await page.route('**/api/**', (r) => r.fulfill({ status: 404, contentType: 'application/json', body: '{}' }))
+    await page.goto(BASE + '/'); await page.waitForSelector('.v7-demo'); await page.evaluate(() => document.fonts.ready); await page.waitForTimeout(600)
+    const tag = `${lang} ${width}x${height} ${motion}`
+    const m = await page.evaluate(() => {
+      const doc = document.documentElement
+      const edges = {}
+      for (const [k, s] of Object.entries({ barra: '.cg-header', heroe: '.v7-herobar', que: '#como-funciona', demo: '#ejemplo', recorrido: '#recorrido', privacidad: '#privacidad', hoy: '[data-slot="disponible"]', cierre: '.v7-final h2', pie: '.cg-footer' })) {
+        const e = document.querySelector(s); if (!e) continue
+        const r = e.getBoundingClientRect(); edges[k] = [Math.round(r.left), Math.round(r.right)]
+      }
+      const cols = (s) => { const e = document.querySelector(s); return e ? getComputedStyle(e).gridTemplateColumns.split(' ').length : 0 }
+      return { vw: doc.clientWidth, over: doc.scrollWidth - doc.clientWidth, edges, root: getComputedStyle(doc).fontSize, ladder: cols('.v7-ladder'), today: cols('.v7-today'), hero: Math.round(document.querySelector('.v7-hero').getBoundingClientRect().height), small: [...document.querySelectorAll('.v7 button, .cg-header button, .cg-header a')].filter((b) => { const r = b.getBoundingClientRect(); return r.width && (r.height < 43.5 || r.width < 43.5) }).map((b) => b.textContent.trim().slice(0, 20)) }
+    })
+    const gutter = Math.min(80, Math.max(16, width * 0.0417)), col = Math.max(gutter, (m.vw - 1760) / 2)
+    ok(m.over <= 0, `${tag} sin desplazamiento horizontal (${m.over})`)
+    for (const [k, [l, r]] of Object.entries(m.edges)) {
+      if (k === 'heroe' && width <= 900) { ok(Math.abs(l - col) <= 2, `${tag} ${k} borde ${l}≠${col.toFixed(0)}`); continue }
+      if (k === 'cierre') { ok(Math.abs(l - col) <= 2, `${tag} cierre borde ${l}≠${col.toFixed(0)}`); continue }
+      ok(Math.abs(l - col) <= 2 && Math.abs(r - (m.vw - col)) <= 2, `${tag} ${k} ${l}-${r} (esperado ${col.toFixed(0)}-${(m.vw - col).toFixed(0)})`)
+    }
+    ok(m.ladder === (width > 1100 ? 5 : width > 600 ? 2 : 1), `${tag} columnas del recorrido ${m.ladder}`)
+    ok(m.today === (width >= 1366 ? 4 : width >= 700 ? 2 : 1), `${tag} columnas de hoy ${m.today}`)
+    ok(m.small.length === 0, `${tag} áreas < 44 px: ${m.small}`)
+    // línea del recorrido
+    const clip = () => page.evaluate(() => { const s = document.querySelector('.v7-profile svg'); return getComputedStyle(s).clipPath })
+    if (width > 1100) {
+      const before = await clip(); await page.locator('.v7-profile').scrollIntoViewIfNeeded(); await page.waitForTimeout(2200); const after = await clip()
+      if (motion === 'reduce') ok(before === 'none' && after === 'none', `${tag} línea completa sin animación (${before})`)
+      else ok(before !== after && !after.includes('100%'), `${tag} línea se dibuja (${before} → ${after})`)
+    }
+    // demostración
+    const demo = page.locator('.v7-demo'), step = (n) => demo.locator('.v7-step').nth(n), next = demo.locator('[data-focus="next"]')
+    await demo.scrollIntoViewIfNeeded(); await page.waitForTimeout(800)
+    await step(1).click(); ok(await demo.locator('[data-focus="yes"]').count() === 0 && !(await next.isDisabled()), `${tag} paso 2 solo sugiere`)
+    await step(2).click(); ok(await demo.locator('[data-focus="yes"]').count() === 1 && await next.isDisabled(), `${tag} paso 3 abre, con Sí/No y «Siguiente» bloqueado`)
+    await page.locator('.v7-map').scrollIntoViewIfNeeded()
+    const pixels = () => page.evaluate(() => { const c = document.querySelector('.v7-map canvas'); return { n: c.__draws || 0, img: c.toDataURL() } })
+    await page.waitForTimeout(500); const flat = await pixels()
+    await demo.locator('[data-focus="yes"]').click(); await page.waitForTimeout(300); const mid = await pixels()
+    await page.waitForTimeout(4500); const end = await pixels(); await page.waitForTimeout(800); const later = await pixels()
+    ok(end.img !== flat.img, `${tag} «Sí» cambia el mapa`)
+    if (motion === 'reduce') ok(mid.img === end.img, `${tag} sin animación: estado final directo`)
+    else ok(mid.img !== end.img && mid.img !== flat.img, `${tag} la montaña sube de forma progresiva`)
+    ok(later.n === end.n, `${tag} deja de redibujar (${end.n} → ${later.n})`)
+    ok(await demo.locator('.v7-res').count() === 1 && !(await next.isDisabled()), `${tag} resultado y «Siguiente» activo`)
+    if (process.env.SHOTS && motion === 'no-preference') {
+      await demo.screenshot({ path: `${process.env.SHOTS}/demo-${lang}-${width}x${height}.png` })
+      await page.evaluate(() => scrollTo(0, 0)); await page.waitForTimeout(300)
+      await page.screenshot({ path: `${process.env.SHOTS}/inicio-${lang}-${width}x${height}.png` })
+      await page.screenshot({ path: `${process.env.SHOTS}/pagina-${lang}-${width}x${height}.png`, fullPage: true })
+    }
+    ok(errors.length === 0, `${tag} errores: ${errors}`)
+    if (lang === 'es' && motion === 'no-preference') console.log(`${width}x${height}: letra ${m.root}, héroe ${m.hero}, medida ${Math.round(m.vw - 2 * col)}`)
+    scenes++; await page.close()
+  }
+  await browser.close()
+  console.log(`${scenes} escenas; ${fails ? `${fails} fallas` : 'todo OK'}`); process.exit(fails ? 1 : 0)
+})()
