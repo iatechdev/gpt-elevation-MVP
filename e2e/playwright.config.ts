@@ -1,7 +1,7 @@
 import { defineConfig, devices } from '@playwright/test'
 import { resolveBaseUrl } from './lib/target'
 
-// ES-147 · Pruebas de UX/UI. Destino: E2E_BASE_URL (solo localhost o staging; ver lib/target.ts).
+// ES-147 · Pruebas de UX/UI. Destino: E2E_BASE_URL; sin ella, bucle local (ES-415). Ver lib/target.ts.
 export default defineConfig({
   testDir: './tests',
   outputDir: './test-results',
