@@ -169,3 +169,19 @@ details{border-top:1px solid var(--line)}summary{display:flex;align-items:center
 @media (max-width:900px){.heroviz{margin-bottom:3.5rem}}
 /* demostración apilada: el mapa deja ver los botones sin perderse */
 @media (max-width:1100px){.maprel{aspect-ratio:auto;height:clamp(220px,42svh,440px)}}
+/* el recorrido (como ES-441, a la misma regla) */
+.jcards{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr;gap:1rem}
+.jc{display:flex;flex-direction:column;padding:1.2rem 1.3rem}.jc.soon{border-style:dashed}.jc.open{outline:2px solid var(--ind2)}
+.jc .num{display:grid;place-items:center;width:2.3rem;height:2.3rem;border-radius:50%;background:var(--soft-ind);color:var(--ind);font-weight:600;margin-bottom:.5rem}
+.jc h3{font-size:clamp(1.2rem,.8rem + .5vw,1.6rem)}.jc .lim{font-size:.9rem;color:var(--muted)}
+.jc .more6{margin-top:auto;align-self:flex-start;min-height:44px;padding:0;border:0;background:none;color:var(--ind);font:600 1rem var(--font-body);text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+.jpanel{margin-top:1rem;padding:1.2rem 1.5rem;border-radius:1.25rem;background:var(--soft-ind);display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,22rem),1fr));gap:.5rem 3rem}.jpanel[hidden]{display:none}.jc .jpanel{margin-top:.6rem;padding:.9rem 1rem}
+.junav{max-width:none}
+@media (min-width:1101px){.jcards{grid-template-columns:repeat(5,minmax(0,1fr))}.profile{display:block;height:clamp(8rem,11vw,13rem)}}
+@media (max-width:1100px){.profile{display:none}}
+@media (min-width:601px) and (max-width:1100px){.jcards{grid-template-columns:repeat(2,minmax(0,1fr))}.jc:last-child{grid-column:1/-1}}
+/* barra: al bajar tapa por completo lo que pasa por debajo; nada asoma por encima */
+.hd{top:0;padding-block:.5rem .45rem;margin-bottom:-4.7rem}.hd .wrap{background:var(--card)}
+.hd.scrolled{background:var(--bg);box-shadow:0 1px 0 var(--line)}
+@media (max-width:900px){.hd{position:sticky;margin-bottom:0}}
+html{scroll-padding-top:5rem}
