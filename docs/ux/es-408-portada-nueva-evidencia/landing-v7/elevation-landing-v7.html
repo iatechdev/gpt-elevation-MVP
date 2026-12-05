@@ -191,6 +191,10 @@ details{border-top:1px solid var(--line)}summary{display:flex;align-items:center
 .hd.scrolled{background:var(--bg);box-shadow:0 1px 0 var(--line)}
 @media (max-width:900px){.hd{position:sticky;margin-bottom:0}}
 html{scroll-padding-top:5rem}
+/* Cierre compacto: media pantalla. El texto arriba, la montaña (misma animación) debajo. */
+.final{--low:.52;min-height:0;height:clamp(460px,56svh,520px);margin-top:clamp(2.5rem,5vw,4rem)}
+.final .wrap{padding-block:1.4rem 0}.final h2{max-width:none;font-size:clamp(1.8rem,2.8vw,2.8rem);line-height:1.1;margin-bottom:.2rem}.final p{margin-block:.15rem;font-size:1rem}.final .row{margin:.7rem 0!important}.final .adults{font-size:.92rem}.final p a{min-height:2.75rem;display:inline-flex;align-items:center}
+@media (max-width:900px){.final{--low:.40;height:auto;min-height:600px}}
 </style>
 </head>
 <body>
