@@ -41,4 +41,4 @@ Solo Chromium (Playwright); sin Safari/Firefox, dispositivos reales, lector de p
 ## 7. Verificado (`node check.cjs`)
 60 escenas (1440/1024/768/390/320 × ES/EN × claro/oscuro × inicio/demo sí/demo no) sin fallos; axe A/AA en 12 escenas sin violaciones; el amanecer progresa (luz 0 → ~0,6 → 1) y la imagen cambia de verdad; el cursor mueve las capas; «Pausar» detiene el dibujo; se detiene fuera de pantalla; movimiento reducido es estático; la demostración «sí» amanece y «no» queda nublada.
 **Rendimiento: ~14 cuadros/s en Chromium sin GPU** (software); en un equipo con GPU debería ir fluido, pero **no está medido**. Es el punto a vigilar si se lleva a producción (opción: congelar las nubes o bajar a 30 cuadros/s).
-- 5-dic: `landing.next.pilot.title` y `.body` cambian (BORRADOR sin aprobar): registro abierto, se quita «cerrado». La frase de 18 años no cambia.
+- 5-dic: `landing.next.pilot.title` y `.body` cambian (aprobado por Mauricio): registro abierto, se quita «cerrado». La frase de 18 años no cambia.

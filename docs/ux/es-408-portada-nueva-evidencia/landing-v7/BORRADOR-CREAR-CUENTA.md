@@ -1,9 +1,9 @@
-# «Crear cuenta» y el aviso del piloto · BORRADOR (redacción sin aprobar)
+# «Crear cuenta» y el aviso del piloto · redacción APROBADA
 
 [UX/UI-Claude] **Decidido** (Mauricio, comunicado por Infra, 5-dic): registro **abierto**, sin invitación, y «Crear cuenta» se mantiene. La opción «por invitación» queda descartada.
-**Pendiente:** aprobar la redacción. Ya está en el enlace con la etiqueta «Texto en borrador»; no está en el producto.
+**Aprobada la redacción por Mauricio (5-dic, en la sesión de UX/UI).** Está en el enlace; no está en el producto.
 
-| Clave | Hoy | Borrador ES | Borrador EN |
+| Clave | Hoy | Aprobado ES | Aprobado EN |
 |---|---|---|---|
 | `landing.next.pilot.title` | Elevation está en piloto cerrado | Elevation está en etapa de piloto | Elevation is in its pilot stage |
 | `landing.next.pilot.body` | Por ahora el servicio es para las personas del piloto. Si ya tienes cuenta, inicia sesión. | Es una versión de prueba: algunas funciones aún están en preparación. Si ya tienes cuenta, inicia sesión. | This is a trial version: some features are still in preparation. If you already have an account, sign in. |
