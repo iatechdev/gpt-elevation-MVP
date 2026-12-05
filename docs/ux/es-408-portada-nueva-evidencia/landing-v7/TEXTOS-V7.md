@@ -2,7 +2,7 @@
 
 [UX/UI-Claude] Generado con `node build.cjs`. **La estructura y los textos son los de la v5/v6** (los que se aprobaron como «muy bien»); la v7 no cambia ningún texto. «Origen» = dónde ya existía el texto idéntico (v4, v5, v6) o v7 si es nuevo. Los EN nuevos no tienen revisión nativa.
 
-Total 152 · v4 94 · v5 44 · v6 14 · nuevos de v7 0
+Total 152 · v4 92 · v5 44 · v6 14 · nuevos de v7 2
 
 | Clave | Origen | ES | EN |
 |---|---|---|---|
@@ -133,8 +133,8 @@ Total 152 · v4 94 · v5 44 · v6 14 · nuevos de v7 0
 | `landing.today.exercises` | v4 | Ejercicios opcionales | Optional exercises |
 | `landing.today.exercises_note` | v4 | La pantalla existe; todavía no hay ejercicios publicados. | The screen exists; no exercises have been published yet. |
 | `landing.today.reminders` | v4 | Recordatorios del plan | Plan reminders |
-| `landing.next.pilot.title` | v4 | Elevation está en piloto cerrado | Elevation is in a closed pilot |
-| `landing.next.pilot.body` | v4 | Por ahora el servicio es para las personas del piloto. Si ya tienes cuenta, inicia sesión. | For now the service is for the people in the pilot. If you already have an account, sign in. |
+| `landing.next.pilot.title` | v7 (nuevo) | Elevation está en etapa de piloto | Elevation is in its pilot stage |
+| `landing.next.pilot.body` | v7 (nuevo) | Es una versión de prueba: algunas funciones aún están en preparación. Si ya tienes cuenta, inicia sesión. | This is a trial version: some features are still in preparation. If you already have an account, sign in. |
 | `v5.pro.title` | v5 | ¿Acompañas a personas? | Do you support people? |
 | `v5.pro.body` | v5 | Si eres profesional, puedes enviar una solicitud para usar Elevation. Se revisa antes de activarse. | If you are a professional, you can send an application to use Elevation. It is reviewed before it is activated. |
 | `v5.pro.cta` | v5 | Enviar solicitud | Send application |

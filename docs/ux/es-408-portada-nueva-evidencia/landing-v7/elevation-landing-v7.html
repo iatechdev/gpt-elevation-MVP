@@ -341,8 +341,8 @@ html{scroll-padding-top:5rem}
     ["landing.today.exercises", "igual", "Ejercicios opcionales", "Optional exercises"],
     ["landing.today.exercises_note", "igual", "La pantalla existe; todavía no hay ejercicios publicados.", "The screen exists; no exercises have been published yet."],
     ["landing.today.reminders", "igual", "Recordatorios del plan", "Plan reminders"],
-    ["landing.next.pilot.title", "igual", "Elevation está en piloto cerrado", "Elevation is in a closed pilot"],
-    ["landing.next.pilot.body","igual","Por ahora el servicio es para las personas del piloto. Si ya tienes cuenta, inicia sesión.","For now the service is for the people in the pilot. If you already have an account, sign in."],
+    ["landing.next.pilot.title", "borrador", "Elevation está en etapa de piloto", "Elevation is in its pilot stage"],
+    ["landing.next.pilot.body", "borrador", "Es una versión de prueba: algunas funciones aún están en preparación. Si ya tienes cuenta, inicia sesión.", "This is a trial version: some features are still in preparation. If you already have an account, sign in."],
     /* profesionales */
     ["v5.pro.title", "nuevo", "¿Acompañas a personas?", "Do you support people?"],
     ["v5.pro.body", "nuevo", "Si eres profesional, puedes enviar una solicitud para usar Elevation. Se revisa antes de activarse.", "If you are a professional, you can send an application to use Elevation. It is reviewed before it is activated."],
@@ -633,7 +633,7 @@ html{scroll-padding-top:5rem}
   }
   function today() {
     var rows = [['chat', 'ok'], ['journal', 'ok'], ['evidence', 'ok'], ['resume', 'ok'], ['map', 'ok'], ['compass', 'ok'], ['data', 'ok', 'landing.today.data_note'], ['routes', 'soon'], ['exercises', 'soon', 'landing.today.exercises_note'], ['reminders', 'soon']], lab = { ok: 'landing.status.available', soon: 'landing.status.soon' }
-    return '<section id="hoy" class="sec" aria-labelledby="h-hoy"><p class="tag">' + t('landing.nav.today') + '</p><h2 id="h-hoy">' + t('landing.today.title') + '</h2><ul class="today">' + rows.map(function (r) { return '<li><span>' + t('landing.today.' + r[0]) + (r[2] ? '<small>' + t(r[2]) + '</small>' : '') + '</span><span class="badge badge--' + r[1] + '">' + t(lab[r[1]]) + '</span></li>' }).join('') + '</ul><div class="pilot glass"><h3>' + t('landing.next.pilot.title') + '</h3><p>' + t('landing.next.pilot.body') + '</p></div></section>'
+    return '<section id="hoy" class="sec" aria-labelledby="h-hoy"><p class="tag">' + t('landing.nav.today') + '</p><h2 id="h-hoy">' + t('landing.today.title') + '</h2><ul class="today">' + rows.map(function (r) { return '<li><span>' + t('landing.today.' + r[0]) + (r[2] ? '<small>' + t(r[2]) + '</small>' : '') + '</span><span class="badge badge--' + r[1] + '">' + t(lab[r[1]]) + '</span></li>' }).join('') + '</ul><div class="pilot glass"><h3>' + t('landing.next.pilot.title') + ' <span class="badge badge--soon">' + (S.lang === 'es' ? 'Texto en borrador' : 'Draft wording') + '</span></h3><p>' + t('landing.next.pilot.body') + '</p></div></section>'
   }
   function pro() { return '<section class="sec" aria-labelledby="h-pro"><div class="pro glass"><div><h2 id="h-pro">' + t('v5.pro.title') + '</h2><p>' + t('v5.pro.body') + '</p></div><button class="btn btn--ghost" type="button" data-noop>' + t('v5.pro.cta') + '</button></div></section>' }
   function faq() {

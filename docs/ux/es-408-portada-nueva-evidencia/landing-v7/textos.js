@@ -137,8 +137,8 @@
     ["landing.today.exercises", "igual", "Ejercicios opcionales", "Optional exercises"],
     ["landing.today.exercises_note", "igual", "La pantalla existe; todavía no hay ejercicios publicados.", "The screen exists; no exercises have been published yet."],
     ["landing.today.reminders", "igual", "Recordatorios del plan", "Plan reminders"],
-    ["landing.next.pilot.title", "igual", "Elevation está en piloto cerrado", "Elevation is in a closed pilot"],
-    ["landing.next.pilot.body","igual","Por ahora el servicio es para las personas del piloto. Si ya tienes cuenta, inicia sesión.","For now the service is for the people in the pilot. If you already have an account, sign in."],
+    ["landing.next.pilot.title", "borrador", "Elevation está en etapa de piloto", "Elevation is in its pilot stage"],
+    ["landing.next.pilot.body", "borrador", "Es una versión de prueba: algunas funciones aún están en preparación. Si ya tienes cuenta, inicia sesión.", "This is a trial version: some features are still in preparation. If you already have an account, sign in."],
     /* profesionales */
     ["v5.pro.title", "nuevo", "¿Acompañas a personas?", "Do you support people?"],
     ["v5.pro.body", "nuevo", "Si eres profesional, puedes enviar una solicitud para usar Elevation. Se revisa antes de activarse.", "If you are a professional, you can send an application to use Elevation. It is reviewed before it is activated."],
