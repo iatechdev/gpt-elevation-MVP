@@ -57,7 +57,8 @@
   .v7-eyebrow > span:not(.v7-eyebrow__sep) { display: block; }
   .v7-hero .v7-actions { margin-top: .8rem; }
   .v7-hero .v7-facts { margin-top: .7rem; }
-  .v7-facts li { font-size: .8125rem; }
+  .v7-facts { gap: .4rem; }
+  .v7-facts li { font-size: .8125rem; padding: .3rem .65rem; } /* ES-443 (QA-502-04): las dos primeras etiquetas caben en una línea a 390 px (2+1, como el prototipo) */
   .v7-key li { font-size: .8125rem; }
 }
 @media (max-width: 600px) { .v7-hero .v7-actions .v7-btn { width: auto; } } /* el botón y el enlace caben en la misma fila de la primera pantalla */
