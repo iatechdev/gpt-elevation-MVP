@@ -96,7 +96,7 @@ async function openPage(browser, { width, height, large, scheme, lang, motion })
     })
     ok(m.over <= 0, `${tag} sin desplazamiento horizontal (${m.over})`)
     ok(!m.gauge && m.chips === 1 && m.buttons === 1, `${tag} héroe sin medidor/rótulos, un botón y solo «Pausar» en la barra (${m.gauge} ${m.chips} ${m.buttons})`)
-    ok(m.facts.length >= 2 && new Set(m.facts).size === 1, `${tag} etiquetas iguales (${[...new Set(m.facts)].join(' ; ')})`)
+    ok(m.facts.length === 3 && new Set(m.facts).size === 1, `${tag} tres etiquetas iguales, la tercera la frase de 18+ (${[...new Set(m.facts)].join(' ; ')})`)
     ok(errors.length === 0, `${tag} errores de página: ${errors.join(' / ')}`)
     ok(m.canvasOk, `${tag} lienzo presente`)
     if (width > 900) {
