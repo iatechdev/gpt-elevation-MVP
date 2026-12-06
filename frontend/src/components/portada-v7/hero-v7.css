@@ -69,7 +69,7 @@
   .cg.cg-frame:has(.v7) > .cg-body { max-width: none; padding-top: 0; }
   .v7-hero { --fg: 1; --v7-left: max(var(--v7-gutter), calc((100% - var(--cg-wrap)) / 2)); margin-inline: calc(-1 * var(--v7-gutter)); border-radius: 0; min-height: clamp(620px, calc(100svh - 40px), 900px); }
   /* velo: solo detrás del texto, difuminado en todas direcciones (sin borde ni franja) */
-  .v7-hero { padding-top: 4.8rem; } /* la cabecera flotante cubre los primeros 4,2 rem */
+  .v7-hero { padding-top: 5.6rem; } /* la cabecera flotante cubre los primeros 4,2 rem; ES-443: 1,4 rem de aire antes del antetítulo (letra grande a 1920×800 lo dejaba pegado) */
   .v7-hero__text { margin: auto 0 auto var(--v7-left); isolation: isolate; } /* centrado en el espacio libre entre la cabecera y la barra de abajo */
   .v7-hero__text::before { content: ""; position: absolute; z-index: -1; inset: -2.5rem -4rem -1.2rem -5rem; background: radial-gradient(closest-side, var(--v7-velo-t) 0%, var(--v7-velo-t) 45%, transparent 100%); pointer-events: none; }
   /* el texto termina antes del sol (52 % del ancho), también con letra grande: se cuenta el margen común y el radio del sol */

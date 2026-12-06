@@ -19,8 +19,8 @@ test('ES-423: todas las claves existen en el catálogo ES/EN; la frase de 18+ so
   assert.ok(keys.length > 12)
   for (const key of keys) assert.ok(catalog.includes(`"landing.portada.${key}"`), key)
   assert.doesNotMatch(hero, /lang === /)
-  assert.ok(hero.includes("optional('landing.portada.adults')")) // ES-443: la clave aún no está en el catálogo (el test de backend es-422 lo exige); se avisa en el PR
-  assert.ok(!catalog.includes('"landing.portada.adults"'))
+  assert.ok(hero.includes("optional('landing.portada.adults')")) // ES-443: opcional por si un entorno antiguo no la trae
+  assert.ok(catalog.includes('"landing.portada.adults"')) // ES-443: la frase de 18+ ya está en el catálogo (diseño aprobado el 6-dic)
 })
 
 test('ES-423: fondo en CSS por debajo del lienzo si el motor no carga; el motor sigue fuera del bloque del héroe', () => {
