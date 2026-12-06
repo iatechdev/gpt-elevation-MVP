@@ -95,6 +95,7 @@ async function openPage(browser, { width, height, large, scheme, lang, motion })
         root: getComputedStyle(doc).fontSize, dot: /·/.test(document.querySelector('.v7-legal')?.textContent ?? ''), eyebrowSep: getComputedStyle(document.querySelector('.v7-eyebrow__sep') ?? document.body).display, canvasOk: !!document.querySelector('.v7-viz canvas') }
     })
     ok(m.over <= 0, `${tag} sin desplazamiento horizontal (${m.over})`)
+    ok(m.pro && m.pro.w > 0, `${tag} el enlace «¿Eres profesional…?» del cierre está presente (build con VITE_ENABLE_LANDING_PROFESSIONALS=true)`)
     ok(!m.gauge && m.chips === 1 && m.buttons === 1, `${tag} héroe sin medidor/rótulos, un botón y solo «Pausar» en la barra (${m.gauge} ${m.chips} ${m.buttons})`)
     ok(m.facts.length === 3 && new Set(m.facts).size === 1, `${tag} tres etiquetas iguales, la tercera la frase de 18+ (${[...new Set(m.facts)].join(' ; ')})`)
     ok(errors.length === 0, `${tag} errores de página: ${errors.join(' / ')}`)
