@@ -12,17 +12,30 @@ export function jumpTo(event: MouseEvent<HTMLElement>, id: string, after?: () =>
   after?.()
 }
 
-/** Id del último encabezado que ya pasó la parte alta de la ventana. Sin IntersectionObserver, ninguno. */
+/** Dado el borde de arriba de cada encabezado (en orden) y la altura de la ventana: el último que ya pasó la línea de lectura (15 % de la ventana), o null si ninguno (arriba del todo). */
+export function activeAt(tops: number[], ids: string[], viewport: number): string | null {
+  const line = viewport * 0.15
+  let active: string | null = null
+  tops.forEach((top, index) => { if (top <= line) active = ids[index] })
+  return active
+}
+
+/** QA-503-03: se recalcula al desplazarse (también hacia arriba): al volver al inicio no queda ninguna activa. */
 export function useActiveSection(ids: string[]): string | null {
   const [active, setActive] = useState<string | null>(null)
   const key = ids.join('|')
   useEffect(() => {
-    if (!ids.length || typeof IntersectionObserver === 'undefined') return
-    const observer = new IntersectionObserver(entries => {
-      for (const entry of entries) if (entry.isIntersecting) setActive(entry.target.id)
-    }, { rootMargin: '-15% 0px -70% 0px' })
-    for (const id of ids) { const node = document.getElementById(id); if (node) observer.observe(node) }
-    return () => observer.disconnect()
+    if (!ids.length) return
+    let frame = 0
+    const update = () => {
+      frame = 0
+      const tops = ids.map(id => document.getElementById(id)?.getBoundingClientRect().top ?? Number.POSITIVE_INFINITY)
+      setActive(activeAt(tops, ids, window.innerHeight))
+    }
+    const schedule = () => { if (!frame) frame = window.requestAnimationFrame(update) }
+    update()
+    window.addEventListener('scroll', schedule, { passive: true }); window.addEventListener('resize', schedule)
+    return () => { window.removeEventListener('scroll', schedule); window.removeEventListener('resize', schedule); if (frame) window.cancelAnimationFrame(frame) }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- `key` resume `ids`
   }, [key])
   return active

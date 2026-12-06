@@ -1,11 +1,1 @@
-escenas 216 · fallos 10 · CLS máximo 0.168 · peor contraste medido en píxeles 7.14:1 · cabecera máx 64px
- - 390x844 manifiesto/publicado es día CLS 0.167
- - 390x844 manifiesto/publicado es día letra-grande CLS 0.167
- - 390x844 manifiesto/publicado es noche CLS 0.167
- - 390x844 manifiesto/publicado en día CLS 0.168
- - 390x844 manifiesto/publicado en día letra-grande CLS 0.168
- - 390x844 manifiesto/publicado en noche CLS 0.168
- - 320x700 manifiesto/publicado es día CLS 0.109
- - 320x700 manifiesto/publicado es noche CLS 0.109
- - 320x700 manifiesto/publicado en día CLS 0.131
- - 320x700 manifiesto/publicado en noche CLS 0.131
+escenas 216 · fallos 0 · CLS máximo 0 · peor contraste medido en píxeles 7.14:1 · cabecera máx 64px

@@ -62,8 +62,10 @@ export function ManifestoPage() {
   useEffect(() => { document.title = pageTitle }, [pageTitle])
   if (!board) {
     // ES-444: sin manifiesto publicado, el paisaje «antes del amanecer» (la escena de la portada sin sol ni sendero) y el texto de siempre como estado vacío.
-    const empty = state.status === 'empty' || state.status === 'loading' // la carga ya usa la disposición del vacío (sin salto de diseño si no hay manifiesto)
+    const empty = state.status === 'empty'
     const back = <Link className="lgv7-btn" to="/">{t('manifest_public_back')}</Link>
+    // QA-503-01: mientras carga no se pinta ninguna de las dos disposiciones (ni el pie): solo el aviso para lectores de pantalla; así nada visible cambia de sitio cuando llega el texto.
+    if (state.status === 'loading') return <PublicFrame migrated mobileMenu termsLink><div className="lgv7" data-loading><p role="status" aria-live="polite" className="cg-sr">{t('manifest_public_loading')}</p></div></PublicFrame>
     return (
       <PublicFrame migrated mobileMenu termsLink>
         <div className="lgv7">
@@ -71,7 +73,7 @@ export function ManifestoPage() {
             <article className="lgv7-empty" aria-labelledby="manifesto-title">
               <div>
                 {heading()}
-                <p className="lgv7-empty__text" role={state.status === 'loading' ? 'status' : undefined}>{state.status === 'loading' ? t('manifest_public_loading') : t('manifest_public_empty')}</p>
+                <p className="lgv7-empty__text">{t('manifest_public_empty')}</p>
                 {back}
               </div>
               <div className="lgv7-frame"><AmanecerScene plain stage={0} paused status={t('legalui.dawnAlt')} /></div>

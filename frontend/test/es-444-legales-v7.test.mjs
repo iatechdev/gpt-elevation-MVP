@@ -90,3 +90,45 @@ test('ES-444: el manifiesto sin publicar usa la escena de la portada sin sol ni 
   assert.match(page, /manifest_public_empty/); assert.match(page, /<BoardFrame>/)
   assert.equal((page.match(/<h1 /g) ?? []).length, 1)
 })
+
+// QA-503-04: ninguna palabra se pierde, tampoco las de dentro de los huecos (solo se quita el prefijo que la etiqueta ya dice: «VERIFICAR con Infra:» conserva «con Infra»)
+const words = text => text.toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, ' ').split(/\s+/).filter(Boolean)
+const PREFIX_WORDS = /\[\[(POR COMPLETAR|TO BE COMPLETED|VERIFICAR|TO VERIFY|VERIFY|POR REVISAR LEGAL|FOR LEGAL REVIEW)\s*:?\s*/gi
+test('ES-444 (QA-503-04): se pintan todas las palabras del texto vigente, huecos incluidos; de cada hueco solo falta el prefijo que dice su etiqueta', () => {
+  for (const lang of ['es', 'en']) for (const doc of ['privacy', 'terms']) {
+    const content = LEGAL[lang][doc], model = buildModel(doc, content)
+    const shown = model.sections.flatMap(s => [s.heading ?? '', ...s.blocks.flatMap(b => (b.type === 'p' ? [b.tokens] : b.items).map(tokens => tokens.map(t => t.type === 'todo' ? t.body : t.text).join('')))]).join(' ')
+    const source = sourceTexts(content).join(' ').replace(PREFIX_WORDS, '[[').replace(/\[\[|\]\]|\*\*/g, ' ')
+    const missing = words(source).filter((w, i, all) => all.indexOf(w) === i && !words(shown).includes(w))
+    assert.deepEqual(missing, [], `${lang}/${doc}`)
+  }
+  const infra = buildModel('privacy', LEGAL.es.privacy).pending.find(p => p.kind === 'v' && p.body.includes('Infra'))
+  assert.match(infra.body, /^con Infra: nombres/); assert.match(buildModel('privacy', LEGAL.en.privacy).pending.find(p => p.body.includes('Infra')).body, /^with Infra: names/)
+  assert.equal(bodyOf('VERIFICAR: confirmar con Alejo'), 'confirmar con Alejo')
+})
+
+test('ES-444 (QA-503-03): la sección activa del índice se recalcula al subir y al volver arriba no queda ninguna', async () => {
+  const { activeAt } = await import('../src/legal/useSectionNav.ts')
+  const ids = ['s1', 's2', 's3', 's4', 's5', 's6']
+  assert.equal(activeAt([400, 900, 1400, 1900, 2400, 2900], ids, 800), null, 'arriba del todo: ninguna')
+  assert.equal(activeAt([-3000, -2500, -2000, -1500, -1000, 50], ids, 800), 's6', 'abajo: la sexta')
+  assert.equal(activeAt([100, 600, 1100, 1600, 2100, 2600], ids, 800), 's1', 'al subir: vuelve la primera')
+  assert.equal(activeAt([300, 800, 1300, 1800, 2300, 2800], ids, 800), null, 'de nuevo arriba: ninguna')
+  const hook = read('../src/legal/useSectionNav.ts'); assert.match(hook, /addEventListener\('scroll'/); assert.doesNotMatch(hook, /IntersectionObserver/)
+})
+
+test('ES-444 (QA-503-02, sustituye a es-354/375/380): las fuentes de las páginas legales son font-display: optional con los mismos archivos que styles/fonts.css, con reserva local y ancho de lectura en rem', () => {
+  const css = read('../src/legal/legal-v7.css'), faces = [...css.matchAll(/@font-face \{([^}]+)\}/g)].map(m => m[1]), fonts = read('../src/styles/fonts.css')
+  assert.equal(faces.length, 3)
+  for (const face of faces) { assert.match(face, /font-display: optional/); assert.doesNotMatch(face, /font-display: (swap|auto|block)/) }
+  for (const file of css.match(/(?:@fontsource-variable\/inter\/files\/|\.\.\/assets\/fonts\/)[a-z0-9-]+\.woff2/g)) assert.ok(fonts.includes(file), `${file} ya lo usa styles/fonts.css (no se descarga un archivo más)`)
+  assert.match(css, /--v7-font-display: 'Playfair Legal', 'V7 Playfair Fallback'/); assert.match(css, /--v7-font-body: 'Inter Legal', 'V7 Inter Fallback'/); assert.match(css, /--v7-font-voice: 'Noto Serif Legal', 'V7 Voice Fallback'/)
+  const v7 = read('../src/components/portada-v7/landing-v7.css'); for (const fb of ['V7 Inter Fallback', 'V7 Playfair Fallback', 'V7 Voice Fallback']) assert.ok(v7.includes(`@font-face { font-family: '${fb}'; src: local(`), fb)
+  assert.match(css, /grid-template-columns: 15rem minmax\(0, 44rem\)/); assert.doesNotMatch(css.replace(/\/\*[\s\S]*?\*\//g, ''), /\d\s?ch\b/, 'el ancho no usa ch (depende de la fuente)')
+})
+
+test('ES-444 (QA-503-01/05): el manifiesto no pinta ninguna disposición mientras carga, y la barra puede pasar a dos filas pero no salirse', () => {
+  const page = read('../src/pages/ManifestoPage.tsx'), css = read('../src/legal/legal-v7.css')
+  assert.match(page, /state\.status === 'loading'\) return <PublicFrame[^\n]*data-loading/); assert.match(css, /\.lgv7\[data-loading\]/); assert.match(css, /\.cg-footer \{ visibility: hidden; \}/)
+  assert.match(css, /\.cg-header \{[^}]*flex-wrap: wrap/); assert.doesNotMatch(css, /\.cg-header \{[^}]*flex-wrap: nowrap/)
+})

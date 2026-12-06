@@ -1,5 +1,11 @@
 /* ES-444: páginas legales con el estilo de la portada v7 (diseño aprobado el 6-dic-2026, ES-408 / PR #481: legales/page.css). Los tokens --v7-* y la cabecera en píldora vienen de landing-v7.css (el marco que contiene .lgv7).
    Todo el alcance es .lgv7: no se toca cartografia.css ni los tokens globales. */
+/* QA-503-02 (ES-354/375/380): las fuentes de estas páginas no pueden cambiar el reparto de las líneas al llegar tarde. Mismos archivos que styles/fonts.css (no se descarga nada más) pero con font-display: optional:
+   si la fuente no llega a tiempo NO se aplica en esa visita y se queda la reserva local con las métricas de la portada (landing-v7.css), así no hay reflujo ni CLS por fuentes. El ancho de lectura va en rem (no en ch: depende de la fuente). */
+@font-face { font-family: 'Inter Legal'; font-style: normal; font-weight: 100 900; font-display: optional; src: url('@fontsource-variable/inter/files/inter-latin-wght-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Playfair Legal'; font-style: normal; font-weight: 400; font-display: optional; src: url('../assets/fonts/playfair-display-latin-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Noto Serif Legal'; font-style: italic; font-weight: 400; font-display: optional; src: url('../assets/fonts/noto-serif-latin-400-italic.woff2') format('woff2'); }
+.cg.cg-frame.cg-frame:has(.lgv7) { --v7-font-display: 'Playfair Legal', 'V7 Playfair Fallback', Georgia, serif; --v7-font-voice: 'Noto Serif Legal', 'V7 Voice Fallback', Georgia, serif; --v7-font-body: 'Inter Legal', 'V7 Inter Fallback', system-ui, -apple-system, 'Segoe UI', sans-serif; }
 html:has(.lgv7) { font-size: clamp(100%, 77.5% + 0.36vw, 118.75%); scroll-padding-top: 6rem; } /* en porcentaje: respeta el tamaño de letra del navegador */
 .cg.cg-frame:has(.lgv7) > .cg-body { max-width: var(--cg-wrap); padding-top: 1rem; }
 .lgv7 { color: var(--v7-ink); font: 400 1rem/1.6 var(--v7-font-body); overflow-wrap: break-word; min-width: 0; padding-top: clamp(1rem, 3vw, 2.5rem); }
@@ -78,11 +84,14 @@ html:has(.lgv7) { font-size: clamp(100%, 77.5% + 0.36vw, 118.75%); scroll-paddin
 @media (forced-colors: active) { .lgv7-todo { border-color: CanvasText; } .lgv7-pill, .lgv7-pend, .lgv7-tocm { border-color: CanvasText; } }
 /* la barra de navegación va en UNA fila en escritorio (con «Términos de uso» ya son seis enlaces): las letras y los espacios se achican con el ancho, igual que en la portada (hero-v7.css) */
 @media (min-width: 901px) {
-  .cg.cg-frame:has(.lgv7) > .cg-header { flex-wrap: nowrap; gap: clamp(.4rem, 1.2vw, 1.5rem); padding-left: clamp(.8rem, 1.6vw, 1.4rem); }
+  .cg.cg-frame:has(.lgv7) > .cg-header { /* QA-503-05: puede pasar a dos filas (letra grande) pero nunca se sale */ flex-wrap: wrap; gap: clamp(.4rem, 1.2vw, 1.5rem); padding-left: clamp(.8rem, 1.6vw, 1.4rem); }
   .cg.cg-frame:has(.lgv7) > .cg-header .cg-brand { font-size: min(1.7rem, 2.7vw); flex: none; }
-  .cg.cg-frame:has(.lgv7) > .cg-header .cg-nav { flex-wrap: nowrap; gap: clamp(.3rem, 1.1vw, 1.4rem); min-width: 0; }
+  .cg.cg-frame:has(.lgv7) > .cg-header .cg-nav { flex-wrap: wrap; gap: clamp(.3rem, 1.1vw, 1.4rem); min-width: 0; }
   .cg.cg-frame:has(.lgv7) > .cg-header .cg-nav a { font-size: min(.95rem, 1.5vw); white-space: nowrap; flex: none; padding-inline: clamp(.4rem, .9vw, 1rem); }
   .cg.cg-frame:has(.lgv7) > .cg-header .cg-lang { flex: none; }
 }
 /* con seis enlaces la barra no cabe en una fila por debajo de 1200 px: ahí «Términos de uso» queda en el pie (y en el menú ≤ 900 px) y la barra es la misma de la portada */
 @media (min-width: 901px) and (max-width: 1199px) { .cg.cg-frame:has(.lgv7) > .cg-header .cg-nav a[href="/terminos"] { display: none; } }
+/* QA-503-01: mientras carga el manifiesto no hay nada visible que se mueva (ni siquiera el pie del marco) */
+.lgv7[data-loading] { min-height: 100svh; }
+.cg.cg-frame:has(.lgv7[data-loading]) .cg-footer { visibility: hidden; }

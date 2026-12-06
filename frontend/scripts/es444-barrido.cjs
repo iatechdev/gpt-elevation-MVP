@@ -35,6 +35,20 @@ async function legalBody(doc, lang, completo) {
   return { source: 'db', docKey: doc, lang, content: { title: c.title, banner: completo ? (lang === 'es' ? 'Versión 2026-11-v2 · texto de prueba' : 'Version 2026-11-v2 · test text') : c.draft, ...(c.updated ? { updated: fill(c.updated) } : {}), sections: c.sections.map(s => ({ ...(s.heading ? { heading: s.heading } : {}), ...(s.paragraphs ? { paragraphs: s.paragraphs.map(fill) } : {}), ...(s.bullets ? { bullets: s.bullets.map(fill) } : {}), ...(s.numbered ? { numbered: s.numbered.map(fill) } : {}) })) } }
 }
 
+// QA-503-02: CLS con fuentes tardías (los .woff2 tardan 1,5 s) y CPU ×4, de 320 a 500 px, ES/EN, las tres páginas y los estados que cargan datos.
+async function lateFonts(browser, bad, rows) {
+  const widths = [320, 360, 375, 390, 414, 430, 440, 480, 500]
+  for (const w of widths) for (const lang of ['es', 'en']) for (const [page, state] of [['privacidad', 'borrador'], ['terminos', 'borrador'], ['manifiesto', 'vacio'], ['manifiesto', 'publicado']]) {
+    const ctx = await browser.newContext({ viewport: { width: w, height: 844 }, reducedMotion: 'reduce', hasTouch: true }), p = await ctx.newPage(), tag = `fuentes tardías CPU×4 ${w}px ${page}/${state} ${lang}`
+    await (await ctx.newCDPSession(p)).send('Emulation.setCPUThrottlingRate', { rate: 4 })
+    await ctx.addInitScript(l => { try { localStorage.setItem('elv_lang', l) } catch {} window.__cls = 0; new PerformanceObserver(list => { for (const e of list.getEntries()) if (!e.hadRecentInput) window.__cls += e.value }).observe({ type: 'layout-shift', buffered: true }) }, lang)
+    await p.route('**/*.woff2', async r => { await new Promise(done => setTimeout(done, 1500)); r.continue() })
+    if (page !== 'manifiesto') { const doc = page === 'privacidad' ? 'privacy' : 'terms'; const body = await legalBody(doc, lang, false); await p.route(`**/api/legal/${doc}*`, r => r.fulfill({ json: body })) }
+    else await p.route('**/api/manifest/active', async r => { await new Promise(done => setTimeout(done, 400)); r.fulfill({ json: state === 'vacio' ? { content: null, version: null } : { version: '2026-12-v1', content: 'Primer párrafo de prueba del manifiesto.\n\nSegundo párrafo de prueba.', contentEn: 'First test paragraph of the manifesto.\n\nSecond test paragraph.', publishedAt: '2026-12-01T00:00:00Z' } }) })
+    await p.goto(`${BASE}/${page}`); await p.waitForTimeout(5000)
+    const cls = await p.evaluate(() => window.__cls); rows.push({ tag, cls: +cls.toFixed(3), headH: 0, worstContrast: 99, axe: 0 }); if (cls > 0.1) bad.push(`${tag} CLS ${cls.toFixed(3)}`); await ctx.close() }
+}
+
 ;(async () => {
   const browser = await chromium.launch(), bad = [], rows = []; let n = 0
   if (OUT) fs.mkdirSync(OUT, { recursive: true })
@@ -51,9 +65,9 @@ async function legalBody(doc, lang, completo) {
     if (large) await p.addStyleTag({ content: 'html{font-size:150%!important}' })
     await p.evaluate(() => document.activeElement && document.activeElement.blur()); await p.waitForTimeout(150)
     const m = await p.evaluate(() => { const R = e => e.getBoundingClientRect(), hd = document.querySelector('.cg-header')
-      return { ov: document.documentElement.scrollWidth - innerWidth, miss: /legalui\.|⚠|undefined/.test(document.body.innerText), cls: 0, headH: Math.round(R(hd).height), todos: document.querySelectorAll('.lgv7-todo').length, h1: document.querySelectorAll('h1').length, h2: document.querySelectorAll('.lgv7-art h2').length, ids: [...document.querySelectorAll('.lgv7-toc a')].every(a => document.querySelector(a.getAttribute('href'))), mark: document.querySelectorAll('.lgv7-todo b').length,
+      const hr = hd.getBoundingClientRect(); return { out: Math.max(0, ...[...hd.querySelectorAll('a, button')].filter(e => R(e).width).map(e => Math.round(R(e).right - hr.right))), ov: document.documentElement.scrollWidth - innerWidth, miss: /legalui\.|⚠|undefined/.test(document.body.innerText), cls: 0, headH: Math.round(R(hd).height), todos: document.querySelectorAll('.lgv7-todo').length, h1: document.querySelectorAll('h1').length, h2: document.querySelectorAll('.lgv7-art h2').length, ids: [...document.querySelectorAll('.lgv7-toc a')].every(a => document.querySelector(a.getAttribute('href'))), mark: document.querySelectorAll('.lgv7-todo b').length,
         small: [...document.querySelectorAll('.lgv7 a, .lgv7 button, .lgv7 summary, .cg-header a, .cg-header button, .cg-footer a')].filter(e => { const r = R(e), cs = getComputedStyle(e); return r.width && cs.display !== 'inline' && cs.visibility !== 'hidden' && (r.height < 43.5 || r.width < 43.5) }).map(e => e.tagName + ':' + e.textContent.trim().slice(0, 18)) } })
-    m.cls = clsBefore; if (m.ov > 0) bad.push(`${tag} desborde ${m.ov}`); if (m.miss) bad.push(`${tag} texto sin clave`); if (m.small.length) bad.push(`${tag} táctil ${m.small.slice(0, 3)}`); if (m.cls > 0.1) bad.push(`${tag} CLS ${m.cls.toFixed(3)}`)
+    m.cls = clsBefore; if (m.ov > 0) bad.push(`${tag} desborde ${m.ov}`); if (m.out > 1) bad.push(`${tag} la cabecera se sale +${m.out}px`); if (m.miss) bad.push(`${tag} texto sin clave`); if (m.small.length) bad.push(`${tag} táctil ${m.small.slice(0, 3)}`); if (m.cls > 0.1) bad.push(`${tag} CLS ${m.cls.toFixed(3)}`)
     if (m.h1 !== 1) bad.push(`${tag} h1=${m.h1}`); if (!m.ids) bad.push(`${tag} índice con enlaces rotos`)
     if (w >= 901 && !large && m.headH > 80) bad.push(`${tag} cabecera en varias filas (${m.headH}px)`)
     if (page !== 'manifiesto') { if (state === 'borrador' && !m.todos) bad.push(`${tag} sin huecos`); if (state === 'completo' && m.todos) bad.push(`${tag} completo con huecos`); if (m.todos !== m.mark) bad.push(`${tag} hueco sin etiqueta`) }
@@ -73,6 +87,7 @@ async function legalBody(doc, lang, completo) {
       if (w === 390 && page !== 'manifiesto') await p.screenshot({ path: path.join(OUT, nm + '-completa.jpg'), type: 'jpeg', quality: 45, fullPage: true }) }
     if (OUT && large && w === 390 && lang === 'es') await p.screenshot({ path: path.join(OUT, `390-${page}-${state}-letra-grande.jpg`), type: 'jpeg', quality: 60 })
     await ctx.close() }
+  if (process.env.LATE !== '0') await lateFonts(browser, bad, rows)
   await browser.close()
   const cls = Math.max(...rows.map(r => r.cls)), con = Math.min(...rows.map(r => r.worstContrast))
   console.log(`escenas ${n} · fallos ${bad.length} · CLS máximo ${cls} · peor contraste medido en píxeles ${con}:1 · cabecera máx ${Math.max(...rows.filter(r => !/letra/.test(r.tag) && +r.tag.split('x')[0] >= 901).map(r => r.headH))}px`)

@@ -25,10 +25,11 @@ export function kindOf(raw: string): TodoKind {
   return 'c'
 }
 
-/** El dato que falta: lo que sigue a los dos puntos del marcador; sin dos puntos, nada (la etiqueta del tipo basta). */
+const PREFIX = /^(POR COMPLETAR|TO BE COMPLETED|VERIFICAR|TO VERIFY|VERIFY|POR REVISAR LEGAL|FOR LEGAL REVIEW|LEGAL REVIEW)/i
+
+/** Lo que dice el marcador además de su tipo: se quita SOLO el prefijo que la etiqueta ya dice (y los dos puntos que lo siguen); cualquier otra palabra se conserva (QA-503-04: «VERIFICAR con Infra: …»). */
 export function bodyOf(raw: string): string {
-  const at = raw.indexOf(':')
-  return at >= 0 ? raw.slice(at + 1).trim() : ''
+  return raw.trim().replace(PREFIX, '').replace(/^\s*:\s*/, '').trim()
 }
 
 /** `[[x]]` → hueco; `**x**` → negrita. Los huecos se numeran con el contador compartido del documento (p1, p2…). */
