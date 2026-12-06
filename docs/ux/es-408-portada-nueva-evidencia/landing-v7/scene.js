@@ -95,8 +95,8 @@ if (o.fg) {
           for (i = 0; i < L[2]; i++) { x = (i + .5 + .42 * Math.sin(i * 7.3 + n * 2)) / L[2]; if (x > .55 && x < .80) continue; var th = (L[3] * (.6 + .5 * (Math.sin(i * 12.9 + n) * .5 + .5))) * H, tx = x * W, ty = f(x) * H + 6 * d
             ctx.beginPath(); ctx.moveTo(tx, ty - th); ctx.lineTo(tx + th * .17, ty - th * .55); ctx.lineTo(tx + th * .08, ty - th * .55); ctx.lineTo(tx + th * .28, ty); ctx.lineTo(tx - th * .28, ty); ctx.lineTo(tx - th * .08, ty - th * .55); ctx.lineTo(tx - th * .17, ty - th * .55); ctx.closePath(); ctx.fill() }
         })
-        if (T.you) { var ax = T.you.x * W, ay = T.you.y * H * T.sy; ctx.save(); ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(W * .60, H + 10); ctx.bezierCurveTo(W * .76, H * (base + room * .78), W * .62, H * (base + room * .34), ax, ay)
-          ctx.strokeStyle = alpha(c.trail, .28); ctx.lineWidth = 15 * d; ctx.stroke(); ctx.setLineDash([.5 * d, 12 * d]); ctx.strokeStyle = c.trail; ctx.lineWidth = 4.5 * d; ctx.stroke(); ctx.restore() }
+        if (T.you) { var ax = T.you.x * W, ay = T.you.y * H * T.sy; ctx.save(); ctx.lineCap = 'round'; ctx.beginPath(); var sx0 = W * .60, sy0 = H * (base + room * .5); ctx.moveTo(sx0, sy0); ctx.bezierCurveTo(W * .70, H * (base + room * .42), W * .62, H * (base + room * .22), ax, ay)
+          var fd = ctx.createLinearGradient(0, sy0, 0, ay); fd.addColorStop(0, alpha(c.trail, 0)); fd.addColorStop(.6, alpha(c.trail, .28)); ctx.strokeStyle = fd; ctx.lineWidth = 15 * d; ctx.stroke(); ctx.setLineDash([.5 * d, 12 * d]); var fd2 = ctx.createLinearGradient(0, sy0, 0, ay); fd2.addColorStop(0, alpha(c.trail, 0)); fd2.addColorStop(.6, alpha(c.trail, 1)); ctx.strokeStyle = fd2; ctx.lineWidth = 4.5 * d; ctx.stroke(); ctx.restore() }
       }
       /* tu luz: lo que ya puedes respaldar */
       if (T.reach.on && T.reach.r > .003) {

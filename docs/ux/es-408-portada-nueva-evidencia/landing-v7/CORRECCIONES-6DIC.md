@@ -16,3 +16,10 @@ Contraste sobre píxeles reales (`check-contraste.cjs`): 400 textos, 10 tamaños
 - El gráfico del recorrido sigue pareciendo «4 puntos + 1 punteado».
 - A 1920 el hueco bajo el título del héroe y el tramo de sendero que cruza la leyenda inferior (la leyenda lleva fondo propio).
 - Solo Chromium; sin dispositivos reales; EN sin revisión nativa.
+
+## 2.ª pasada (Infra, 6-dic)
+1. Sendero del primer plano: nace en la loma (se desvanece) y ya no baja bajo la leyenda. 2. Velo del héroe acotado al texto (sin cola sobre los pinos ni columna clara). 3. Área del recorrido cerrada en el último punto; aviso del catálogo siempre bajo las tarjetas (escritorio y móvil) y con más aire. 4. «¿Eres profesional…?» es un enlace discreto subrayado, sobre un velo propio. Publicado en el enlace.
+
+## Qué está probado y qué no (sin inventar)
+Probado en Chromium con captura o medición: **inglés** y **Noche**, en escritorio 1920×960 y móvil 390×844 (héroe y cierre, capturas en `capturas-en-noche/`); **letra grande** (raíz a 22 px) en las mismas ocho combinaciones (es/en × día/noche × escritorio/móvil): sin desbordes ni errores y con botón y enlace en la primera pantalla; capturas de letra grande solo en español/día (`capturas-en-noche/*letra-grande*`). Contraste real: 400 textos, 10 tamaños, claro/oscuro, ES/EN: 0 fallos (1 aviso que resultó artefacto de la medición, revisado a ojo).
+**No probado:** dispositivos reales, Safari, Firefox, lector de pantalla, «ajustes de accesibilidad» del sistema, pantallas táctiles reales (se emuló), el resto de secciones en inglés/noche/letra grande a ojo (solo por medición de desbordes), revisión nativa del inglés.

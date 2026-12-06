@@ -16,7 +16,7 @@ const bad = []; let medidos = 0
       const el = await p.$(s); if (!el) continue; await el.scrollIntoViewIfNeeded(); await p.evaluate(sel => document.querySelector(sel).scrollIntoView({ block: 'center' }), s); await p.waitForTimeout(450)
       const t = await p.evaluate(sel => { const e = document.querySelector(sel), r = e.getBoundingClientRect(), cs = getComputedStyle(e); return { r: [r.left, r.top, r.width, r.height], col: cs.color, bg: cs.backgroundColor, size: parseFloat(cs.fontSize) } }, s)
       const solid = (s === '.facts li' || s.endsWith('adults')) && !t.bg.endsWith(', 0)')
-      const hide = await p.addStyleTag({ content: '.herotxt *::before,.final *::before{visibility:hidden}.herotxt *,.final .wrap *{color:transparent!important;-webkit-text-fill-color:transparent!important;text-decoration:none!important}.hero6 h1 em{background:none!important}.hd{visibility:hidden}' })
+      const hide = await p.addStyleTag({ content: '.herotxt *::before,.final .wrap *::before{visibility:hidden}.herotxt *,.final .wrap *{color:transparent!important;-webkit-text-fill-color:transparent!important;text-decoration:none!important}.hero6 h1 em{background:none!important}.hd{visibility:hidden}' })
       const shot = (await p.screenshot()).toString('base64'); await hide.evaluate(n => n.remove())
       const res = await lab.evaluate(async ({ shot, t, solid, em, dark }) => {
         const L = (a) => { const f = v => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4) }; return .2126 * f(a[0]) + .7152 * f(a[1]) + .0722 * f(a[2]) }

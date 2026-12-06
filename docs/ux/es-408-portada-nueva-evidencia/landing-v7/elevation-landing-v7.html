@@ -228,6 +228,23 @@ html{scroll-padding-top:5rem}
 @media (min-width:901px){.herotxt::before{inset:-4rem -9rem -4rem -6rem;background:radial-gradient(closest-side,var(--velo-t) 0%,var(--velo-t) 62%,transparent 100%)}}
 @media (max-width:900px){.herotxt .tag{background:none;padding-inline:0;border-radius:0}}
 .final .adults{background:var(--card);width:fit-content;margin-inline:auto;border-radius:999px;padding:.25rem .9rem}
+
+/* ===== Restos (6-dic, 2.ª pasada) ===== */
+/* velo del héroe: acotado al texto, sin cola sobre los pinos ni columna clara a la derecha */
+@media (min-width:901px){.herotxt::before{inset:-2.5rem -3.5rem -1rem -5rem;background:radial-gradient(closest-side,var(--velo-t) 0%,var(--velo-t) 45%,transparent 100%)}}
+/* recorrido: más aire sobre el aviso del catálogo */
+.junav{margin-top:2.5rem}
+/* cierre: un velo detrás del texto y el enlace del profesional como enlace discreto */
+.final .wrap{position:relative;isolation:isolate}
+.final .wrap::before{content:"";position:absolute;z-index:-1;inset:-1.5rem 12% -1rem;background:radial-gradient(closest-side,var(--velo-t) 0%,var(--velo-t) 50%,transparent 100%);pointer-events:none}
+.final p a{background:none;border-radius:0;padding:0;font-size:.95rem;font-weight:500;color:var(--ink);text-decoration:underline;text-underline-offset:4px}
+@media (max-width:700px){.final .wrap::before{inset:-1rem -1rem -.5rem}}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--velo-t:rgba(9,12,38,.9)}}
+:root[data-theme=dark]{--velo-t:rgba(9,12,38,.9)}
+.final .wrap::before{inset:-1.5rem 8% -3.2rem;background:radial-gradient(closest-side,var(--velo-t) 0%,var(--velo-t) 62%,transparent 100%)}
+@media (min-width:901px){.herotxt::before{inset:-2.5rem -4rem -1.2rem -5rem}}
+.final .wrap::before{inset:-1.5rem 6% -4.5rem;background:radial-gradient(ellipse 100% 100% at 50% 42%,var(--velo-t) 0%,var(--velo-t) 78%,transparent 100%)}
+@media (max-width:700px){.final .wrap::before{inset:-1rem -1rem -3.5rem}}
 </style>
 </head>
 <body>
@@ -505,8 +522,8 @@ if (o.fg) {
           for (i = 0; i < L[2]; i++) { x = (i + .5 + .42 * Math.sin(i * 7.3 + n * 2)) / L[2]; if (x > .55 && x < .80) continue; var th = (L[3] * (.6 + .5 * (Math.sin(i * 12.9 + n) * .5 + .5))) * H, tx = x * W, ty = f(x) * H + 6 * d
             ctx.beginPath(); ctx.moveTo(tx, ty - th); ctx.lineTo(tx + th * .17, ty - th * .55); ctx.lineTo(tx + th * .08, ty - th * .55); ctx.lineTo(tx + th * .28, ty); ctx.lineTo(tx - th * .28, ty); ctx.lineTo(tx - th * .08, ty - th * .55); ctx.lineTo(tx - th * .17, ty - th * .55); ctx.closePath(); ctx.fill() }
         })
-        if (T.you) { var ax = T.you.x * W, ay = T.you.y * H * T.sy; ctx.save(); ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(W * .60, H + 10); ctx.bezierCurveTo(W * .76, H * (base + room * .78), W * .62, H * (base + room * .34), ax, ay)
-          ctx.strokeStyle = alpha(c.trail, .28); ctx.lineWidth = 15 * d; ctx.stroke(); ctx.setLineDash([.5 * d, 12 * d]); ctx.strokeStyle = c.trail; ctx.lineWidth = 4.5 * d; ctx.stroke(); ctx.restore() }
+        if (T.you) { var ax = T.you.x * W, ay = T.you.y * H * T.sy; ctx.save(); ctx.lineCap = 'round'; ctx.beginPath(); var sx0 = W * .60, sy0 = H * (base + room * .5); ctx.moveTo(sx0, sy0); ctx.bezierCurveTo(W * .70, H * (base + room * .42), W * .62, H * (base + room * .22), ax, ay)
+          var fd = ctx.createLinearGradient(0, sy0, 0, ay); fd.addColorStop(0, alpha(c.trail, 0)); fd.addColorStop(.6, alpha(c.trail, .28)); ctx.strokeStyle = fd; ctx.lineWidth = 15 * d; ctx.stroke(); ctx.setLineDash([.5 * d, 12 * d]); var fd2 = ctx.createLinearGradient(0, sy0, 0, ay); fd2.addColorStop(0, alpha(c.trail, 0)); fd2.addColorStop(.6, alpha(c.trail, 1)); ctx.strokeStyle = fd2; ctx.lineWidth = 4.5 * d; ctx.stroke(); ctx.restore() }
       }
       /* tu luz: lo que ya puedes respaldar */
       if (T.reach.on && T.reach.r > .003) {
@@ -662,11 +679,11 @@ if (o.fg) {
   function journey() {
     var pts = [[9.6, 8], [30, 30], [50.4, 52], [70.8, 72], [91.2, 92]], Y = function (p) { return 150 - p[1] * 1.3 }
     var solid = pts.slice(0, 4).map(function (p, i) { return (i ? 'L' : 'M') + (p[0] * 10) + ' ' + Y(p) }).join(' '), dash = 'M' + (pts[3][0] * 10) + ' ' + Y(pts[3]) + ' L' + (pts[4][0] * 10) + ' ' + Y(pts[4])
-    var prof = '<div class="profile" aria-hidden="true"><svg viewBox="0 0 1000 150" preserveAspectRatio="none"><path class="fill" d="' + solid + ' L700 150 L100 150Z"/><path class="ln" pathLength="1" d="' + solid + '"/><path class="ln dash" d="' + dash + '"/></svg>' + pts.map(function (p, i) { return '<span class="pt' + (i === 4 ? ' soon' : '') + '" style="left:' + p[0] + '%;bottom:' + p[1] + '%"></span>' }).join('') + '</div>'
+    var prof = '<div class="profile" aria-hidden="true"><svg viewBox="0 0 1000 150" preserveAspectRatio="none"><path class="fill" d="' + solid + ' L' + (pts[3][0] * 10) + ' 150 L' + (pts[0][0] * 10) + ' 150Z"/><path class="ln" pathLength="1" d="' + solid + '"/><path class="ln dash" d="' + dash + '"/></svg>' + pts.map(function (p, i) { return '<span class="pt' + (i === 4 ? ' soon' : '') + '" style="left:' + p[0] + '%;bottom:' + p[1] + '%"></span>' }).join('') + '</div>'
     var wide = window.matchMedia('(min-width:1101px)').matches
     var panel = function (n) { return '<div class="jpanel" id="jp' + n + '"' + (S.j === n ? '' : ' hidden') + '><p>' + jt('journey.s' + n + '.b') + '</p><p><b>' + jt('journey.get') + '</b> ' + jt('journey.s' + n + '.g') + '</p></div>' }
-    var cards = [1, 2, 3, 4, 5].map(function (n) { var soon = n === 5; return '<li class="jc glass' + (soon ? ' soon' : '') + (S.j === n ? ' open' : '') + '"><span class="num" aria-hidden="true">' + n + '</span>' + (soon ? '<span class="badge badge--soon">' + t('landing.status.soon') + '</span>' : '') + '<h3>' + jt('journey.s' + n + '.t') + '</h3><p>' + jt('journey.s' + n + '.short') + '</p>' + (soon && !wide ? '<p class="notice">' + jt('routes.unavailable') + '</p>' : '') + '<p class="lim">' + jt('journey.s' + n + '.limit') + '</p><button type="button" class="more6" data-j="' + n + '" aria-expanded="' + (S.j === n) + '" aria-controls="jp' + n + '">' + jt(S.j === n ? 'journey.less' : 'journey.more') + '</button>' + (wide ? '' : panel(n)) + '</li>' }).join('')
-    return '<section id="recorrido" class="sec" aria-labelledby="h-rec"><p class="tag">' + t('v5.nav.journey') + '</p><h2 id="h-rec">' + t('v5.journey.title') + '</h2><p class="muted lead">' + t('landing.v2.journey.note') + '</p>' + prof + '<ol class="jcards">' + cards + '</ol>' + (wide ? '<p class="notice junav">' + jt('routes.unavailable') + '</p>' + [1, 2, 3, 4, 5].map(panel).join('') : '') + '</section>'
+    var cards = [1, 2, 3, 4, 5].map(function (n) { var soon = n === 5; return '<li class="jc glass' + (soon ? ' soon' : '') + (S.j === n ? ' open' : '') + '"><span class="num" aria-hidden="true">' + n + '</span>' + (soon ? '<span class="badge badge--soon">' + t('landing.status.soon') + '</span>' : '') + '<h3>' + jt('journey.s' + n + '.t') + '</h3><p>' + jt('journey.s' + n + '.short') + '</p>' + '' + '<p class="lim">' + jt('journey.s' + n + '.limit') + '</p><button type="button" class="more6" data-j="' + n + '" aria-expanded="' + (S.j === n) + '" aria-controls="jp' + n + '">' + jt(S.j === n ? 'journey.less' : 'journey.more') + '</button>' + (wide ? '' : panel(n)) + '</li>' }).join('')
+    return '<section id="recorrido" class="sec" aria-labelledby="h-rec"><p class="tag">' + t('v5.nav.journey') + '</p><h2 id="h-rec">' + t('v5.journey.title') + '</h2><p class="muted lead">' + t('landing.v2.journey.note') + '</p>' + prof + '<ol class="jcards">' + cards + '</ol>' + '<p class="notice junav">' + jt('routes.unavailable') + '</p>' + (wide ? [1, 2, 3, 4, 5].map(panel).join('') : '') + '</section>'
   }
   function privacy() {
     return '<section id="privacidad" class="sec" aria-labelledby="h-priv"><div class="band glass">' + deco([[480, 120, 180, 120, 9]]) + '<p class="tag">' + t('landing.privacy.title') + '</p><h2 id="h-priv" class="bigq">' + IC.lock + '<span>' + t('landing.privacy.1') + '</span></h2><h3 style="margin-top:1.4rem">' + t('v5.privacy.know') + '</h3><div class="three"><div class="card"><p>' + t('landing.privacy.share') + '</p></div><div class="card"><p>' + t('landing.privacy.4') + '</p></div><div class="card"><p>' + t('landing.privacy.3') + '</p></div></div><details class="more" data-d="priv"' + (S.open.priv ? ' open' : '') + '><summary>' + t('v5.privacy.more') + '</summary><p>' + t('landing.privacy.ai_permission') + '</p><p>' + t('landing.privacy.2') + '</p><p>' + t('landing.privacy.5') + '</p><p>' + t('landing.privacy.deletion') + '</p></details><p class="notice">' + t('landing.privacy.pending') + ' <a href="#privacidad" data-noop>' + t('landing.trust.policy') + '</a></p></div></section>'
