@@ -39,7 +39,7 @@
     T.resize = function () {
       var r = canvas.getBoundingClientRect(); if (!r.width || !r.height) return
       var dpr = Math.min(window.devicePixelRatio || 1, T.dprCap); canvas.width = Math.round(r.width * dpr); canvas.height = Math.round(r.height * dpr)
-      T.W = canvas.width; T.H = canvas.height; T.dpr = dpr; T.sy = parseFloat(getComputedStyle(canvas).getPropertyValue('--sy')) || 1; T.oy = 0; if (o.low) { T.sy = parseFloat(getComputedStyle(canvas).getPropertyValue('--low')) || .55; T.oy = T.H * (1 - T.sy) } buildTrail(); T.draw(T.t)
+      T.W = canvas.width; T.H = canvas.height; T.dpr = dpr; T.sy = parseFloat(getComputedStyle(canvas).getPropertyValue('--sy')) || 1; T.oy = 0; var bx = o.fg && innerWidth > 900 && document.querySelector('.herobar'); if (bx) { var fit = (bx.getBoundingClientRect().top - r.top - .13 * r.height) / (mead(.7) * r.height); if (fit > .5 && fit < T.sy) T.sy = fit } if (o.low) { T.sy = parseFloat(getComputedStyle(canvas).getPropertyValue('--low')) || .55; T.oy = T.H * (1 - T.sy) } buildTrail(); T.draw(T.t)
     }
     function buildTrail() {
       if (!T.trailOn) { T.dense = null; return }
@@ -84,6 +84,20 @@
       for (i = 0; i < 46; i++) { x = (i * .0231 + .013 * Math.sin(i * 3.1)); if (x > 1) continue; if (T.you && Math.abs(x - T.you.x) < .075) continue; var th = (.026 + .024 * (Math.sin(i * 12.9) * .5 + .5)) * H, tx = x * W, ty = mead(x) * H + 3 * d
         ctx.beginPath(); ctx.moveTo(tx, ty - th); ctx.lineTo(tx + th * .26, ty); ctx.lineTo(tx - th * .26, ty); ctx.closePath(); ctx.fill() }
       ctx.restore()
+if (o.fg) {
+        var base = T.oy / H + mead(.5) * T.sy, room = 1 - base
+        var loma = function (k, amp, ph) { return function (x) { return base + room * k + amp * Math.sin(x * 4.2 + ph) + amp * .5 * Math.sin(x * 11 + ph * 2) } }
+        var capas = [[loma(.30, .018, 1.2), .35, 38, .045], [loma(.66, .024, 3.9), .75, 27, .075]]
+        capas.forEach(function (L, n) {
+          var f = L[0]; ctx.beginPath(); ctx.moveTo(-10, H + 4); for (i = 0; i <= 90; i++) ctx.lineTo(i / 90 * W, f(i / 90) * H); ctx.lineTo(W + 10, H + 4); ctx.closePath()
+          g = ctx.createLinearGradient(0, H * (base + room * .2), 0, H); g.addColorStop(0, mix(c.mead0, c.mead1, p)); g.addColorStop(1, mix(c.meadB0, c.meadB1, p)); ctx.fillStyle = g; ctx.fill()
+          ctx.fillStyle = mix(c.tree0, c.tree1, p, .55 + .45 * L[1])
+          for (i = 0; i < L[2]; i++) { x = (i + .5 + .42 * Math.sin(i * 7.3 + n * 2)) / L[2]; if (x > .55 && x < .80) continue; var th = (L[3] * (.6 + .5 * (Math.sin(i * 12.9 + n) * .5 + .5))) * H, tx = x * W, ty = f(x) * H + 6 * d
+            ctx.beginPath(); ctx.moveTo(tx, ty - th); ctx.lineTo(tx + th * .17, ty - th * .55); ctx.lineTo(tx + th * .08, ty - th * .55); ctx.lineTo(tx + th * .28, ty); ctx.lineTo(tx - th * .28, ty); ctx.lineTo(tx - th * .08, ty - th * .55); ctx.lineTo(tx - th * .17, ty - th * .55); ctx.closePath(); ctx.fill() }
+        })
+        if (T.you) { var ax = T.you.x * W, ay = T.you.y * H * T.sy; ctx.save(); ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(W * .60, H + 10); ctx.bezierCurveTo(W * .76, H * (base + room * .78), W * .62, H * (base + room * .34), ax, ay)
+          ctx.strokeStyle = alpha(c.trail, .28); ctx.lineWidth = 15 * d; ctx.stroke(); ctx.setLineDash([.5 * d, 12 * d]); ctx.strokeStyle = c.trail; ctx.lineWidth = 4.5 * d; ctx.stroke(); ctx.restore() }
+      }
       /* tu luz: lo que ya puedes respaldar */
       if (T.reach.on && T.reach.r > .003) {
         var rx = T.reach.x * W, ry = T.oy + T.reach.y * H * T.sy + 10 * d, a = T.reach.r * H * 1.55, b = a * .26
