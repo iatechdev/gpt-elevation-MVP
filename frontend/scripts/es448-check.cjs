@@ -7,7 +7,27 @@ const ok = (cond, name) => { checks++; if (!cond) { console.log(`FALLA ${name}`)
 
 ;(async () => {
   const browser = await chromium.launch()
-  for (const [width, height] of [[1366, 768], [390, 844]]) for (const lang of ['es', 'en']) for (const keyboard of [false, true]) {
+  // hallazgos de QA en #505 (SOLO=qa corre únicamente esto)
+  for (const [width, height] of [[375, 667], [320, 568]]) {
+    const page = await browser.newPage({ viewport: { width, height } })
+    await page.addInitScript(() => localStorage.setItem('elv_lang', 'es'))
+    await page.route('**/api/**', (r) => r.fulfill({ status: r.request().method() === 'POST' ? 201 : 404, contentType: 'application/json', body: '{}' }))
+    await page.goto(BASE + '/login?mode=register'); await page.waitForSelector('form input[type="password"]')
+    for (const input of await page.locator('form input:not([type="checkbox"])').all()) {
+      const type = await input.getAttribute('type')
+      await input.fill(type === 'email' ? 'sintetico@example.test' : type === 'password' ? 'Clave-sintetica-123' : 'Persona Sintética')
+    }
+    for (const box of await page.locator('form input[type="checkbox"]').all()) await box.check()
+    await page.locator('form [type="submit"]').click()
+    await page.waitForURL((u) => !u.search.includes('mode=register')); await page.waitForTimeout(900)
+    const seen = await page.evaluate(() => { const r = document.activeElement.getBoundingClientRect(); return { tag: document.activeElement.tagName, text: document.activeElement.textContent.trim().slice(0, 40), visible: Math.round(Math.min(r.bottom, innerHeight) - Math.max(r.top, 0)), h: Math.round(r.height) } })
+    ok(seen.tag !== 'BODY' && seen.visible >= Math.min(seen.h, 40), `QA-505-01 ${width}x${height}: el aviso de registro sigue a la vista (${JSON.stringify(seen)})`)
+    await page.goto(BASE + '/privacidad'); await page.waitForSelector('.lgv7 h1')
+    await page.locator('.cg-brand').click(); await page.waitForSelector('#main .v7-demo'); await page.waitForTimeout(600)
+    ok(await page.evaluate(() => document.activeElement?.id === 'main' && scrollY === 0), `QA-505-02 ${width}x${height}: primera llegada a «/», arriba y con el foco en el contenido`)
+    await page.close()
+  }
+  for (const [width, height] of process.env.SOLO === 'qa' ? [] : [[1366, 768], [390, 844]]) for (const lang of ['es', 'en']) for (const keyboard of [false, true]) {
     const tag = `${width} ${lang} ${keyboard ? 'teclado' : 'ratón'}`
     const page = await browser.newPage({ viewport: { width, height } })
     await page.addInitScript((l) => localStorage.setItem('elv_lang', l), lang)

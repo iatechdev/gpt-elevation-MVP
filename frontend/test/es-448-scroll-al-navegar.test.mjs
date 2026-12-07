@@ -27,6 +27,14 @@ test('ES-448: el enlace a la misma página sube; la aplicación privada no cambi
   assert.deepEqual(step('PUSH', '/login', '/app/chat'), { top: false, focus: false })
 })
 
+test('QA-505-01: un REPLACE que solo cambia los parámetros no sube; un enlace PUSH entre ellos sí', () => {
+  const login = (type, fromSearch, search) => scrollStep({ type, from: '/login', to: '/login', hash: '', fromSearch, search })
+  assert.deepEqual(login('REPLACE', '?mode=register', ''), { top: false, focus: false })
+  assert.deepEqual(login('REPLACE', '', '?mode=register'), { top: false, focus: false })
+  assert.deepEqual(login('PUSH', '?mode=register', ''), { top: true, focus: false })
+  assert.deepEqual(login('REPLACE', '?mode=register', '?mode=register'), { top: true, focus: false })
+})
+
 test('ES-448: la regla está montada una sola vez en la aplicación', () => {
   const app = readFileSync(new URL('../src/App.tsx', import.meta.url), 'utf8')
   assert.equal(app.split('<PublicScroll />').length, 2)
