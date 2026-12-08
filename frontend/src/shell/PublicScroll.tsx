@@ -1,4 +1,4 @@
-// ES-448: al seguir un enlace entre páginas públicas, la nueva se abre arriba y el foco pasa a su contenido (teclado y lector de pantalla).
+// ES-448: al seguir un enlace entre páginas públicas, la nueva se abre arriba y el foco pasa a su contenido (teclado y lector de pantalla). ES-449: igual al volver a «Mi panel».
 import { useLayoutEffect, useRef } from 'react'
 import { useLocation, useNavigationType } from 'react-router-dom'
 import { scrollStep } from './scrollPolicy'
