@@ -27,7 +27,9 @@ test('ES-452: no promete lo que el producto no hace (ES-451) ni afirma lo que no
   const es = flat(LEGAL.es.privacy), en = flat(LEGAL.en.privacy)
   assert.match(es, /Todavía no te podemos confirmar en qué región procesa esos datos ni cuánto tiempo los conserva/); assert.match(en, /We cannot yet confirm in which region it processes this data or how long it keeps it/)
   assert.doesNotMatch(es, /entrena|\b30 días|\b90 días/); assert.doesNotMatch(en, /\btrain|\b30 days|\b90 days/)
-  assert.match(es, /no tienen un permiso de IA aparte/); assert.match(en, /have no separate AI permission/)
+  assert.match(es, /el análisis de tus evidencias no tienen un permiso de IA aparte/); assert.match(en, /the analysis of your evidence have no separate AI permission/)
+  // QA-507-01: POST /api/skill-map/proposals no comprueba ningún consentimiento; el aviso no puede decir «solo con tu permiso»
+  assert.match(es, /Análisis de habilidades a partir de tus evidencias:\*\* solo cuando tú lo pides/); assert.match(en, /Skills analysis from your evidence:\*\* only when you ask for it/)
   assert.match(es, /no prometemos un plazo/); assert.match(en, /we do not promise a deadline/)
   assert.match(es, /Las notas y la agenda que un profesional escribió sobre ti se conservan/); assert.match(en, /Notes and schedules a professional wrote about you are kept/)
 })
