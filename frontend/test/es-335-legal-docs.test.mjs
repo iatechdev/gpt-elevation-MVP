@@ -54,9 +54,9 @@ test('ES-335: no se inventaron datos de la empresa (NIT, correos, teléfonos, di
   }
 })
 
-test('ES-335: los documentos de privacidad y términos citan la versión vigente de la aceptación', () => {
-  assert.equal(TERMS_VERSION, '2026-11-v2')
-  for (const file of ['es/01-aviso-de-privacidad.md', 'es/02-terminos-de-uso.md', 'en/01-privacy-notice.md', 'en/02-terms-of-use.md']) assert.ok(read(`docs/legal/${file}`).includes(TERMS_VERSION), file)
+test('ES-335/ES-452: los borradores largos de docs/legal siguen citando la versión sobre la que se escribieron (2026-11-v2); NO son el texto publicado del piloto', () => {
+  assert.equal(TERMS_VERSION, 'piloto-0.1')
+  for (const file of ['es/01-aviso-de-privacidad.md', 'es/02-terminos-de-uso.md', 'en/01-privacy-notice.md', 'en/02-terms-of-use.md']) assert.ok(read(`docs/legal/${file}`).includes('2026-11-v2'), file)
 })
 
 test('ES-335: el permiso «Tu opinión» reutiliza el texto aprobado en ES-173 (no se reescribió)', () => {
@@ -87,11 +87,6 @@ test('ES-335: las cifras citadas coinciden con el código (sesión 8 h, restable
     ['es/07-conservacion-y-supresion.md', [/\*\*8 horas\*\*/, /\*\*30 minutos\*\*/, /15 minutos/]], ['en/07-retention-and-deletion.md', [/\*\*8 hours\*\*/, /\*\*30 minutes\*\*/, /15 minutes/]]]) {
     const text = read(`docs/legal/${file}`); for (const pattern of patterns) assert.match(text, pattern, `${file} ${pattern}`)
   }
-})
-
-test('ES-335: no se tocó el producto: legalCopy.ts sigue siendo el texto vigente y el aviso publicado no se editó', () => {
-  const published = read('frontend/src/legal/legalCopy.ts')
-  assert.match(published, /Borrador sin revisión legal/); assert.match(published, /\[\[POR COMPLETAR: razón social\]\]/)
 })
 
 test('ES-335 (L-1/L-2): §7 del aviso enumera los mismos flujos hacia el modelo que el texto aprobado de ES-337, y la supresión se describe como manual', () => {

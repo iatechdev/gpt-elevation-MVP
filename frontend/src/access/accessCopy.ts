@@ -8,7 +8,7 @@ export const accessEs = {
   'access.fix_fields': 'Revisa los campos marcados.',
   'access.no_payment': 'Por ahora no hay pago en línea: crear una cuenta no te cobra nada.',
   // ES-360: ya no dice «solo tú los ves» (podía leerse como que ni la IA ni un proveedor procesan lo que escribes). Dice qué ve cada actor; nada sobre el equipo de Elevation (no verificado).
-  'access.privacy_note': 'Tu profesional no puede leer tus conversaciones con el asistente ni tu diario. Para responderte, el asistente usa inteligencia artificial: lo que escribes se procesa con un proveedor externo. Los detalles están en el',
+  'access.privacy_note': 'Tu profesional no puede leer tus conversaciones con el asistente ni tu diario. Elevation está en etapa de piloto: el chat envía lo que escribes a Anthropic, un proveedor externo de inteligencia artificial, para responderte. No vendemos tus datos. No es terapia ni un servicio de emergencia. Si cierras tu cuenta, el borrado de datos es manual y sin plazo prometido. Los detalles están en el',
   'access.privacy_link': 'aviso de privacidad',
   'access.show': 'Mostrar', 'access.hide': 'Ocultar',
   'access.no_account': '¿Aún no tienes cuenta?', 'access.have_account': '¿Ya tienes cuenta?',
@@ -40,7 +40,7 @@ export const accessEn: Record<keyof typeof accessEs, string> = {
   'access.err_password': 'Enter your password.',
   'access.fix_fields': 'Check the marked fields.',
   'access.no_payment': 'There is no online payment for now: creating an account does not charge you anything.',
-  'access.privacy_note': 'Your professional cannot read your conversations with the assistant or your journal. To reply, the assistant uses artificial intelligence: what you write is processed by an external provider. The details are in the',
+  'access.privacy_note': 'Your professional cannot read your conversations with the assistant or your journal. Elevation is in a pilot stage: the chat sends what you write to Anthropic, an external provider of artificial intelligence, to reply to you. We do not sell your data. It is not therapy or an emergency service. If you close your account, data deletion is manual with no deadline promised. The details are in the',
   'access.privacy_link': 'privacy notice',
   'access.show': 'Show', 'access.hide': 'Hide',
   'access.no_account': 'Do not have an account yet?', 'access.have_account': 'Already have an account?',

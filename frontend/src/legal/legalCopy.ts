@@ -1,6 +1,6 @@
-// ES-301: aviso de privacidad y términos de uso. Texto del borrador de UX/UI-Claude (comentario 12200 de ES-301), aprobado por Mauricio para STAGING, SIN REVISIÓN LEGAL.
-// NO se rellenan los marcadores: `[[…]]` se pinta visible como «[…]» (razón social, NIT, retención, proveedores y países, edad mínima, ley aplicable, línea de emergencia).
-// Mientras queden marcadores esto no se publica a usuarios reales (bloqueo de lanzamiento anotado en ES-301). `**x**` es negrita.
+// ES-452: aviso de privacidad y términos de uso del PILOTO (versión piloto 0.1), SIN REVISIÓN LEGAL. Orden de publicación de Mauricio (9-dic-2026).
+// El texto describe SOLO lo que la plataforma hace hoy (comparación de ES-451): no promete purga automática, permisos de IA por función ni de ánimo, borrado de notas profesionales ni reaceptación.
+// Los datos de empresa (razón social, identificación, domicilio, ley aplicable) se completan antes de producción. `**x**` es negrita.
 import { TERMS_VERSION } from './version.ts'
 
 export type Lang = 'es' | 'en'
@@ -8,106 +8,139 @@ export type LegalDoc = 'privacy' | 'terms'
 export type LegalSection = { heading?: string; paragraphs?: string[]; bullets?: string[]; numbered?: string[] }
 export type LegalContent = { title: string; draft: string; updated?: string; sections: LegalSection[]; also: string; alsoLink: string; backToRegister: string; newTab: string }
 
+/** Contacto autorizado para el piloto. */
+const CONTACT = 'mauricio.roldan@iatech.com.co'
+/** «piloto-0.1» se lee «Versión piloto 0.1». */
+const VERSION_NUMBER = TERMS_VERSION.replace('piloto-', '')
+
 const privacyEs: LegalContent = {
   title: 'Aviso de privacidad',
-  draft: `Borrador sin revisión legal · versión ${TERMS_VERSION}`,
-  updated: 'Última actualización: [[POR COMPLETAR: fecha]]',
+  draft: `Versión piloto ${VERSION_NUMBER} · sin revisión legal`,
+  updated: 'Última actualización: 9 de diciembre de 2026',
   also: 'Ver también', alsoLink: 'Términos de uso', backToRegister: 'Volver a crear cuenta', newTab: 'se abre en una pestaña nueva',
   sections: [
-    { heading: 'Quién es responsable', paragraphs: ['[[POR COMPLETAR: razón social]] ([[POR COMPLETAR: NIT]]) es responsable del tratamiento de tus datos. Domicilio: [[POR COMPLETAR]]. Contacto para tus datos: [[POR COMPLETAR: correo]].'] },
-    { heading: 'Qué es Elevation', paragraphs: ['Elevation te acompaña a conocerte, ordenar tus habilidades y probar pequeños pasos de avance. **No es terapia, no hace diagnósticos, no receta nada y no promete resultados ni empleo.**'] },
+    { heading: 'Etapa de piloto', paragraphs: ['Elevation está en una etapa de piloto: puede cambiar y todavía estamos completando algunas protecciones. Este aviso dice lo que la plataforma hace hoy.'] },
+    { heading: 'Quién es responsable', paragraphs: [`Elevation es un proyecto piloto del equipo que lo desarrolla, y ese equipo responde por el tratamiento de tus datos. Todavía no es una empresa constituida con razón social, número de identificación y domicilio propios; completaremos esos datos antes del lanzamiento general. Contacto para tus datos: ${CONTACT}.`] },
+    { heading: 'Qué es Elevation', paragraphs: ['Elevation te acompaña a conocerte, ordenar tus habilidades y probar pequeños pasos de avance. **No es terapia, no hace diagnósticos, no receta nada y no promete resultados ni empleo.** No es un servicio de emergencia.'] },
+    { heading: 'Solo para mayores de 18', paragraphs: ['Elevation es solo para personas de 18 años o más. No crees una cuenta si eres menor.'] },
     { heading: 'Qué datos tratamos', bullets: [
-      'De tu cuenta: nombre, correo y contraseña (la contraseña se guarda como un resumen irreversible —hash—, nunca en texto legible).',
-      'De lo que haces en la plataforma: tus conversaciones, tu diario, tu ánimo, tus evidencias y tu mapa de habilidades.',
-      'De tu aceptación de este aviso: la versión que aceptaste y la fecha.',
-      'Te pedimos no escribir datos de salud ni de otras personas.'] },
-    { heading: 'Para qué los usamos', bullets: ['Darte el acompañamiento, el mapa de habilidades y los experimentos.', 'Mantener tu cuenta segura.', 'Atender tus solicitudes sobre tus datos.'], paragraphs: ['No los usamos para vender publicidad ni los vendemos. [[VERIFICAR: confirmar con Alejo]]'] },
-    { heading: 'Qué es privado', bullets: [
-      '**Tus conversaciones y tu diario son solo tuyos.** Nadie del equipo profesional los ve.',
-      '**Lo que podría indicar una crisis no se comparte con nadie** y no pasa al motor profesional.',
-      'Un profesional solo ve lo que **tú autorizas** compartir, campo por campo. Puedes quitar ese permiso cuando quieras.',
-      'Lo que la IA recibe se explica abajo, en «Con quién se procesan y qué ve la IA». Nada de lo que la IA lee llega a un profesional sin tu permiso.'] },
-    { heading: 'Con quién se procesan y qué ve la IA', paragraphs: ['Las respuestas del asistente las genera un modelo de lenguaje de un proveedor externo (Anthropic, modelo Claude). Para responderte, nuestro servidor le envía solo lo necesario:'] },
+      '**De tu cuenta:** nombre, correo y contraseña (la contraseña se guarda como un resumen irreversible —hash—, nunca en texto legible), y la versión de este aviso que aceptaste con su fecha.',
+      '**De lo que haces en la plataforma:** tus conversaciones, tu diario, tu ánimo, tus evidencias, tu mapa de habilidades, las hojas de vida que subas, tus respuestas de emparejamiento y el registro de uso de la IA (cuántas veces se usa, no su contenido).',
+      'Te pedimos no escribir datos de salud ni de otras personas. Tu ánimo y lo que escribas pueden revelar información sobre tu salud.'] },
+    { heading: 'Para qué los usamos', paragraphs: ['Para darte el acompañamiento, el mapa de habilidades y los experimentos, mantener tu cuenta segura y atender tus solicitudes. **No vendemos tus datos ni los usamos para publicidad.**'] },
+    { heading: 'Qué recibe la inteligencia artificial', paragraphs: ['Las respuestas del asistente las genera un modelo de lenguaje de un proveedor externo, **Anthropic (api.anthropic.com)**. Al usar el chat, aceptas que su contenido se envíe a Anthropic para generar la respuesta. Para cada función enviamos esto:'] },
     { bullets: [
-      '**Chat:** hasta tus últimos 20 mensajes de la conversación y las entradas de diario que tú elijas para esa conversación. No enviamos tu nombre ni tu correo.',
-      '**Si un mensaje tuyo muestra un indicio grave de crisis,** ese turno no se envía al modelo: te respondemos con un mensaje de seguridad fijo.',
+      '**Chat:** hasta tus últimos 20 mensajes de la conversación y las entradas de diario que tú elijas para esa conversación (hasta 3). Antes de enviar, enmascaramos claves y tokens que hayas pegado.',
+      '**Si un mensaje tuyo muestra un indicio grave de crisis,** ese turno no se envía al modelo: te respondemos con un mensaje de seguridad fijo. El detector puede equivocarse, y los mensajes con un malestar menos grave sí se envían.',
       '**Recomendaciones de bienestar:** un resumen de tus últimos 7 registros de ánimo (cuántos hay, promedio y tendencia), sin texto tuyo.',
-      '**Análisis de habilidades:** las evidencias que confirmaste (entre otros datos: título, situación, responsabilidad, acciones, objetivo, resultado, aprendizaje y la autonomía que declaraste) y la rúbrica del catálogo, cuando pides el análisis de tu mapa. No se envían tu diario, tu ánimo ni tus conversaciones.',
-      '**Lectura de tus fuentes (solo si lo autorizas, fuente por fuente):** hasta 20 mensajes de tu chat, hasta 10 entradas de tu diario o el texto de tu hoja de vida sin datos de contacto, para proponerte ideas.',
+      '**Análisis de habilidades a partir de tus evidencias:** solo cuando tú lo pides, las evidencias que confirmaste y la rúbrica del catálogo.',
+      '**Lectura de tus fuentes (solo si lo autorizas, fuente por fuente):** hasta 20 mensajes de tu chat, hasta 10 entradas de tu diario o el texto de tu hoja de vida, para proponerte ideas.',
+      '**Hoja de vida:** solo si autorizas leerla con IA. Antes de enviarla intentamos quitar los datos de contacto, pero no garantizamos quitarlos todos.',
       '**Emparejamiento con un profesional:** las respuestas cortas que elegiste, sin tu ánimo.',
       '**Si compartes con tu profesional:** al cerrar una sesión, una etiqueta de tu ánimo; y, cuando tu profesional pide un resumen, solo cifras agregadas (cuántos registros, promedio de ánimo y promedio de valoraciones), sin tu nombre ni tus textos.'] },
-    { heading: 'Proveedores', paragraphs: ['Antes de enviar, enmascaramos claves y tokens que hayas pegado. El proveedor procesa ese texto para generar la respuesta. Además usamos proveedores de alojamiento, base de datos y almacenamiento de archivos. [[VERIFICAR con Infra: nombres, país de cada uno, si hay transferencia internacional y, por contrato, que no usan tus datos para entrenar modelos.]]'] },
-    { heading: 'Cuánto tiempo los guardamos', paragraphs: ['[[POR COMPLETAR: plazos de conservación]]. Si borras tu cuenta, [[POR COMPLETAR: qué se borra y en cuánto tiempo]].'] },
-    { heading: 'Tus derechos', paragraphs: ['Puedes pedir ver, corregir, descargar o borrar tus datos, y retirar permisos de compartir. Escribe a [[POR COMPLETAR: correo]]. [[POR REVISAR LEGAL: marco aplicable (p. ej. Ley 1581 de 2012 de Colombia) y plazos de respuesta.]]'] },
-    { heading: 'Cambios', paragraphs: ['Este aviso tiene una versión y una fecha. Al crear tu cuenta se registra la versión que aceptaste y la fecha de aceptación. Si cambiamos el aviso de fondo, publicaremos la nueva versión aquí; las cuentas ya creadas conservan registrada la versión que aceptaron.'] },
+    { paragraphs: ['Hoy **el chat, las recomendaciones de bienestar, el emparejamiento y el análisis de tus evidencias no tienen un permiso de IA aparte**: se activan al usarlos. La IA puede equivocarse: no la uses como diagnóstico, consejo médico, psicológico o legal, ni para tomar una decisión laboral.'] },
+    { heading: 'Con quién compartimos', bullets: [
+      '**Anthropic,** para generar las respuestas. Todavía no te podemos confirmar en qué región procesa esos datos ni cuánto tiempo los conserva.',
+      '**Railway** (alojamiento, en Virginia, Estados Unidos) y **Supabase** (base de datos y archivos, región us-east-1).',
+      '**Correo:** hoy la plataforma no tiene un servicio de correo configurado. Si lo activamos, diremos aquí cuál es.',
+      '**Tu profesional, solo si lo autorizas.** Puede ver tu nombre, tu correo, tu ánimo y tus valoraciones de sesión, además de sus propias notas. Es una sola autorización y puedes retirarla cuando quieras.',
+      '**Tus conversaciones y tu diario no se comparten con profesionales.** Lo que podría indicar una crisis no pasa al motor profesional. Lo que va de tu exploración personal a las funciones de carrera lo apruebas campo por campo, y una persona revisora solo ve lo que tú marques.',
+      '**Autoridades,** cuando una ley o una orden válida lo exija.'],
+      paragraphs: ['Tus datos pueden quedar fuera de tu país (en Estados Unidos). Antes del lanzamiento general documentaremos las garantías legales de ese traslado.'] },
+    { heading: 'Tus derechos y cómo borrar tus datos', paragraphs: [
+      `Puedes pedir ver, corregir, descargar o borrar tus datos, y retirar permisos de compartir, escribiendo a ${CONTACT}. Algunas de estas opciones también están en tu cuenta.`,
+      'Si pides cerrar tu cuenta desde la plataforma, la bloqueamos de inmediato; si lo pides por correo, la bloqueamos cuando atendamos tu mensaje. El borrado de tus datos lo hacemos de forma manual y **no prometemos un plazo**. Las copias de respaldo se eliminan según los ciclos del proveedor y no podemos asegurar cuándo.',
+      '**Las notas y la agenda que un profesional escribió sobre ti se conservan** aunque cierres tu cuenta.'] },
+    { heading: 'Seguridad', paragraphs: ['Guardamos cifrados tus conversaciones y tu diario, entre otros contenidos; no todos los datos se cifran de la misma forma. Ningún sistema es 100 % seguro.'] },
+    { heading: 'Cambios', paragraphs: ['Este aviso tiene una versión y una fecha. Al crear tu cuenta guardamos la versión que aceptaste. Si lo cambiamos, publicaremos aquí la nueva versión; por ahora no te pediremos aceptarla de nuevo.'] },
   ],
 }
 
 const privacyEn: LegalContent = {
   title: 'Privacy notice',
-  draft: `Draft without legal review · version ${TERMS_VERSION}`,
-  updated: 'Last updated: [[TO BE COMPLETED: date]]',
+  draft: `Pilot version ${VERSION_NUMBER} · not legally reviewed`,
+  updated: 'Last updated: December 9, 2026',
   also: 'See also', alsoLink: 'Terms of use', backToRegister: 'Back to create account', newTab: 'opens in a new tab',
   sections: [
-    { heading: 'Who is responsible', paragraphs: ['[[TO BE COMPLETED: legal name]] ([[TO BE COMPLETED: tax ID]]) is responsible for processing your data. Address: [[TO BE COMPLETED]]. Contact for your data: [[TO BE COMPLETED: email]].'] },
-    { heading: 'What Elevation is', paragraphs: ['Elevation helps you get to know yourself, organise your skills and try small steps forward. **It is not therapy, it does not diagnose, it prescribes nothing, and it does not promise results or a job.**'] },
+    { heading: 'Pilot stage', paragraphs: ['Elevation is in a pilot stage: it may change and we are still completing some protections. This notice describes what the platform does today.'] },
+    { heading: 'Who is responsible', paragraphs: [`Elevation is a pilot project of the team that builds it, and that team is responsible for processing your data. It is not yet an incorporated company with its own legal name, registration number and address; we will add those details before the general launch. Contact about your data: ${CONTACT}.`] },
+    { heading: 'What Elevation is', paragraphs: ['Elevation helps you get to know yourself, organise your skills and try small steps forward. **It is not therapy, it does not diagnose, it prescribes nothing, and it does not promise results or a job.** It is not an emergency service.'] },
+    { heading: 'Adults only (18+)', paragraphs: ['Elevation is only for people aged 18 or older. Do not create an account if you are under 18.'] },
     { heading: 'What data we process', bullets: [
-      'From your account: name, email and password (the password is stored as an irreversible digest —a hash—, never in readable text).',
-      'From what you do on the platform: your conversations, your journal, your mood, your evidence and your skills map.',
-      'From your acceptance of this notice: the version you accepted and the date.',
-      'Please do not write health information or other people’s details.'] },
-    { heading: 'What we use it for', bullets: ['To give you the support, the skills map and the experiments.', 'To keep your account secure.', 'To answer your requests about your data.'], paragraphs: ['We do not use it for advertising and we do not sell it. [[VERIFY: confirm with Alejo]]'] },
-    { heading: 'What is private', bullets: [
-      '**Your conversations and your journal are yours alone.** No one on the professional team sees them.',
-      '**Anything that could point to a crisis is not shared with anyone** and does not reach the professional engine.',
-      'A professional only sees what **you authorise** you share, field by field. You can withdraw that permission at any time.',
-      'What the AI receives is explained below, in “Who processes it and what the AI sees”. Nothing the AI reads reaches a professional without your permission.'] },
-    { heading: 'Who processes it and what the AI sees', paragraphs: ['The assistant’s replies are generated by a language model from an external provider (Anthropic, Claude model). To answer you, our server sends it only what is necessary:'] },
+      '**From your account:** name, email and password (the password is stored as an irreversible digest —a hash—, never in readable text), and the version of this notice you accepted with its date.',
+      '**From what you do on the platform:** your conversations, your journal, your mood, your evidence, your skills map, the résumés you upload, your matching answers and a record of AI usage (how many times it is used, not its content).',
+      'Please do not write health information or other people’s details. Your mood and what you write may reveal information about your health.'] },
+    { heading: 'What we use it for', paragraphs: ['To give you the support, the skills map and the experiments, to keep your account secure and to answer your requests. **We do not sell your data or use it for advertising.**'] },
+    { heading: 'What the artificial intelligence receives', paragraphs: ['The assistant’s replies are generated by a language model from an external provider, **Anthropic (api.anthropic.com)**. By using the chat, you accept that its content is sent to Anthropic to generate the reply. For each feature we send this:'] },
     { bullets: [
-      '**Chat:** up to your last 20 messages of the conversation and the journal entries you choose for that conversation. We do not send your name or email.',
-      '**If a message of yours shows a serious sign of crisis,** that turn is not sent to the model: we reply with a fixed safety message.',
+      '**Chat:** up to your last 20 messages of the conversation and the journal entries you choose for that conversation (up to 3). Before sending, we mask keys and tokens you may have pasted.',
+      '**If a message of yours shows a serious sign of crisis,** that turn is not sent to the model: we reply with a fixed safety message. The detector can be wrong, and messages showing less serious distress are sent.',
       '**Wellbeing suggestions:** a summary of your last 7 mood entries (how many there are, average and trend), with no text of yours.',
-      '**Skills analysis:** the evidence you confirmed (among other data: title, situation, responsibility, actions, goal, result, learning and the autonomy you declared) and the catalog rubric, when you ask for the analysis of your map. Your journal, mood and conversations are not sent.',
-      '**Reading your sources (only if you allow it, source by source):** up to 20 messages from your chat, up to 10 entries from your journal or the text of your résumé without contact details, to suggest ideas to you.',
+      '**Skills analysis from your evidence:** only when you ask for it, the evidence you confirmed and the catalog rubric.',
+      '**Reading your sources (only if you allow it, source by source):** up to 20 messages from your chat, up to 10 entries from your journal or the text of your résumé, to suggest ideas to you.',
+      '**Résumé:** only if you allow reading it with AI. Before sending it we try to remove contact details, but we do not guarantee we remove all of them.',
       '**Matching with a professional:** the short answers you chose, without your mood.',
       '**If you share with your professional:** at the end of a session, a label of your mood; and, when your professional asks for a summary, only aggregate figures (how many entries, average mood and average rating), without your name or your texts.'] },
-    { heading: 'Providers', paragraphs: ['Before sending, we mask keys and tokens you may have pasted. The provider processes that text to generate the reply. We also use providers for hosting, the database and file storage. [[VERIFY with Infra: names, country of each, any international transfer and, by contract, that they do not use your data to train models.]]'] },
-    { heading: 'How long we keep it', paragraphs: ['[[TO BE COMPLETED: retention periods]]. If you delete your account, [[TO BE COMPLETED: what is deleted and how fast]].'] },
-    { heading: 'Your rights', paragraphs: ['You can ask to see, correct, download or delete your data, and withdraw sharing permissions. Write to [[TO BE COMPLETED: email]]. [[FOR LEGAL REVIEW: applicable framework (e.g. Colombia’s Law 1581 of 2012) and response times.]]'] },
-    { heading: 'Changes', paragraphs: ['This notice has a version and a date. When you create your account, the version you accepted and the date of acceptance are recorded. If we make a substantive change to the notice, we will publish the new version here; existing accounts keep the version they accepted on record.'] },
+    { paragraphs: ['Today **the chat, wellbeing suggestions, matching and the analysis of your evidence have no separate AI permission**: they are on when you use them. AI can be wrong: do not use it as a diagnosis, medical, psychological or legal advice, or to make a job decision.'] },
+    { heading: 'Who we share it with', bullets: [
+      '**Anthropic,** to generate the replies. We cannot yet confirm in which region it processes this data or how long it keeps it.',
+      '**Railway** (hosting, in Virginia, United States) and **Supabase** (database and files, us-east-1 region).',
+      '**Email:** today the platform has no email service configured. If we turn one on, we will name it here.',
+      '**Your professional, only if you allow it.** They can see your name, your email, your mood and your session ratings, as well as their own notes. It is a single authorisation and you can withdraw it at any time.',
+      '**Your conversations and your journal are not shared with professionals.** Anything that could point to a crisis does not reach the professional engine. What goes from your personal exploration to the career features you approve field by field, and a reviewer only sees what you mark.',
+      '**Authorities,** when a law or a valid order requires it.'],
+      paragraphs: ['Your data may be stored outside your country (in the United States). Before the general launch we will document the legal safeguards for that transfer.'] },
+    { heading: 'Your rights and how to delete your data', paragraphs: [
+      `You can ask to see, correct, download or delete your data, and withdraw sharing permissions, by writing to ${CONTACT}. Some of these options are also in your account.`,
+      'If you ask to close your account from the platform, we block it immediately; if you ask by email, we block it when we handle your message. We delete your data manually and **we do not promise a deadline**. Backups are removed according to the provider’s cycles and we cannot say when.',
+      '**Notes and schedules a professional wrote about you are kept** even if you close your account.'] },
+    { heading: 'Security', paragraphs: ['We store your conversations and your journal encrypted, among other content; not all data is encrypted in the same way. No system is 100 % secure.'] },
+    { heading: 'Changes', paragraphs: ['This notice has a version and a date. When you create your account we save the version you accepted. If we change it, we will publish the new version here; for now we will not ask you to accept it again.'] },
   ],
 }
 
 const termsEs: LegalContent = {
   title: 'Términos de uso',
-  draft: `Borrador sin revisión legal · versión ${TERMS_VERSION}`,
+  draft: `Versión piloto ${VERSION_NUMBER} · sin revisión legal`,
+  updated: 'Última actualización: 9 de diciembre de 2026',
   also: 'Ver también', alsoLink: 'Aviso de privacidad', backToRegister: 'Volver a crear cuenta', newTab: 'se abre en una pestaña nueva',
   sections: [{ numbered: [
-    '**Qué es el servicio.** Elevation es una herramienta de autoconocimiento y orientación de carrera. No es un servicio clínico ni de salud mental: no diagnostica, no receta y no sustituye a un profesional de la salud.',
-    '**Si estás mal.** Si sientes que estás en riesgo o en crisis, busca ayuda de una persona o servicio de emergencia de tu zona. [[POR COMPLETAR: línea local — decisión de producto pendiente, no inventar.]]',
+    `**Aceptación y piloto.** Al crear una cuenta aceptas estos términos y el aviso de privacidad. Elevation está en etapa de piloto: es gratuito, puede cambiar o interrumpirse y no garantizamos que esté disponible siempre. Es un proyecto del equipo que lo desarrolla; todavía no es una empresa constituida con razón social, número de identificación y domicilio propios, y completaremos esos datos antes del lanzamiento general. Contacto: ${CONTACT}.`,
+    '**Solo mayores de 18.** Para usar Elevation debes tener 18 años o más.',
+    '**Qué es y qué no es.** Elevation ofrece herramientas de autoconocimiento, orientación y desarrollo de habilidades. No es terapia ni atención médica o psicológica, no diagnostica, no receta y no sustituye a un profesional de la salud.',
     '**Sin promesas.** No garantizamos resultados, entrevistas, ofertas ni empleo. Los niveles y sugerencias dependen de la evidencia que tú aportas y son orientativos.',
-    '**Tu cuenta.** Eres responsable de tu contraseña y de la información que escribes. Debes tener [[POR COMPLETAR: edad mínima, revisión legal]].',
-    '**Uso adecuado.** No uses la plataforma para dañar a otras personas, suplantar, ni intentar acceder a datos ajenos.',
-    '**La IA.** Las respuestas las genera un modelo de lenguaje y pueden tener errores. Revísalas antes de usarlas para decidir algo importante.',
-    '**Contenido tuyo.** Lo que escribes sigue siendo tuyo. Nos autorizas a tratarlo solo para prestarte el servicio, como explica el aviso de privacidad.',
-    '**Cambios y cierre.** Podemos cambiar estos términos o el servicio avisándote. Puedes cerrar tu cuenta cuando quieras.',
-    '**Ley y contacto.** [[POR COMPLETAR: ley aplicable, jurisdicción, contacto — revisión legal.]]'] }],
+    '**Si estás en una crisis.** Elevation no es un servicio de emergencia, no vigila tus mensajes en tiempo real y no garantiza que una persona los lea. Si hay peligro inmediato, llama a tu línea de emergencia: en Colombia, 123; en Estados Unidos, 988 (llamada o mensaje); en la Unión Europea, 112. En otro país, usa el número de emergencias local. Elevation no opera esas líneas.',
+    '**La IA.** El asistente es una inteligencia artificial. Al usar el chat, su contenido se envía a Anthropic para generar las respuestas, como explica el aviso de privacidad. Puede equivocarse: revisa lo que dice antes de actuar y no lo uses como diagnóstico, consejo médico, psicológico o legal, ni como decisión laboral. No usamos sus resultados para seleccionar candidatos ante empleadores.',
+    '**Contenido tuyo.** Lo que escribes sigue siendo tuyo. Nos autorizas a tratarlo solo para prestarte y proteger el servicio. No lo vendemos ni lo usamos para publicidad.',
+    '**Tu cuenta.** Da información exacta, cuida tu contraseña y avísanos si crees que alguien entró sin permiso. No incluyas contraseñas ni datos de otras personas.',
+    '**Uso adecuado.** No uses la plataforma para dañar o acosar a otras personas, suplantarlas, intentar acceder a datos ajenos, evadir medidas de seguridad ni infringir la ley. Podemos limitar o suspender el acceso para proteger a las personas o al servicio.',
+    '**Profesionales.** La orientación de un profesional a través de Elevation es vocacional y de desarrollo de habilidades, no clínica. El profesional solo ve lo que autorizas, como explica el aviso de privacidad.',
+    `**Cerrar tu cuenta.** Puedes pedirlo desde tu cuenta, si la opción aparece, o escribiendo a ${CONTACT}. El borrado de los datos es manual y sin plazo prometido, y las notas y la agenda de un profesional se conservan, como explica el aviso de privacidad.`,
+    '**Propiedad.** El software, la marca y el diseño de Elevation pertenecen a quienes lo desarrollan o a sus licenciantes. Te damos un permiso personal, limitado y revocable para usar el servicio.',
+    '**Cambios.** Podemos cambiar estos términos. Publicaremos la versión vigente con su fecha; por ahora no te pediremos aceptar de nuevo una versión posterior.',
+    '**Ley aplicable.** Antes del lanzamiento general definiremos la ley aplicable y los jueces competentes. Nada en estos términos limita los derechos que la ley te reconoce y a los que no se puede renunciar.'] }],
 }
 
 const termsEn: LegalContent = {
   title: 'Terms of use',
-  draft: `Draft without legal review · version ${TERMS_VERSION}`,
+  draft: `Pilot version ${VERSION_NUMBER} · not legally reviewed`,
+  updated: 'Last updated: December 9, 2026',
   also: 'See also', alsoLink: 'Privacy notice', backToRegister: 'Back to create account', newTab: 'opens in a new tab',
   sections: [{ numbered: [
-    '**What the service is.** Elevation is a self-knowledge and career-orientation tool. It is not a clinical or mental-health service: it does not diagnose, prescribe or replace a health professional.',
-    '**If you are not okay.** If you feel at risk or in crisis, reach out to a person or emergency service where you live. [[TO BE COMPLETED: local line — product decision pending, do not invent.]]',
+    `**Acceptance and pilot.** By creating an account you accept these terms and the privacy notice. Elevation is in a pilot stage: it is free, may change or be interrupted, and we do not guarantee it is always available. It is a project of the team that builds it; it is not yet an incorporated company with its own legal name, registration number and address, and we will add those details before the general launch. Contact: ${CONTACT}.`,
+    '**Adults only (18+).** You must be 18 or older to use Elevation.',
+    '**What it is and is not.** Elevation offers self-knowledge, guidance and skills-development tools. It is not therapy or medical or psychological care, it does not diagnose or prescribe, and it does not replace a health professional.',
     '**No promises.** We do not guarantee results, interviews, offers or a job. Levels and suggestions depend on the evidence you provide and are indicative.',
-    '**Your account.** You are responsible for your password and for what you write. You must be at least [[TO BE COMPLETED: minimum age, legal review]].',
-    '**Proper use.** Do not use the platform to harm others, impersonate anyone, or try to access other people’s data.',
-    '**The AI.** Answers are generated by a language model and may contain mistakes. Check them before relying on them for something important.',
-    '**Your content.** What you write stays yours. You allow us to process it only to provide the service, as the privacy notice explains.',
-    '**Changes and closing.** We may change these terms or the service by telling you. You can close your account at any time.',
-    '**Law and contact.** [[TO BE COMPLETED: governing law, jurisdiction, contact — legal review.]]'] }],
+    '**If you are in a crisis.** Elevation is not an emergency service, does not monitor your messages in real time and does not guarantee that a person will read them. If there is immediate danger, call your emergency line: in Colombia, 123; in the United States, 988 (call or text); in the European Union, 112. Elsewhere, use your local emergency number. Elevation does not operate those lines.',
+    '**The AI.** The assistant is an artificial intelligence. When you use the chat, its content is sent to Anthropic to generate the replies, as the privacy notice explains. It can be wrong: check what it says before acting, and do not use it as a diagnosis, medical, psychological or legal advice, or a job decision. We do not use its results to select candidates for employers.',
+    '**Your content.** What you write stays yours. You allow us to process it only to provide and protect the service. We do not sell it or use it for advertising.',
+    '**Your account.** Give accurate information, protect your password and tell us if you think someone got in without permission. Do not include passwords or other people’s details.',
+    '**Proper use.** Do not use the platform to harm or harass others, impersonate them, try to access other people’s data, bypass security measures or break the law. We may limit or suspend access to protect people or the service.',
+    '**Professionals.** Guidance from a professional through Elevation is vocational and about skills development, not clinical. The professional only sees what you allow, as the privacy notice explains.',
+    `**Closing your account.** You can ask for it from your account, if the option appears, or by writing to ${CONTACT}. Deleting the data is manual with no deadline promised, and a professional’s notes and schedule are kept, as the privacy notice explains.`,
+    '**Ownership.** Elevation’s software, brand and design belong to those who build it or their licensors. We give you a personal, limited, revocable permission to use the service.',
+    '**Changes.** We may change these terms. We will publish the current version with its date; for now we will not ask you to accept a later version again.',
+    '**Governing law.** Before the general launch we will define the governing law and courts. Nothing in these terms limits rights the law gives you that cannot be waived.'] }],
 }
 
 export const LEGAL: Record<Lang, Record<LegalDoc, LegalContent>> = { es: { privacy: privacyEs, terms: termsEs }, en: { privacy: privacyEn, terms: termsEn } }

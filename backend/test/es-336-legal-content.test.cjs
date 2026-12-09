@@ -12,13 +12,13 @@ test('ES-336: listas cerradas de documentos e idiomas (los 7 del borrador del ab
   assert.deepEqual([...LANGS], ['es', 'en']);
 });
 
-test('ES-336: la semilla es válida, de la versión vigente, con privacidad y términos en ES y EN, y trae los marcadores del borrador (ES-301)', () => {
+test('ES-336: la semilla es válida, de la versión vigente, con privacidad y términos en ES y EN, sin huecos por completar (ES-452)', () => {
   assert.equal(seed.version, TERMS.version);
   assert.deepEqual(seed.documents.map((d) => `${d.docKey}/${d.lang}`).sort(), ['privacy/en', 'privacy/es', 'terms/en', 'terms/es']);
   for (const d of seed.documents) {
     const out = validateContent(d.content);
     assert.equal(out.ok, true, `${d.docKey}/${d.lang}: ${JSON.stringify(out)}`);
-    assert.equal(hasMarkers(out.value), true, 'el borrador de hoy sigue con marcadores [[…]]: la semilla no los quita');
+    assert.equal(hasMarkers(out.value), false, 'el texto del piloto no publica huecos [[…]]');
   }
 });
 
