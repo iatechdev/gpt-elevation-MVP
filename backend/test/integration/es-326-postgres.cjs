@@ -16,7 +16,7 @@ test('ES-326 PostgreSQL + HTTP: /api/invitations/accept exige y guarda la acepta
   const terms = require('../../utils/terms');
   const seed = makeSeeder(q);
   const PASSWORD = 'Sintetica-Clave-2026!'; const VERSION = terms.current().version;
-  assert.equal(VERSION, '2026-11-v2', 'constante REAL del servidor');
+  assert.equal(VERSION, 'piloto-0.1', 'constante REAL del servidor');
   const sup = await mkUser('superadmin');
   let seq = 0;
   const invite = async (role = 'user') => {

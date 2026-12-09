@@ -3,6 +3,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import { LEGAL } from '../src/legal/legalCopy.ts'
+import { LEGAL as CON_HUECOS } from './fixtures/legalCopy-con-huecos.ts' // ES-452: el texto vigente ya no tiene huecos; su pintado se prueba con el borrador anterior
 import { buildModel, bodyOf, countByKind, kindOf, termItems } from '../src/legal/legalDoc.ts'
 import { legalUiCopy } from '../src/legal/legalUiCopy.ts'
 
@@ -20,14 +21,14 @@ test('ES-444: el tipo de hueco sale del prefijo (ES y EN de producción) y el da
 
 test('ES-444: el texto legal vigente va TAL CUAL: solo se quitan los corchetes del hueco (y el punto final del título de cada término); ninguna palabra cambia ni se pierde', () => {
   const norm = text => text.replace(/s+/g, ' ').trim()
-  for (const lang of ['es', 'en']) for (const doc of ['privacy', 'terms']) {
-    const content = LEGAL[lang][doc], model = buildModel(doc, content)
+  for (const source of [LEGAL, CON_HUECOS]) for (const lang of ['es', 'en']) for (const doc of ['privacy', 'terms']) {
+    const content = source[lang][doc], model = buildModel(doc, content)
     const shown = model.sections.flatMap(s => [...(s.heading ? [s.heading + '.'] : []), ...s.blocks.flatMap(b => b.type === 'p' ? [flatTokens(b.tokens)] : b.items.map(flatTokens))])
     // el mismo recorrido sobre el texto de origen: fecha, y por sección viñetas, numeradas y párrafos; en términos, «Título. cuerpo» de cada elemento
     const expected = [...(content.updated ? [content.updated] : []), ...content.sections.flatMap(s => doc === 'terms' && termItems(s) ? s.numbered : [...(s.heading ? [s.heading + '.'] : []), ...(s.bullets ?? []), ...(s.numbered ?? []), ...(s.paragraphs ?? [])])]
     const flat = shown
     if (doc === 'terms') {
-      const items = termItems(content.sections[0]); assert.equal(items.length, 9, lang + ' términos: nueve secciones'); assert.equal(model.toc.length, 9)
+      const items = termItems(content.sections[0]); assert.equal(items.length, source === LEGAL ? 14 : 9, lang + ' términos: una sección por término'); assert.equal(model.toc.length, items.length)
       assert.deepEqual(model.toc.map(t => t.heading), items.map(i => i.heading)); items.forEach(i => assert.ok(!i.heading.endsWith('.')))
       assert.equal(norm(flat.join(' ')), norm(expected.map(strip).join(' ')))
     } else assert.equal(norm(flat.join(' ')), norm(expected.map(strip).join(' ')), lang + ' privacidad')
@@ -36,11 +37,11 @@ test('ES-444: el texto legal vigente va TAL CUAL: solo se quitan los corchetes d
 
 test('ES-444: cada hueco conserva su dato y se cuenta por tipo (privacidad 11 = 8 · 2 · 1; términos 3), en ES y EN', () => {
   for (const lang of ['es', 'en']) {
-    const p = buildModel('privacy', LEGAL[lang].privacy), t = buildModel('terms', LEGAL[lang].terms)
+    const p = buildModel('privacy', CON_HUECOS[lang].privacy), t = buildModel('terms', CON_HUECOS[lang].terms)
     assert.deepEqual(countByKind(p.pending), { c: 8, v: 2, l: 1 }, `${lang} privacidad`); assert.equal(p.pending.length, 11)
     assert.equal(t.pending.length, 3, `${lang} términos`)
     assert.deepEqual(p.pending.map(x => x.id), Array.from({ length: 11 }, (_, i) => `p${i + 1}`))
-    const raw = [...JSON.stringify(LEGAL[lang].privacy).matchAll(/\[\[([^\]]+)\]\]/g)].map(m => bodyOf(m[1]))
+    const raw = [...JSON.stringify(CON_HUECOS[lang].privacy).matchAll(/\[\[([^\]]+)\]\]/g)].map(m => bodyOf(m[1]))
     assert.deepEqual(p.pending.map(x => x.body), raw)
   }
 })
@@ -97,14 +98,14 @@ const words = text => text.toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, ' ').split
 const PREFIX_WORDS = /\[\[(POR COMPLETAR|TO BE COMPLETED|VERIFICAR|TO VERIFY|VERIFY|POR REVISAR LEGAL|FOR LEGAL REVIEW)\s*:?\s*/gi
 test('ES-444 (QA-503-04): se pintan todas las palabras del texto vigente, huecos incluidos; de cada hueco solo falta el prefijo que dice su etiqueta', () => {
   for (const lang of ['es', 'en']) for (const doc of ['privacy', 'terms']) {
-    const content = LEGAL[lang][doc], model = buildModel(doc, content)
+    const content = CON_HUECOS[lang][doc], model = buildModel(doc, content)
     const shown = model.sections.flatMap(s => [s.heading ?? '', ...s.blocks.flatMap(b => (b.type === 'p' ? [b.tokens] : b.items).map(tokens => tokens.map(t => t.type === 'todo' ? t.body : t.text).join('')))]).join(' ')
     const source = sourceTexts(content).join(' ').replace(PREFIX_WORDS, '[[').replace(/\[\[|\]\]|\*\*/g, ' ')
     const missing = words(source).filter((w, i, all) => all.indexOf(w) === i && !words(shown).includes(w))
     assert.deepEqual(missing, [], `${lang}/${doc}`)
   }
-  const infra = buildModel('privacy', LEGAL.es.privacy).pending.find(p => p.kind === 'v' && p.body.includes('Infra'))
-  assert.match(infra.body, /^con Infra: nombres/); assert.match(buildModel('privacy', LEGAL.en.privacy).pending.find(p => p.body.includes('Infra')).body, /^with Infra: names/)
+  const infra = buildModel('privacy', CON_HUECOS.es.privacy).pending.find(p => p.kind === 'v' && p.body.includes('Infra'))
+  assert.match(infra.body, /^con Infra: nombres/); assert.match(buildModel('privacy', CON_HUECOS.en.privacy).pending.find(p => p.body.includes('Infra')).body, /^with Infra: names/)
   assert.equal(bodyOf('VERIFICAR: confirmar con Alejo'), 'confirmar con Alejo')
 })
 

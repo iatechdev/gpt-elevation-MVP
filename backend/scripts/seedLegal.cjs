@@ -7,7 +7,8 @@ const { validateContent, contentHash, DOC_KEYS, LANGS } = require('../utils/lega
 
 class SeedError extends Error { constructor(code, message) { super(message); this.code = code; } }
 
-async function seedLegal(sequelize, { seed = require('../seeds/legalSeed.json'), termsVersion = require('../utils/terms').TERMS.version } = {}) {
+// Valida la semilla completa ANTES de tocar la base y devuelve sus documentos con el hash. La usan esta carga inicial y scripts/publishLegal.cjs (ES-452).
+function prepareDocuments(seed, termsVersion) {
   if (seed.version !== termsVersion) throw new SeedError('version_mismatch', `La semilla trae la versión ${seed.version} y el registro exige ${termsVersion}: deben ser la misma.`);
   const documents = seed.documents.map((doc) => {
     if (!DOC_KEYS.includes(doc.docKey) || !LANGS.includes(doc.lang)) throw new SeedError('invalid_seed', 'La semilla trae una clave o un idioma desconocido.');
@@ -18,6 +19,11 @@ async function seedLegal(sequelize, { seed = require('../seeds/legalSeed.json'),
   const pairs = new Set(documents.map((d) => `${d.docKey}/${d.lang}`));
   if (pairs.size !== documents.length) throw new SeedError('invalid_seed', 'La semilla repite un documento.');
   for (const key of new Set(documents.map((d) => d.docKey))) for (const lang of LANGS) if (!pairs.has(`${key}/${lang}`)) throw new SeedError('invalid_seed', `Falta ${key} en ${lang}: cada documento va en ES y EN.`);
+  return documents;
+}
+
+async function seedLegal(sequelize, { seed = require('../seeds/legalSeed.json'), termsVersion = require('../utils/terms').TERMS.version } = {}) {
+  const documents = prepareDocuments(seed, termsVersion);
 
   return sequelize.transaction(async (transaction) => {
     const [published] = await sequelize.query(`SELECT "version" FROM "LegalReleases" WHERE "status" = 'published' LIMIT 1`, { type: 'SELECT', transaction });
@@ -37,7 +43,7 @@ async function seedLegal(sequelize, { seed = require('../seeds/legalSeed.json'),
   });
 }
 
-module.exports = { seedLegal, SeedError };
+module.exports = { seedLegal, prepareDocuments, SeedError };
 
 if (require.main === module) {
   const { sequelize } = require('../database');

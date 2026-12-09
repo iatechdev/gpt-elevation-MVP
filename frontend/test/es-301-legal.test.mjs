@@ -12,30 +12,28 @@ const flat = (content) => [content.title, content.draft, content.updated ?? '', 
 test('ES-301: la versión del cliente es la misma que fija el servidor (y el servidor exige la aceptación)', () => {
   const server = read('../../backend/utils/terms.js')
   assert.match(server, new RegExp(`const TERMS = Object\\.freeze\\(\\{ version: '${TERMS_VERSION}', required: true \\}\\)`))
-  assert.equal(TERMS_VERSION, '2026-11-v2')
+  assert.equal(TERMS_VERSION, 'piloto-0.1')
 })
 
-test('ES-301: los dos documentos existen en ES y EN, dicen «sin revisión legal» y su versión, y conservan los marcadores sin rellenar', () => {
+test('ES-301/ES-452: los dos documentos existen en ES y EN, dicen su versión de piloto y «sin revisión legal», sin huecos ni marcas internas', () => {
   for (const lang of ['es', 'en']) for (const doc of ['privacy', 'terms']) {
-    const text = flat(LEGAL[lang][doc])
-    assert.ok(text.includes(TERMS_VERSION), `${lang}/${doc} dice su versión`)
-    assert.match(LEGAL[lang][doc].draft, lang === 'es' ? /sin revisión legal/ : /without legal review/)
-    assert.ok(/\[\[[^\]]+\]\]/.test(text), `${lang}/${doc} conserva marcadores`)
+    const content = LEGAL[lang][doc]
+    assert.match(content.draft, lang === 'es' ? /^Versión piloto 0\.1 · sin revisión legal$/ : /^Pilot version 0\.1 · not legally reviewed$/, `${lang}/${doc}`)
+    assert.doesNotMatch(flat(content), /\[\[|\]\]|⟦|⟧|\{[CF]:?|COMPLETAR|VERIFICAR|VERIFY|TO BE COMPLETED/, `${lang}/${doc} sin marcas`)
   }
-  const es = flat(LEGAL.es.privacy) + flat(LEGAL.es.terms), en = flat(LEGAL.en.privacy) + flat(LEGAL.en.terms)
-  // los datos de la empresa que faltan siguen como marcadores: nada de razón social, NIT, correo ni líneas inventadas
-  for (const marker of ['[[POR COMPLETAR: razón social]]', '[[POR COMPLETAR: NIT]]', '[[POR COMPLETAR: plazos de conservación]]', '[[POR COMPLETAR: edad mínima, revisión legal]]', '[[POR COMPLETAR: ley aplicable, jurisdicción, contacto — revisión legal.]]', '[[POR COMPLETAR: línea local — decisión de producto pendiente, no inventar.]]']) assert.ok(es.includes(marker), marker)
-  for (const marker of ['[[TO BE COMPLETED: legal name]]', '[[TO BE COMPLETED: tax ID]]', '[[TO BE COMPLETED: retention periods]]', '[[TO BE COMPLETED: minimum age, legal review]]', '[[TO BE COMPLETED: governing law, jurisdiction, contact — legal review.]]', '[[TO BE COMPLETED: local line — product decision pending, do not invent.]]']) assert.ok(en.includes(marker), marker)
-  assert.doesNotMatch(es + en, /@[a-z0-9-]+\.[a-z]{2,}|https?:\/\/|\bNIT\s*\d|\b\d{3}\.\d{3}/i, 'sin correos, URLs ni números de empresa inventados')
+  const all = ['es', 'en'].flatMap((lang) => ['privacy', 'terms'].map((doc) => flat(LEGAL[lang][doc]))).join('\n')
+  // el único correo es el contacto autorizado; sin razón social, NIT ni números de empresa inventados
+  assert.deepEqual([...new Set(all.match(/[a-z0-9._-]+@[a-z0-9-]+(?:\.[a-z]{2,})+/gi))], ['mauricio.roldan@iatech.com.co'])
+  assert.doesNotMatch(all, /https?:\/\/|\bNIT\s*\d|\b\d{3}\.\d{3}|S\.A\.S|\bLLC\b|\bInc\./)
 })
 
 test('ES-301: producto no clínico y sin promesas en los textos (diagnóstico, empleo, privacidad del diario y de la crisis)', () => {
   assert.match(flat(LEGAL.es.privacy), /No es terapia, no hace diagnósticos, no receta nada y no promete resultados ni empleo/)
-  assert.match(flat(LEGAL.es.privacy), /Lo que podría indicar una crisis no se comparte con nadie/)
+  assert.match(flat(LEGAL.es.privacy), /Lo que podría indicar una crisis no pasa al motor profesional/)
   assert.match(flat(LEGAL.en.privacy), /It is not therapy, it does not diagnose, it prescribes nothing, and it does not promise results or a job/)
-  assert.match(flat(LEGAL.en.privacy), /Anything that could point to a crisis is not shared with anyone/)
+  assert.match(flat(LEGAL.en.privacy), /Anything that could point to a crisis does not reach the professional engine/)
   assert.match(flat(LEGAL.es.terms), /No garantizamos resultados, entrevistas, ofertas ni empleo/)
-  assert.equal(LEGAL.es.terms.sections[0].numbered.length, 9); assert.equal(LEGAL.en.terms.sections[0].numbered.length, 9)
+  assert.equal(LEGAL.es.terms.sections[0].numbered.length, 14); assert.equal(LEGAL.en.terms.sections[0].numbered.length, 14)
   assert.equal(LEGAL.es.privacy.sections.length, LEGAL.en.privacy.sections.length)
 })
 
