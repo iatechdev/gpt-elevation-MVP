@@ -1,4 +1,5 @@
 // ES-135 / ES-174: textos de «Mis datos» (ES con tuteo / EN). Sin promesas de plazo: el servidor declara que los plazos de borrado no están verificados.
+// ES-453: el borrado es manual y las notas y la agenda de un profesional se conservan (utils/deletionProcessor.js); coherente con el aviso de privacidad piloto-0.1.
 export const dataCopy = {
   es: {
     title: 'Mis datos',
@@ -18,10 +19,10 @@ export const dataCopy = {
     prepareAgain: 'Preparar de nuevo',
     retry: 'Reintentar',
     deleteTitle: 'Eliminar mi cuenta',
-    deleteBody: 'Se cierra tu cuenta y se borran tus datos. No se puede deshacer. Si quieres conservar algo, descárgalo antes.',
+    deleteBody: 'Se cierra tu cuenta y después borramos tus datos de forma manual, sin un plazo prometido. Las notas y la agenda que un profesional escribió sobre ti se conservan. No se puede deshacer. Si quieres conservar algo, descárgalo antes.',
     deleteStart: 'Quiero eliminar mi cuenta',
     dialogTitle: '¿Eliminar tu cuenta?',
-    consequences: ['Cerramos tu sesión y tu cuenta queda en proceso de eliminación.', 'Se borran tus datos en Elevation, incluidos los que se usan para generar respuestas con IA. Lo que ya se envió al proveedor de IA se rige por los plazos de ese proveedor, que aún no podemos confirmar.', 'No se puede deshacer. Si quieres conservar algo, descárgalo antes.', 'Todavía no podemos indicarte una fecha para completar el borrado.'],
+    consequences: ['Cerramos tu sesión y tu cuenta queda en proceso de eliminación.', 'Borramos de forma manual tus datos en Elevation, incluidos los que se usan para generar respuestas con IA. Las notas y la agenda que un profesional escribió sobre ti se conservan. Las copias de respaldo se eliminan según los ciclos del proveedor y no podemos asegurar cuándo. Lo que ya se envió al proveedor de IA se rige por los plazos de ese proveedor, que aún no podemos confirmar.', 'No se puede deshacer. Si quieres conservar algo, descárgalo antes.', 'Todavía no podemos indicarte una fecha para completar el borrado.'],
     typeLabel: 'Escribe {word} para confirmar',
     confirmWord: 'ELIMINAR',
     deleteConfirm: 'Eliminar mi cuenta',
@@ -57,10 +58,10 @@ export const dataCopy = {
     prepareAgain: 'Prepare again',
     retry: 'Try again',
     deleteTitle: 'Delete my account',
-    deleteBody: 'Your account is closed and your data is deleted. This cannot be undone. If you want to keep something, download it first.',
+    deleteBody: 'Your account is closed and we then delete your data manually, with no promised deadline. Notes and schedules a professional wrote about you are kept. This cannot be undone. If you want to keep something, download it first.',
     deleteStart: 'I want to delete my account',
     dialogTitle: 'Delete your account?',
-    consequences: ['We sign you out and your account is being deleted.', 'Your data in Elevation is deleted, including what is used to generate AI replies. What was already sent to the AI provider follows that provider’s own timelines, which we cannot confirm yet.', 'This cannot be undone. If you want to keep something, download it first.', 'We cannot give you a date for completing the deletion yet.'],
+    consequences: ['We sign you out and your account is being deleted.', 'We delete your data in Elevation manually, including what is used to generate AI replies. Notes and schedules a professional wrote about you are kept. Backups are removed on the provider’s own cycles, and we cannot say when. What was already sent to the AI provider follows that provider’s own timelines, which we cannot confirm yet.', 'This cannot be undone. If you want to keep something, download it first.', 'We cannot give you a date for completing the deletion yet.'],
     typeLabel: 'Type {word} to confirm',
     confirmWord: 'DELETE',
     deleteConfirm: 'Delete my account',
