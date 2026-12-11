@@ -16,7 +16,7 @@ const VERSION_NUMBER = TERMS_VERSION.replace('piloto-', '')
 const privacyEs: LegalContent = {
   title: 'Aviso de privacidad',
   draft: `Versión piloto ${VERSION_NUMBER} · sin revisión legal`,
-  updated: 'Última actualización: 9 de diciembre de 2026',
+  updated: 'Última actualización: 11 de diciembre de 2026',
   also: 'Ver también', alsoLink: 'Términos de uso', backToRegister: 'Volver a crear cuenta', newTab: 'se abre en una pestaña nueva',
   sections: [
     { heading: 'Etapa de piloto', paragraphs: ['Elevation está en una etapa de piloto: puede cambiar y todavía estamos completando algunas protecciones. Este aviso dice lo que la plataforma hace hoy.'] },
@@ -42,7 +42,7 @@ const privacyEs: LegalContent = {
     { heading: 'Con quién compartimos', bullets: [
       '**Anthropic,** para generar las respuestas. Todavía no te podemos confirmar en qué región procesa esos datos ni cuánto tiempo los conserva.',
       '**Railway** (alojamiento, en Virginia, Estados Unidos) y **Supabase** (base de datos y archivos, región us-east-1).',
-      '**Correo:** hoy la plataforma no tiene un servicio de correo configurado. Si lo activamos, diremos aquí cuál es.',
+      '**Google** (correo), para enviar los correos de la cuenta: el de crear una contraseña nueva y el de invitación. Recibe la dirección de correo y el contenido del mensaje, que incluye un enlace de un solo uso. Todavía no te podemos confirmar en qué región procesa esos datos ni cuánto tiempo los conserva.',
       '**Tu profesional, solo si lo autorizas.** Puede ver tu nombre, tu correo, tu ánimo y tus valoraciones de sesión, además de sus propias notas. Es una sola autorización y puedes retirarla cuando quieras.',
       '**Tus conversaciones y tu diario no se comparten con profesionales.** Lo que podría indicar una crisis no pasa al motor profesional. Lo que va de tu exploración personal a las funciones de carrera lo apruebas campo por campo, y una persona revisora solo ve lo que tú marques.',
       '**Autoridades,** cuando una ley o una orden válida lo exija.'],
@@ -59,7 +59,7 @@ const privacyEs: LegalContent = {
 const privacyEn: LegalContent = {
   title: 'Privacy notice',
   draft: `Pilot version ${VERSION_NUMBER} · not legally reviewed`,
-  updated: 'Last updated: December 9, 2026',
+  updated: 'Last updated: December 11, 2026',
   also: 'See also', alsoLink: 'Terms of use', backToRegister: 'Back to create account', newTab: 'opens in a new tab',
   sections: [
     { heading: 'Pilot stage', paragraphs: ['Elevation is in a pilot stage: it may change and we are still completing some protections. This notice describes what the platform does today.'] },
@@ -85,7 +85,7 @@ const privacyEn: LegalContent = {
     { heading: 'Who we share it with', bullets: [
       '**Anthropic,** to generate the replies. We cannot yet confirm in which region it processes this data or how long it keeps it.',
       '**Railway** (hosting, in Virginia, United States) and **Supabase** (database and files, us-east-1 region).',
-      '**Email:** today the platform has no email service configured. If we turn one on, we will name it here.',
+      '**Google** (email), to send account emails: the one to create a new password and the invitation. It receives the email address and the content of the message, which includes a single-use link. We cannot yet confirm in which region it processes this data or how long it keeps it.',
       '**Your professional, only if you allow it.** They can see your name, your email, your mood and your session ratings, as well as their own notes. It is a single authorisation and you can withdraw it at any time.',
       '**Your conversations and your journal are not shared with professionals.** Anything that could point to a crisis does not reach the professional engine. What goes from your personal exploration to the career features you approve field by field, and a reviewer only sees what you mark.',
       '**Authorities,** when a law or a valid order requires it.'],
@@ -102,7 +102,7 @@ const privacyEn: LegalContent = {
 const termsEs: LegalContent = {
   title: 'Términos de uso',
   draft: `Versión piloto ${VERSION_NUMBER} · sin revisión legal`,
-  updated: 'Última actualización: 9 de diciembre de 2026',
+  updated: 'Última actualización: 11 de diciembre de 2026',
   also: 'Ver también', alsoLink: 'Aviso de privacidad', backToRegister: 'Volver a crear cuenta', newTab: 'se abre en una pestaña nueva',
   sections: [{ numbered: [
     `**Aceptación y piloto.** Al crear una cuenta aceptas estos términos y el aviso de privacidad. Elevation está en etapa de piloto: es gratuito, puede cambiar o interrumpirse y no garantizamos que esté disponible siempre. Es un proyecto del equipo que lo desarrolla; todavía no es una empresa constituida con razón social, número de identificación y domicilio propios, y completaremos esos datos antes del lanzamiento general. Contacto: ${CONTACT}.`,
@@ -124,7 +124,7 @@ const termsEs: LegalContent = {
 const termsEn: LegalContent = {
   title: 'Terms of use',
   draft: `Pilot version ${VERSION_NUMBER} · not legally reviewed`,
-  updated: 'Last updated: December 9, 2026',
+  updated: 'Last updated: December 11, 2026',
   also: 'See also', alsoLink: 'Privacy notice', backToRegister: 'Back to create account', newTab: 'opens in a new tab',
   sections: [{ numbered: [
     `**Acceptance and pilot.** By creating an account you accept these terms and the privacy notice. Elevation is in a pilot stage: it is free, may change or be interrupted, and we do not guarantee it is always available. It is a project of the team that builds it; it is not yet an incorporated company with its own legal name, registration number and address, and we will add those details before the general launch. Contact: ${CONTACT}.`,

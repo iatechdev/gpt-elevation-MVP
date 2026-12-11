@@ -55,7 +55,7 @@ test('ES-335: no se inventaron datos de la empresa (NIT, correos, teléfonos, di
 })
 
 test('ES-335/ES-452: los borradores largos de docs/legal siguen citando la versión sobre la que se escribieron (2026-11-v2); NO son el texto publicado del piloto', () => {
-  assert.equal(TERMS_VERSION, 'piloto-0.1')
+  assert.equal(TERMS_VERSION, 'piloto-0.2')
   for (const file of ['es/01-aviso-de-privacidad.md', 'es/02-terminos-de-uso.md', 'en/01-privacy-notice.md', 'en/02-terms-of-use.md']) assert.ok(read(`docs/legal/${file}`).includes('2026-11-v2'), file)
 })
 

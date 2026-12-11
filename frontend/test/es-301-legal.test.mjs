@@ -12,13 +12,13 @@ const flat = (content) => [content.title, content.draft, content.updated ?? '', 
 test('ES-301: la versión del cliente es la misma que fija el servidor (y el servidor exige la aceptación)', () => {
   const server = read('../../backend/utils/terms.js')
   assert.match(server, new RegExp(`const TERMS = Object\\.freeze\\(\\{ version: '${TERMS_VERSION}', required: true \\}\\)`))
-  assert.equal(TERMS_VERSION, 'piloto-0.1')
+  assert.equal(TERMS_VERSION, 'piloto-0.2')
 })
 
 test('ES-301/ES-452: los dos documentos existen en ES y EN, dicen su versión de piloto y «sin revisión legal», sin huecos ni marcas internas', () => {
   for (const lang of ['es', 'en']) for (const doc of ['privacy', 'terms']) {
     const content = LEGAL[lang][doc]
-    assert.match(content.draft, lang === 'es' ? /^Versión piloto 0\.1 · sin revisión legal$/ : /^Pilot version 0\.1 · not legally reviewed$/, `${lang}/${doc}`)
+    assert.match(content.draft, lang === 'es' ? /^Versión piloto 0\.2 · sin revisión legal$/ : /^Pilot version 0\.2 · not legally reviewed$/, `${lang}/${doc}`)
     assert.doesNotMatch(flat(content), /\[\[|\]\]|⟦|⟧|\{[CF]:?|COMPLETAR|VERIFICAR|VERIFY|TO BE COMPLETED/, `${lang}/${doc} sin marcas`)
   }
   const all = ['es', 'en'].flatMap((lang) => ['privacy', 'terms'].map((doc) => flat(LEGAL[lang][doc]))).join('\n')
