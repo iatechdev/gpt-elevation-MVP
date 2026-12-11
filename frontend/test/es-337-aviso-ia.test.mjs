@@ -9,13 +9,22 @@ const read = path => readFileSync(new URL(path, import.meta.url), 'utf8')
 const flat = doc => doc.sections.map(section => [section.heading, ...(section.bullets ?? []), ...(section.paragraphs ?? [])].join('\n')).join('\n')
 
 test('ES-337/ES-452: la versión es la del piloto en cliente y servidor', () => {
-  assert.equal(TERMS_VERSION, 'piloto-0.1'); assert.match(read('../../backend/utils/terms.js'), /version: 'piloto-0\.1', required: true/)
+  assert.equal(TERMS_VERSION, 'piloto-0.2'); assert.match(read('../../backend/utils/terms.js'), /version: 'piloto-0\.2', required: true/)
 })
 
 test('ES-337: el aviso ES/EN enumera cada flujo que envía datos al modelo, con sus límites', () => {
   const es = flat(LEGAL.es.privacy), en = flat(LEGAL.en.privacy)
   for (const pattern of [/últimos 20 mensajes/, /entradas de diario que tú elijas[^.]*\(hasta 3\)/, /indicio grave de crisis[\s\S]*no se envía al modelo/, /últimos 7 registros de ánimo/, /Análisis de habilidades/, /hasta 10 entradas de tu diario/, /intentamos quitar los datos de contacto, pero no garantizamos/, /Emparejamiento/, /etiqueta de tu ánimo/, /cifras agregadas/, /Anthropic \(api\.anthropic\.com\)/]) assert.match(es, pattern, String(pattern))
   for (const pattern of [/last 20 messages/, /journal entries you choose[^.]*\(up to 3\)/, /serious sign of crisis[\s\S]*not sent to the model/, /last 7 mood entries/, /Skills analysis/, /up to 10 entries from your journal/, /try to remove contact details, but we do not guarantee/, /Matching/, /label of your mood/, /aggregate figures/, /Anthropic \(api\.anthropic\.com\)/]) assert.match(en, pattern, String(pattern))
+})
+
+test('ES-454: el aviso nombra a Google como proveedor de correo y lo que recibe, solo para los dos correos que el código envía; ya no dice que no hay correo', () => {
+  const es = flat(LEGAL.es.privacy), en = flat(LEGAL.en.privacy)
+  assert.match(es, /\*\*Google\*\* \(correo\)[^\n]*contraseña nueva y el de invitación\. Recibe la dirección de correo y el contenido del mensaje/)
+  assert.match(en, /\*\*Google\*\* \(email\)[^\n]*new password and the invitation\. It receives the email address and the content of the message/)
+  assert.doesNotMatch(es, /no tiene un servicio de correo/); assert.doesNotMatch(en, /no email service/)
+  // si el servidor gana un tercer tipo de correo, hay que añadirlo al aviso
+  assert.deepEqual([...read('../../backend/utils/mailer.js').matchAll(/^async function (send\w+)/gm)].map(m => m[1]), ['sendPasswordReset', 'sendInvitation'])
 })
 
 test('ES-337: la contraseña se describe como resumen irreversible (hash), no «cifrada»', () => {

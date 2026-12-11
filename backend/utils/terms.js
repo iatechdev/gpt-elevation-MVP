@@ -3,13 +3,13 @@
 //
 // La versión vigente sale de ESTA constante, nunca del cliente: el cliente solo declara qué versión vio y el servidor la compara con la vigente.
 // ES-301 (frontend): versión inicial fijada (2026-11-v2, texto de UX/UI-Claude, SIN revisión legal) y registro con aceptación obligatoria. DEBE ser igual a frontend/src/legal/version.ts (lo comprueba es-301-legal.test.mjs).
-// ES-452: «piloto-0.1», texto del piloto. Solo se exige al registrarse o aceptar una invitación; no hay reaceptación para cuentas ya creadas.
+// ES-452: texto del piloto («piloto-0.1»). ES-454: «piloto-0.2», nombra a Google como proveedor de correo. Solo se exige al registrarse o aceptar una invitación; no hay reaceptación para cuentas ya creadas.
 // Antes (PR del servidor) era un marcador {version:null, required:false}; los casos sin versión siguen cubiertos sustituyendo `current` en las pruebas.
 //   - Mientras `version` sea null el registro NO exige aceptación (el frontend de hoy no tiene casilla) y rechaza con 400 `terms_not_available` a quien envíe una
 //     aceptación: guardar «aceptó la versión X» de un texto que no existe sería una promesa vacía.
 //   - Con `version` fijada y `required: true` (se cambian JUNTOS, en el mismo PR que la casilla del frontend) el registro la exige.
 // `required` solo tiene efecto con `version` fijada; así no se puede cerrar el registro por error con una constante a medias.
-const TERMS = Object.freeze({ version: 'piloto-0.1', required: true });
+const TERMS = Object.freeze({ version: 'piloto-0.2', required: true });
 
 class TermsError extends Error {
   constructor(code, es, en, extra = {}) { super(`${es} / ${en}`); this.status = 400; this.code = code; Object.assign(this, extra); }

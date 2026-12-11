@@ -1,6 +1,6 @@
 {
   "_comment": "ES-336 (F1): semilla de los documentos legales = lo que sirve hoy frontend/src/legal/legalCopy.ts (privacy y terms, ES y EN). Regenerar con frontend/scripts/export-legal-seed.mjs; la prueba es-336-semilla.test.mjs comprueba que coinciden.",
-  "version": "piloto-0.1",
+  "version": "piloto-0.2",
   "changeKind": "material",
   "documents": [
     {
@@ -8,8 +8,8 @@
       "lang": "es",
       "content": {
         "title": "Aviso de privacidad",
-        "banner": "Versión piloto 0.1 · sin revisión legal",
-        "updated": "Última actualización: 9 de diciembre de 2026",
+        "banner": "Versión piloto 0.2 · sin revisión legal",
+        "updated": "Última actualización: 11 de diciembre de 2026",
         "sections": [
           {
             "heading": "Etapa de piloto",
@@ -77,7 +77,7 @@
             "bullets": [
               "**Anthropic,** para generar las respuestas. Todavía no te podemos confirmar en qué región procesa esos datos ni cuánto tiempo los conserva.",
               "**Railway** (alojamiento, en Virginia, Estados Unidos) y **Supabase** (base de datos y archivos, región us-east-1).",
-              "**Correo:** hoy la plataforma no tiene un servicio de correo configurado. Si lo activamos, diremos aquí cuál es.",
+              "**Google** (correo), para enviar los correos de la cuenta: el de crear una contraseña nueva y el de invitación. Recibe la dirección de correo y el contenido del mensaje, que incluye un enlace de un solo uso. Todavía no te podemos confirmar en qué región procesa esos datos ni cuánto tiempo los conserva.",
               "**Tu profesional, solo si lo autorizas.** Puede ver tu nombre, tu correo, tu ánimo y tus valoraciones de sesión, además de sus propias notas. Es una sola autorización y puedes retirarla cuando quieras.",
               "**Tus conversaciones y tu diario no se comparten con profesionales.** Lo que podría indicar una crisis no pasa al motor profesional. Lo que va de tu exploración personal a las funciones de carrera lo apruebas campo por campo, y una persona revisora solo ve lo que tú marques.",
               "**Autoridades,** cuando una ley o una orden válida lo exija."
@@ -114,8 +114,8 @@
       "lang": "es",
       "content": {
         "title": "Términos de uso",
-        "banner": "Versión piloto 0.1 · sin revisión legal",
-        "updated": "Última actualización: 9 de diciembre de 2026",
+        "banner": "Versión piloto 0.2 · sin revisión legal",
+        "updated": "Última actualización: 11 de diciembre de 2026",
         "sections": [
           {
             "numbered": [
@@ -143,8 +143,8 @@
       "lang": "en",
       "content": {
         "title": "Privacy notice",
-        "banner": "Pilot version 0.1 · not legally reviewed",
-        "updated": "Last updated: December 9, 2026",
+        "banner": "Pilot version 0.2 · not legally reviewed",
+        "updated": "Last updated: December 11, 2026",
         "sections": [
           {
             "heading": "Pilot stage",
@@ -212,7 +212,7 @@
             "bullets": [
               "**Anthropic,** to generate the replies. We cannot yet confirm in which region it processes this data or how long it keeps it.",
               "**Railway** (hosting, in Virginia, United States) and **Supabase** (database and files, us-east-1 region).",
-              "**Email:** today the platform has no email service configured. If we turn one on, we will name it here.",
+              "**Google** (email), to send account emails: the one to create a new password and the invitation. It receives the email address and the content of the message, which includes a single-use link. We cannot yet confirm in which region it processes this data or how long it keeps it.",
               "**Your professional, only if you allow it.** They can see your name, your email, your mood and your session ratings, as well as their own notes. It is a single authorisation and you can withdraw it at any time.",
               "**Your conversations and your journal are not shared with professionals.** Anything that could point to a crisis does not reach the professional engine. What goes from your personal exploration to the career features you approve field by field, and a reviewer only sees what you mark.",
               "**Authorities,** when a law or a valid order requires it."
@@ -249,8 +249,8 @@
       "lang": "en",
       "content": {
         "title": "Terms of use",
-        "banner": "Pilot version 0.1 · not legally reviewed",
-        "updated": "Last updated: December 9, 2026",
+        "banner": "Pilot version 0.2 · not legally reviewed",
+        "updated": "Last updated: December 11, 2026",
         "sections": [
           {
             "numbered": [
