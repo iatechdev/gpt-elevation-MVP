@@ -108,16 +108,16 @@ function failureCode(error) {
   return 'send';
 }
 
-// Contrato de `providers`: recibe { to, from, subject, text } y resuelve si el servidor aceptó el mensaje; si no, lanza SmtpMailError.
-async function sendSmtp({ to, from, subject, text }, env = process.env) {
+// Contrato de `providers`: recibe { to, from, subject, text, html? } y resuelve si el servidor aceptó el mensaje; si no, lanza SmtpMailError.
+async function sendSmtp({ to, from, subject, text, html }, env = process.env) {
   if (!isValidEmail(to)) throw new SmtpMailError('recipient');
   const sender = parseFrom(from);
   if (!sender) throw new SmtpMailError('config');
-  if (typeof subject !== 'string' || !subject || hasUnsafeChars(subject) || typeof text !== 'string') throw new SmtpMailError('message');
+  if (typeof subject !== 'string' || !subject || hasUnsafeChars(subject) || typeof text !== 'string' || (html !== undefined && typeof html !== 'string')) throw new SmtpMailError('message');
   const transport = getTransport(env);
   let info;
   try {
-    info = await transport.sendMail({ from, to, subject, text, envelope: { from: sender, to: [to] }, signal: AbortSignal.timeout(timeoutMs(env)) }); // tope TOTAL del envío
+    info = await transport.sendMail({ from, to, subject, text, ...(html === undefined ? {} : { html }), envelope: { from: sender, to: [to] }, signal: AbortSignal.timeout(timeoutMs(env)) }); // tope TOTAL del envío
   } catch (error) {
     throw new SmtpMailError(failureCode(error));
   }

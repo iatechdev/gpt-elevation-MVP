@@ -11,7 +11,11 @@ const REVALIDATE = 'no-cache';
 // Vite nombra los archivos con hash como nombre-HASH.ext (8+ caracteres de [A-Za-z0-9_-]).
 const HASHED_ASSET = /[\\/]assets[\\/][^\\/]+-[A-Za-z0-9_-]{8,}\.[A-Za-z0-9]+$/;
 
+// ES-456: la imagen de los correos la pide el cliente de correo desde otro origen; la cabecera por defecto de helmet (same-origin) la bloquearía.
+const MAIL_ASSET = /[\\/]correo[\\/]amanecer\.jpg$/;
+
 function setCacheHeaders(res, filePath) {
+  if (MAIL_ASSET.test(filePath)) res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin');
   res.setHeader('Cache-Control', HASHED_ASSET.test(filePath) ? IMMUTABLE : REVALIDATE);
 }
 

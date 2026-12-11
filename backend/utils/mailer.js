@@ -7,35 +7,10 @@
 const { sendSmtp } = require('./mailSmtp');
 const providers = { smtp: sendSmtp };
 
-const MESSAGES = {
-  es: {
-    subject: 'Crea una contraseña nueva en Elevation',
-    body: ({ link, minutes }) => [
-      'Recibimos una solicitud para crear una contraseña nueva en tu cuenta de Elevation.',
-      '',
-      `Abre este enlace para elegirla (sirve una sola vez y caduca en ${minutes} minutos):`,
-      link,
-      '',
-      'Si no fuiste tú, ignora este mensaje: tu contraseña actual no cambia.',
-    ].join('\n'),
-  },
-  en: {
-    subject: 'Create a new password for Elevation',
-    body: ({ link, minutes }) => [
-      'We received a request to create a new password for your Elevation account.',
-      '',
-      `Open this link to choose it (it works once and expires in ${minutes} minutes):`,
-      link,
-      '',
-      'If this was not you, ignore this message: your current password does not change.',
-    ].join('\n'),
-  },
-};
+// ES-456: asunto, HTML y texto plano salen de mailTemplates.js (diseño aprobado en ES-455).
+const { renderMail } = require('./mailTemplates');
 
-function passwordResetMessage({ link, locale, minutes }) {
-  const copy = MESSAGES[locale === 'en' ? 'en' : 'es'];
-  return { subject: copy.subject, text: copy.body({ link, minutes }) };
-}
+const passwordResetMessage = ({ link, locale, minutes }) => renderMail('passwordReset', { link, locale, values: { minutes } });
 
 // Devuelve { sent: boolean }. Un proveedor mal configurado lanza (quien llama lo registra sin datos personales).
 async function sendPasswordReset({ to, link, locale, minutes }) {
@@ -48,35 +23,7 @@ async function sendPasswordReset({ to, link, locale, minutes }) {
 }
 
 // ES-192: invitación por enlace. Mismo contrato que el restablecimiento: sin proveedor no se envía; nunca se registra el enlace ni el destinatario.
-const INVITATION = {
-  es: {
-    subject: 'Te invitaron a Elevation',
-    body: ({ link, hours }) => [
-      'Te invitaron a crear tu cuenta en Elevation.',
-      '',
-      `Abre este enlace para elegir tu contraseña (sirve una sola vez y caduca en ${hours} horas):`,
-      link,
-      '',
-      'Si no esperabas esta invitación, ignora este mensaje: no se crea ninguna cuenta.',
-    ].join('\n'),
-  },
-  en: {
-    subject: 'You have been invited to Elevation',
-    body: ({ link, hours }) => [
-      'You have been invited to create your Elevation account.',
-      '',
-      `Open this link to choose your password (it works once and expires in ${hours} hours):`,
-      link,
-      '',
-      'If you did not expect this invitation, ignore this message: no account is created.',
-    ].join('\n'),
-  },
-};
-
-function invitationMessage({ link, locale, hours }) {
-  const copy = INVITATION[locale === 'en' ? 'en' : 'es'];
-  return { subject: copy.subject, text: copy.body({ link, hours }) };
-}
+const invitationMessage = ({ link, locale, hours }) => renderMail('invitation', { link, locale, values: { hours } });
 
 async function sendInvitation({ to, link, locale, hours }) {
   const name = process.env.MAIL_PROVIDER;
