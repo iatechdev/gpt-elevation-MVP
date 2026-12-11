@@ -1,3 +1,4 @@
+require('./qa5-guard.cjs').local() // solo bucle local (ver qa5-guard.cjs)
 const fs=require('fs');const crypto=require('crypto');const {chromium}=require(process.env.PLAYWRIGHT_MODULE);const {Client}=require('pg');const BASE=process.env.BASE,API=process.env.API
 const pass='Qa5-'+crypto.randomBytes(8).toString('hex')+'A1!';const call=async(tk,m,p,b)=>{const r=await fetch(API+p,{method:m,headers:{'content-type':'application/json',...(tk?{Authorization:'Bearer '+tk}:{})},body:b===undefined?undefined:JSON.stringify(b)});let j=null;try{j=await r.json()}catch{}return{status:r.status,body:j}}
 const sql=async(q,a)=>{const c=new Client({connectionString:process.env.DATABASE_URL});await c.connect();const r=await c.query(q,a);await c.end();return r}

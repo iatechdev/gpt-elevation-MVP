@@ -1,4 +1,5 @@
 // [QA-Claude-5] #411: «Mi panel» con el RELOJ DEL NAVEGADOR fijado (19:30 en Bogotá; 01:00 en Auckland UTC+13; 21:00 en Nueva York), datos sembrados por SQL en el día de la zona; backend real. Datos sintéticos.
+require('./qa5-guard.cjs').local() // solo bucle local (ver qa5-guard.cjs)
 const fs = require('fs'); const crypto = require('crypto'); const { chromium } = require(process.env.PLAYWRIGHT_MODULE); const axeSource = fs.readFileSync(process.env.AXE, 'utf8'); const { Client } = require('pg')
 const BASE = process.env.BASE, API = process.env.API; let ok = 0, bad = 0; const check = (l, c, ev) => { if (c) { ok++; console.log('OK    ' + l) } else { bad++; console.log('FALLA ' + l + (ev !== undefined ? ' · ' + String(ev).slice(0, 300) : '')) } }
 const pass = 'Qa5-' + crypto.randomBytes(8).toString('hex') + 'A1!'

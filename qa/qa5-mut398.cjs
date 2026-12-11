@@ -1,4 +1,5 @@
 // Mutaciones de #398 sobre tools/qa5/pr398 (solo local; se revierten con git checkout). Uso: node qa5-mut398.cjs G1..G15
+require('./qa5-guard.cjs').local() // solo bucle local (ver qa5-guard.cjs)
 const fs = require('fs'); const D = (process.env.QA_TOOLS || '.') + '/qa5/pr398/frontend/src/context/resume/'; const P = D + 'ResumeUpdatePage.tsx'
 const muts = {
   G1: [P, s => s.replace("setChoices(defaultChoices(diffSkills(snapshot?.context?.declaredSkills ?? [], suggested, result.resume.version)))", "setChoices({ add: diffSkills(snapshot?.context?.declaredSkills ?? [], suggested, result.resume.version).added.map(skill => skill.name), link: [], remove: [] })")],

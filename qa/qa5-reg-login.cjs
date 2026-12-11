@@ -1,4 +1,5 @@
 // [QA-Claude-5] Regresión sobre main: inicio de sesión POR LA PANTALLA de cada perfil (ES/EN): aterrizaje por rol, cerrar sesión, y axe en MODO OSCURO de la pantalla de aterrizaje (1360/390). Backend real. Datos sintéticos.
+require('./qa5-guard.cjs').local() // solo bucle local (ver qa5-guard.cjs)
 const fs = require('fs'); const { chromium } = require(process.env.PLAYWRIGHT_MODULE); const axeSource = fs.readFileSync(process.env.AXE, 'utf8'); const CR = JSON.parse(fs.readFileSync((process.env.QA_TOOLS || '.') + '/qa5/cred-reg.json', 'utf8')); const BASE = process.env.BASE
 const LAND = { user: '/app/dashboard', therapist: '/therapist/dashboard', admin: '/admin', superadmin: '/admin', board: '/manifiesto' }; let ok = 0, bad = 0; const check = (l, c, e) => { if (c) { ok++; console.log('OK    ' + l) } else { bad++; console.log('FALLA ' + l + (e !== undefined ? ' · ' + String(e).slice(0, 300) : '')) } }
 ;(async () => { const br = await chromium.launch()

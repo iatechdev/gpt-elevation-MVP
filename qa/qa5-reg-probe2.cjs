@@ -1,3 +1,4 @@
+require('./qa5-guard.cjs').local() // solo bucle local (ver qa5-guard.cjs)
 const fs=require('fs');const {chromium}=require(process.env.PLAYWRIGHT_MODULE);const U=JSON.parse(fs.readFileSync((process.env.QA_TOOLS || '.') + '/qa5/cred-reg.json')).users;const BASE='http://127.0.0.1:4402'
 const sess=async(br,k,width,lang='es')=>{const ctx=await br.newContext({viewport:{width,height:900},reducedMotion:'reduce'});const page=await ctx.newPage();const u=U[k];await page.addInitScript(([tk,rl,nm,l])=>{localStorage.setItem('elevation_token',tk);localStorage.setItem('elevation_role',rl);localStorage.setItem('elevation_name',nm);localStorage.setItem('elv_lang',l)},[u.token,u.role,u.name,lang]);return{ctx,page}}
 const main=(page)=>page.evaluate(()=>{const m=document.querySelector('main');return (m?m.textContent:document.body.textContent).replace(/\s+/g,' ').slice(0,330)})

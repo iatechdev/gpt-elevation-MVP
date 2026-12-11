@@ -1,4 +1,5 @@
 // [QA-Claude-5] ES-45 Fase 0: ¿«Guardar contexto» con los selectores obligatorios vacíos identifica los campos con error? (a11y/UX). Uso: API/BASE/PLAYWRIGHT_MODULE
+require('./qa5-guard.cjs').local() // solo bucle local (ver qa5-guard.cjs)
 const { chromium } = require(process.env.PLAYWRIGHT_MODULE); const crypto = require('crypto'); const API = process.env.API, BASE = process.env.BASE; const lang = process.env.LANG_ || 'es'
 const pass = 'Qa5-' + crypto.randomBytes(8).toString('hex') + 'A1!'; const call = async (tk, m, p, b) => { const r = await fetch(API + p, { method: m, headers: { 'content-type': 'application/json', ...(tk ? { Authorization: 'Bearer ' + tk } : {}) }, body: b === undefined ? undefined : JSON.stringify(b) }); return r.json().catch(() => null) }
 ;(async () => { const email = `qa5-c-${crypto.randomBytes(3).toString('hex')}@example.test`; await call(null, 'POST', '/api/register', { name: 'Ctx', email, password: pass, acceptedTerms: true, termsVersion: '2026-11-v2' }); const l = await call(null, 'POST', '/api/login', { email, password: pass })

@@ -1,5 +1,6 @@
 // [QA-Claude-5] PR #385 (ES-288): migración 20261118020000 (índices únicos parciales con requestId en AiUsages y SessionNotes) con la CADENA REAL de migraciones sobre PostgreSQL real y datos sembrados.
 // Uso: QA_BACKEND=<backend del PR> QA_PG=postgres://...@127.0.0.1:54361/postgres node qa/qa5-385.cjs     (crea y borra SOLO bases aleatorias)
+require('./qa5-guard.cjs').local() // solo bucle local (ver qa5-guard.cjs)
 const crypto = require('node:crypto'); const path = require('node:path'); const { spawnSync } = require('node:child_process')
 const BE = path.resolve(process.env.QA_BACKEND); const req = (p) => require(path.join(BE, p)); const { Client } = req('node_modules/pg')
 const MIG = '20261118020000-es288-requestid-unico.cjs'; const PREV = '20261118010000-es344-prompt-isactive-consistency.cjs'

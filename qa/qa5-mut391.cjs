@@ -1,4 +1,5 @@
 // Mutaciones de #391 sobre tools/qa5/pr391/frontend/src/context/resume/resumeDiff.ts (solo local; se revierten con git checkout). Uso: node qa5-mut391.cjs D1..D10
+require('./qa5-guard.cjs').local() // solo bucle local (ver qa5-guard.cjs)
 const fs = require('fs'); const F = (process.env.QA_TOOLS || '.') + '/qa5/pr391/frontend/src/context/resume/resumeDiff.ts'
 const muts = {
   D1: s => s.replace("return { add: [], link: [], remove: [] }", "return { add: diff.added.map(x => x.name), link: [], remove: [] }"),                  // nuevas marcadas por defecto

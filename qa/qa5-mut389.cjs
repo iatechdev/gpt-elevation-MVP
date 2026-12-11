@@ -1,4 +1,5 @@
 // Mutaciones de #389 sobre la copia tools/qa5/pr389 (solo local). Uso: node qa5-mut389.cjs N1..N6
+require('./qa5-guard.cjs').local() // solo bucle local (ver qa5-guard.cjs)
 const fs = require('fs'); const D = (process.env.QA_TOOLS || '.') + '/qa5/pr389/frontend/src/pages/admin/'; const PC = D + 'planChoices.ts'; const AC = D + 'AdminContent.tsx'
 const muts = {
   N1: [PC, s => s.replace("if (!(PLAN_CURRENCIES as readonly string[]).includes(currency)) { currency = PLAN_CURRENCIES[0]; errors['plan-currency'] = PLAN_CHOICE_ERRORS.currency }", "if (false as boolean) { currency = PLAN_CURRENCIES[0]; errors['plan-currency'] = PLAN_CHOICE_ERRORS.currency }").replace("if (!(PLAN_PERIODS as readonly string[]).includes(period)) { period = PLAN_PERIODS[0]; errors['plan-period'] = PLAN_CHOICE_ERRORS.period }", "if (false as boolean) { period = PLAN_PERIODS[0]; errors['plan-period'] = PLAN_CHOICE_ERRORS.period }")],

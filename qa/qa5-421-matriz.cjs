@@ -1,5 +1,6 @@
 // [QA-Claude-5] PR #421 (ES-303 PR B): matriz axe + desborde + errores de JS en CADA estado de las dos pantallas × 1360/390/320 × claro/oscuro × ES/EN (84 por lado). Backend real. Datos sintéticos.
 // Uso: igual que qa5-421-persona.cjs, con cred421.json recién sembrado (qa5-421-seed.cjs) y sin tope de IP agotado.
+require('./qa5-guard.cjs').local() // solo bucle local (ver qa5-guard.cjs)
 const fs = require('fs'); const crypto = require('crypto'); const { chromium } = require(process.env.PLAYWRIGHT_MODULE); const axeSource = fs.readFileSync(process.env.AXE, 'utf8'); const { Client } = require('pg')
 const BASE = process.env.BASE, API = process.env.API; const U = JSON.parse(fs.readFileSync((process.env.QA_TOOLS || '.') + '/qa5/cred421.json', 'utf8')).users
 let ok = 0, bad = 0; const check = (l, c, ev) => { if (c) { ok++ } else { bad++; console.log('FALLA ' + l + (ev !== undefined ? ' · ' + String(ev).slice(0, 500) : '')) } }

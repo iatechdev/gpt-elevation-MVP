@@ -1,3 +1,4 @@
+require('./qa5-guard.cjs').local() // solo bucle local (ver qa5-guard.cjs)
 const { stripInvisible } = require((process.env.QA_TOOLS || '.') + '/qa5/pr402/backend/utils/promptSafety.js'); const { nameProblem } = require((process.env.QA_TOOLS || '.') + '/qa5/pr402/backend/utils/invisibleText.js')
 const J='\u200D', N='\u200C'
 const keep = { 'tono de piel + ZWJ': '👩🏽'+J+'💻', 'pareja con tono': '🧑🏿'+J+'🤝'+J+'🧑🏻', 'corazón en llamas': '❤\uFE0F'+J+'🔥', 'ojo en burbuja': '👁\uFE0F'+J+'🗨\uFE0F', 'bandera arcoíris': '🏳\uFE0F'+J+'🌈', 'bandera pirata': '🏴'+J+'☠\uFE0F', 'gato negro': '🐈'+J+'⬛', 'persona con bastón': '🧑'+J+'🦯', 'hombre barba pelirroja': '👨🏻'+J+'🦰', 'persa': 'می'+N+'خواهم', 'persa 2': 'نمی'+N+'دانم', 'malayalam chillu': 'ക്'+J+'ഷ', 'sinhala': 'ශ්'+J+'රී', 'khmer': 'ក្'+N+'ន', 'árabe ZWJ': 'ب'+J+'ا', 'hindi': 'क्'+J+'ष', 'bengalí': 'র্'+J+'য', 'devanagari ZWNJ': 'क्'+N+'ष', 'kannada': 'ಕ್'+J+'ಷ' }

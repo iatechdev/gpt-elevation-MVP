@@ -1,4 +1,5 @@
 // [QA-Claude-5] #451: mutaciones de frontend/src/pages/manifesto.css en el worktree pr402 (se restaura con git). Cada una: build → servir → CLS a 1024/1280/1360 sin retraso y con 600 ms (n=3, CPU×4) → ¿supera 0,1?
+require('./qa5-guard.cjs').local() // solo bucle local (ver qa5-guard.cjs)
 const fs = require('fs'); const cp = require('child_process'); const { chromium } = require(process.env.PLAYWRIGHT_MODULE)
 const W = (process.env.QA_TOOLS || '.') + '/qa5/pr402'; const CSS = W + '/frontend/src/pages/manifesto.css'; const orig = fs.readFileSync(CSS, 'utf8')
 const M = [['a_vuelve_68ch', 'max-width: 40.8rem', 'max-width: 68ch'], ['b_sin_min_height', ' min-height: 100svh;', ''], ['c_ancho_40rem_mal_calibrado', 'max-width: 40.8rem', 'max-width: 36rem']]

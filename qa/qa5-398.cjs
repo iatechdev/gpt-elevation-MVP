@@ -1,5 +1,6 @@
 // [QA-Claude-5] PR #398 (ES-110 PR 2): «Actualizar mi hoja de vida» + «Cambios frente a tu contexto actual», contra el backend REAL (qa5-398-server.cjs: rutas reales, PostgreSQL real, IA simulada) y Chromium.
 // Uso: PLAYWRIGHT_MODULE=... AXE=... BASE=http://127.0.0.1:4367 API=http://127.0.0.1:8187 BACKEND=<backend> LABEL=pr|main [ONLY=F1,F2,...] node qa/qa5-398.cjs
+require('./qa5-guard.cjs').local() // solo bucle local (ver qa5-guard.cjs)
 const path = require('path'); const crypto = require('crypto')
 const { chromium } = require(process.env.PLAYWRIGHT_MODULE); const { makeTextPdf } = require(path.join(process.env.BACKEND, 'test/support/pdfFixtures.cjs'))
 const BASE = process.env.BASE, API = process.env.API, LABEL = process.env.LABEL || 'pr'; const fs = require('fs'); const AXE = fs.readFileSync(process.env.AXE, 'utf8')

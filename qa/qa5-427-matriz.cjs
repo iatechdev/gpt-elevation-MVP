@@ -1,4 +1,5 @@
 // [QA-Claude-5] #427: matriz axe + desborde del chat en 3 estados (cerrado, cajón/hoja abierto, despedida abierta) × user/superadmin × ES/EN × claro/oscuro × 1360/768/390/320 + CLS A/B intercalado (carga y abrir el menú, CPU×4) PR vs main. Backend real.
+require('./qa5-guard.cjs').local() // solo bucle local (ver qa5-guard.cjs)
 const fs = require('fs'); const crypto = require('crypto'); const { chromium } = require(process.env.PLAYWRIGHT_MODULE); const axeSource = fs.readFileSync(process.env.AXE, 'utf8'); const { Client } = require('pg')
 const PR = process.env.PR, MAIN = process.env.MAIN, API = process.env.API; let ok = 0, bad = 0; const check = (l, c, e) => { if (c) ok++; else { bad++; console.log('FALLA ' + l + (e !== undefined ? ' · ' + String(e).slice(0, 300) : '')) } }
 const pass = 'Qa5-' + crypto.randomBytes(8).toString('hex') + 'A1!'
