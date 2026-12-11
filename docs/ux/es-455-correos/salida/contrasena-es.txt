@@ -1,0 +1,16 @@
+Asunto / Subject: Crea tu contraseña nueva y vuelve a tu mapa
+Vista previa / Preview: El enlace sirve una sola vez y vence en {minutes} minutos.
+
+Vuelve a tu mapa
+
+Recibimos una solicitud para crear una contraseña nueva en tu cuenta de Elevation. Elígela y entra: lo que ya escribiste sigue ahí.
+
+Crear contraseña nueva:
+{link}
+
+El enlace sirve una sola vez y vence en {minutes} minutos.
+Si no fuiste tú, ignora este mensaje: tu contraseña actual no cambia.
+
+—
+Elevation es acompañamiento y autoconocimiento. No es terapia ni diagnóstico, y no promete empleo.
+Aviso de privacidad: https://app.elevation-ia.com/privacidad
