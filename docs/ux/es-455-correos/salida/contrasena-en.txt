@@ -1,0 +1,16 @@
+Asunto / Subject: Create your new password and get back to your map
+Vista previa / Preview: The link works once and expires in {minutes} minutes.
+
+Get back to your map
+
+We received a request to create a new password for your Elevation account. Choose it and sign in: what you already wrote is still there.
+
+Create new password:
+{link}
+
+The link works once and expires in {minutes} minutes.
+If this was not you, ignore this message: your current password does not change.
+
+—
+Elevation is support and self-knowledge. It is not therapy or diagnosis, and it does not promise a job.
+Privacy notice: https://app.elevation-ia.com/privacidad
