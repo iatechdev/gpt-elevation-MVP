@@ -37,7 +37,6 @@ async function fakeServer(options = {}, host = '127.0.0.1') {
 }
 
 const decodeQp = text => text.replace(/=\r?\n/g, '').replace(/=([0-9A-F]{2})/g, (_, hex) => String.fromCharCode(parseInt(hex, 16)));
-const bodyOf = raw => decodeQp(raw.split(/\r?\n\r?\n/).slice(1).join('\n\n'));
 const headerOf = (raw, name) => { const head = raw.split(/\r?\n\r?\n/)[0].replace(/\r?\n[ \t]+/g, ' '); const line = head.split(/\r?\n/).find(l => l.toLowerCase().startsWith(name.toLowerCase() + ':')); return line ? line.slice(name.length + 1).trim() : null; };
 
 // Cabecera con palabras codificadas «=?UTF-8?Q?...?=» o «=?UTF-8?B?...?=» (RFC 2047) → texto.
@@ -47,6 +46,16 @@ const rfc2047 = value => value.split(' ').map(word => {
   const bytes = parts[2].toUpperCase() === 'B' ? Buffer.from(parts[3], 'base64') : Buffer.from(parts[3].replace(/_/g, ' ').replace(/=([0-9A-F]{2})/gi, (_, h) => String.fromCharCode(parseInt(h, 16))), 'latin1');
   return bytes.toString('utf8');
 }).join('').trim();
+// ES-456: el correo es multipart/alternative; cada parte se decodifica por su cuenta (quoted-printable o base64).
+const partsOf = raw => {
+  const boundary = /boundary="?([^";\r\n]+)"?/.exec(raw)[1];
+  return raw.split(`--${boundary}`).slice(1, -1).map(chunk => {
+    const [head, ...rest] = chunk.replace(/^\r?\n/, '').split(/\r?\n\r?\n/);
+    const body = rest.join('\n\n');
+    const content = /base64/i.test(head) ? Buffer.from(body.replace(/\s/g, ''), 'base64').toString('utf8') : Buffer.from(decodeQp(body), 'latin1').toString('utf8');
+    return { type: /Content-Type:\s*([^;\r\n]+)/i.exec(head)[1], content };
+  });
+};
 const envFor = (srv, extra = {}) => ({ SMTP_HOST: srv.host, SMTP_PORT: String(srv.port), SMTP_SECURE: 'false', SMTP_TIMEOUT_MS: '4000', MAIL_FROM: 'Elevation <no-reply@staging.example.test>', ...extra });
 const withEnv = async (env, fn) => {
   const keys = ['MAIL_PROVIDER', 'MAIL_FROM', 'SMTP_HOST', 'SMTP_PORT', 'SMTP_SECURE', 'SMTP_USER', 'SMTP_PASS', 'SMTP_TIMEOUT_MS'];
@@ -79,24 +88,26 @@ test('ES-371: invitación y restablecimiento llegan en ES y EN, con el enlace í
     assert.equal(srv.state.messages.length, 4);
     const [inviteEs, inviteEn, resetEs, resetEn] = srv.state.messages;
     const subject = raw => rfc2047(headerOf(raw, 'Subject'));
-    assert.equal(subject(inviteEs.raw), 'Te invitaron a Elevation');
-    assert.equal(subject(inviteEn.raw), 'You have been invited to Elevation');
-    assert.equal(subject(resetEs.raw), 'Crea una contraseña nueva en Elevation');
-    assert.equal(subject(resetEn.raw), 'Create a new password for Elevation');
+    assert.equal(subject(inviteEs.raw), 'Tu camino empieza con algo que ya hiciste');
+    assert.equal(subject(inviteEn.raw), 'Your path starts with something you already did');
+    assert.equal(subject(resetEs.raw), 'Crea tu contraseña nueva y vuelve a tu mapa');
+    assert.equal(subject(resetEn.raw), 'Create your new password and get back to your map');
     for (const message of [inviteEs, inviteEn, resetEs, resetEn]) {
-      assert.ok(bodyOf(message.raw).includes(LINK), 'el enlace llega íntegro (sin cortes ni reescritura)');
+      const parts = partsOf(message.raw);
+      assert.deepEqual(parts.map(p => p.type), ['text/plain', 'text/html'], 'texto plano y HTML, sin adjuntos');
+      assert.ok(parts[0].content.includes(LINK), 'el enlace llega íntegro en el texto (sin cortes ni reescritura)');
+      assert.equal(parts[1].content.split(`href="${LINK}"`).length - 1, 2, 'botón y enlace para copiar, tal cual');
       assert.deepEqual(message.to, ['persona@example.test']);
       assert.equal(message.from, 'no-reply@staging.example.test');
       assert.match(headerOf(message.raw, 'From'), /no-reply@staging\.example\.test/);
       assert.equal(headerOf(message.raw, 'To'), 'persona@example.test');
       assert.equal(headerOf(message.raw, 'Bcc'), null);
       assert.equal(headerOf(message.raw, 'Cc'), null);
-      assert.match(headerOf(message.raw, 'Content-Type'), /^text\/plain/);
+      assert.match(headerOf(message.raw, 'Content-Type'), /^multipart\/alternative/);
     }
-    assert.match(bodyOf(inviteEs.raw), /caduca en 48 horas/);
-    assert.match(bodyOf(inviteEn.raw), /expires in 48 hours/);
-    assert.match(bodyOf(resetEs.raw), /caduca en 30 minutos/);
-    assert.match(bodyOf(resetEn.raw), /expires in 30 minutes/);
+    for (const [message, expiry, button] of [[inviteEs, /vence en 48 horas/, 'Crear mi cuenta'], [inviteEn, /expires in 48 hours/, 'Create my account'], [resetEs, /vence en 30 minutos/, 'Crear contraseña nueva'], [resetEn, /expires in 30 minutes/, 'Create new password']]) {
+      for (const part of partsOf(message.raw)) { assert.match(part.content, expiry, part.type); assert.ok(part.content.includes(button), `${part.type}: ${button}`); }
+    }
   } finally { await srv.close(); }
 });
 

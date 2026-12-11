@@ -95,7 +95,7 @@ test('ES-192 PostgreSQL: invitación por enlace y contraseña con las reglas del
     const { r, token, message } = await invite(admA, 'Nueva.Persona@Example.invalid', 'user', { locale: 'en' });
     assert.equal(r.status, 201); assert.equal(r.body.emailSent, true); assert.equal(r.body.status, 'pending'); assert.equal(r.body.email, 'nueva.persona@example.invalid');
     assert.ok(token && token.length >= 40);
-    assert.match(message.text, /^Open this link|You have been invited|invited/m); assert.equal(message.to, 'nueva.persona@example.invalid');
+    assert.match(message.text, /Create my account:/); assert.match(message.html, /lang="en"/); assert.equal(message.to, 'nueva.persona@example.invalid');
     const link = message.text.match(/https:\/\/\S+/)[0];
     assert.match(link, /^https:\/\/app\.example\.invalid\/accept-invitation#token=/); assert.equal(new URL(link).search, '');
     assert.doesNotMatch(message.text, /contraseña:|password:/i); assert.doesNotMatch(link, /nueva|persona|user/i); // sin correo, nombre ni rol en el enlace
