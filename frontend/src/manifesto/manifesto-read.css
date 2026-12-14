@@ -19,6 +19,7 @@
 .mf-sc { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .mf-stars { opacity: var(--sc-stars, 0); }
 .mf-par { will-change: transform; }
+.mf-par[data-k="0.06"] { --k: 0.06; } .mf-par[data-k="0.12"] { --k: 0.12; } .mf-par[data-k="0.2"] { --k: 0.2; } .mf-par[data-k="0.3"] { --k: 0.3; }
 .mf-cloud { will-change: transform; animation: mf-drift 90s linear infinite alternate; }
 @keyframes mf-drift { from { transform: translate3d(-40px, 0, 0); } to { transform: translate3d(60px, 0, 0); } }
 .mf-hero[data-paused] .mf-cloud, .mf-hero[data-paused] .mf-scroll span { animation-play-state: paused; } /* fuera de pantalla o con la pestaña oculta: sin deriva */
@@ -136,6 +137,13 @@
 .mf-box { font-size: 1.15em; margin-right: 0.25rem; }
 .mf-body .lgv7-after { margin-top: 2.6rem; }
 
+/* barra y paralaje enlazados al desplazamiento por CSS (sin JS por fotograma). El paralaje es movimiento: con movimiento reducido no hay; la barra es estado y se queda. */
+@keyframes mf-progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes mf-rise { to { transform: translate3d(0, calc(var(--k) * 900px), 0); } }
+@supports (animation-timeline: scroll()) {
+  .mf-root .mf-bar i { animation: mf-progress linear both; animation-timeline: scroll(root block); }
+  .mf-root .mf-par { animation: mf-rise linear both; animation-timeline: scroll(root block); animation-range: 0 900px; }
+}
 @media (max-width: 899px) {
   .mf-hero { min-height: auto; display: block; }
   .mf-hero__scene { position: relative; inset: auto; z-index: 0; aspect-ratio: 16 / 10; }
@@ -154,7 +162,8 @@
   .mf-js .rv, .mf-js .mf-open .mf-sun { opacity: 1; transform: none; }
   .mf-js .mf-open .mf-hz { stroke-dashoffset: 0; }
   .mf-js .mf-key { background-size: 100% 0.55em; }
-  .mf-par { transform: none !important; }
+  .mf-par { transform: none !important; animation: none !important; }
+  @supports (animation-timeline: scroll()) { .mf-root .mf-bar i { animation: mf-progress linear both !important; animation-timeline: scroll(root block) !important; } }
 }
 @media (forced-colors: active) {
   .mf-key { background: none; text-decoration: underline; }

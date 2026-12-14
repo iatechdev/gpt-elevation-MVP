@@ -28,6 +28,8 @@ function useReveal(root: RefObject<HTMLElement | null>, key: unknown) {
  *  la barra (`scaleX`), el porcentaje de la tira móvil (texto) y las capas de la portada (`translate3d`) se tocan directamente; solo el capítulo activo es estado (cambia ~10 veces en toda la lectura). */
 type ElementRef = RefObject<HTMLElement | null>
 const PCT_MARK = '§'
+/** Con líneas de tiempo de desplazamiento (CSS) la barra y el paralaje no tocan el DOM por fotograma. Cada escritura de `style` en un descendiente de .cg-frame invalida todo el árbol (el selector :has() del marco), medido: 21 ms por fotograma con CPU ×4. */
+const TIMELINE = typeof CSS !== 'undefined' && CSS.supports?.('animation-timeline: scroll()') === true
 function useScrollEffects(refs: { bar: ElementRef; pct: ElementRef; body: ElementRef; hero: ElementRef }, ids: string[], onActive: (index: number) => void, template: string) {
   const activeRef = useRef(-2)
   useEffect(() => {
@@ -40,17 +42,22 @@ function useScrollEffects(refs: { bar: ElementRef; pct: ElementRef; body: Elemen
       frame = 0
       const vh = window.innerHeight, target = body.current
       if (!target) return
-      const rect = target.getBoundingClientRect()
       const tops = heads.map(h => h ? h.getBoundingClientRect().top : Number.POSITIVE_INFINITY)
-      const p = Math.max(0, Math.min(1, (vh * 0.15 - rect.top) / Math.max(1, rect.height - vh * 0.6)))
+      const p = Math.max(0, Math.min(1, window.scrollY / Math.max(1, document.documentElement.scrollHeight - vh)))
       const heroBottom = hero.current ? hero.current.getBoundingClientRect().bottom : 0
       // escritura
-      if (Math.abs(p - lastP) > 0.0005 && bar.current) { lastP = p; bar.current.style.transform = `scaleX(${p.toFixed(4)})` }
+      if (!TIMELINE && Math.abs(p - lastP) > 0.0005 && bar.current) { lastP = p; bar.current.style.transform = `scaleX(${p.toFixed(4)})` }
       const whole = Math.round(p * 100)
-      if (whole !== lastPct && pct.current) { lastPct = whole; pct.current.textContent = template.replace(PCT_MARK, String(whole)) }
+      if (whole !== lastPct && pct.current) {
+        lastPct = whole
+        const txt = template.replace(PCT_MARK, String(whole)), node = pct.current.firstChild
+        // se reutiliza el nodo de texto: insertar uno nuevo invalida el :has() del marco y recalcula todo el estilo
+        if (node) node.nodeValue = txt
+        else pct.current.textContent = txt
+      }
       const off = heroBottom < -50 || heroBottom - (hero.current?.offsetHeight ?? 0) > vh
       if (off !== heroOff) { heroOff = off; pause() }
-      if (!off && !reducedNow()) {
+      if (!TIMELINE && !off && !reducedNow()) {
         const sy = Math.min(window.scrollY, 900)
         if (sy !== lastSy) { lastSy = sy; layers.forEach(layer => { layer.style.transform = `translate3d(0,${(sy * Number(layer.dataset.k)).toFixed(1)}px,0)` }) }
       }

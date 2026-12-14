@@ -31,9 +31,9 @@ async function page(browser, o = {}) {
     await p.evaluate(() => document.getElementById('mf-v-privacidad-seguridad-y-ciclo-de-vida-de-los-datos').scrollIntoView()); await p.waitForTimeout(600)
     const cur = await p.$$eval('.lgv7-toc a[aria-current="true"]', a => a.map(x => x.textContent)); check(cur.length === 1 && /^V · Privacidad/.test(cur[0]), 'índice: capítulo actual con aria-current: ' + cur)
     check(await p.$$eval('.lgv7-toc a.done', a => a.length) === 5, 'índice: 5 capítulos leídos (Preámbulo, I–IV)')
-    const pr = await p.evaluate(() => { const m = /scaleX\(([\d.]+)\)/.exec(document.querySelector('.mf-bar i').style.transform); return m ? parseFloat(m[1]) : -1 }); check(pr > 0.3 && pr < 0.8, 'barra de progreso avanza (--pr=' + pr + ')')
+    const pr = await p.evaluate(() => { const m = /matrix\(([-\d.e]+)/.exec(getComputedStyle(document.querySelector('.mf-bar i')).transform); return m ? parseFloat(m[1]) : -1 }); check(pr > 0.3 && pr < 0.8, 'barra de progreso avanza (--pr=' + pr + ')')
     await p.click('.lgv7-toc a[href="#mf-anexo-a-consentimiento-informado-y-marco-de-autorizaciones-granulares"]'); await p.waitForTimeout(500)
-    check(await p.evaluate(() => document.activeElement.tagName === 'H2' && location.hash.startsWith('#anexo-a')), 'salto del índice: foco al h2 y hash en la URL')
+    check(await p.evaluate(() => document.activeElement.tagName === 'H2' && location.hash.startsWith('#mf-anexo-a')), 'salto del índice: foco al h2 y hash en la URL')
     // rendimiento (escritorio): peso de lo cargado y desplazamiento
     await ctx.close() }
   { const { ctx, p } = await page(browser, { width: 375 })
