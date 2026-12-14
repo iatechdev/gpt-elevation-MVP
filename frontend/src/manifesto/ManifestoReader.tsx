@@ -25,7 +25,8 @@ function useReveal(root: RefObject<HTMLElement | null>, key: unknown) {
 }
 
 /** Progreso de lectura (0–1) del cuerpo y desplazamiento de la portada; un solo manejador por cuadro. `--pr` y `--sy` van al elemento raíz (sin re-render); solo el porcentaje entero es estado. */
-function useReadingProgress(root: RefObject<HTMLElement | null>, body: RefObject<HTMLElement | null>) {
+type ElementRef = RefObject<HTMLElement | null>
+function useReadingProgress(root: ElementRef, body: ElementRef) {
   const [percent, setPercent] = useState(0)
   useEffect(() => {
     let frame = 0
@@ -102,7 +103,7 @@ export function ManifestoReader({ doc, title, pill, notice, esBody, after }: Pro
         </nav>
         <article className="lgv7-art lgv7-body mf-article" aria-labelledby="manifesto-title">
           <details className="lgv7-tocm" ref={details}>
-            <summary><span lang={activeIndex >= 0 ? lang : undefined}>{activeIndex >= 0 ? doc.chapters[activeIndex].tocLabel : t('legalui.toc')}</span><span className="mf-pct" aria-hidden="true">{percent} %</span></summary>
+            <summary><span lang={activeIndex >= 0 ? lang : undefined}>{activeIndex >= 0 ? doc.chapters[activeIndex].tocLabel : t('legalui.toc')}</span><span className="mf-pct" aria-hidden="true">{t('manifest_read_percent', { n: percent })}</span></summary>
             <ol lang={lang}>{links(true)}</ol>
           </details>
           <div ref={body} className="mf-body" lang={lang}><ManifestoBody doc={doc} /></div>

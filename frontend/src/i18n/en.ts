@@ -404,6 +404,7 @@ const en: Record<string, string> = {
   manifest_read_close_all: 'Close all',
   manifest_read_blank: 'blank to fill in',
   manifest_read_box: 'unchecked box',
+  manifest_read_percent: '{n}%',
 
   // ── Chat check-out (ES-123: previously hard-coded in the component) ───────
   checkout_label: 'CHECK-OUT',
