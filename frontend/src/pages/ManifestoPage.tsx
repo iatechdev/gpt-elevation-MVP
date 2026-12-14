@@ -1,7 +1,7 @@
-// ES-207: lectura pública del manifiesto ético activo (sin sesión). Texto plano en párrafos, nunca HTML.
+// ES-207: lectura pública del manifiesto ético activo (sin sesión). Nunca HTML: el texto marcado se interpreta en src/manifesto (ES-458) y solo produce elementos React.
 // ES-444: la lectura pública (sin sesión de junta) usa el estilo v7; con sesión de junta se conserva el marco de la junta tal cual.
 // El servidor solo entrega versión, texto y fecha de publicación (GET /api/manifest/active); la edición vive en /admin/manifest.
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useLanguage } from '../i18n/useLanguage'
 import { formatDate } from '../i18n/format'
@@ -10,6 +10,9 @@ import { Button } from '../cartografia/controls'
 import { BoardFrame, PublicFrame } from '../shell/frames'
 import { AmanecerScene } from '../components/amanecer/AmanecerScene'
 import { LegalFooter } from '../legal/LegalFooter'
+import { ManifestoBody } from '../manifesto/ManifestoBody'
+import { ManifestoBoardView, ManifestoReader } from '../manifesto/ManifestoReader'
+import { parseManifesto } from '../manifesto/parse'
 import '../components/portada-v7/landing-v7.css' // ES-444: tokens y cabecera en píldora de la v7 (los comparte el marco con .lgv7)
 import '../legal/legal-v7.css'
 import './manifesto.css'
@@ -20,9 +23,6 @@ type Manifesto = { version: string; content: string; contentEn: string | null; p
 type State = { status: 'loading' } | { status: 'empty' } | { status: 'error' } | { status: 'ready'; manifesto: Manifesto }
 
 const hasSession = () => { try { return Boolean(localStorage.getItem('elevation_token')) && localStorage.getItem('elevation_role') === 'board' } catch { return false } }
-
-/** Párrafos separados por líneas en blanco; los saltos simples dentro de un párrafo se conservan (CSS pre-line). */
-const splitParagraphs = (content: string) => content.split(/\n\s*\n/).map(part => part.trim()).filter(Boolean)
 
 function isManifesto(value: unknown): value is Manifesto {
   if (!value || typeof value !== 'object') return false
@@ -56,7 +56,7 @@ export function ManifestoPage() {
   const body = state.status === 'ready' ? (lang === 'en' && state.manifesto.contentEn ? state.manifesto.contentEn : state.manifesto.content) : ''
   const date = state.status === 'ready' && state.manifesto.publishedAt ? formatDate(state.manifesto.publishedAt, lang, { dateStyle: 'long' }) : ''
   const meta = state.status === 'ready' ? (date ? t('manifest_public_version', { version: state.manifesto.version, date }) : state.manifesto.version) : ''
-  const paragraphs = splitParagraphs(body)
+  const doc = useMemo(() => parseManifesto(body), [body]) // ES-458: texto marcado → modelo (sin marcas = párrafos como siempre)
   const heading = (className?: string) => <h1 id="manifesto-title" className={className}>{t('manifest_public_title')}</h1>
   const pageTitle = `${t('manifest_public_title')} · Elevation`
   useEffect(() => { document.title = pageTitle }, [pageTitle])
@@ -66,10 +66,13 @@ export function ManifestoPage() {
     const back = <Link className="lgv7-btn" to="/">{t('manifest_public_back')}</Link>
     // QA-503-01: mientras carga no se pinta ninguna de las dos disposiciones (ni el pie): solo el aviso para lectores de pantalla; así nada visible cambia de sitio cuando llega el texto.
     if (state.status === 'loading') return <PublicFrame migrated mobileMenu termsLink><div className="lgv7" data-loading><p role="status" aria-live="polite" className="cg-sr">{t('manifest_public_loading')}</p></div></PublicFrame>
+    const reading = state.status === 'ready' && doc.structured
     return (
       <PublicFrame migrated mobileMenu termsLink footer={<LegalFooter />}>
         <div className="lgv7">
-          {empty ? (
+          {reading ? (
+            <ManifestoReader doc={doc} title={t('manifest_public_title')} pill={meta} notice={fallback ? t('manifest_public_en_missing') : undefined} esBody={fallback} after={back} />
+          ) : empty ? (
             <article className="lgv7-empty" aria-labelledby="manifesto-title">
               <div>
                 {heading()}
@@ -89,7 +92,7 @@ export function ManifestoPage() {
                   <>
                     <div className="lgv7-meta lgv7-version"><span className="lgv7-pill">{meta}</span></div>
                     {fallback && <div className="lgv7-meta lgv7-version"><span className="lgv7-pill lgv7-pill--draft">{t('manifest_public_en_missing')}</span></div>}
-                    <div className="lgv7-art lgv7-body" lang={fallback ? 'es' : undefined}>{paragraphs.map((paragraph, index) => <p key={index}>{paragraph}</p>)}</div>
+                    <div className="lgv7-art lgv7-body" lang={fallback ? 'es' : undefined}><ManifestoBody doc={doc} /></div>
                   </>
                 )}
                 <p className="lgv7-after">{back}</p>
@@ -115,9 +118,9 @@ export function ManifestoPage() {
           <>
             <p className="cg-tag manifesto__meta">{meta}</p>
             {fallback && <Banner kind="note" title={t('manifest_public_en_missing')} />}
-            <div className="manifesto__body" lang={fallback ? 'es' : undefined}>
-              {paragraphs.map((paragraph, index) => <p key={index}>{paragraph}</p>)}
-            </div>
+            {doc.structured
+              ? <ManifestoBoardView doc={doc} esBody={fallback} />
+              : <div className="manifesto__body" lang={fallback ? 'es' : undefined}><ManifestoBody doc={doc} /></div>}
           </>
         )}
         <p className="manifesto__back"><Link className="cg-btn cg-btn--ghost" to="/">{t('manifest_public_back')}</Link></p>

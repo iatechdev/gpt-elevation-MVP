@@ -398,6 +398,13 @@ const en: Record<string, string> = {
   manifest_public_retry: 'Try again',
   manifest_public_back: 'Back to home',
   manifest_view_public: 'View public page',
+  // ES-458: reading view of the manifesto
+  manifest_read_start: 'Start reading',
+  manifest_read_open_all: 'Open all',
+  manifest_read_close_all: 'Close all',
+  manifest_read_blank: 'blank to fill in',
+  manifest_read_box: 'unchecked box',
+  manifest_read_percent: '{n}%',
 
   // ── Chat check-out (ES-123: previously hard-coded in the component) ───────
   checkout_label: 'CHECK-OUT',
