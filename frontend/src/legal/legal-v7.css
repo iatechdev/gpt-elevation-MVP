@@ -18,6 +18,8 @@ html:has(.lgv7) { font-size: clamp(100%, 77.5% + 0.36vw, 118.75%); scroll-paddin
 .lgv7-btn { display: inline-flex; align-items: center; justify-content: center; min-height: var(--cg-touch, 2.75rem); padding: 0.3rem 1.5rem; border: 1.5px solid var(--v7-ind); border-radius: 999px; background: transparent; color: var(--v7-ink) !important; font: 600 1rem var(--v7-font-body); text-decoration: none; }
 /* lectura: columna de ~44 rem con índice fijo a la izquierda desde 1100 px */
 .lgv7-doc { display: grid; grid-template-columns: 15rem minmax(0, 44rem); gap: clamp(2rem, 5vw, 5rem); justify-content: center; align-items: start; }
+/* ES-459: variante de una sola columna (manifiesto: sin índice). Sin esto el único hijo caía en la columna de 15 rem del índice. Va después de .lgv7-doc (misma especificidad). */
+.lgv7-doc--one { grid-template-columns: minmax(0, 44rem); }
 .lgv7-toc { position: sticky; top: 6rem; font-size: 0.9rem; }
 .lgv7-toc__h { font: 600 0.8rem var(--v7-font-body); letter-spacing: 0.12em; text-transform: uppercase; color: var(--v7-muted); margin-bottom: 0.6rem !important; }
 .lgv7-toc ol { list-style: none; margin: 0; padding: 0; border-left: 2px solid var(--v7-line); }
