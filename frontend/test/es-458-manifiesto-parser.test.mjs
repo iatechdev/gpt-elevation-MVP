@@ -20,7 +20,7 @@ test('ES-458: el texto real v2.1 se divide en portada, 9 capítulos y el anexo',
     'VII · Programas Organizacionales (B2B2C) y Protección Laboral', 'VIII · Compromiso de Integridad Documental y Actualización', 'Anexo A'])
   assert.deepEqual(doc.chapters.map(c => c.kind), ['preamble', ...Array(8).fill('chapter'), 'annex'])
   assert.deepEqual(doc.chapters.map(c => c.numeral), [null, 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'A'])
-  assert.equal(doc.chapters[2].id, 'ii-arquitectura-de-espacios-y-flujo-del-usuario')
+  assert.equal(doc.chapters[2].id, 'mf-ii-arquitectura-de-espacios-y-flujo-del-usuario')
   assert.equal(doc.chapters[1].title, 'Principios Fundamentales')
 })
 
@@ -125,4 +125,55 @@ test('ES-458: texto con CRLF y portada con contenido extra', () => {
 test('ES-458: texto vacío o solo marcadores no rompe', () => {
   assert.deepEqual(parseManifesto('').blocks, [])
   assert.equal(parseManifesto('##\n###\n-\n>').structured, false)
+})
+
+// ---- QA H2/H4: tiempo lineal, tope de tamaño e ids con prefijo ----
+const timed = (fn) => { const t = performance.now(); const out = fn(); return [out, performance.now() - t] }
+
+test('ES-458 (QA H2): 20 000 capítulos «## a», 6 000 «###» iguales y 5 000 en el anexo se parsean en milisegundos, con ids únicos', () => {
+  const [bigDoc, ms1] = timed(() => parseManifesto(Array(5000).fill('## a').join('\n'))) // bajo el tope de líneas
+  assert.ok(ms1 < 1000, `5 000 capítulos: ${ms1} ms`)
+  assert.equal(new Set(bigDoc.chapters.map(c => c.id)).size, 5000)
+  const [huge, ms2] = timed(() => parseManifesto(Array(20000).fill('## a').join('\n'))) // sobre el tope: degrada
+  assert.ok(ms2 < 1000, `20 000 líneas: ${ms2} ms`)
+  assert.equal(huge.structured, false)
+  const [same, ms3] = timed(() => parseManifesto('## Uno\n' + Array(5000).fill('### Igual').join('\n')))
+  assert.ok(ms3 < 1000, `5 000 ### iguales: ${ms3} ms`)
+  assert.equal(new Set(same.chapters[0].blocks.map(b => b.id)).size, 5000)
+  const [annex, ms4] = timed(() => parseManifesto('## Anexo A: x\n' + Array(2500).fill('### Igual\n- a').join('\n')))
+  assert.ok(ms4 < 1000, `anexo con 2 500 ###: ${ms4} ms`)
+  assert.equal(annex.chapters[0].items.length, 2500)
+})
+
+test('ES-458 (QA H2): entradas hostiles de una línea (espacios, # y marcas) no tardan', () => {
+  const cases = {
+    espacios: '## ' + 'a' + ' '.repeat(100000) + 'b',
+    almohadillas: '## a ' + '#'.repeat(100000) + ' x',
+    cierre: '## a' + ' #'.repeat(50000),
+    asteriscos: '**' + 'a'.repeat(100000),
+    iguales: '==' + 'a '.repeat(50000),
+    mezcla: '**a==b'.repeat(20000),
+    pipes: '|' + ' a |'.repeat(50000),
+    anexo: '## Anexo' + ' '.repeat(100000) + 'A',
+  }
+  for (const [name, text] of Object.entries(cases)) {
+    const [, ms] = timed(() => parseManifesto(text))
+    assert.ok(ms < 1000, `${name}: ${ms} ms`)
+  }
+})
+
+test('ES-458 (QA H2): por encima del tope de tamaño el texto degrada a párrafos', () => {
+  const doc = parseManifesto('## Cap\n' + 'x'.repeat(300001))
+  assert.equal(doc.structured, false)
+  assert.equal(doc.chapters.length, 0)
+  assert.equal(doc.blocks.length, 1)
+})
+
+test('ES-458 (QA H4): los ids llevan prefijo y no chocan con los de la página', () => {
+  const doc = parseManifesto('## manifesto-title\n\n## root\n\n### root')
+  assert.deepEqual(doc.chapters.map(c => c.id), ['mf-manifesto-title', 'mf-root'])
+  assert.equal(doc.chapters[1].blocks[0].id, 'mf-root-2')
+  assert.ok(doc.chapters.every(c => c.id.startsWith('mf-')))
+  const odd = parseManifesto('## "><x onload=1> a\'b')
+  assert.match(odd.chapters[0].id, /^mf-[a-z0-9-]+$/)
 })

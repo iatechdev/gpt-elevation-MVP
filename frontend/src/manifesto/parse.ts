@@ -46,7 +46,28 @@ export type ParsedManifesto = {
 }
 
 export const slugify = (text: string): string =>
-  text.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '')
+  text.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 80).replace(/-+$/g, '')
+
+/** Ids únicos en tiempo lineal (contador por base). Prefijo fijo: nunca chocan con los de la página (#root, #manifesto-title…). */
+const ID_PREFIX = 'mf-'
+class Ids {
+  private used = new Set<string>()
+  private counts = new Map<string, number>()
+  make(text: string): string {
+    const base = ID_PREFIX + (slugify(text) || 'seccion')
+    const n = this.counts.get(base) ?? 0
+    this.counts.set(base, n + 1)
+    let id = n === 0 ? base : `${base}-${n + 1}`
+    let extra = n + 1
+    while (this.used.has(id)) id = `${base}-${++extra}` // solo si un título ya se llama «a-2»
+    this.used.add(id)
+    return id
+  }
+}
+
+/** Tope de tamaño: por encima, el texto se muestra como párrafos (sin portada ni índice) para no congelar la pestaña. */
+export const MAX_CHARS = 300_000
+export const MAX_LINES = 6_000
 
 /** `**x**`, `==x==`, `[ ]`, `____`. Un `**` o `==` sin cerrar se elimina; el resto es texto tal cual (nunca HTML). */
 export function parseInline(text: string, allowKey = true, allowStrong = true): Inline[] {
@@ -86,12 +107,22 @@ type Line = { kind: 'blank' } | { kind: 'h'; level: 1 | 2 | 3; text: string } | 
 
 const SEPARATOR = /^:?-{2,}:?$/
 
+/** Quita los # de cierre opcionales («## Título ##») sin regex con retroceso: recorre desde el final. */
+function stripClosing(text: string): string {
+  let end = text.length
+  while (end > 0 && /\s/.test(text[end - 1])) end--
+  let hashes = end
+  while (hashes > 0 && text[hashes - 1] === '#') hashes--
+  if (hashes < end && hashes > 0 && /\s/.test(text[hashes - 1])) end = hashes
+  return text.slice(0, end).trim()
+}
+
 function classify(raw: string): Line {
   const line = raw.trim()
   if (!line) return { kind: 'blank' }
   const heading = /^(#{1,6})\s+(.*)$/.exec(line)
   if (heading) {
-    const text = heading[2].replace(/\s+#+\s*$/, '').trim()
+    const text = stripClosing(heading[2])
     return text ? { kind: 'h', level: heading[1].length === 1 ? 1 : heading[1].length === 2 ? 2 : 3, text } : { kind: 'blank' }
   }
   const item = /^[-*]\s+(.*)$/.exec(line)
@@ -106,14 +137,13 @@ function classify(raw: string): Line {
 }
 
 /** Convierte líneas ya clasificadas (sin encabezados `#`/`##`; los `###` se resuelven aquí) en bloques. */
-function toBlocks(lines: Line[], used: Set<string>): Block[] {
+function toBlocks(lines: Line[], ids: Ids): Block[] {
   const blocks: Block[] = []
   let i = 0
-  const uid = (text: string) => { const base = slugify(text) || 'seccion'; let id = base, n = 2; while (used.has(id)) id = `${base}-${n++}`; used.add(id); return id }
   while (i < lines.length) {
     const line = lines[i]
     if (line.kind === 'blank') { i++; continue }
-    if (line.kind === 'h') { blocks.push({ k: 'h3', id: uid(line.text), text: line.text }); i++; continue }
+    if (line.kind === 'h') { blocks.push({ k: 'h3', id: ids.make(line.text), text: line.text }); i++; continue }
     if (line.kind === 'li') {
       const items: Inline[][] = []
       while (i < lines.length && lines[i].kind === 'li') { items.push(parseInline((lines[i] as { text: string }).text)); i++ }
@@ -150,8 +180,8 @@ const ROMAN = /^([IVXLCDM]+)\.\s+(.+)$/
 const ANNEX = /^((?:Anexo|ANEXO)\s+[A-Z0-9]{1,2})\s*[:.\-–—]\s*(.+)$/
 const FACT = /^\*\*([^*]+?):?\*\*:?\s*(.+)$/
 
-function buildChapter(title: string, lines: Line[], used: Set<string>): Chapter {
-  const id = uid(used, title)
+function buildChapter(title: string, lines: Line[], ids: Ids): Chapter {
+  const id = ids.make(title)
   const annex = ANNEX.exec(title)
   const roman = annex ? null : ROMAN.exec(title)
   const kind: Chapter['kind'] = annex ? 'annex' : roman ? 'chapter' : /^pre[aá]mbulo\b/i.test(title) ? 'preamble' : 'chapter'
@@ -165,29 +195,29 @@ function buildChapter(title: string, lines: Line[], used: Set<string>): Chapter 
       else if (sections.length) sections[sections.length - 1].lines.push(line)
       else intro.push(line)
     }
-    const blocks = toBlocks(intro, used)
-    const make = (s: { title: string; lines: Line[] }): AnnexItem => ({ id: uid(used, s.title), title: s.title, blocks: toBlocks(s.lines, used) })
+    const blocks = toBlocks(intro, ids)
+    const make = (s: { title: string; lines: Line[] }): AnnexItem => ({ id: ids.make(s.title), title: s.title, blocks: toBlocks(s.lines, ids) })
     let register: AnnexItem | null = null
     const last = sections[sections.length - 1]
     const rest = last && /^registro\b/i.test(last.title) ? (register = make(last), sections.slice(0, -1)) : sections
     const letter = annex[1].replace(/^anexo\s+/i, '').toUpperCase()
     return { ...base, kind: 'annex', numeral: letter, pre: `${annex[1].replace(/^anexo/i, 'Anexo')}:`, title: annex[2].trim(), tocLabel: annex[1].replace(/^anexo/i, 'Anexo'), blocks, items: rest.map(make), register }
   }
-  const blocks = toBlocks(lines, used)
+  const blocks = toBlocks(lines, ids)
   if (roman) return { ...base, numeral: roman[1], pre: null, title: roman[2].trim(), tocLabel: `${roman[1]} · ${roman[2].trim()}`, blocks }
   return { ...base, numeral: null, pre: null, title, tocLabel: title, blocks }
 }
 
-function uid(used: Set<string>, text: string) { const base = slugify(text) || 'seccion'; let id = base, n = 2; while (used.has(id)) id = `${base}-${n++}`; used.add(id); return id }
-
 export function parseManifesto(content: string): ParsedManifesto {
-  const lines = content.replace(/\r\n?/g, '\n').split('\n').map(classify)
-  const used = new Set<string>()
+  const rows = content.replace(/\r\n?/g, '\n').split('\n')
+  const oversized = content.length > MAX_CHARS || rows.length > MAX_LINES
+  const lines = rows.map(classify)
+  const ids = new Ids()
   const firstChapter = lines.findIndex(line => line.kind === 'h' && line.level === 2)
-  if (firstChapter === -1) {
+  if (firstChapter === -1 || oversized) {
     // Sin capítulos: texto de siempre en párrafos (un `#` suelto es un párrafo más). No hay portada ni índice.
     const flat: Line[] = lines.map(line => line.kind === 'h' ? { kind: 'text', text: line.text } as Line : line)
-    return { structured: false, cover: null, blocks: toBlocks(flat, used), chapters: [] }
+    return { structured: false, cover: null, blocks: toBlocks(flat, ids), chapters: [] }
   }
   // Portada = lo anterior al primer `##`.
   const head = lines.slice(0, firstChapter)
@@ -212,6 +242,6 @@ export function parseManifesto(content: string): ParsedManifesto {
     if (line.kind === 'h' && line.level <= 2) { current = { title: plain(parseInline(line.text)), lines: [] }; pending.push(current) }
     else current?.lines.push(line)
   }
-  pending.forEach(chapter => chapters.push(buildChapter(chapter.title, chapter.lines, used)))
-  return { structured: true, cover: { brand, lede, facts, rest: toBlocks(restLines, used) }, blocks: [], chapters }
+  pending.forEach(chapter => chapters.push(buildChapter(chapter.title, chapter.lines, ids)))
+  return { structured: true, cover: { brand, lede, facts, rest: toBlocks(restLines, ids) }, blocks: [], chapters }
 }
