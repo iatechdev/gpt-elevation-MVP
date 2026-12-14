@@ -1,0 +1,45 @@
+/* PROPUESTA: una sola regla de ancho para barra, secciones y pie. Base 1920x1200; baja de forma continua hasta móvil. */
+:root{--gutter:clamp(16px,4.17vw,80px);--max:1760px;--w:min(var(--max),100% - 2 * var(--gutter));--medida:62ch}
+html{font-size:clamp(16px,12.4px + .36vw,19px)}
+.wrap,.hd .wrap{width:var(--w);max-width:none;margin-inline:auto}
+.wrap{padding-inline:0}
+.hd{padding-inline:0}.hd .wrap{padding:.15rem .6rem .15rem 1.2rem}
+p,.lead{max-width:var(--medida)}
+h2{font-size:clamp(2rem,1rem + 2.6vw,4rem)}
+.sec{margin-top:clamp(3.5rem,7vw,7.5rem)}
+/* héroe: usa el alto real de la ventana (1200, 960 y 768) */
+.hero6{min-height:clamp(600px,100svh - 3.1rem,1100px)}
+.hero6 h1{font-size:clamp(3rem,min(7vw,13.5vh),8.6rem)}
+.herotxt{max-width:min(46rem,100%)}.sentence{font-size:clamp(1.1rem,.7rem + .7vw,1.6rem)}
+.gauge{right:var(--gutter)}
+@media (min-width:901px) and (max-height:820px){.herogrid{padding-top:4.2rem}.herotxt{padding-block:.6rem}.hero6 h1{margin-bottom:.5rem}.sentence{font-size:1.05rem;line-height:1.45}.facts{margin-top:.7rem}.adults{margin-top:.4rem}.herobar{padding-bottom:.6rem}.barbox{padding:.5rem .9rem;gap:.25rem}.cap{font-size:.85rem}.hero6 .row{margin-top:.8rem!important}.herotxt .tag{margin-bottom:.4rem}}
+/* qué es */
+.gl{padding:clamp(1.3rem,2.4vw,2.6rem)}.gl h3{font-size:clamp(1.5rem,1rem + .8vw,2.2rem)}.gl p{font-size:clamp(1.05rem,.8rem + .4vw,1.3rem);max-width:40ch}
+.notis{grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}
+/* demostración: el mapa crece con la pantalla y cabe en el alto */
+@media (min-width:1101px){.demo{grid-template-columns:minmax(0,.62fr) minmax(0,1.38fr)}.stepbtn b{font-size:1.35rem}.stepbtn span.d{max-width:44ch}
+ .stage{grid-template-columns:minmax(0,1fr)}.maprel{aspect-ratio:auto;height:clamp(240px,100svh - 30rem,640px)}}
+#demo{scroll-margin-top:4.6rem}
+/* el recorrido (como ES-441, a la misma regla) */
+.jcards{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr;gap:1rem}
+.jc{display:flex;flex-direction:column;padding:1.2rem 1.3rem}.jc.soon{border-style:dashed}.jc.open{outline:2px solid var(--ind2)}
+.jc .num{display:grid;place-items:center;width:2.3rem;height:2.3rem;border-radius:50%;background:var(--soft-ind);color:var(--ind);font-weight:600;margin-bottom:.5rem}
+.jc h3{font-size:clamp(1.2rem,.8rem + .5vw,1.6rem)}.jc .lim{font-size:.9rem;color:var(--muted)}
+.jc .more6{margin-top:auto;align-self:flex-start;min-height:44px;padding:0;border:0;background:none;color:var(--ind);font:600 1rem var(--font-body);text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+.jpanel{margin-top:1rem;padding:1.2rem 1.5rem;border-radius:1.25rem;background:var(--soft-ind);display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,22rem),1fr));gap:.5rem 3rem}.jpanel[hidden]{display:none}.jc .jpanel{margin-top:.6rem;padding:.9rem 1rem}
+.junav{max-width:none}
+@media (min-width:1101px){.jcards{grid-template-columns:repeat(5,minmax(0,1fr))}.profile{display:block;height:clamp(8rem,11vw,13rem)}}
+@media (max-width:1100px){.profile{display:none}}
+@media (min-width:601px) and (max-width:1100px){.jcards{grid-template-columns:repeat(2,minmax(0,1fr))}.jc:last-child{grid-column:1/-1}}
+/* privacidad, hoy, preguntas, cierre */
+.bigq{max-width:30ch;font-size:clamp(1.7rem,.9rem + 2vw,3.4rem)}.three .card p{max-width:48ch}
+@media (min-width:1366px){.today{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (min-width:1280px){.faq{columns:2;column-gap:3rem}.faq details{break-inside:avoid}}
+.final{min-height:clamp(320px,52svh,640px);display:flex;align-items:center}.final .wrap{position:relative}.final h2{font-size:clamp(2.6rem,1rem + 4.4vw,6.4rem);max-width:16ch}
+/* hover leve, solo con puntero; sin animación si se pide menos movimiento */
+@media (hover:hover) and (prefers-reduced-motion:no-preference){.gl,.jc,.card,.pro,.pilot,.today li,.stepbtn{transition:transform .25s,box-shadow .25s,background .25s}.gl:hover,.jc:hover,.pro:hover,.pilot:hover{transform:translateY(-3px);box-shadow:var(--shadow)}.card:hover{transform:translateY(-2px)}.today li:hover{background:var(--soft-ind)}}
+@media (max-width:900px){.notis{grid-template-columns:1fr}.hero6{min-height:0}}
+.junav{max-width:var(--medida)}
+@media (min-width:901px) and (max-height:1000px){.herogrid{padding-top:4.4rem}.herotxt{padding-block:.8rem}.hero6 h1{font-size:clamp(3rem,min(6.4vw,11.5vh),7rem);margin-bottom:.6rem}.sentence{font-size:1.15rem;line-height:1.45}.facts{margin-top:.8rem}.adults{margin-top:.5rem}.herobar{padding-bottom:.7rem}.barbox{padding:.55rem 1rem;gap:.3rem}.herotxt .row{margin-top:.9rem!important}.herotxt .tag{margin-bottom:.4rem}.hero6{min-height:clamp(560px,100svh - 3.1rem,1100px)}}
+.cap{max-width:var(--medida)}
+@media (min-width:1101px){.demo{grid-template-columns:minmax(0,.5fr) minmax(0,1.5fr)}.stage{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:start;padding:1.2rem}.maprel{height:clamp(300px,100svh - 24rem,660px)}.stagecard{display:grid;gap:.7rem;align-content:start}.stagecard .qcard{padding:.8rem 1rem}.stagecard .qcard blockquote{font-size:1.05rem}.stagecard .res{padding:.6rem .8rem}#demo.sec h2{margin-bottom:.2rem}#demo .lead{margin:.2rem 0}#demo .demo{margin-top:.8rem}.stepbtn{padding:.7rem .8rem}}

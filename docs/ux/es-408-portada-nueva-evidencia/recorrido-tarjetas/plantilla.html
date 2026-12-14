@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Elevation · Recorrido, tarjetas (maqueta)</title>
+<style>
+@font-face{font-family:Playfair;src:url(__PLAYFAIR__) format('woff2')}
+:root{--bg:#f5f6fc;--ink:#14173d;--muted:#4b507a;--line:#d9dcf0;--card:#fff;--ind:#3a3796;--ind2:#6a3fd0;--on:#fff;--soft:#e8e9fb;--gold:#fdf0d2;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#090c26;--ink:#eef0ff;--muted:#b6bbe3;--line:rgba(160,168,255,.28);--card:#121638;--ind:#aeadff;--ind2:#c4a8ff;--on:#090c26;--soft:#1a1f55;--gold:#3a2d12;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#090c26;--ink:#eef0ff;--muted:#b6bbe3;--line:rgba(160,168,255,.28);--card:#121638;--ind:#aeadff;--ind2:#c4a8ff;--on:#090c26;--soft:#1a1f55;--gold:#3a2d12;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:400 1rem/1.55 Inter,system-ui,'Segoe UI',sans-serif}
+button{font:inherit;cursor:pointer}:focus-visible{outline:3px solid var(--ind2);outline-offset:3px}
+.bar{display:flex;flex-wrap:wrap;gap:.5rem 1.25rem;padding:.5rem 16px;border-bottom:1px solid var(--line);font-size:.85rem;align-items:center}
+.bar button{min-height:44px;padding:0 .9rem;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink)}.bar button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+/* la sección usa hasta 1520 px (hoy 1240) */
+main{max-width:1552px;margin:0 auto;padding:2.5rem 16px 4rem}
+.tag{margin:0;font-weight:600;font-size:.85rem;color:var(--ind)}h2{margin:.2rem 0 .5rem;font:400 clamp(1.9rem,4vw,3rem)/1.1 Playfair,Georgia,serif}.lead{margin:0 0 1.5rem;color:var(--muted)}
+ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr;gap:.8rem}
+li{display:flex;flex-direction:column;min-width:0;padding:1.1rem 1.2rem;border:1px solid var(--line);border-radius:1.25rem;background:var(--card)}
+li.soon{border-style:dashed}li.open{border-color:var(--ind2);box-shadow:0 0 0 1px var(--ind2)}
+.head{display:flex;gap:.75rem;align-items:center}.num{flex:none;display:grid;place-items:center;width:2.2rem;height:2.2rem;border:1px solid var(--ind);border-radius:50%;color:var(--ind);font-weight:600}
+h3{margin:0;font-size:1.1rem;line-height:1.3}
+.badge{align-self:flex-start;margin-top:.6rem;padding:.1rem .7rem;border:1px dashed var(--muted);border-radius:999px;color:var(--muted);font-size:.8rem;font-weight:600}
+.short{margin:.7rem 0 0;font-size:1.05rem}
+.limit{margin:.7rem 0 0;font-size:.9rem;color:var(--muted)}
+.notice{margin:.7rem 0 0;padding:.6rem .8rem;border-radius:.8rem;background:var(--gold);font-size:.9rem}
+.more{margin-top:auto;align-self:flex-start;min-height:44px;padding:0;background:none;border:0;color:var(--ind);font-weight:600;text-decoration:underline;text-underline-offset:4px}
+.spacer{height:.6rem}
+.detail{margin-top:.5rem;padding:1.2rem 1.4rem;border-radius:1.25rem;background:var(--soft);display:grid;gap:.8rem 2.5rem}
+.detail p{margin:0;max-width:62ch}.detail b{display:block;font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;color:var(--ind)}
+.detail h4{margin:0;font:400 1.4rem Playfair,Georgia,serif;grid-column:1/-1}
+dialog{width:min(36rem,calc(100vw - 24px));max-height:85vh;overflow:auto;border:1px solid var(--line);border-radius:1.25rem;background:var(--card);color:var(--ink);padding:1.4rem}
+dialog::backdrop{background:rgba(9,12,38,.6)}dialog .detail{background:none;padding:0}dialog .x{float:right;min-width:44px;min-height:44px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);padding:0 1rem}
+@media (max-width:600px){dialog{margin:auto 0 0;width:100%;max-width:100%;border-radius:1.25rem 1.25rem 0 0}}
+@media (min-width:700px){.detail{grid-template-columns:1.4fr 1fr}dialog .detail{grid-template-columns:1fr}}
+@media (min-width:1100px){ol{grid-template-columns:repeat(5,minmax(0,1fr))}.head{flex-direction:column;align-items:flex-start}h3{min-height:2.6em}}
+</style>
+</head>
+<body>
+<div class="bar" id="bar"></div>
+<main id="main"></main>
+<dialog id="dlg" aria-labelledby="dlg-t"></dialog>
+<script>
+var T=__TEXTOS__,S={lang:'es',theme:'auto',mode:'panel',open:null},wide=matchMedia('(min-width:1100px)')
+try{var q=new URLSearchParams(location.search);if(q.get('lang'))S.lang=q.get('lang');if(q.get('theme'))S.theme=q.get('theme');if(q.get('open'))S.open=+q.get('open')}catch(e){}
+function group(name,opts){return '<span>'+opts.map(function(o){return '<button type="button" data-k="'+name+'" data-v="'+o[0]+'" aria-pressed="'+(S[name]===o[0])+'">'+o[1]+'</button>'}).join(' ')+'</span>'}
+function detail(t,i,tag){var s=t.s[i];return '<'+tag+' class="detail" id="det'+i+'">'+'<h4 id="dlg-t">'+s.t+'</h4><p>'+s.b+'</p><p><b>'+t.get+'</b>'+s.g+'</p></'+tag+'>'}
+function render(){
+  var t=T[S.lang];document.documentElement.lang=S.lang
+  if(S.theme==='auto')document.documentElement.removeAttribute('data-theme');else document.documentElement.dataset.theme=S.theme
+  document.getElementById('bar').innerHTML='<b>MAQUETA · no es producto</b>'+group('mode',[['panel','A · Panel desplegable (recomendada)'],['dialog','B · Ventana emergente']])+group('lang',[['es','ES'],['en','EN']])+group('theme',[['auto','Auto'],['light','Claro'],['dark','Oscuro']])
+  var cards=t.s.map(function(s,i){var open=S.mode==='panel'&&S.open===i,soon=i===4
+    return '<li class="'+(soon?'soon ':'')+(open?'open':'')+'"><div class="head"><span class="num" aria-hidden="true">'+(i+1)+'</span><h3>'+s.t+'</h3></div>'+(soon?'<span class="badge">'+t.soon+'</span>':'')+'<p class="short">'+s.short+'</p>'+(soon&&!wide.matches?'<p class="notice">'+t.unavail+'</p>':'')+'<p class="limit">'+s.limit+'</p><div class="spacer"></div><button type="button" class="more" data-i="'+i+'" '+(S.mode==='panel'?'aria-expanded="'+open+'" aria-controls="det'+i+'"':'aria-haspopup="dialog"')+'>'+(open?t.less:t.more)+'<span style="position:absolute;left:-999em">: '+s.t+'</span></button>'+(open&&!wide.matches?detail(t,i,'div'):'')+'</li>'}).join('')
+  document.getElementById('main').innerHTML='<p class="tag">'+t.tag+'</p><h2>'+t.title+'</h2><p class="lead">'+t.note+'</p><ol>'+cards+'</ol>'+(wide.matches?'<p class="notice"><b>5 · '+t.soon+'.</b> '+t.unavail+'</p>':'')+(S.mode==='panel'&&S.open!==null&&wide.matches?detail(t,S.open,'div'):'')
+}
+document.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return
+  if(b.dataset.k){S[b.dataset.k]=b.dataset.v;if(b.dataset.k==='mode')S.open=null;render();return}
+  var d=document.getElementById('dlg')
+  if(b.classList.contains('x')){d.close();return}
+  if(b.dataset.i!==undefined){var i=+b.dataset.i,t=T[S.lang]
+    if(S.mode==='dialog'){document.getElementById('main').querySelectorAll('[id^=det]').forEach(function(n){n.remove()});d.innerHTML='<button type="button" class="x">'+t.close+'</button>'+detail(t,i,'div');d.showModal();return}
+    S.open=S.open===i?null:i;render();document.querySelector('.more[data-i="'+i+'"]').focus()}})
+wide.addEventListener('change',render);render()
+</script>
+</body>
+</html>

@@ -1,0 +1,58 @@
+// Comprobación de la portada v7 «amanecer». Requiere Playwright (PW_PATH) y, opcional, @axe-core/playwright (AXE_PATH). Uso: node check.cjs [carpeta-capturas]
+const path = require('path'); const fs = require('fs')
+const { chromium } = require(process.env.PW_PATH || 'playwright')
+let Axe = null; try { const m = require(process.env.AXE_PATH || '@axe-core/playwright'); Axe = m.default || m.AxeBuilder || m } catch (e) {}
+const url = 'file:///' + path.join(__dirname, 'elevation-landing-v7.html').split(path.sep).join('/'); const out = process.argv[2]; if (out) fs.mkdirSync(out, { recursive: true })
+const fails = []; let scenes = 0, axeRuns = 0, fpsReport = []; const ok = (c, m) => { if (!c) fails.push(m) }
+const FORBID = [[/\b16\b|\b70\b|\d+\s*(a|-|–)\s*\d+\s*años/i, 'edades o rangos'], [/solo analiza|only analyses/i, '«la IA solo analiza»'], [/decides qué guardas|decide what you save/i, '«tú decides qué guardas»'], [/\bnadie (más )?(puede|lo)|no one can/i, '«nadie puede»'], [/\d\s?%/, 'porcentajes'], [/gdpr|ai act|certificad[ao] por|te (garantiz|asegur)amos|conseguirás (un )?(trabajo|empleo)/i, 'cumplimiento o promesas'], [/testimonio|testimonial|casos de éxito|success stor/i, 'testimonios'], [/mentor|coach/i, 'mentor/coach'], [/mejora(r)? (tu|la) hoja|improve your résumé/i, 'mejora de hoja de vida como disponible']]
+const ink = p => p.evaluate(() => { const c = document.getElementById('hcanvas'); const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 3; i < d.length; i += 16) if (d[i] > 30) n++; return n })
+;(async () => {
+  const b = await chromium.launch()
+  for (const w of [1440, 1024, 768, 390, 320]) for (const lang of ['es', 'en']) for (const theme of ['light', 'dark']) {
+    const c = await b.newContext({ viewport: { width: w, height: w < 500 ? 780 : 900 }, colorScheme: theme }); const p = await c.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'error') errs.push(m.text()) })
+    await p.addInitScript(l => { try { localStorage.setItem('v7_lang', l) } catch (e) {} }, lang); await p.goto(url); await p.click(`[data-theme="${theme}"]`); await p.waitForTimeout(4300)
+    for (const state of ['inicio', 'demo-si', 'demo-no']) {
+      if (state !== 'inicio') { await p.click('[data-step="0"]'); await p.click('[data-nav="next"]'); await p.click(`[data-dec="${state === 'demo-si' ? 'yes' : 'no'}"]`); await p.click('[data-nav="next"]'); if (state === 'demo-si') await p.waitForTimeout(1300) }
+      scenes++
+      const m = await p.evaluate(() => { const vw = document.documentElement.clientWidth
+        const small = [...document.querySelectorAll('#app a, #app button, #app summary, #bar button')].filter(e => { const r = e.getBoundingClientRect(); if (!r.width || getComputedStyle(e).display === 'inline') return false; return r.height < 43.5 || r.width < 43.5 }).map(e => e.tagName + ' ' + (e.textContent || '').trim().slice(0, 20) + ' ' + Math.round(e.getBoundingClientRect().width) + 'x' + Math.round(e.getBoundingClientRect().height))
+        const tiny = [...document.querySelectorAll('#app *')].filter(e => [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim()) && parseFloat(getComputedStyle(e).fontSize) < 12.5 && e.getBoundingClientRect().width && !e.closest('svg') && !e.closest('canvas')).length
+        const hs = [...document.querySelectorAll('#app h1,#app h2,#app h3,#app h4')].map(h => +h.tagName[1]); let skip = 0; for (let i = 1; i < hs.length; i++) if (hs[i] - hs[i - 1] > 1) skip++
+        const ids = [...document.querySelectorAll('[id]')].map(e => e.id); const dupIds = ids.length - new Set(ids).size
+        const left = [document.querySelector('.herotxt .tag'), document.querySelector('#que h2'), document.querySelector('#demo h2'), document.querySelector('.ft span')].map(e => Math.round(e.getBoundingClientRect().left))
+        const lbl = [...document.querySelectorAll('.lbl')].filter(e => getComputedStyle(e).opacity > 0.5).map(e => { const r = e.getBoundingClientRect(); return { l: r.left, r: r.right, t: r.top, b: r.bottom } }); let clipped = lbl.filter(r => r.l < -1 || r.r > vw + 1).length, overlap = 0
+        for (let i = 0; i < lbl.length; i++) for (let j = i + 1; j < lbl.length; j++) if (lbl[i].l < lbl[j].r && lbl[j].l < lbl[i].r && lbl[i].t < lbl[j].b && lbl[j].t < lbl[i].b) overlap++
+        const g = document.querySelector('#glabel'); const gb = g && getComputedStyle(g).display !== 'none' ? g.getBoundingClientRect() : null; if (gb) { if (gb.left < -1 || gb.right > vw + 1) clipped++ }
+        return { ov: document.documentElement.scrollWidth - vw, small: small.slice(0, 4), tiny, h1: document.querySelectorAll('#app h1').length, skip, dupIds, left, clipped, overlap, text: document.querySelector('#app').textContent, missing: document.querySelector('#app').textContent.includes('⚠') } })
+      const id = [w, lang, theme, state].join(' ')
+      ok(m.ov <= 0, id + ' desborde ' + m.ov); ok(!m.small.length, id + ' pequeños ' + m.small.join('; ')); ok(!m.tiny, id + ' texto < 12,5px: ' + m.tiny); ok(m.h1 === 1, id + ' h1=' + m.h1); ok(!m.skip, id + ' salto de encabezado'); ok(!m.dupIds, id + ' ids repetidos'); ok(!m.missing, id + ' clave sin texto')
+      ok(new Set(m.left).size === 1, id + ' bordes izquierdos distintos ' + m.left.join('/')); ok(!m.clipped, id + ' etiqueta del mapa cortada por el borde'); ok(!m.overlap, id + ' etiquetas del mapa solapadas')
+      if (state === 'inicio') { FORBID.forEach(([re, n]) => { if (re.test(m.text)) fails.push(id + ' afirmación prohibida: ' + n) }); const low = m.text.toLowerCase(); ok(lang === 'es' ? low.includes('reconoce tu camino') && low.includes('mayores de 18') && low.includes('no predice ni promete empleo') : low.includes('recognise your path') && low.includes('18 or older') && low.includes('does not predict or promise a job'), id + ' falta promesa, 18+ o aviso de ilustración') }
+      if (Axe && (w === 1440 || w === 390) && lang === 'es') { axeRuns++; const r = await new Axe({ page: p }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).include('#app').analyze(); ok(!r.violations.length, id + ' axe ' + r.violations.map(x => x.id + 'x' + x.nodes.length + ' ' + x.nodes[0].target.join(' ')).join(', ')) }
+      if (out && lang === 'es' && (w === 1440 || w === 390) && state === 'inicio') { await p.evaluate(() => window.scrollTo(0, 0)); await p.screenshot({ path: path.join(out, `v7-${theme}-${w}.jpg`), type: 'jpeg', quality: 60 }) }
+    }
+    ok(!errs.length, `${w} ${lang} ${theme} errores JS ${errs.join('|')}`); await c.close()
+  }
+  /* la escena de verdad amanece y responde */
+  const snap = p => p.evaluate(() => Scene.live[0].snapshot()); const diff = (a, b) => { let n = 0; for (let i = 0; i < a.length; i += 3) if (Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]) > 60) n++; return n / (a.length / 3) }
+  const lightP = p => p.evaluate(() => Scene.live[0].p)
+  const p = await b.newPage({ viewport: { width: 1440, height: 900 } }); await p.addInitScript(() => localStorage.setItem('v7_lang', 'es')); await p.goto(url); await p.click('[data-replay]'); await p.waitForTimeout(250)
+  const l0 = await lightP(p); const s0 = await snap(p); await p.waitForTimeout(1800); const l1 = await lightP(p); await p.waitForTimeout(3600); const l2 = await lightP(p); const s2 = await snap(p)
+  ok(l0 < .2 && l1 > .3 && l1 < .9 && l2 > .97, `el amanecer progresa: luz ${l0.toFixed(2)} → ${l1.toFixed(2)} → ${l2.toFixed(2)}`); ok(diff(s0, s2) > .25, `la imagen cambia de verdad entre «Hoy» y «Con varias evidencias»: ${(diff(s0, s2) * 100).toFixed(0)} % de la muestra`)
+  await p.click('[data-stage="2"]'); await p.waitForTimeout(500); ok(await p.getAttribute('[data-stage="2"]', 'aria-pressed') === 'true', 'el chip activo se marca'); ok((await p.textContent('#glabel')).includes('Nivel 3'), 'el medidor dice nivel 3 de ejemplo')
+  const par0 = await snap(p); await p.mouse.move(300, 400); await p.mouse.move(1300, 420); await p.waitForTimeout(900); const par1 = await snap(p); ok(diff(par0, par1) > .003, 'el cursor mueve las capas (profundidad): ' + (diff(par0, par1) * 100).toFixed(2) + ' %')
+  const f0 = await p.evaluate(() => Scene.live[0].frames); await p.waitForTimeout(1000); const f1 = await p.evaluate(() => Scene.live[0].frames); ok(f1 - f0 > 5, 'el héroe se anima (cuadros/s ' + (f1 - f0) + ')'); fpsReport.push('héroe 1440 ~' + (f1 - f0) + ' cuadros/s en Chromium sin GPU')
+  await p.click('[data-pause]'); await p.waitForTimeout(300); const g0 = await p.evaluate(() => Scene.live[0].frames); await p.waitForTimeout(1000); const g1 = await p.evaluate(() => Scene.live[0].frames); ok(g1 === g0, 'con «Pausar animación» el héroe deja de dibujar (' + g0 + '→' + g1 + ')'); ok((await p.textContent('[data-pause]')).includes('Reanudar'), 'el botón cambia a «Reanudar»')
+  await p.click('[data-stage="0"]'); await p.waitForTimeout(300); ok((await lightP(p)) < .05, 'en pausa, cambiar de etapa se ve al instante')
+  await p.evaluate(() => window.scrollTo(0, 3000)); await p.waitForTimeout(500); await p.click('[data-pause]'); await p.evaluate(() => window.scrollTo(0, 0))
+  await p.evaluate(() => window.scrollTo(0, document.body.scrollHeight)); await p.waitForTimeout(500); const h0 = await p.evaluate(() => Scene.live.find(t => t.visible === false) ? 1 : 0); ok(h0 === 1, 'el héroe se detiene al salir de pantalla')
+  /* demostración con teclado */
+  await p.evaluate(() => window.scrollTo(0, 0)); await p.click('[data-step="0"]'); await p.focus('[data-nav="next"]'); await p.keyboard.press('Enter'); ok(await p.isDisabled('[data-nav="next"]'), 'sin respuesta el paso 2 no avanza'); await p.click('[data-dec="yes"]'); ok(await p.evaluate(() => document.activeElement.getAttribute('data-dec')) === 'yes', 'el foco queda en la respuesta')
+  const dem = () => p.evaluate(() => { const T = Scene.live.find(x => x.reach.on && x.reach.x > 0 && x.reach.x < .4); return { p: T.pT, r: T.reach.target, live: T.p } }); const dFlat = await dem(); await p.click('[data-nav="next"]'); await p.waitForTimeout(1800); const dUp = await dem()
+  ok(dFlat.p === 0 && dUp.p > .5 && dUp.r > .1 && dUp.live > .5, `en la demostración, «sí» amanece: ${JSON.stringify(dFlat)} → ${JSON.stringify(dUp)}`); ok((await p.getAttribute('#maprel', 'aria-label')).includes('nivel 1'), 'alternativa de texto del nivel 1')
+  await p.click('[data-step="1"]'); await p.click('[data-dec="no"]'); await p.click('[data-nav="next"]'); await p.waitForTimeout(1300); const dNo = await dem(); ok(dNo.p === 0 && dNo.r === 0, 'con «no» la escena queda nublada: ' + JSON.stringify(dNo))
+  /* movimiento reducido: sin bucle, etapa final estática */
+  const rm = await b.newContext({ reducedMotion: 'reduce', viewport: { width: 1280, height: 900 } }); const q = await rm.newPage(); await q.addInitScript(() => localStorage.setItem('v7_lang', 'es')); await q.goto(url); await q.waitForTimeout(500)
+  const r0 = await q.evaluate(() => Scene.live[0].frames); await q.waitForTimeout(1200); const r1 = await q.evaluate(() => Scene.live[0].frames); ok(r1 === r0, 'con movimiento reducido el héroe no anima (' + r0 + '→' + r1 + ')'); ok((await lightP(q)) > .97, 'con movimiento reducido el héroe muestra el amanecer completo'); await q.click('[data-stage="0"]'); await q.waitForTimeout(200); ok((await lightP(q)) < .05, 'con movimiento reducido las etapas cambian sin animar')
+  await b.close(); console.log(`escenas ${scenes} · axe ${axeRuns} · fallos ${fails.length}`); console.log(fpsReport.join(' · ')); fails.slice(0, 30).forEach(f => console.log(' -', f)); process.exit(fails.length ? 1 : 0)
+})()
