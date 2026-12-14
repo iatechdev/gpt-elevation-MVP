@@ -131,7 +131,8 @@
     "db:adopt": "node scripts/adopt-existing-schema.cjs",
     "db:migrate:deploy": "node scripts/migrate-deploy.cjs",
     "test:migrate-deploy:pg": "node --test test/integration/es-115-postgres.cjs",
-    "test:crisis-consumers:pg": "node --test test/integration/es-389-postgres.cjs"
+    "test:crisis-consumers:pg": "node --test test/integration/es-389-postgres.cjs",
+    "test:chat-crisis-country:pg": "node test/integration/es-457-postgres.cjs"
   },
   "keywords": [],
   "author": "",

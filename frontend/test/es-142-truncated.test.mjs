@@ -51,7 +51,7 @@ test('ES-142: el aviso solo aparece en el último mensaje, si es del asistente y
 
 test('ES-142: «Continuar» no toca el borrador ni el diario y reutiliza el flujo de envío', () => {
   const hook = read('../src/space/usePersonalChat.ts')
-  assert.match(hook, /makeIntent\(c\.continueMessage, lang, \[\], undefined, mode\)/)
+  assert.match(hook, /makeIntent\(c\.continueMessage, lang, \[\], undefined, mode, await country\.current\.resolve\(token\)\)/) /* ES-457: «Continuar» también envía el país */
   assert.match(hook, /input\.trim\(\) !== sent\.message\) \{ setIntent\(null\)/) // otro borrador: se conserva
   assert.match(hook, /await confirm\(body\)/)
   assert.match(hook, /await confirm\(intent\)/)

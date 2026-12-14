@@ -5,7 +5,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { isMood, MOOD_VALUES, needsSupport, saveMood } from '../src/checkin/moodLogic.ts'
-import { countryFor, DEFAULT_COUNTRY, loadContactEntries } from '../src/checkin/contactEntries.ts'
+import { countryFor, loadContactEntries } from '../src/checkin/contactEntries.ts'
 import { checkinEn, checkinEs } from '../src/checkin/copy.ts'
 
 const read = path => readFileSync(new URL(path, import.meta.url), 'utf8')
@@ -36,9 +36,9 @@ test('ES-159: guardar envía mood 1–5 con el token y distingue ok / sesión ve
   assert.equal(await saveMood(3, 'tok', async () => { throw new TypeError('red') }), 'error')
 })
 
-test('ES-159: el país de los servicios de ayuda es el de residencia (dos letras) o el predeterminado', () => {
+test('ES-159: el país de los servicios de ayuda es el de residencia (dos letras); sin país no hay país (ES-457: nunca se supone Colombia)', () => {
   assert.equal(countryFor('dk'), 'DK'); assert.equal(countryFor('CO'), 'CO')
-  for (const bad of [null, undefined, '', 'COL', '1', 'C']) assert.equal(countryFor(bad), DEFAULT_COUNTRY, String(bad))
+  for (const bad of [null, undefined, '', 'COL', '1', 'C']) assert.equal(countryFor(bad), null, String(bad))
 })
 
 test('ES-159: los servicios de ayuda salen de la lista del servidor; sin entradas = lista vacía (sin número inventado); error = excepción', async () => {
@@ -49,7 +49,7 @@ test('ES-159: los servicios de ayuda salen de la lista del servidor; sin entrada
   await assert.rejects(loadContactEntries('CO', undefined, reply(200, { nada: 1 })))
   let asked = ''
   await loadContactEntries('xxx', undefined, async url => { asked = url; return reply(200, { entries: [] })() })
-  assert.ok(asked.endsWith('/api/contact-entries?country=CO'), asked) // país inválido → predeterminado
+  assert.equal(asked, '') // país inválido → no se pide ninguna lista (ES-457)
 })
 
 test('ES-159: Hoy sin emojis, sin estilos en línea, sin fondo animado, sin números escritos y con las dos lenguas completas', () => {
