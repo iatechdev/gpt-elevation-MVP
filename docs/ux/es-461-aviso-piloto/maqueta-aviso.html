@@ -49,7 +49,7 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var
 /* contacto / borrar */
 .contact{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;margin-top:1rem}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:2.75rem;padding:0 1.3rem;border-radius:999px;border:1.5px solid var(--v7-ind);color:var(--v7-ind);background:transparent;font:600 .95rem var(--v7-font-body);text-decoration:none;cursor:pointer}
-.btn--fill{background:var(--v7-ind);color:var(--v7-bg)}
+.btn--ghost{border-color:var(--v7-line);color:var(--v7-ink)}.hdr nav a{min-height:2.75rem;display:inline-flex;align-items:center}.where{font-size:.9rem;color:var(--v7-muted);margin:0 0 .8rem;font-weight:600}.next{max-width:68rem;margin:clamp(2rem,5vw,3rem) auto 0;text-align:center}.next h2{font:400 1.7rem var(--v7-font-display);margin:0 0 .4rem}.next p{margin:.2rem auto 1rem;max-width:34rem;color:var(--v7-muted)}.btn--fill{background:var(--v7-ind);color:var(--v7-bg)}
 .mail{font-weight:600;overflow-wrap:anywhere}
 /* textos completos */
 .more{max-width:68rem;margin:clamp(2rem,5vw,3.5rem) auto 0}
@@ -98,7 +98,7 @@ details.pend summary{min-height:2.75rem;padding:0 1rem;display:flex;align-items:
         <path d="M0 650 Q260 580 520 640 T1000 620 Q1260 580 1600 650 V800 H0Z" fill="var(--sc-mass)"/>
         <path d="M0 720 Q300 680 640 715 T1240 700 Q1440 690 1600 710 V800 H0Z" fill="var(--sc-mead)"/></svg>
       <div class="hero__txt">
-        <p class="eyebrow" data-t="eyebrow"></p>
+        <p class="eyebrow" data-t="eyebrow"></p><p class="where" data-t="where"></p>
         <h1 id="t" data-t="h1"></h1>
         <p class="lede" data-t="lede"></p>
         <div class="pills"><span class="pill pill--ind" data-t="p18"></span><span class="pill" data-t="pver"></span><span class="pill" data-t="prev"></span></div>
@@ -113,14 +113,14 @@ details.pend summary{min-height:2.75rem;padding:0 1rem;display:flex;align-items:
       <section class="card" aria-labelledby="c4"><span class="n" aria-hidden="true">4</span><span class="tag" data-t="k4"></span><h2 id="c4" data-t="h_4"></h2><p data-t="b4a"></p><p data-t="b4b"></p><p data-t="b4c"></p></section>
       <section class="card" aria-labelledby="c5"><span class="n" aria-hidden="true">5</span><span class="tag" data-t="k5"></span><h2 id="c5" data-t="h_5"></h2><ul><li data-t="b5a"></li><li data-t="b5b"></li><li data-t="b5c"></li></ul></section>
       <section class="card card--wide card--gold" aria-labelledby="c6"><span class="n" aria-hidden="true">6</span><span class="tag" data-t="k6"></span><h2 id="c6" data-t="h_6"></h2><p data-t="b6a"></p><p data-t="b6b"></p>
-        <div class="contact"><a class="btn btn--fill" href="mailto:mauricio.roldan@iatech.com.co" data-t="mailbtn"></a><span class="mail">mauricio.roldan@iatech.com.co</span><button class="btn" id="copy" data-t="copy"></button><span id="copied" role="status" aria-live="polite"></span></div></section>
+        <div class="contact"><a class="btn" href="mailto:mauricio.roldan@iatech.com.co" data-t="mailbtn"></a><span class="mail">mauricio.roldan@iatech.com.co</span><button class="btn btn--ghost" id="copy" data-t="copy"></button><span id="copied" role="status" aria-live="polite"></span></div></section>
     </div>
 
     <section class="more" aria-labelledby="mh"><h2 id="mh" data-t="moreh"></h2>
       <div class="row"><a class="link" href="#"><span><span data-t="l1"></span><small data-t="l1s"></small></span><span aria-hidden="true">→</span></a>
       <a class="link" href="#"><span><span data-t="l2"></span><small data-t="l2s"></small></span><span aria-hidden="true">→</span></a></div></section>
     <p class="ver" data-t="ver"></p>
-    <div class="final"><a class="btn btn--fill" href="#" data-t="nav3"></a></div>
+    <div class="next"><h2 data-t="nexth"></h2><p data-t="nextp"></p><a class="btn btn--fill" href="#" data-t="nav3"></a></div>
 
     <section class="board" aria-labelledby="bh"><h2 id="bh" data-t="boardh"></h2>
       <div class="legal">
@@ -149,7 +149,7 @@ k5:'Cinco',h_5:'Quién ve tus datos',b5a:'Tu profesional ve datos tuyos solo si 
 b5b:'Tus conversaciones y tu diario no se comparten con profesionales.',b5c:'Para funcionar usamos servicios de alojamiento, base de datos y correo, en Estados Unidos. Las autoridades, solo si una ley o una orden válida lo exige.',
 k6:'Seis',h_6:'Pedir o borrar tus datos',b6a:'Escribe al contacto del piloto para ver, corregir, descargar o borrar tus datos, o retirar permisos de compartir.',
 b6b:'El borrado lo hacemos de forma manual y no prometemos un plazo. Al cerrar tu cuenta la bloqueamos; las notas que un profesional escribió sobre ti se conservan.',
-mailbtn:'Escribir al contacto',copy:'Copiar correo',copied:'Correo copiado',
+where:'Paso previo a crear tu cuenta · lectura de 2 minutos',nexth:'Qué sigue',nextp:'Si estás de acuerdo, crea tu cuenta y empieza con calma. Si tienes dudas, escríbenos antes.',copyfail:'No pudimos copiar el correo. Selecciónalo y cópialo a mano.',mailbtn:'Escribir al contacto',copy:'Copiar correo',copied:'Correo copiado',
 moreh:'Si quieres el detalle',l1:'Aviso de privacidad',l1s:'Qué datos, para qué y con quién, completo',l2:'Términos de uso',l2s:'Las reglas de uso del piloto',
 ver:'Este aviso resume los textos completos. Versión piloto 0.1 · última actualización: [fecha por confirmar] · sin revisión legal.',
 boardh:'Cambio en /privacidad y /terminos (se ve igual, con dos retoques)',banner:'¿Prefieres la versión corta y en simple?',bannera:'Ver el aviso del piloto →',lh1:'Aviso de privacidad',
@@ -170,7 +170,7 @@ k5:'Five',h_5:'Who sees your data',b5a:'Your professional sees your data only if
 b5b:'Your conversations and journal are not shared with professionals.',b5c:'To run, we use hosting, database and email services, in the United States. Authorities only if a law or a valid order requires it.',
 k6:'Six',h_6:'Ask for or delete your data',b6a:'Write to the pilot contact to see, correct, download or delete your data, or to withdraw sharing permissions.',
 b6b:'We delete by hand and do not promise a deadline. When you close your account we block it; notes a professional wrote about you are kept.',
-mailbtn:'Write to the contact',copy:'Copy email',copied:'Email copied',
+where:'A step before creating your account · a 2-minute read',nexth:'What comes next',nextp:'If you agree, create your account and start at your own pace. If you have doubts, write to us first.',copyfail:'We could not copy the email. Select it and copy it by hand.',mailbtn:'Write to the contact',copy:'Copy email',copied:'Email copied',
 moreh:'If you want the detail',l1:'Privacy notice',l1s:'What data, why and with whom, in full',l2:'Terms of use',l2s:'The rules for using the pilot',
 ver:'This notice summarises the full texts. Pilot version 0.1 · last updated: [date to confirm] · not legally reviewed.',
 boardh:'Change on /privacidad and /terminos (looks the same, two touch-ups)',banner:'Prefer the short, plain version?',bannera:'See the pilot notice →',lh1:'Privacy notice',
@@ -180,6 +180,6 @@ f0:'Pilot notice',f1:'Privacy notice',f2:'Terms of use',f3:'Ethical manifesto'}}
 function setLang(l){document.documentElement.lang=l;document.querySelectorAll('[data-t]').forEach(e=>e.textContent=T[l][e.dataset.t]);bEs.setAttribute('aria-pressed',l=='es');bEn.setAttribute('aria-pressed',l=='en');document.title=T[l].eyebrow+' · Elevation'}
 function setTheme(t){document.body.dataset.theme=t;bLi.setAttribute('aria-pressed',t=='light');bDa.setAttribute('aria-pressed',t=='dark')}
 bEs.onclick=()=>setLang('es');bEn.onclick=()=>setLang('en');bLi.onclick=()=>setTheme('light');bDa.onclick=()=>setTheme('dark');
-copy.onclick=async()=>{try{await navigator.clipboard.writeText('mauricio.roldan@iatech.com.co');copied.textContent=T[document.documentElement.lang].copied}catch(e){copied.textContent=''}};
+copy.onclick=async()=>{try{await navigator.clipboard.writeText('mauricio.roldan@iatech.com.co');copied.textContent=T[document.documentElement.lang].copied}catch(e){copied.textContent=T[document.documentElement.lang].copyfail}};
 setLang(location.hash.startsWith('#en')?'en':'es');if(location.hash.includes('dark'))setTheme('dark');
 </script></body></html>
