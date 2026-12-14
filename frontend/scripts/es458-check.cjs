@@ -46,7 +46,7 @@ async function sweep(page) { // recorre la página para disparar las apariciones
         hiddenRv: [...document.querySelectorAll('.rv')].filter(e => getComputedStyle(e).opacity === '0').length,
         keyDrawn: [...document.querySelectorAll('.mf-key')].filter(e => parseFloat(getComputedStyle(e).backgroundSize) > 0).length, keys: document.querySelectorAll('.mf-key').length,
         tableCards: getComputedStyle(document.querySelector('.mf-table tbody tr')).display, markers: /\*\*|==|\[ \]|____|^#|^>/m.test(document.querySelector('.mf-body').innerText),
-        acc: [...document.querySelectorAll('.mf-acc__btn')].map(b => b.getAttribute('aria-expanded')), canvas: !!document.querySelector('.mf-hero canvas'),
+        acc: [...document.querySelectorAll('.mf-acc__btn')].map(b => b.getAttribute('aria-expanded')), canvas: document.querySelectorAll('.mf-hero__scene svg').length === 6,
         bodyLang: document.querySelector('.mf-body').getAttribute('lang'), notice: !!document.querySelector('.lgv7-pill--draft'), tocLabel: (document.querySelector('.lgv7-toc__h') || {}).textContent,
       }
     })
@@ -54,7 +54,7 @@ async function sweep(page) { // recorre la página para disparar las apariciones
     check(m.h1s === 1 && m.h2 === 10 && m.h3 >= 4, `${tag}: 1 h1, 10 h2 (${m.h2}), h3 reales (${m.h3})`)
     check(!m.markers, `${tag}: sin marcadores visibles`)
     check(m.acc.join() === 'true,false,false,false', `${tag}: acordeón con el 1.º desplegado (${m.acc})`)
-    check(m.canvas, `${tag}: la escena (canvas) está montada`)
+    check(m.canvas, `${tag}: la escena (6 capas SVG) está montada`)
     if (reduce) { await sweep(page); }
     const m2 = await page.evaluate(() => ({ hiddenRv: [...document.querySelectorAll('.rv')].filter(e => getComputedStyle(e).opacity === '0').length }))
     if (reduce) check(m2.hiddenRv === 0 && m.keyDrawn === m.keys, `${tag}: movimiento reducido: 0 ocultos (${m2.hiddenRv}) y ${m.keyDrawn}/${m.keys} frases dibujadas`)

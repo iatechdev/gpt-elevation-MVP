@@ -28,19 +28,19 @@ async function page(browser, o = {}) {
     await p.locator('.mf-acc__all').click(); await p.waitForTimeout(500); check((await exp()) === 'true,true,true,true' && /Cerrar todas/.test(await p.locator('.mf-acc__all').textContent()), '«Abrir todas» abre las 4 y cambia a «Cerrar todas»')
     await p.locator('.mf-acc__all').click(); await p.waitForTimeout(500); check((await exp()) === 'false,false,false,false', '«Cerrar todas» cierra las 4')
     // índice que sigue al lector
-    await p.evaluate(() => document.getElementById('v-privacidad-seguridad-y-ciclo-de-vida-de-los-datos').scrollIntoView()); await p.waitForTimeout(600)
+    await p.evaluate(() => document.getElementById('mf-v-privacidad-seguridad-y-ciclo-de-vida-de-los-datos').scrollIntoView()); await p.waitForTimeout(600)
     const cur = await p.$$eval('.lgv7-toc a[aria-current="true"]', a => a.map(x => x.textContent)); check(cur.length === 1 && /^V · Privacidad/.test(cur[0]), 'índice: capítulo actual con aria-current: ' + cur)
     check(await p.$$eval('.lgv7-toc a.done', a => a.length) === 5, 'índice: 5 capítulos leídos (Preámbulo, I–IV)')
-    const pr = await p.evaluate(() => parseFloat(document.querySelector('.mf-root').style.getPropertyValue('--pr'))); check(pr > 0.3 && pr < 0.8, 'barra de progreso avanza (--pr=' + pr + ')')
-    await p.click('.lgv7-toc a[href="#anexo-a-consentimiento-informado-y-marco-de-autorizaciones-granulares"]'); await p.waitForTimeout(500)
+    const pr = await p.evaluate(() => { const m = /scaleX\(([\d.]+)\)/.exec(document.querySelector('.mf-bar i').style.transform); return m ? parseFloat(m[1]) : -1 }); check(pr > 0.3 && pr < 0.8, 'barra de progreso avanza (--pr=' + pr + ')')
+    await p.click('.lgv7-toc a[href="#mf-anexo-a-consentimiento-informado-y-marco-de-autorizaciones-granulares"]'); await p.waitForTimeout(500)
     check(await p.evaluate(() => document.activeElement.tagName === 'H2' && location.hash.startsWith('#anexo-a')), 'salto del índice: foco al h2 y hash en la URL')
     // rendimiento (escritorio): peso de lo cargado y desplazamiento
     await ctx.close() }
   { const { ctx, p } = await page(browser, { width: 375 })
-    await p.evaluate(() => document.getElementById('iii-el-puente-profesional-y-el-consentimiento-granular').scrollIntoView()); await p.waitForTimeout(600)
+    await p.evaluate(() => document.getElementById('mf-iii-el-puente-profesional-y-el-consentimiento-granular').scrollIntoView()); await p.waitForTimeout(600)
     const s = await p.textContent('.lgv7-tocm summary'); check(/^III · El Puente.*\d+ %$/.test(s.replace(/\s+/g, ' ').trim()), 'tira móvil: capítulo actual y porcentaje: «' + s.replace(/\s+/g, ' ').trim() + '»')
     const top = await p.evaluate(() => Math.round(document.querySelector('.lgv7-tocm').getBoundingClientRect().top)); check(top >= 0 && top < 120, 'tira móvil pegada arriba (top=' + top + ')')
-    await p.click('.lgv7-tocm summary'); await p.click('.lgv7-tocm a[href="#vi-protocolos-de-cuidado-y-situaciones-de-riesgo"]'); await p.waitForTimeout(500)
+    await p.click('.lgv7-tocm summary'); await p.click('.lgv7-tocm a[href="#mf-vi-protocolos-de-cuidado-y-situaciones-de-riesgo"]'); await p.waitForTimeout(500)
     check(await p.evaluate(() => !document.querySelector('.lgv7-tocm').open), 'tira móvil se cierra al elegir un capítulo')
     const card = await p.evaluate(() => getComputedStyle(document.querySelector('.mf-table tbody tr')).display); check(card === 'block', 'tabla en tarjetas en móvil (' + card + ')')
     check(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'sin scroll horizontal a 375'); await ctx.close() }

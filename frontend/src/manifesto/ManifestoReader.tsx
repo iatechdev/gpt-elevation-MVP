@@ -1,9 +1,9 @@
 // ES-458: pantalla pública de lectura: portada (la escena «antes del amanecer»), barra de progreso, índice que sigue al lector y cuerpo.
 // El movimiento tiene una razón: mostrar dónde estás y cuánto falta. Con movimiento reducido todo está ya a la vista (CSS + useReveal).
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
+import { memo, useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
 import { useLanguage } from '../i18n/useLanguage'
-import { AmanecerScene } from '../components/amanecer/AmanecerScene'
-import { jumpTo, useActiveSection } from '../legal/useSectionNav'
+import { jumpTo } from '../legal/useSectionNav'
+import { HeroScene } from './HeroScene'
 import { ManifestoBody, ManifestoFacts } from './ManifestoBody'
 import type { ParsedManifesto } from './parse'
 import './manifesto-read.css'
@@ -24,29 +24,50 @@ function useReveal(root: RefObject<HTMLElement | null>, key: unknown) {
   }, [root, key])
 }
 
-/** Progreso de lectura (0–1) del cuerpo y desplazamiento de la portada; un solo manejador por cuadro. `--pr` y `--sy` van al elemento raíz (sin re-render); solo el porcentaje entero es estado. */
+/** Un solo manejador de desplazamiento por cuadro (rAF): primero lee, después escribe. Sin re-render por porcentaje ni escrituras en la raíz:
+ *  la barra (`scaleX`), el porcentaje de la tira móvil (texto) y las capas de la portada (`translate3d`) se tocan directamente; solo el capítulo activo es estado (cambia ~10 veces en toda la lectura). */
 type ElementRef = RefObject<HTMLElement | null>
-function useReadingProgress(root: ElementRef, body: ElementRef) {
-  const [percent, setPercent] = useState(0)
+const PCT_MARK = '§'
+function useScrollEffects(refs: { bar: ElementRef; pct: ElementRef; body: ElementRef; hero: ElementRef }, ids: string[], onActive: (index: number) => void, template: string) {
+  const activeRef = useRef(-2)
   useEffect(() => {
-    let frame = 0
+    const { bar, pct, body, hero } = refs
+    const heads = ids.map(id => document.getElementById(id))
+    const layers = Array.from(hero.current?.querySelectorAll<HTMLElement>('[data-k]') ?? [])
+    let frame = 0, lastP = -1, lastPct = -1, heroOff = false, lastSy = -1, tabHidden = document.hidden
+    const pause = () => hero.current?.toggleAttribute('data-paused', heroOff || tabHidden)
     const update = () => {
       frame = 0
-      const element = root.current, target = body.current
-      if (!element || !target) return
-      const rect = target.getBoundingClientRect(), vh = window.innerHeight
+      const vh = window.innerHeight, target = body.current
+      if (!target) return
+      const rect = target.getBoundingClientRect()
+      const tops = heads.map(h => h ? h.getBoundingClientRect().top : Number.POSITIVE_INFINITY)
       const p = Math.max(0, Math.min(1, (vh * 0.15 - rect.top) / Math.max(1, rect.height - vh * 0.6)))
-      element.style.setProperty('--pr', p.toFixed(4))
-      element.style.setProperty('--sy', String(Math.min(window.scrollY, 600)))
-      setPercent(Math.round(p * 100))
+      const heroBottom = hero.current ? hero.current.getBoundingClientRect().bottom : 0
+      // escritura
+      if (Math.abs(p - lastP) > 0.0005 && bar.current) { lastP = p; bar.current.style.transform = `scaleX(${p.toFixed(4)})` }
+      const whole = Math.round(p * 100)
+      if (whole !== lastPct && pct.current) { lastPct = whole; pct.current.textContent = template.replace(PCT_MARK, String(whole)) }
+      const off = heroBottom < -50 || heroBottom - (hero.current?.offsetHeight ?? 0) > vh
+      if (off !== heroOff) { heroOff = off; pause() }
+      if (!off && !reducedNow()) {
+        const sy = Math.min(window.scrollY, 900)
+        if (sy !== lastSy) { lastSy = sy; layers.forEach(layer => { layer.style.transform = `translate3d(0,${(sy * Number(layer.dataset.k)).toFixed(1)}px,0)` }) }
+      }
+      let index = -1
+      tops.forEach((top, i) => { if (top <= vh * 0.3) index = i }) // línea de lectura al 30 %: el encabezado queda bajo la cabecera y la tira móvil
+      if (index !== activeRef.current) { activeRef.current = index; onActive(index) }
     }
     const schedule = () => { if (!frame) frame = window.requestAnimationFrame(update) }
+    const visibility = () => { tabHidden = document.hidden; pause() }
     update()
-    window.addEventListener('scroll', schedule, { passive: true }); window.addEventListener('resize', schedule)
-    return () => { window.removeEventListener('scroll', schedule); window.removeEventListener('resize', schedule); if (frame) window.cancelAnimationFrame(frame) }
-  }, [root, body])
-  return percent
+    window.addEventListener('scroll', schedule, { passive: true }); window.addEventListener('resize', schedule); document.addEventListener('visibilitychange', visibility)
+    return () => { window.removeEventListener('scroll', schedule); window.removeEventListener('resize', schedule); document.removeEventListener('visibilitychange', visibility); if (frame) window.cancelAnimationFrame(frame) }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- refs estables; `ids` se resume en su unión
+  }, [ids.join('|'), template])
 }
+
+const Body = memo(ManifestoBody) // no se vuelve a pintar al cambiar el capítulo activo
 
 type Props = {
   doc: ParsedManifesto
@@ -66,11 +87,15 @@ export function ManifestoReader({ doc, title, pill, notice, esBody, after }: Pro
   const root = useRef<HTMLDivElement>(null)
   const body = useRef<HTMLDivElement>(null)
   const details = useRef<HTMLDetailsElement>(null)
+  const bar = useRef<HTMLElement>(null)
+  const pct = useRef<HTMLSpanElement>(null)
+  const hero = useRef<HTMLElement>(null)
   const ids = doc.chapters.map(chapter => chapter.id)
-  const active = useActiveSection(ids, 0.3) // línea de lectura al 30 %: el encabezado queda bajo la cabecera y la tira móvil
-  const percent = useReadingProgress(root, body)
+  const [activeIndex, setActiveIndex] = useState(-1)
+  const template = t('manifest_read_percent', { n: PCT_MARK })
+  useScrollEffects({ bar, pct, body, hero }, ids, setActiveIndex, template)
   useReveal(root, doc)
-  const activeIndex = active ? ids.indexOf(active) : -1
+  const active = activeIndex >= 0 ? ids[activeIndex] : null
   const lang = esBody ? 'es' : undefined
   const cover = doc.cover
   const links = (mobile: boolean) => doc.chapters.map((chapter, index) => (
@@ -81,9 +106,9 @@ export function ManifestoReader({ doc, title, pill, notice, esBody, after }: Pro
   ))
   return (
     <div className="mf-root" ref={root}>
-      <div className="mf-bar" aria-hidden="true"><i /></div>
-      <section className="mf-hero" aria-labelledby="manifesto-title">
-        <div className="mf-hero__scene"><AmanecerScene plain stage={0} paused status={t('legalui.dawnAlt')} /></div>
+      <div className="mf-bar" aria-hidden="true"><i ref={bar} /></div>
+      <section className="mf-hero" aria-labelledby="manifesto-title" ref={hero}>
+        <div className="mf-hero__scene" aria-hidden="true"><HeroScene /></div>
         <div className="mf-hero__txt">
           {cover?.brand && <p className="mf-eyebrow" lang={lang}>{cover.brand}</p>}
           <h1 id="manifesto-title">{title}</h1>
@@ -103,10 +128,10 @@ export function ManifestoReader({ doc, title, pill, notice, esBody, after }: Pro
         </nav>
         <article className="lgv7-art lgv7-body mf-article" aria-labelledby="manifesto-title">
           <details className="lgv7-tocm" ref={details}>
-            <summary><span lang={activeIndex >= 0 ? lang : undefined}>{activeIndex >= 0 ? doc.chapters[activeIndex].tocLabel : t('legalui.toc')}</span><span className="mf-pct" aria-hidden="true">{t('manifest_read_percent', { n: percent })}</span></summary>
+            <summary><span lang={activeIndex >= 0 ? lang : undefined}>{activeIndex >= 0 ? doc.chapters[activeIndex].tocLabel : t('legalui.toc')}</span><span className="mf-pct" aria-hidden="true" ref={pct} /></summary>
             <ol lang={lang}>{links(true)}</ol>
           </details>
-          <div ref={body} className="mf-body" lang={lang}><ManifestoBody doc={doc} /></div>
+          <div ref={body} className="mf-body" lang={lang}><Body doc={doc} /></div>
           <p className="lgv7-after">{after}</p>
         </article>
       </div>

@@ -19,11 +19,12 @@ export function InlineText({ parts }: { parts: Inline[] }) {
   )
 }
 
-function Table({ block }: { block: Extract<Block, { k: 'table' }> }) {
+function Table({ block, caption }: { block: Extract<Block, { k: 'table' }>; caption?: string }) {
   // El rol de tabla se declara explícito: en tarjetas (móvil) el CSS cambia `display` y algunos navegadores pierden la semántica.
   return (
     <div className="mf-tablewrap rv">
       <table className="mf-table" role="table">
+        {caption && <caption className="cg-sr">{caption}</caption>}
         <thead role="rowgroup"><tr role="row">{block.head.map((cell, i) => <th key={i} scope="col" role="columnheader"><InlineText parts={cell} /></th>)}</tr></thead>
         <tbody role="rowgroup">
           {block.rows.map((row, r) => (
@@ -39,7 +40,8 @@ function Table({ block }: { block: Extract<Block, { k: 'table' }> }) {
   )
 }
 
-export function Blocks({ blocks }: { blocks: Block[] }) {
+/** `caption`: nombre accesible de las tablas del trozo (el título del capítulo; no se inventa texto). */
+export function Blocks({ blocks, caption }: { blocks: Block[]; caption?: string }) {
   return (
     <>
       {blocks.map((block, index) => {
@@ -47,7 +49,7 @@ export function Blocks({ blocks }: { blocks: Block[] }) {
         if (block.k === 'ul') return <ul key={index}>{block.items.map((item, i) => <li key={i}><InlineText parts={item} /></li>)}</ul>
         if (block.k === 'quote') return <blockquote key={index} className="mf-epi rv"><p><InlineText parts={block.c} /></p></blockquote>
         if (block.k === 'h3') return <h3 key={index} id={block.id} tabIndex={-1} className="rv">{block.text}</h3>
-        return <Table key={index} block={block} />
+        return <Table key={index} block={block} caption={caption} />
       })}
     </>
   )
@@ -109,7 +111,7 @@ function ChapterView({ chapter, emblem }: { chapter: Chapter; emblem: number | n
   return (
     <section className={`mf-ch${chapter.kind === 'annex' ? ' mf-annex' : ''}`} aria-labelledby={headingId}>
       <header className="mf-open rv">
-        {chapter.numeral && <p className="mf-kick" aria-hidden="true">{chapter.numeral}</p>}
+        {chapter.numeral && <p className="mf-kick" aria-hidden="true" data-n={chapter.numeral} />}
         {emblem !== null && <Emblem n={emblem} />}
         <h2 id={headingId} tabIndex={-1}>
           {chapter.kind === 'annex' && chapter.pre
@@ -117,7 +119,7 @@ function ChapterView({ chapter, emblem }: { chapter: Chapter; emblem: number | n
             : <>{chapter.kind === 'chapter' && chapter.numeral && <span className="cg-sr">{chapter.numeral}. </span>}{chapter.title}</>}
         </h2>
       </header>
-      <Blocks blocks={chapter.blocks} />
+      <Blocks blocks={chapter.blocks} caption={chapter.title} />
       {chapter.kind === 'annex' && chapter.items.length > 0 && (
         <>
           <p id={labelId} className="cg-sr">{chapter.title}</p>
