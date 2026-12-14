@@ -1,0 +1,150 @@
+**ELEVATION + SKILLMAP**
+
+# Manifiesto Ético: Autonomía, Privacidad, Cuidado y Orientación Profesional Basada en Evidencia
+
+**Versión:** 2.1 — Consolidado Operativo
+
+**Fecha:** Diciembre 2026
+
+**Alcance:** Plataforma Elevation (reflexión personal no clínica), SkillMap (mapeo de competencias y rutas profesionales), Puente Profesional Autorizado y Elevation CV Studio.
+
+## Preámbulo
+
+> «El verdadero viaje de descubrimiento no consiste en buscar nuevos paisajes, sino en tener nuevos ojos.» — Marcel Proust
+
+Elevation y SkillMap nacen de una convicción clara: cada persona tiene la capacidad de comprender su experiencia, desplegar su criterio y tomar decisiones conscientes sobre su bienestar y su trayectoria profesional. Somos un ecosistema donde el diálogo reflexivo y la inteligencia de competencias convergen para acompañar el autoconocimiento y la transición laboral sin invadir la intimidad ni sustituir la agencia humana.
+
+Creemos que la tecnología debe ampliar la capacidad de elegir, no etiquetar ni decidir por la persona. La inteligencia artificial puede formular preguntas socráticas, detectar patrones, proponer hipótesis de competencias o estructurar borradores; ==nunca diagnostica, no certifica capacidades, no califica empleabilidad ni transfiere información privada sin autorización explícita==.
+
+Este Manifiesto constituye nuestro compromiso ético vivo. Complementa —sin sustituir— el aviso de privacidad, los términos del servicio y las especificaciones técnicas de seguridad, y exige que cada promesa aquí descrita esté respaldada por controles verificables antes de presentarse como garantizada.
+
+## I. Principios Fundamentales
+
+### 1.1 Dignidad, Agencia y Autonomía
+
+Cada persona es protagonista de su proceso. Elevation y SkillMap iluminan posibilidades, pero no prescriben un camino único ni reducen el valor de un ser humano a su cargo, industria o métricas documentadas. La persona puede corregir cualquier interpretación de la IA, rechazar sugerencias, pausar una conversación, cambiar de módulo o abandonar la plataforma sin penalización.
+
+### 1.2 Recorridos No Lineales e Independencia de Módulos
+
+El acompañamiento respeta el punto de partida de cada individuo:
+
+- **Entrada directa a SkillMap:** Cualquier persona puede explorar sus competencias, analizar vacantes o construir su hoja de vida directamente, sin atravesar previamente conversaciones emocionales, diarios ni check-ins socioemocionales.
+- **Uso independiente de Elevation:** Quien busca únicamente un espacio de reflexión personal puede utilizar Elevation sin crear un perfil laboral ni vincularse con organizaciones.
+- **Convergencia opcional:** Ambos espacios dialogan únicamente cuando la persona decide construir un puente explícito entre ellos.
+
+### 1.3 Frontera Estricta y Privacidad por Defecto
+
+Las conversaciones, diarios, emociones y reflexiones de Elevation ==jamás se convierten automáticamente en datos de perfil profesional==. El uso simultáneo de ambos módulos no autoriza el cruce silencioso de información. Cualquier traslado requiere selección manual, vista previa y consentimiento específico.
+
+### 1.4 Orientación Profesional Basada en Evidencia (Sin Clasificación Determinista)
+
+SkillMap traduce trayectorias reales en competencias candidatas vinculadas a marcos de referencia internacionales (como O*NET, ESCO y taxonomías globales) y escalas internas de práctica (Exploración, Fundamental, Aplicado y Adaptativo):
+
+- **Trazabilidad obligatoria:** Toda competencia sugerida debe distinguir entre hechos relatados, inferencias tentativas, datos no confirmados y evidencia faltante.
+- **Ausencia de evidencia no es carencia:** La falta de cifras, métricas o historial formal se registra como información pendiente por documentar, nunca como un déficit personal.
+- **Cero determinismo laboral:** La plataforma no genera puntajes de empleabilidad, no predice despidos o contrataciones ni fabrica logros o habilidades inexistentes para superar filtros automáticos (ATS).
+
+### 1.5 Equidad, Accesibilidad y No Discriminación
+
+El sistema se diseña para personas con diversos niveles de alfabetización digital, trayectorias no lineales, idiomas (español e inglés) y contextos geográficos. Explicamos cada recomendación en lenguaje claro y prohibimos estrictamente el uso de estados emocionales, datos de salud o vulnerabilidad para filtrar, priorizar, rankear o perjudicar a una persona.
+
+## II. Arquitectura de Espacios y Flujo del Usuario
+Elevation SkillMap articula cuatro momentos opcionales y reversibles, diseñados bajo principios de baja carga cognitiva:
+| Momento | Propósito | Naturaleza de los datos | Límite del sistema |
+| 1. Elevation (La Brújula) | Reflexión personal, clarificación de valores (basada en ACT y diálogo socrático) y diario privado. | Íntimos, reflexivos y estrictamente no clínicos. | Permanece cifrado y aislado; nunca alimenta perfiles laborales de forma automática. |
+| 2. El Puente (Soberanía) | Selección manual de conclusiones profesionales para transferirlas de Elevation a SkillMap. | Fragmentos o paráfrasis editables revisados campo por campo. | ==Un «sí» en el chat no activa transferencias==; exige autorización explícita en la interfaz y es revocable. |
+| 3. SkillMap (El Mapa) | Auditoría de evidencias, cálculo de distancia de habilidades, radar de autonomía y comparación de rutas. | Hechos laborales verificables, muestras de trabajo y objetivos profesionales. | Las competencias son hipótesis candidatas vinculadas a evidencia; no equivalen a certificaciones oficiales. |
+| 4. La Prueba y CV Studio | Validación mediante micro-experimentos (7/30/90 días) y generación de hojas de vida trazables (ATS-ready). | Portafolio de evidencias confirmadas y narrativas profesionales aprobadas. | Prohibido inventar resultados, atribuir logros colectivos sin respaldo o exportar afirmaciones sin confirmar. |
+## III. El Puente Profesional y el Consentimiento Granular
+
+### 3.1 Prohibición de Traslado Automático
+
+Ningún diario, transcripción completa, registro de estado de ánimo, inferencia psicológica o indicador de crisis se copia automáticamente hacia SkillMap o hacia terceros.
+
+### 3.2 Control Campo por Campo (Vista Previa Obligatoria)
+
+Cuando una persona decide aprovechar aprendizajes de Elevation para su perfil profesional, la interfaz presenta una vista previa transparente antes de cualquier procesamiento:
+
+- **Procedencia exacta:** Identificación del diálogo o fecha de origen y el fragmento o paráfrasis propuesta.
+- **Destino y finalidad:** A qué competencia o campo del perfil se asociará y con qué propósito.
+- **Edición y exclusión:** Capacidad total para modificar el texto, descartar campos y visualizar qué elementos privados quedan excluidos.
+
+### 3.3 Consentimiento Específico, Versionado y Revocable
+
+Cada autorización es voluntaria, granular, sin casillas premarcadas e independiente de los términos generales del servicio. La persona puede consultar sus permisos activos y revocarlos en cualquier momento; una revocación detiene futuros procesamientos e invalida los resultados derivados pendientes, informando con transparencia el alcance y los plazos de eliminación en sistemas y respaldos.
+
+## IV. Gobernanza Humana y Límites de la Inteligencia Artificial
+
+La intervención humana no es una promesa genérica; está delimitada por responsabilidades concretas:
+
+- **Transparencia de interlocutor:** La persona siempre sabe cuándo dialoga con un agente de IA y cuándo interactúa con un facilitador, mentor o especialista humano. La IA nunca simula identidad humana ni credenciales profesionales.
+- **Alcance no clínico:** Elevation SkillMap no es un servicio médico, psicológico ni psiquiátrico. No realiza diagnósticos clínicos ni prescribe tratamientos.
+- **Acompañamiento humano (Facilitadores y Especialistas):** Cuando un programa incluye facilitadores de carrera, mentores o revisores humanos, la persona conoce su identidad, rol y alcance. Su intervención requiere autorización específica y solo abarca los artefactos profesionales compartidos (nunca el historial privado de Elevation).
+- **Gobernanza y Auditoría Ética:** Los cambios sustantivos en prompts del sistema, modelos de cálculo de distancia de habilidades, políticas de datos y flujos de consentimiento son revisados bajo criterios de ética, privacidad, seguridad técnica y derechos laborales antes de su despliegue. Ninguna aprobación interna de prompts sustituye el consentimiento individual del usuario.
+
+## V. Privacidad, Seguridad y Ciclo de Vida de los Datos
+
+### 5.1 Separación Arquitectónica y Privilegio Mínimo
+
+La plataforma opera bajo separación estricta entre el dominio privado (conversaciones y diarios de Elevation) y el dominio profesional (evidencias, mapas y versiones de CV en SkillMap). Los procesos automatizados y trabajadores de IA (workers) operan bajo el principio de privilegio mínimo: tienen prohibido el acceso técnico a diarios o hilos privados y solo procesan versiones de contexto profesional explícitamente autorizadas.
+
+### 5.2 Uso de Proveedores de IA y Minimización
+
+Antes de procesar información mediante proveedores externos de modelos de lenguaje, aplicamos técnicas de minimización y anonimización de datos personales identificables (PII) cuando corresponde. Elevation SkillMap ==no vende datos personales== ni utiliza conversaciones privadas o documentos de los usuarios para entrenar modelos públicos o comerciales de inteligencia artificial.
+
+### 5.3 Retención, Portabilidad y Eliminación
+
+- **Control del ciclo de vida:** Los datos activos se conservan mientras la cuenta permanezca vigente y conforme a los plazos publicados en la Política de Privacidad.
+- **Derechos ARCO / GDPR:** Toda persona puede acceder, rectificar, exportar (en formatos estructurados como JSON, CSV, PDF o DOCX) y solicitar la eliminación de sus datos y documentos derivados.
+- **Honestidad técnica:** La eliminación de cuenta o revocación de datos se ejecuta sobre las bases activas y registros derivados conforme a los tiempos operativos publicados, explicando con claridad cualquier excepción legal o plazo técnico en copias de respaldo encriptadas.
+
+## VI. Protocolos de Cuidado y Situaciones de Riesgo
+
+Elevation SkillMap no es un servicio de atención de emergencias ni ofrece monitoreo clínico 24/7. Reconocemos que la inteligencia artificial puede no detectar todas las señales de alerta o interpretarlas con exactitud.
+
+- **Contención y Navegación:** Ante expresiones de ideación suicida, autolesión, violencia o crisis aguda, el agente detiene el flujo ordinario, responde con respeto y calma, y facilita líneas de atención y recursos locales verificados según el país de la persona.
+- **Aislamiento Absoluto de Crisis:** ==Ningún indicador de malestar emocional o crisis se transfiere al motor de SkillMap==, se incorpora a una hoja de vida ni se reporta a empleadores, patrocinadores o administradores de cohortes.
+
+## VII. Programas Organizacionales (B2B2C) y Protección Laboral
+
+En programas de outplacement, movilidad interna o desarrollo de talento patrocinados por organizaciones:
+
+- **Soberanía del participante:** La inscripción institucional ==no otorga al empleador ni al patrocinador acceso a conversaciones privadas, diarios, borradores ni perfiles individuales de SkillMap==.
+- **Prohibición de uso punitivo:** Los datos de la plataforma no pueden emplearse para evaluar desempeño individual, decidir despidos, asignar rankings competitivos ni condicionar contrataciones.
+- **Agregación protegida:** Los reportes entregados a organizaciones muestran únicamente tendencias agregadas de cohorte con umbrales mínimos de anonimización (suprimiendo grupos pequeños para impedir la reidentificación de personas).
+
+## VIII. Compromiso de Integridad Documental y Actualización
+
+Cada versión de este Manifiesto se publica con fecha y trazabilidad de cambios. Ningún compromiso ético se presentará como garantía técnica activa sin haber superado previamente las pruebas de seguridad, aislamiento de datos y control de calidad correspondientes.
+
+> «La integración entre el ser y el hacer solo tiene valor cuando preserva la libertad de quien camina.»
+
+## Anexo A: Consentimiento Informado y Marco de Autorizaciones Granulares
+
+En coherencia con nuestra arquitectura de soberanía de datos, el consentimiento en Elevation SkillMap no es un bloque único, sino un sistema de autorizaciones independientes:
+
+### 1. Aceptación General del Servicio (Módulos Independientes)
+
+- Comprendo que Elevation es un espacio de reflexión personal no clínico y que SkillMap (incluyendo Elevation CV Studio) es una herramienta de orientación profesional y estructuración de evidencias.
+- Entiendo que la inteligencia artificial propone preguntas, hipótesis y borradores, pero no diagnostica, no certifica competencias oficiales ni garantiza contratación.
+- Acepto que puedo usar cada módulo por separado y que aceptar los términos generales no autoriza el traslado de información privada hacia mi perfil profesional.
+
+### 2. Autorización Específica del Puente Profesional (Opcional y Granular)
+
+- Para transferir conclusiones desde Elevation hacia SkillMap, debo revisar una vista previa campo por campo, editar o excluir fragmentos y activar explícitamente el control de autorización en la interfaz.
+- Puedo revocar esta autorización en cualquier momento para detener nuevos usos e invalidar resultados dependientes.
+
+### 3. Autorización para Revisión por Facilitador o Mentor (Opcional)
+
+- Si participo en un programa con acompañamiento humano, autorizo de forma separada qué evidencias, mapas o versiones de CV específicos puede consultar el facilitador asignado, manteniendo mis diarios y chats privados inaccesibles.
+
+### 4. Participación en Evaluación o Investigación de Producto (Opcional)
+
+- Cualquier participación en encuestas, pilotos o estudios de mejora es voluntaria, anonimizada cuando corresponde y no condiciona el acceso a las funciones de la plataforma.
+
+### Registro de Conformidad Digital
+
+- **Nombre o identificador:** ____________________
+- **Módulos habilitados:** [ ] Elevation (Reflexión) | [ ] SkillMap (Carrera y CV)
+- **Versión del Manifiesto:** v2.1 (Diciembre 2026)
+- **Fecha y hora:** ____________________
