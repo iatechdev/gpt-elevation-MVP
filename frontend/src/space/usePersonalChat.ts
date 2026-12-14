@@ -7,6 +7,7 @@ import { isAlert, noticeForError, noticeText } from './notices'
 import type { Notice } from './notices'
 import { clearPending, loadPending, savePending } from './pending'
 import { isNetworkFailure, SLOW_AFTER_MS } from './chatKeys'
+import { createCountryResolver } from './chatCountry'
 export function usePersonalChat(lang: 'es' | 'en', enabled = true, mode?: 'compass') {
   const token = useSpaceToken(); const c = copy[lang]
   const [messages, setMessages] = useState<ChatMessage[]>([]); const [input, setInput] = useState('')
@@ -19,11 +20,15 @@ export function usePersonalChat(lang: 'es' | 'en', enabled = true, mode?: 'compa
   const [intent, setIntent] = useState<Intent | null>(() => (token ? loadPending(token) : null)); const [retryable, setRetryable] = useState(false)
   const [sentBase, setSentBase] = useState<number | null>(null) // ES-396: cuántos mensajes tenía el hilo al enviar (null si el envío pendiente se restauró tras recargar)
   const lock = useRef(false); const alive = useRef(true)
+  // ES-457: el país de la persona (el mismo origen que «Hoy») viaja con cada mensaje para que, ante una crisis, el servidor muestre las líneas de ayuda verificadas de ese país.
+  const country = useRef(createCountryResolver()); const countryToken = useRef(token)
+  if (countryToken.current !== token) { countryToken.current = token; country.current = createCountryResolver() }
   // ES-162: petición de envío en curso (para «Dejar de esperar»), demora, y el texto de la respuesta nueva que anuncia el lector de pantalla (solo tras un envío).
   const [waiting, setWaiting] = useState(false); const [slow, setSlow] = useState(false)
   const [announcement, setAnnouncement] = useState(''); const [announceKey, setAnnounceKey] = useState(0)
   const abortRef = useRef<AbortController | null>(null); const stoppedRef = useRef(false)
   const current = useCallback(() => alive.current && localStorage.getItem('elevation_token') === token, [token])
+  useEffect(() => { if (enabled && token && !expired) void country.current.resolve(token) }, [enabled, token, expired]) // se pide al abrir el chat; el envío no espera si ya llegó
   useDraftGuard(!expired && (!!input || !!intent), c.leave)
   useEffect(() => { if (intent && token && !expired) savePending(token, intent); else clearPending() }, [intent, token, expired])
   const fail = (error: unknown, fallback: Notice) => {
@@ -100,10 +105,10 @@ export function usePersonalChat(lang: 'es' | 'en', enabled = true, mode?: 'compa
     if (!enabled || lock.current || intent || !input.trim() || input.trim().length > 4000 || expired || !loaded) return
     lock.current = true; setBusy(true); setNotice(null)
     try {
-      const latest = await Promise.all(selected.map(e => readEntry(token, e.id)))
+      const [latest, personCountry] = await Promise.all([Promise.all(selected.map(e => readEntry(token, e.id))), country.current.resolve(token)])
       if (!current()) return
       if (latest.some((e, index) => e.updatedAt !== selected[index].updatedAt)) { setSelected([]); setNotice({ k: 'contextChanged' }); return }
-      const body = makeIntent(input, lang, selected.map(e => e.id), undefined, mode)
+      const body = makeIntent(input, lang, selected.map(e => e.id), undefined, mode, personCountry)
       setIntent(body); setSentBase(messages.length); setRetryable(false)
       await post(body)
     } catch (error) { if (current()) { setSelected([]); fail(error, { k: 'contextChanged' }) } }
@@ -115,7 +120,7 @@ export function usePersonalChat(lang: 'es' | 'en', enabled = true, mode?: 'compa
     if (!enabled || lock.current || intent || expired || !loaded || last?.role !== 'bot' || !last.truncated) return
     lock.current = true; setBusy(true); setNotice(null)
     try {
-      const body = makeIntent(c.continueMessage, lang, [], undefined, mode)
+      const body = makeIntent(c.continueMessage, lang, [], undefined, mode, await country.current.resolve(token))
       setIntent(body); setSentBase(messages.length); setRetryable(false)
       await post(body)
     } catch (error) { if (current()) fail(error, { k: 'sendError' }) }

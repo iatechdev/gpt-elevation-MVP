@@ -12,7 +12,7 @@ const fingerprint = (token: string) => {
 }
 export function savePending(token: string, intent: Intent, store?: Storage) {
   try {
-    (store ?? sessionStorage).setItem(KEY, JSON.stringify({ t: fingerprint(token), message: intent.message, lang: intent.lang, requestId: intent.requestId, ids: intent.contextEntryIds ?? [], mode: intent.mode }))
+    (store ?? sessionStorage).setItem(KEY, JSON.stringify({ t: fingerprint(token), message: intent.message, lang: intent.lang, requestId: intent.requestId, ids: intent.contextEntryIds ?? [], mode: intent.mode, country: intent.country }))
   } catch { /* almacenamiento no disponible */ }
 }
 export function clearPending(store?: Storage) { try { (store ?? sessionStorage).removeItem(KEY) } catch { /* almacenamiento no disponible */ } }
@@ -20,9 +20,9 @@ export function loadPending(token: string, store?: Storage): Intent | null {
   try {
     const raw = (store ?? sessionStorage).getItem(KEY)
     if (!raw) return null
-    const v = JSON.parse(raw) as { t?: unknown; message?: unknown; lang?: unknown; requestId?: unknown; ids?: unknown; mode?: unknown }
+    const v = JSON.parse(raw) as { t?: unknown; message?: unknown; lang?: unknown; requestId?: unknown; ids?: unknown; mode?: unknown; country?: unknown }
     if (!token || v.t !== fingerprint(token)) { clearPending(store); return null }
     if (typeof v.message !== 'string' || typeof v.lang !== 'string' || typeof v.requestId !== 'string' || !Array.isArray(v.ids) || (v.mode != null && v.mode !== 'compass')) throw new Error('shape')
-    return makeIntent(v.message, v.lang, v.ids as number[], v.requestId, v.mode ?? undefined)
+    return makeIntent(v.message, v.lang, v.ids as number[], v.requestId, v.mode ?? undefined, typeof v.country === 'string' ? v.country : undefined)
   } catch { clearPending(store); return null }
 }

@@ -23,7 +23,7 @@ function CheckinContent() {
   const [value, setValue] = useState<MoodValue | null>(null)
   const [phase, setPhase] = useState<Phase>('idle')
   const [need, setNeed] = useState(false)
-  const [country, setCountry] = useState<string | null>(null)
+  const [country, setCountry] = useState<string | null | undefined>(undefined)
   const sending = useRef(false)
   const askedCountry = useRef(false)
   const scaleRef = useRef<HTMLDivElement>(null)
@@ -31,7 +31,7 @@ function CheckinContent() {
   const errorRef = useRef<HTMLDivElement>(null)
   const support = needsSupport(value)
 
-  // El país de los servicios de ayuda es el de residencia del punto de partida (si existe); si no, el predeterminado. Solo se pide al mostrar el aviso.
+  // El país de los servicios de ayuda es el de residencia del punto de partida; sin país (o sin respuesta) el aviso es el genérico, sin número. Solo se pide al mostrar el aviso.
   useEffect(() => {
     if (!support || askedCountry.current) return
     askedCountry.current = true

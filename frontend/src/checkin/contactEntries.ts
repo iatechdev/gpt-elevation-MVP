@@ -3,10 +3,10 @@
 import { backendUrl } from './moodLogic.ts'
 
 export type ContactEntry = { id: number | string; country: string; name: string; contact: string; description: { es: string; en: string } }
-export const DEFAULT_COUNTRY = 'CO'
 const COUNTRY = /^[A-Za-z]{2}$/
 
-export const countryFor = (residence: string | null | undefined): string => (residence && COUNTRY.test(residence) ? residence.toUpperCase() : DEFAULT_COUNTRY)
+// ES-457 (QA-E2E-A2): sin país declarado NO hay país (null): nunca se supone Colombia. El aviso queda genérico, sin número.
+export const countryFor = (residence: string | null | undefined): string | null => (residence && COUNTRY.test(residence) ? residence.toUpperCase() : null)
 
 const isEntry = (value: unknown): value is ContactEntry => {
   if (!value || typeof value !== 'object') return false
@@ -16,8 +16,10 @@ const isEntry = (value: unknown): value is ContactEntry => {
     && !!description && typeof description.es === 'string' && typeof description.en === 'string'
 }
 
-export async function loadContactEntries(country: string, signal?: AbortSignal, request: typeof fetch = fetch): Promise<ContactEntry[]> {
-  const res = await request(`${backendUrl}/api/contact-entries?country=${encodeURIComponent(countryFor(country))}`, { signal, cache: 'no-store' })
+export async function loadContactEntries(country: string | null, signal?: AbortSignal, request: typeof fetch = fetch): Promise<ContactEntry[]> {
+  const code = countryFor(country)
+  if (!code) return [] // sin país no se pide ninguna lista
+  const res = await request(`${backendUrl}/api/contact-entries?country=${encodeURIComponent(code)}`, { signal, cache: 'no-store' })
   if (!res.ok) throw new Error('contact_entries_failed')
   const data: unknown = await res.json()
   const list = data && typeof data === 'object' ? (data as { entries?: unknown }).entries : undefined
