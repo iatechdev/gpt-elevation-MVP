@@ -5,6 +5,7 @@
   "description": "ES-147 · Pruebas de UX/UI con Playwright. Aislado: no forma parte de la instalación raíz, backend ni frontend.",
   "scripts": {
     "test": "playwright test",
+    "test:guard": "node --test unit/*.test.mjs",
     "test:es": "playwright test --grep @es",
     "test:en": "playwright test --grep @en",
     "report": "playwright show-report",
