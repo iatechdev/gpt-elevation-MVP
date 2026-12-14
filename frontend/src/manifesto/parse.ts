@@ -150,7 +150,7 @@ const ROMAN = /^([IVXLCDM]+)\.\s+(.+)$/
 const ANNEX = /^((?:Anexo|ANEXO)\s+[A-Z0-9]{1,2})\s*[:.\-–—]\s*(.+)$/
 const FACT = /^\*\*([^*]+?):?\*\*:?\s*(.+)$/
 
-function buildChapter(title: string, lines: Line[], used: Set<string>, index: number): Chapter {
+function buildChapter(title: string, lines: Line[], used: Set<string>): Chapter {
   const id = uid(used, title)
   const annex = ANNEX.exec(title)
   const roman = annex ? null : ROMAN.exec(title)
@@ -212,6 +212,6 @@ export function parseManifesto(content: string): ParsedManifesto {
     if (line.kind === 'h' && line.level <= 2) { current = { title: plain(parseInline(line.text)), lines: [] }; pending.push(current) }
     else current?.lines.push(line)
   }
-  pending.forEach((chapter, index) => chapters.push(buildChapter(chapter.title, chapter.lines, used, index)))
+  pending.forEach(chapter => chapters.push(buildChapter(chapter.title, chapter.lines, used)))
   return { structured: true, cover: { brand, lede, facts, rest: toBlocks(restLines, used) }, blocks: [], chapters }
 }
