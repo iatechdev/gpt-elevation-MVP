@@ -1,4 +1,5 @@
 // [QA-Claude-5] #428 y #430: MUTACIONES propias (copia de trabajo local de QA; se restaura con git). Aplica, construye, sirve en 4404 y comprueba que la mutación se detecta. Backend real.
+require('./qa5-guard.cjs').local() // solo bucle local (ver qa5-guard.cjs)
 const fs = require('fs'); const cp = require('child_process'); const path = require('path'); const { chromium } = require(process.env.PLAYWRIGHT_MODULE)
 const REPO = (process.env.QA_TOOLS || '.') + '/qa5/pr402'; const FE = REPO + '/frontend'; const CR = JSON.parse(fs.readFileSync((process.env.QA_TOOLS || '.') + '/qa5/cred-reg.json', 'utf8')).users
 const M = [

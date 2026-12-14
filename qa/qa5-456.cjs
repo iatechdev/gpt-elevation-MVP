@@ -1,5 +1,6 @@
 // [QA-Claude-5] #456 (ES-386): enlace de operador con cuota propia (auditoría de operador), OPERATOR_ID obligatorio, concurrencia y privacidad de la auditoría. PostgreSQL desechable (qa5_456) ya migrado a la cabeza.
 // Uso: DATABASE_URL=postgres://...qa5_456 BACKEND=.../backend NODE_PATH=... node qa/qa5-456.cjs
+require('./qa5-guard.cjs').local() // solo bucle local (ver qa5-guard.cjs)
 process.env.DB_SSL = 'false'; process.env.NODE_ENV = 'development'; process.env.APP_BASE_URL = 'https://app.qa.example.test'
 const BACKEND = process.env.BACKEND; const path = require('path'); const cp = require('child_process'); const crypto = require('crypto')
 const { sequelize } = require(path.join(BACKEND, 'database')); const User = require(path.join(BACKEND, 'User')); const PasswordReset = require(path.join(BACKEND, 'PasswordReset')); const Audit = require(path.join(BACKEND, 'AdminAuditEntry'))

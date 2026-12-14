@@ -1,4 +1,5 @@
 // Mutaciones de #399 sobre tools/qa5/pr399 (solo local). Uso: node qa5-mut399.cjs G2|G4|G5|...|H4
+require('./qa5-guard.cjs').local() // solo bucle local (ver qa5-guard.cjs)
 const fs = require('fs'); const R = (process.env.QA_TOOLS || '.') + '/qa5/pr399/frontend/src/'; const D = R + 'context/resume/'; const P = D + 'ResumeUpdatePage.tsx'; const L = D + 'resumeUpdateLogic.ts'
 const muts = {
   G2: [P, s => s.replace("expectedVersion: snapshot.version, action: 'save_draft'", "expectedVersion: 0, action: 'save_draft'")],

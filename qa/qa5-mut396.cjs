@@ -1,4 +1,5 @@
 // Mutaciones de seguridad de #396 sobre tools/qa5/m396/backend/utils. Uso: node qa5-mut396.cjs Q1..Q10
+require('./qa5-guard.cjs').local() // solo bucle local (ver qa5-guard.cjs)
 const fs = require('fs'); const U = (process.env.QA_TOOLS || '.') + '/qa5/m396/backend/utils/'; const I = U + 'reviewInvites.js', R = U + 'reviews.js'
 const muts = {
   Q1: [I, s => s.replace("findActive(userId, rawCode, reviewerOf, { transaction, lock: true })", "findActive(userId, rawCode, reviewerOf, { transaction, lock: false })")],            // sin bloqueo FOR UPDATE: canje doble posible

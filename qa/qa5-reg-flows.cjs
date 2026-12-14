@@ -1,5 +1,6 @@
 // [QA-Claude-5] Regresión local sobre main: FLUJOS CRÍTICOS con el backend REAL + PostgreSQL desechable + build fresco + Chromium. Sin IA real (no hay clave: lo que llama a la IA falla de forma controlada y se registra), sin staging ni cuentas reales. Datos sintéticos.
 // Uso: PLAYWRIGHT_MODULE=... AXE=... BASE=http://127.0.0.1:4402 API=http://127.0.0.1:8402 DATABASE_URL=... NODE_PATH=<backend/node_modules> node qa/qa5-reg-flows.cjs
+require('./qa5-guard.cjs').local() // solo bucle local (ver qa5-guard.cjs)
 const fs = require('fs'); const crypto = require('crypto'); const { chromium } = require(process.env.PLAYWRIGHT_MODULE); const axeSource = fs.readFileSync(process.env.AXE, 'utf8'); const { Client } = require('pg'); const pdf = require('./qa5-reg-pdf.cjs')
 const BASE = process.env.BASE, API = process.env.API; const CR = JSON.parse(fs.readFileSync((process.env.QA_TOOLS || '.') + '/qa5/cred-reg.json', 'utf8')); const U = CR.users
 let ok = 0, bad = 0; const check = (l, c, ev) => { if (c) { ok++; console.log('OK    ' + l) } else { bad++; console.log('FALLA ' + l + (ev !== undefined ? ' · ' + String(ev).slice(0, 500) : '')) } }

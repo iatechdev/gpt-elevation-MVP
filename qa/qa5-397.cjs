@@ -1,6 +1,7 @@
 // [QA-Claude-5] PR #397 (ES-352, NOMBRES): caracteres invisibles y de dirección. Pruebas propias: (1) clasificación de TODOS los puntos de código Unicode contra la decisión de Infra, (2) casos reales ES/EN/persa/árabe/hebreo/índico/emoji,
 // (3) HTTP REAL con server.js y PostgreSQL real: registro, aceptar invitación, solicitud profesional; guardado byte a byte; texto libre sin cambios.
 // Uso: QA_BACKEND=<backend> QA_397_DB=postgres://...@127.0.0.1:54361/postgres node --test qa/qa5-397.cjs
+require('./qa5-guard.cjs').local() // solo bucle local (ver qa5-guard.cjs)
 const { test } = require('node:test'); const assert = require('node:assert/strict'); const crypto = require('node:crypto'); const path = require('node:path')
 const BE = path.resolve(process.env.QA_BACKEND); process.env.QA_397_ENV = process.env.QA_397_DB
 const { startRealApi } = require(path.join(BE, 'test/support/realApi.cjs'))

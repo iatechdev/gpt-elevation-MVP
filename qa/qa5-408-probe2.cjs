@@ -1,4 +1,5 @@
 // [QA-Claude-5] #408 cabeza nueva: más emoji compuestos reales y bordes de la barrera (stripInvisible).
+require('./qa5-guard.cjs').local() // solo bucle local (ver qa5-guard.cjs)
 const { stripInvisible } = require(process.env.BACK + '/utils/promptSafety.js'); const J = '\u200D'
 const keep = ['🧑🏽' + J + '🍼', '🏃🏽' + J + '♀\uFE0F', '👩🏽' + J + '❤\uFE0F' + J + '👨🏿', '👨' + J + '👩' + J + '👧' + J + '👦', '🏊🏿' + J + '♂\uFE0F', '🧑🏿' + J + '🤝' + J + '🧑🏻', '👩🏼' + J + '🦳', '👁\uFE0F' + J + '🗨\uFE0F', '🐻' + J + '❄\uFE0F', '🧑' + J + '🧑' + J + '🧒', '🏳\uFE0F' + J + '⚧\uFE0F']
 const strip = [['👩🏽' + J + ' hola', '👩🏽 hola'], ['x' + J + J + 'y', 'xy'], ['🙂' + J + J + '🙂', '🙂🙂'], ['1' + J + '2', '12'], [J + '🙂', '🙂']]

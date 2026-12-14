@@ -1,5 +1,6 @@
 // [QA-Claude-5] #456 (ES-386): migración 20261123010000-es386-audit-actor-label (lección #412). PostgreSQL desechable propio; no toca nada más.
 // Uso: BACKEND=$QA_TOOLS/qa5/main/backend PGBASE=postgres://qa5:...@127.0.0.1:54361 node qa/qa5-456-mig.cjs
+require('./qa5-guard.cjs').local() // solo bucle local (ver qa5-guard.cjs)
 const { Client } = require('pg'); const cp = require('child_process'); const path = require('path')
 const BACKEND = process.env.BACKEND; const BASE = process.env.PGBASE; let ok = 0, bad = 0
 const check = (l, c, ev) => { if (c) { ok++; console.log('OK    ' + l) } else { bad++; console.log('FALLA ' + l + (ev !== undefined ? ' · ' + String(ev).slice(0, 500) : '')) } }

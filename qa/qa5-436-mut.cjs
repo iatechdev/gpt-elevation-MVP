@@ -1,4 +1,5 @@
 // [QA-Claude-5] #436: mutaciones propias (copia de trabajo de QA; se restaura con git). Aplica, construye, sirve en 4404 y corre la batería de flujo (es, 390 y 1360).
+require('./qa5-guard.cjs').local() // solo bucle local (ver qa5-guard.cjs)
 const fs = require('fs'); const cp = require('child_process'); const path = require('path'); const REPO = (process.env.QA_TOOLS || '.') + '/qa5/pr402'; const FE = REPO + '/frontend'; const F = path.join(FE, 'src/pages/ChatPage.tsx')
 const sh = (c, cwd, env) => cp.spawnSync(c, { cwd, shell: true, encoding: 'utf8', env: { ...process.env, ...env, PATH: (process.env.QA_TOOLS || '.') + '/node22;' + process.env.PATH } })
 const M = [

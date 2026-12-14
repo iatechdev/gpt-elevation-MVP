@@ -1,5 +1,6 @@
 // [QA-Claude-5] PR #393 (ES-329): «Mi panel» y menú de usuario EN PANTALLA (build fresco del PR, API simulada con datos sintéticos, sin IA).
 // Uso: PLAYWRIGHT_MODULE=... AXE=<axe.min.js> BASE=http://127.0.0.1:4393 node qa/qa5-393-ui.cjs
+require('./qa5-guard.cjs').local() // solo bucle local (ver qa5-guard.cjs)
 const fs = require('fs')
 const { chromium } = require(process.env.PLAYWRIGHT_MODULE)
 const axeSource = fs.readFileSync(process.env.AXE, 'utf8'); const BASE = process.env.BASE

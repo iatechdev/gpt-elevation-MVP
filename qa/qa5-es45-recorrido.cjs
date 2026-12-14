@@ -1,6 +1,7 @@
 // [QA-Claude-5] ES-45 Fase 0: RECORRIDO COMPLETO de una persona (registro → onboarding → consentimientos → conversación → evidencia → mapa → rutas → experimento → plan → exportación)
 // con backend real + PostgreSQL desechable + build con banderas de rutas + IA SIMULADA con espía. Datos sintéticos. Marca cada paso como UI o API.
 // Uso: LANG_=es|en PLAYWRIGHT_MODULE=... BASE=http://127.0.0.1:4410 API=http://127.0.0.1:8410 DATABASE_URL=... NODE_PATH=<backend/node_modules> node qa/qa5-es45-recorrido.cjs
+require('./qa5-guard.cjs').local() // solo bucle local (ver qa5-guard.cjs)
 const fs = require('fs'); const crypto = require('crypto'); const { chromium } = require(process.env.PLAYWRIGHT_MODULE); const { Client } = require('pg')
 const BASE = process.env.BASE, API = process.env.API, lang = process.env.LANG_ || 'es'; const OUT = `${process.env.QA_TOOLS || '.'}/qa5/out/es45/${lang}`; fs.mkdirSync(OUT, { recursive: true })
 const SPY = (process.env.QA_TOOLS || '.') + '/qa5/out/ai-spy.jsonl'

@@ -1,4 +1,5 @@
 // [QA-Claude-5] #427: texto de uso de IA dentro del cajón (≤ 900 px) y de la hoja (≥ 901 px): listo con límite, sin límite (servidor real), error con «Reintentar» que recupera. Backend real para «sin límite»; solo /api/ai/usage simulado para listo y error.
+require('./qa5-guard.cjs').local() // solo bucle local (ver qa5-guard.cjs)
 const fs = require('fs'); const crypto = require('crypto'); const { chromium } = require(process.env.PLAYWRIGHT_MODULE); const { Client } = require('pg'); const BASE = process.env.BASE, API = process.env.API; const pass = 'Qa5-' + crypto.randomBytes(8).toString('hex') + 'A1!'
 let ok = 0, bad = 0; const check = (l, c, e) => { if (c) { ok++; console.log('OK    ' + l) } else { bad++; console.log('FALLA ' + l + (e !== undefined ? ' · ' + String(e).slice(0, 300) : '')) } }
 const call = async (tk, m, p, b) => { const r = await fetch(API + p, { method: m, headers: { 'content-type': 'application/json', ...(tk ? { Authorization: 'Bearer ' + tk } : {}) }, body: b === undefined ? undefined : JSON.stringify(b) }); let j = null; try { j = await r.json() } catch {} return { status: r.status, body: j } }

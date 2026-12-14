@@ -1,5 +1,6 @@
 // [QA-Claude-5] #398: todo texto visible nuevo debe estar en la lista aprobada (13 de ES-110 12753 + el del tope 12793). Compara las claves de t() usadas por la pantalla nueva con los catálogos de main.
 // Uso: node qa/qa5-398-textos.cjs <raíz del worktree del PR> <raíz de main>
+require('./qa5-guard.cjs').local() // solo bucle local (ver qa5-guard.cjs)
 const fs = require('fs'); const path = require('path'); const [pr, main] = process.argv.slice(2)
 const read = (r, f) => fs.readFileSync(path.join(r, 'frontend/src', f), 'utf8')
 const keysOf = (src) => new Set([...src.matchAll(/(?:^|[\s,{])([A-Za-z_.]+(?:\.[A-Za-z_]+)*|'[A-Za-z_.]+'):/gm)].map((m) => m[1].replace(/'/g, '')))

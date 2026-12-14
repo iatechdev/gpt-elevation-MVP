@@ -1,5 +1,6 @@
 // [QA-Claude-5] #452 (ES-383): mutaciones propias del CÓDIGO de la aplicación (copia de trabajo de QA en tools/qa5/main, restaurada con git). Cada una se ejecuta en modo normal (corrección) y, si escapa, en PERF_STRICT=1.
 // Uso: ONLY=<id> PW=... node qa/qa5-452-mut.cjs
+require('./qa5-guard.cjs').local() // solo bucle local (ver qa5-guard.cjs)
 const fs = require('fs'); const cp = require('child_process'); const B = (process.env.QA_TOOLS || '.') + '/qa5/main/backend'
 const PW = fs.readFileSync((process.env.QA_TOOLS || '.') + '/qa5/pw.txt', 'utf8').trim(); const U = `postgres://qa5:${PW}@127.0.0.1:54361/postgres`
 const env = (strict) => ({ ...process.env, PATH: (process.env.QA_TOOLS || '.') + '/node22;' + process.env.PATH, ES29_TEST_DATABASE_URL: U, ES282_TEST_DATABASE_URL: U, ES85_TEST_DATABASE_URL: U, NODE_PATH: (process.env.QA_TOOLS || '.') + '/qa5/stubs/node_modules', ...(strict ? { PERF_STRICT: '1' } : {}) })

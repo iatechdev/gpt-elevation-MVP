@@ -1,5 +1,6 @@
 // [QA-Claude-5] PR #421 (ES-303 PR B): pantalla de la PERSONA REVISORA (therapist) en /app/professional-reviews: invitar, copiar, lista, anular, tope de 10, reintento sin código, errores. Backend real + PostgreSQL desechable. Datos sintéticos.
 // Uso: igual que qa5-421-persona.cjs (usa cred421.json de qa5-421-seed.cjs)
+require('./qa5-guard.cjs').local() // solo bucle local (ver qa5-guard.cjs)
 const fs = require('fs'); const crypto = require('crypto'); const { chromium } = require(process.env.PLAYWRIGHT_MODULE); const { Client } = require('pg')
 const BASE = process.env.BASE, API = process.env.API; const CR = JSON.parse(fs.readFileSync((process.env.QA_TOOLS || '.') + '/qa5/cred421.json', 'utf8')); const U = CR.users
 let ok = 0, bad = 0; const check = (l, c, ev) => { if (c) { ok++; console.log('OK    ' + l) } else { bad++; console.log('FALLA ' + l + (ev !== undefined ? ' · ' + String(ev).slice(0, 500) : '')) } }

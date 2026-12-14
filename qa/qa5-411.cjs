@@ -1,5 +1,6 @@
 // [QA-Claude-5] PR #411 (E393-3 / ES-329): el día de ánimo, calificación, racha y «Mi panel» es el de la ZONA de la persona. Backend REAL (reloj real; zonas elegidas para que su día difiera del UTC) + PostgreSQL desechable + build fresco + Chromium.
 // Uso: PLAYWRIGHT_MODULE=... AXE=... BASE=... API=... DATABASE_URL=<pg> NODE_PATH=<backend/node_modules> node qa/qa5-411.cjs
+require('./qa5-guard.cjs').local() // solo bucle local (ver qa5-guard.cjs)
 const fs = require('fs'); const crypto = require('crypto'); const { chromium } = require(process.env.PLAYWRIGHT_MODULE); const axeSource = fs.readFileSync(process.env.AXE, 'utf8'); const { Client } = require('pg')
 const BASE = process.env.BASE, API = process.env.API
 let ok = 0, bad = 0; const check = (l, c, ev) => { if (c) { ok++; console.log('OK    ' + l) } else { bad++; console.log('FALLA ' + l + (ev !== undefined ? ' · ' + String(ev).slice(0, 400) : '')) } }

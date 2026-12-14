@@ -1,5 +1,6 @@
 // [QA-Claude-5] PR #389 (ES-357 / E366-2): «Editar» un plan con moneda/período HEREDADO. Backend REAL + PostgreSQL desechable; planes heredados sembrados por SQL; Chromium; IA 0.
 // Uso: qa/qa5-run.sh qa5-389.cjs <pr389|main> <base> [ONLY=F1,F2,...]   (LABEL=pr|main; en main las comprobaciones de comportamiento nuevo son CONTROL: se informan)
+require('./qa5-guard.cjs').local() // solo bucle local (ver qa5-guard.cjs)
 const L = require('./qa5-lib.cjs'); const { ck, info, mk, open, call, sleep, axeRun, dbq } = L
 const ONLY = process.env.ONLY ? process.env.ONLY.split(',') : null; const want = k => !ONLY || ONLY.includes(k)
 const PR = L.LABEL === 'pr'

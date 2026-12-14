@@ -1,5 +1,6 @@
 // [QA-Claude-5] PR #428 (ES-359 M3: la superadministración no ve pantallas cuyas APIs el servidor le niega) vs main (control). Backend REAL + PG desechable + builds frescos + Chromium. Datos sintéticos.
 // Uso: PLAYWRIGHT_MODULE=... AXE=... PR=http://127.0.0.1:4402 MAIN=http://127.0.0.1:4403 API=... DATABASE_URL=... NODE_PATH=... node qa/qa5-428.cjs   (cred-reg.json de qa5-reg-seed.cjs)
+require('./qa5-guard.cjs').local() // solo bucle local (ver qa5-guard.cjs)
 const fs = require('fs'); const crypto = require('crypto'); const { chromium } = require(process.env.PLAYWRIGHT_MODULE); const axeSource = fs.readFileSync(process.env.AXE, 'utf8'); const { Client } = require('pg')
 const PR = process.env.PR, MAIN = process.env.MAIN, API = process.env.API; const CR = JSON.parse(fs.readFileSync((process.env.QA_TOOLS || '.') + '/qa5/cred-reg.json', 'utf8')); const U = CR.users
 let ok = 0, bad = 0; const check = (l, c, ev) => { if (c) { ok++; console.log('OK    ' + l) } else { bad++; console.log('FALLA ' + l + (ev !== undefined ? ' · ' + String(ev).slice(0, 420) : '')) } }

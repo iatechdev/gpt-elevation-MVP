@@ -1,5 +1,6 @@
 // [QA-Claude-5] #440 C6/F13: la nota de privacidad del registro dice «Tu profesional no puede leer tus conversaciones con el asistente ni tu diario». Oráculo: marca sintética en el diario (y en la tabla de chat), profesional vinculado con autorización,
 // recorre TODAS las lecturas GET del lado profesional y de revisores y busca la marca; además comprueba cifrado en reposo del diario. Backend REAL + PG desechable. Sin IA.
+require('./qa5-guard.cjs').local() // solo bucle local (ver qa5-guard.cjs)
 const crypto = require('crypto'); const { Client } = require('pg'); const API = process.env.API; let ok = 0, bad = 0; const check = (l, c, ev) => { if (c) { ok++; console.log('OK    ' + l) } else { bad++; console.log('FALLA ' + l + (ev !== undefined ? ' · ' + String(ev).slice(0, 300) : '')) } }
 const pass = 'Qa5-' + crypto.randomBytes(8).toString('hex') + 'A1!'; const MARK = 'MARCASINTETICA' + crypto.randomBytes(4).toString('hex').toUpperCase()
 const call = async (tk, m, p, b) => { const r = await fetch(API + p, { method: m, headers: { 'content-type': 'application/json', ...(tk ? { Authorization: 'Bearer ' + tk } : {}) }, body: b === undefined ? undefined : JSON.stringify(b) }); const t = await r.text(); let j = null; try { j = JSON.parse(t) } catch {} return { status: r.status, body: j, text: t } }

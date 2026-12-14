@@ -1,5 +1,6 @@
 // [QA-Claude-5] PR #385: comportamiento de callClaude (aiClient real) y de la ruta de notas de sesión DESPUÉS de migrar, con PostgreSQL real y el proveedor simulado.
 // Uso: QA_BACKEND=<backend> QA_PG=... node qa/qa5-385b.cjs
+require('./qa5-guard.cjs').local() // solo bucle local (ver qa5-guard.cjs)
 const crypto = require('node:crypto'); const path = require('node:path'); const { spawnSync } = require('node:child_process')
 const BE = path.resolve(process.env.QA_BACKEND); const req = (p) => require(path.join(BE, p)); const { Client } = req('node_modules/pg'); const { Sequelize } = req('node_modules/sequelize')
 let total = 0, fails = 0; const ck = (id, cond, d = '') => { total++; if (!cond) fails++; console.log(`${cond ? 'OK   ' : 'FALLA'} ${id} ${cond ? '' : String(d).slice(0, 320)}`) }

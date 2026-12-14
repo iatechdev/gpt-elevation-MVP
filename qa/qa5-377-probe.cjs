@@ -1,3 +1,4 @@
+require('./qa5-guard.cjs').local() // solo bucle local (ver qa5-guard.cjs)
 const { chromium } = require(process.env.PLAYWRIGHT_MODULE)
 ;(async () => { const p0 = await (await fetch('http://127.0.0.1:8199/__test/persona', { method: 'POST' })).json(); const b = await chromium.launch(); const c = await b.newContext({ viewport: { width: 1360, height: 1000 } }); const pg = await c.newPage()
   await pg.addInitScript(([tk]) => { localStorage.setItem('elevation_token', tk); localStorage.setItem('elevation_role', 'user'); localStorage.setItem('elv_lang', 'es') }, [p0.token])
