@@ -27,7 +27,7 @@ h1,h2,h3{font-family:var(--v7-font-display);font-weight:400;margin:0;text-wrap:b
 .hero__txt{padding:clamp(1.4rem,4vw,4rem);max-width:min(54rem,100%)}
 .eyebrow{font:600 .8rem var(--v7-font-body);letter-spacing:.16em;text-transform:uppercase;margin:0 0 .5rem;color:var(--v7-ind)}
 .where{font-size:.9rem;color:var(--v7-muted);margin:0 0 1rem;font-weight:600}
-.hero h1{font-size:clamp(2.8rem,1rem + 6vw,6.2rem);line-height:1;margin-bottom:1rem}
+.hero h1 em{font-style:italic;color:var(--v7-ind)}.hero h1{font-size:clamp(2.8rem,1rem + 6vw,6.2rem);line-height:1;margin-bottom:1rem}
 .lede{font:italic 400 clamp(1.15rem,.9rem + .8vw,1.65rem)/1.45 var(--v7-font-voice);margin:0 0 1.3rem;max-width:40rem}
 .pill{display:inline-flex;align-items:center;min-height:2rem;padding:0 .9rem;border-radius:999px;background:var(--v7-ind);color:var(--v7-bg);font-size:.85rem;font-weight:600}
 /* tres promesas */
@@ -147,7 +147,7 @@ details.pend{border:1px solid var(--v7-line);border-radius:1rem;margin:.6rem 0}d
 <footer aria-label="Textos legales"><a href="#" data-t="f0"></a><a href="#" data-t="fp"></a><a href="#" data-t="ft"></a><a href="#" data-t="fm"></a></footer>
 </div>
 <script>
-const T={es:{nav1:'Manifiesto',nav2:'Entrar',nav3:'Crear cuenta',eyebrow:'Aviso de uso',where:'Antes de crear tu cuenta · lectura de 2 minutos',h1:'Antes de empezar',
+const T={es:{nav1:'Manifiesto',nav2:'Entrar',nav3:'Crear cuenta',eyebrow:'Aviso de uso',where:'Antes de crear tu cuenta · lectura de 2 minutos',h1:'Antes de <em>empezar</em>',
 lede:'Elevation te acompaña a conocerte y a dar pequeños pasos. Esto es lo que debes saber: qué es, qué guarda y cómo pedir que lo borremos.',p18:'Solo para mayores de 18',
 s1:'No es terapia',s1s:'Acompañamiento para conocerte; no diagnostica ni receta.',s2:'No vendemos tus datos',s2s:'Ni los usamos para publicidad.',s3:'Tú decides qué se comparte',s3s:'Tu profesional ve datos solo si lo autorizas.',
 h1c:'Qué es Elevation y qué no es',yesh:'Qué es',yesb:'Un espacio para conocerte, ordenar tus habilidades y probar pequeños pasos de avance, con un asistente de conversación y un diario privado.',
@@ -164,7 +164,7 @@ moreh:'Si quieres el detalle',l1:'Aviso de privacidad',l1s:'Qué datos, para qu�
 nexth:'Qué sigue',nextp:'Si estás de acuerdo, crea tu cuenta y empieza con calma. Si tienes dudas, escríbenos antes.',ver:'Este aviso resume los textos completos. Última actualización: [fecha por confirmar].',
 boardh:'Cambio en /privacidad y /terminos',banner:'¿Prefieres la versión corta y en simple?',bannera:'Ver el aviso de uso →',lh1:'Aviso de privacidad',pend:'Notas del equipo sobre este texto',pendb:'Hoy este resumen se muestra abierto con puntos de colores. Propuesta: plegado y en gris. El texto legal no se toca.',
 f0:'Aviso de uso',fp:'Aviso de privacidad',ft:'Términos de uso',fm:'Manifiesto ético'},
-en:{nav1:'Manifesto',nav2:'Log in',nav3:'Create account',eyebrow:'Notice of use',where:'Before you create your account · a 2-minute read',h1:'Before you start',
+en:{nav1:'Manifesto',nav2:'Log in',nav3:'Create account',eyebrow:'Notice of use',where:'Before you create your account · a 2-minute read',h1:'Before you <em>start</em>',
 lede:'Elevation helps you get to know yourself and take small steps. Here is what to know: what it is, what it keeps and how to ask us to delete it.',p18:'Adults only (18+)',
 s1:'It is not therapy',s1s:'Support to know yourself; it does not diagnose or prescribe.',s2:'We do not sell your data',s2s:'Nor use it for advertising.',s3:'You decide what is shared',s3s:'Your professional sees data only if you allow it.',
 h1c:'What Elevation is and is not',yesh:'What it is',yesb:'A space to get to know yourself, organise your skills and try small steps forward, with a chat assistant and a private journal.',
@@ -181,7 +181,7 @@ moreh:'If you want the detail',l1:'Privacy notice',l1s:'What data, why and with 
 nexth:'What comes next',nextp:'If you agree, create your account and start at your own pace. If you have doubts, write to us first.',ver:'This notice summarises the full texts. Last updated: [date to confirm].',
 boardh:'Change on /privacidad and /terminos',banner:'Prefer the short, plain version?',bannera:'See the notice of use →',lh1:'Privacy notice',pend:'Team notes on this text',pendb:'Today this summary shows open with coloured dots. Proposal: folded and grey. The legal text is untouched.',
 f0:'Notice of use',fp:'Privacy notice',ft:'Terms of use',fm:'Ethical manifesto'}};
-function setLang(l){document.documentElement.lang=l;document.querySelectorAll('[data-t]').forEach(e=>e.textContent=T[l][e.dataset.t]);bEs.setAttribute('aria-pressed',l=='es');bEn.setAttribute('aria-pressed',l=='en');document.title=T[l].eyebrow+' · Elevation'}
+function setLang(l){document.documentElement.lang=l;document.querySelectorAll('[data-t]').forEach(e=>e.innerHTML=T[l][e.dataset.t]);bEs.setAttribute('aria-pressed',l=='es');bEn.setAttribute('aria-pressed',l=='en');document.title=T[l].eyebrow+' · Elevation'}
 function setTheme(t){document.body.dataset.theme=t;bLi.setAttribute('aria-pressed',t=='light');bDa.setAttribute('aria-pressed',t=='dark')}
 bEs.onclick=()=>setLang('es');bEn.onclick=()=>setLang('en');bLi.onclick=()=>setTheme('light');bDa.onclick=()=>setTheme('dark');
 copy.onclick=async()=>{try{await navigator.clipboard.writeText('mauricio.roldan@iatech.com.co');copied.textContent=T[document.documentElement.lang].copied}catch(e){copied.textContent=T[document.documentElement.lang].copyfail}};
