@@ -1,182 +1,186 @@
 <!doctype html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Maqueta ES-461 · Aviso del piloto</title>
+<title>Maqueta ES-461 v3 · Aviso de uso</title>
 <style>
-/* Maqueta estática (no es código de producción). Tokens --v7-* y --sc-* iguales a la portada v7 y al manifiesto (ES-458). */
-:root{--v7-bg:#f5f6fc;--v7-ink:#14173d;--v7-muted:#4b507a;--v7-line:#d9dcf0;--v7-card:#fff;--v7-ind:#3a3796;--v7-ind2:#6a3fd0;--v7-gold:#f2b542;--v7-soft-ind:#e8e9fb;--v7-soft-gold:#fdf0d2;--v7-shadow:0 2px 14px rgba(20,23,61,.08),0 18px 40px rgba(58,55,150,.08);
+/* Maqueta estática v3 (no es código de producción). Tokens --v7-* y --sc-* iguales a la portada v7 y al manifiesto (ES-458). */
+:root{--v7-bg:#f5f6fc;--v7-ink:#14173d;--v7-muted:#4b507a;--v7-line:#d9dcf0;--v7-card:#fff;--v7-ind:#3a3796;--v7-ind2:#6a3fd0;--v7-coral:#c4304f;--v7-gold:#f2b542;--v7-soft-ind:#e8e9fb;--v7-soft-gold:#fdf0d2;--v7-shadow:0 2px 14px rgba(20,23,61,.08),0 18px 40px rgba(58,55,150,.08);
 --v7-font-display:'Playfair Display',Georgia,serif;--v7-font-voice:'Noto Serif',Georgia,serif;--v7-font-body:Inter,system-ui,-apple-system,'Segoe UI',sans-serif;--v7-gutter:clamp(16px,4.17vw,80px);
 --sc-top:#8f98ec;--sc-mid:#f1a8c4;--sc-hor:#fde2b8;--sc-far:#9a86d6;--sc-mid-r:#7a6cc4;--sc-mass:#4f4aa6;--sc-mead:#3a3796;--sc-glow:#ffd98a}
-[data-theme=dark]{--v7-bg:#090c26;--v7-ink:#eef0ff;--v7-muted:#b6bbe3;--v7-line:rgba(160,168,255,.24);--v7-card:#121638;--v7-ind:#b4b9ff;--v7-ind2:#9d86ff;--v7-soft-ind:#1c2150;--v7-soft-gold:#2c2a3e;--v7-shadow:0 2px 14px rgba(0,0,0,.4);
+[data-theme=dark]{--v7-bg:#090c26;--v7-ink:#eef0ff;--v7-muted:#b6bbe3;--v7-line:rgba(160,168,255,.24);--v7-card:#121638;--v7-ind:#b4b9ff;--v7-ind2:#9d86ff;--v7-coral:#ff8aa3;--v7-soft-ind:#1c2150;--v7-soft-gold:#2c2a3e;--v7-shadow:0 2px 14px rgba(0,0,0,.4);
 --sc-top:#141a52;--sc-mid:#3a2f7a;--sc-hor:#7a4a8a;--sc-far:#2a2a70;--sc-mid-r:#20205c;--sc-mass:#171748;--sc-mead:#0f0f36;--sc-glow:#c97aa8}
 *{box-sizing:border-box}html{font-size:clamp(100%,77.5% + .36vw,118.75%);scroll-padding-top:6rem}
-body{margin:0;background:var(--v7-bg);color:var(--v7-ink);font:400 1rem/1.6 var(--v7-font-body)}
-.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+body{margin:0;background:var(--v7-bg);color:var(--v7-ink);font:400 1rem/1.65 var(--v7-font-body)}
 .mock{background:#14173d;color:#fff;font:600 .8rem var(--v7-font-body);padding:.5rem var(--v7-gutter);display:flex;gap:.6rem;flex-wrap:wrap;align-items:center}
 .mock button{font:inherit;color:#fff;background:transparent;border:1px solid #fff8;border-radius:999px;padding:.2rem .8rem;cursor:pointer;min-height:2rem}
-.mock button[aria-pressed=true]{background:#fff;color:#14173d}
-.mock .sp{flex:1}
+.mock button[aria-pressed=true]{background:#fff;color:#14173d}.mock .sp{flex:1}
 .frame{padding:0 var(--v7-gutter);max-width:calc(1760px + 2*var(--v7-gutter));margin:0 auto}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--v7-ind2);outline-offset:3px}
+h1,h2,h3{font-family:var(--v7-font-display);font-weight:400;margin:0;text-wrap:balance;letter-spacing:0}
 .hdr{position:sticky;top:.5rem;margin-top:.5rem;display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:.15rem .6rem .15rem 1.4rem;border:1px solid var(--v7-line);border-radius:2rem;background:var(--v7-card);box-shadow:var(--v7-shadow);z-index:5;min-height:3.4rem}
 .hdr b{font:400 1.7rem var(--v7-font-display)}.hdr nav{display:flex;gap:1.2rem;align-items:center;font-size:.95rem}
-.hdr a{color:var(--v7-ink);text-decoration:none}.hdr .cta{font-weight:600;border:1.5px solid var(--v7-ind);border-radius:999px;padding:.4rem 1rem;color:var(--v7-ind)}
+.hdr a{color:var(--v7-ink);text-decoration:none;min-height:2.75rem;display:inline-flex;align-items:center}.hdr .cta{font-weight:600;border:1.5px solid var(--v7-ind);border-radius:999px;padding:0 1rem;color:var(--v7-ind)}
 @media(max-width:640px){.hdr nav a:not(.cta){display:none}}
-a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--v7-ind2);outline-offset:3px}
 /* portada */
-.hero{position:relative;margin-top:1.2rem;min-height:clamp(24rem,62svh,36rem);border-radius:1.5rem;overflow:hidden;display:grid;align-items:end;isolation:isolate;background:var(--sc-top)}
+.hero{position:relative;margin-top:1.2rem;min-height:clamp(30rem,78svh,46rem);border-radius:1.75rem;overflow:hidden;display:grid;align-items:end;isolation:isolate;background:var(--sc-top)}
 .hero svg{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
-.hero::after{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,var(--v7-bg) 0,color-mix(in srgb,var(--v7-bg) 70%,transparent) 32%,transparent 72%),linear-gradient(0deg,var(--v7-bg) 0,transparent 38%)}
-.hero__txt{padding:clamp(1.4rem,4vw,4rem);max-width:min(52rem,100%)}
-.eyebrow{font:600 .8rem var(--v7-font-body);letter-spacing:.16em;text-transform:uppercase;margin:0 0 1rem;color:var(--v7-ind)}
-.hero h1{font:400 clamp(2.4rem,1rem + 4.6vw,5rem)/1.04 var(--v7-font-display);margin:0 0 1rem;text-wrap:balance}
-.lede{font:italic 400 clamp(1.1rem,.9rem + .7vw,1.5rem)/1.45 var(--v7-font-voice);margin:0 0 1.2rem;max-width:38rem}
-.pills{display:flex;flex-wrap:wrap;gap:.5rem}
-.pill{display:inline-flex;align-items:center;min-height:2rem;padding:0 .8rem;border:1px solid var(--v7-line);border-radius:999px;background:var(--v7-card);font-size:.85rem;font-weight:600}
-.pill--ind{background:var(--v7-ind);color:var(--v7-bg);border-color:var(--v7-ind)}
-/* tarjetas */
-.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(1rem,2vw,1.6rem);margin:clamp(2rem,5vw,3.5rem) auto 0;max-width:68rem}
-@media(max-width:760px){.cards{grid-template-columns:1fr}}
-.card{position:relative;overflow:hidden;background:var(--v7-card);border:1px solid var(--v7-line);border-radius:1.25rem;padding:1.6rem 1.5rem 1.5rem;box-shadow:var(--v7-shadow)}
-.card .n{position:absolute;right:.6rem;top:-.5rem;font:400 6rem/1 var(--v7-font-display);color:var(--v7-soft-ind);pointer-events:none;user-select:none}
-.card h2{position:relative;font:400 1.7rem/1.15 var(--v7-font-display);margin:0 0 .6rem;text-wrap:balance}
-.card .tag{position:relative;display:block;font:600 .75rem var(--v7-font-body);letter-spacing:.14em;text-transform:uppercase;color:var(--v7-ind);margin-bottom:.4rem}
-.card p,.card ul{position:relative;margin:.5rem 0;font-size:1rem}
-.card ul{list-style:none;padding:0}.card li{position:relative;padding:.3rem 0 .3rem 1.5rem}
-.card li::before{content:'';position:absolute;left:.25rem;top:.95rem;width:.5rem;height:.5rem;border-radius:50%;background:var(--v7-ind2)}
-.card--wide{grid-column:1/-1}
-.card--gold{background:var(--v7-soft-gold)}
-.card--gold .n{color:color-mix(in srgb,var(--v7-gold) 28%,transparent)}
-.key{background:var(--v7-soft-ind);border-radius:.8rem;padding:.7rem .9rem;margin-top:.8rem;font-weight:600}
-/* contacto / borrar */
-.contact{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;margin-top:1rem}
-.btn{display:inline-flex;align-items:center;justify-content:center;min-height:2.75rem;padding:0 1.3rem;border-radius:999px;border:1.5px solid var(--v7-ind);color:var(--v7-ind);background:transparent;font:600 .95rem var(--v7-font-body);text-decoration:none;cursor:pointer}
-.btn--ghost{border-color:var(--v7-line);color:var(--v7-ink)}.hdr nav a{min-height:2.75rem;display:inline-flex;align-items:center}.where{font-size:.9rem;color:var(--v7-muted);margin:0 0 .8rem;font-weight:600}.next{max-width:68rem;margin:clamp(2rem,5vw,3rem) auto 0;text-align:center}.next h2{font:400 1.7rem var(--v7-font-display);margin:0 0 .4rem}.next p{margin:.2rem auto 1rem;max-width:34rem;color:var(--v7-muted)}.btn--fill{background:var(--v7-ind);color:var(--v7-bg)}
+.hero::after{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,var(--v7-bg) 0,color-mix(in srgb,var(--v7-bg) 72%,transparent) 32%,transparent 70%),linear-gradient(0deg,var(--v7-bg) 0,transparent 34%)}
+.hero__txt{padding:clamp(1.4rem,4vw,4rem);max-width:min(54rem,100%)}
+.eyebrow{font:600 .8rem var(--v7-font-body);letter-spacing:.16em;text-transform:uppercase;margin:0 0 .5rem;color:var(--v7-ind)}
+.where{font-size:.9rem;color:var(--v7-muted);margin:0 0 1rem;font-weight:600}
+.hero h1{font-size:clamp(2.8rem,1rem + 6vw,6.2rem);line-height:1;margin-bottom:1rem}
+.lede{font:italic 400 clamp(1.15rem,.9rem + .8vw,1.65rem)/1.45 var(--v7-font-voice);margin:0 0 1.3rem;max-width:40rem}
+.pill{display:inline-flex;align-items:center;min-height:2rem;padding:0 .9rem;border-radius:999px;background:var(--v7-ind);color:var(--v7-bg);font-size:.85rem;font-weight:600}
+/* tres promesas */
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(.8rem,2vw,1.4rem);max-width:74rem;margin:clamp(-3rem,-4vw,-1.5rem) auto 0;position:relative;z-index:2}
+@media(max-width:860px){.three{grid-template-columns:1fr;margin-top:1.4rem}}
+.three div{background:var(--v7-card);border:1px solid var(--v7-line);border-radius:1.25rem;padding:1.2rem 1.3rem;box-shadow:var(--v7-shadow)}
+.three .ic{display:grid;place-items:center;width:2.6rem;height:2.6rem;border-radius:50%;background:var(--v7-soft-ind);color:var(--v7-ind);font-size:1.2rem;margin-bottom:.6rem}
+.three b{display:block;font:400 1.35rem/1.2 var(--v7-font-display);margin-bottom:.3rem}.three span.s{color:var(--v7-muted);font-size:.95rem}
+/* capítulos */
+.ch{max-width:60rem;margin:clamp(3.5rem,8vw,6.5rem) auto 0}
+.open{position:relative;display:block;padding:1.2rem 0 1rem;margin-bottom:1rem;border-bottom:1px solid var(--v7-line);overflow:hidden}
+.kick{position:absolute;left:-.1em;top:-.35em;font:400 clamp(6rem,12vw,9.5rem)/1 var(--v7-font-display);color:var(--v7-soft-ind);pointer-events:none;user-select:none}
+.open h2{position:relative;font-size:clamp(1.9rem,1rem + 2.4vw,3.2rem);line-height:1.1;padding-left:clamp(3.6rem,8vw,6.4rem)}
+.ch p{margin:.8rem 0;font-size:1.0625rem;max-width:44rem}.ch .tag{font:600 .8rem var(--v7-font-body);letter-spacing:.14em;text-transform:uppercase;color:var(--v7-ind)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(1rem,2.4vw,2rem);margin-top:1rem}
+@media(max-width:760px){.two{grid-template-columns:1fr}}
+.box{border:1px solid var(--v7-line);border-radius:1.25rem;padding:1.3rem;background:var(--v7-card)}
+.box h3{font-size:1.5rem;margin-bottom:.4rem}.box p{margin:.4rem 0;font-size:1rem}
+.box--no{background:var(--v7-soft-ind);border-color:transparent}
+.sos{margin-top:.8rem;font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:.6rem;margin:1rem 0}
+.chip{display:inline-flex;align-items:center;gap:.5rem;min-height:2.75rem;padding:0 1.1rem;border-radius:999px;border:1px solid var(--v7-line);background:var(--v7-card);font-weight:600;font-size:.95rem}
+.chip i{width:.55rem;height:.55rem;border-radius:50%;background:var(--v7-ind2)}
+.hl{margin-top:1rem;padding:1rem 1.2rem;border-radius:1rem;background:var(--v7-soft-gold);font-weight:600}
+/* flujo IA */
+.flow{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;gap:.6rem;align-items:stretch;margin:1.2rem 0}
+@media(max-width:760px){.flow{grid-template-columns:1fr}.flow .ar{transform:rotate(90deg);justify-self:center}}
+.flow .st{border:1px solid var(--v7-line);border-radius:1.1rem;padding:1rem;background:var(--v7-card);text-align:center}
+.flow .st b{display:block;font:400 1.25rem var(--v7-font-display)}.flow .st span{font-size:.9rem;color:var(--v7-muted)}
+.flow .ar{align-self:center;color:var(--v7-ind2);font-size:1.5rem}
+.crisis{border:1.5px dashed var(--v7-coral);border-radius:1.1rem;padding:1rem 1.2rem;margin-top:.4rem}
+.crisis b{color:var(--v7-coral)}
+/* quién ve */
+.who{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;margin-top:1rem}
+@media(max-width:760px){.who{grid-template-columns:1fr}}
+.who>div{border-radius:1.25rem;padding:1.3rem}.who .yes{background:var(--v7-soft-ind)}.who .not{background:var(--v7-card);border:1px solid var(--v7-line)}
+.who h3{font-size:1.4rem;margin-bottom:.5rem}.who ul{list-style:none;margin:0;padding:0}.who li{position:relative;padding:.3rem 0 .3rem 1.5rem}
+.who li::before{content:'';position:absolute;left:.2rem;top:.95rem;width:.55rem;height:.55rem;border-radius:50%;background:var(--v7-ind2)}
+.who .not li::before{background:var(--v7-coral)}
+/* borrar */
+.del{max-width:60rem;margin:clamp(3.5rem,8vw,6.5rem) auto 0;border-radius:1.75rem;padding:clamp(1.6rem,4vw,3rem);background:var(--v7-soft-gold);position:relative;overflow:hidden}
+.del .kick{color:color-mix(in srgb,var(--v7-gold) 30%,transparent);right:.5rem;left:auto;top:-.3em}
+.del h2{position:relative;font-size:clamp(1.9rem,1rem + 2.4vw,3.2rem);margin-bottom:.6rem}.del p{position:relative;margin:.6rem 0;max-width:44rem;font-size:1.0625rem}
+.contact{position:relative;display:flex;flex-wrap:wrap;gap:.7rem;align-items:center;margin-top:1.1rem}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:2.75rem;padding:0 1.4rem;border-radius:999px;border:1.5px solid var(--v7-ind);color:var(--v7-ind);background:transparent;font:600 .95rem var(--v7-font-body);text-decoration:none;cursor:pointer}
+.btn--ghost{border-color:var(--v7-line);color:var(--v7-ink);background:var(--v7-card)}.btn--fill{background:var(--v7-ind);color:var(--v7-bg);min-height:3.2rem;padding:0 2rem;font-size:1.05rem}
 .mail{font-weight:600;overflow-wrap:anywhere}
-/* textos completos */
-.more{max-width:68rem;margin:clamp(2rem,5vw,3.5rem) auto 0}
-.more h2{font:400 1.7rem var(--v7-font-display);margin:0 0 .8rem}
-.more .row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
-@media(max-width:760px){.more .row{grid-template-columns:1fr}}
+/* más + siguiente */
+.more{max-width:60rem;margin:clamp(3rem,7vw,5rem) auto 0}.more h2{font-size:1.7rem;margin-bottom:.8rem}
+.row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}@media(max-width:760px){.row{grid-template-columns:1fr}}
 .link{display:flex;justify-content:space-between;align-items:center;gap:1rem;min-height:3.6rem;padding:1rem 1.3rem;border:1px solid var(--v7-line);border-radius:1rem;background:var(--v7-card);color:var(--v7-ink);text-decoration:none;font-weight:600}
 .link:hover{border-color:var(--v7-ind2)}.link small{display:block;font-weight:400;color:var(--v7-muted)}
-.ver{max-width:68rem;margin:1.4rem auto 0;color:var(--v7-muted);font-size:.9rem}
-.final{max-width:68rem;margin:clamp(2rem,5vw,3rem) auto 0;text-align:center}
+.next{max-width:60rem;margin:clamp(3rem,7vw,5rem) auto 0;text-align:center;padding:clamp(2rem,5vw,3.5rem) 1rem;border-radius:1.75rem;background:linear-gradient(180deg,var(--v7-soft-ind),transparent)}
+.next h2{font-size:clamp(2rem,1rem + 2.6vw,3.4rem);margin-bottom:.5rem}.next p{margin:.3rem auto 1.4rem;max-width:34rem;color:var(--v7-muted);font-size:1.0625rem}
+.ver{max-width:60rem;margin:1.2rem auto 0;color:var(--v7-muted);font-size:.9rem;text-align:center}
 footer{margin:clamp(2rem,6vw,4rem) 0 2rem;padding-top:1.2rem;border-top:1px solid var(--v7-line);display:flex;flex-wrap:wrap;gap:.5rem 1.5rem;font-size:.9rem;color:var(--v7-muted)}
 footer a{color:var(--v7-ind);min-height:2.75rem;display:inline-flex;align-items:center}
-/* artboard 2: cambio en /privacidad */
-.board{margin:clamp(3rem,7vw,5rem) auto 0;max-width:68rem}
-.board>h2{font:600 .85rem var(--v7-font-body);letter-spacing:.14em;text-transform:uppercase;color:var(--v7-muted);margin:0 0 1rem}
-.legal{border:1px dashed var(--v7-line);border-radius:1.25rem;padding:1.4rem;background:var(--v7-card)}
-.legal h1{font:400 clamp(2rem,1rem + 2.6vw,3.2rem)/1.1 var(--v7-font-display);margin:.2rem 0 .8rem}
-.banner{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.6rem 1rem;padding:.9rem 1.1rem;border-radius:1rem;background:var(--v7-soft-ind);border:1px solid var(--v7-line);margin:.8rem 0}
+/* artboard 2 */
+.board{margin:clamp(3rem,7vw,5rem) auto 0;max-width:60rem}.board>h2{font:600 .85rem var(--v7-font-body);letter-spacing:.14em;text-transform:uppercase;color:var(--v7-muted);margin:0 0 1rem}
+.legal{border:1px dashed var(--v7-line);border-radius:1.25rem;padding:1.4rem;background:var(--v7-card)}.legal h1{font-size:clamp(2rem,1rem + 2.6vw,3.2rem);line-height:1.1;margin:.8rem 0}
+.banner{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.6rem 1rem;padding:.9rem 1.1rem;border-radius:1rem;background:var(--v7-soft-ind);border:1px solid var(--v7-line)}
 .banner a{font-weight:600;color:var(--v7-ind);min-height:2.75rem;display:inline-flex;align-items:center}
-details.pend{border:1px solid var(--v7-line);border-radius:1rem;margin:.6rem 0}
-details.pend summary{min-height:2.75rem;padding:0 1rem;display:flex;align-items:center;cursor:pointer;color:var(--v7-muted);font-size:.92rem}
-.diff{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-top:1rem}
-@media(max-width:760px){.diff{grid-template-columns:1fr}}
-.diff div{border-radius:.8rem;padding:.8rem 1rem;font-size:.92rem}
-.diff .was{background:var(--v7-soft-gold)}.diff .now{background:var(--v7-soft-ind)}
-@media(prefers-reduced-motion:no-preference){.card{transition:transform .2s}.card:hover{transform:translateY(-2px)}}
+details.pend{border:1px solid var(--v7-line);border-radius:1rem;margin:.6rem 0}details.pend summary{min-height:2.75rem;padding:0 1rem;display:flex;align-items:center;cursor:pointer;color:var(--v7-muted);font-size:.92rem}
+@media(prefers-reduced-motion:no-preference){.chip,.link{transition:transform .2s}.chip:hover,.link:hover{transform:translateY(-2px)}}
 </style></head>
 <body data-theme="light">
-<div class="mock" role="group" aria-label="Controles de la maqueta">
-  <span>MAQUETA ES-461 · estática, no es código de producción</span><span class="sp"></span>
-  <button id="bEs" aria-pressed="true">ES</button><button id="bEn" aria-pressed="false">EN</button>
-  <button id="bLi" aria-pressed="true">Claro</button><button id="bDa" aria-pressed="false">Noche</button>
-</div>
+<div class="mock" role="group" aria-label="Controles de la maqueta"><span>MAQUETA ES-461 v3 · estática · contacto: por confirmar si es el definitivo</span><span class="sp"></span>
+<button id="bEs" aria-pressed="true">ES</button><button id="bEn" aria-pressed="false">EN</button><button id="bLi" aria-pressed="true">Claro</button><button id="bDa" aria-pressed="false">Noche</button></div>
 <div class="frame">
-  <header class="hdr"><b>Elevation</b><nav><a href="#" data-t="nav1">Manifiesto</a><a href="#" data-t="nav2">Entrar</a><a class="cta" href="#" data-t="nav3">Crear cuenta</a></nav></header>
+<header class="hdr"><b>Elevation</b><nav><a href="#" data-t="nav1"></a><a href="#" data-t="nav2"></a><a class="cta" href="#" data-t="nav3"></a></nav></header>
+<main>
+<section class="hero" aria-labelledby="t">
+<svg viewBox="0 0 1600 800" preserveAspectRatio="xMidYMid slice" focusable="false" aria-hidden="true"><defs>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--sc-top)"/><stop offset=".5" stop-color="var(--sc-mid)"/><stop offset=".8" stop-color="var(--sc-hor)"/></linearGradient>
+<radialGradient id="glow" cx=".5" cy="1" r=".6"><stop offset="0" stop-color="var(--sc-glow)" stop-opacity=".8"/><stop offset="1" stop-color="var(--sc-glow)" stop-opacity="0"/></radialGradient></defs>
+<rect width="1600" height="800" fill="url(#sky)"/><ellipse cx="1050" cy="560" rx="620" ry="240" fill="url(#glow)"/><circle cx="1050" cy="500" r="64" fill="var(--sc-glow)" opacity=".9"/>
+<path d="M0 520 Q160 430 320 500 T620 470 Q800 400 980 480 T1300 450 Q1460 420 1600 480 V800 H0Z" fill="var(--sc-far)"/>
+<path d="M0 590 Q200 500 420 570 T820 540 Q1020 480 1220 560 T1600 530 V800 H0Z" fill="var(--sc-mid-r)"/>
+<path d="M0 650 Q260 580 520 640 T1000 620 Q1260 580 1600 650 V800 H0Z" fill="var(--sc-mass)"/>
+<path d="M0 720 Q300 680 640 715 T1240 700 Q1440 690 1600 710 V800 H0Z" fill="var(--sc-mead)"/></svg>
+<div class="hero__txt"><p class="eyebrow" data-t="eyebrow"></p><p class="where" data-t="where"></p><h1 id="t" data-t="h1"></h1><p class="lede" data-t="lede"></p><span class="pill" data-t="p18"></span></div></section>
 
-  <main>
-    <section class="hero" aria-labelledby="t">
-      <svg viewBox="0 0 1600 800" preserveAspectRatio="xMidYMid slice" focusable="false" aria-hidden="true"><defs>
-        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--sc-top)"/><stop offset=".5" stop-color="var(--sc-mid)"/><stop offset=".8" stop-color="var(--sc-hor)"/></linearGradient>
-        <radialGradient id="glow" cx=".5" cy="1" r=".6"><stop offset="0" stop-color="var(--sc-glow)" stop-opacity=".8"/><stop offset="1" stop-color="var(--sc-glow)" stop-opacity="0"/></radialGradient></defs>
-        <rect width="1600" height="800" fill="url(#sky)"/><ellipse cx="1050" cy="560" rx="620" ry="240" fill="url(#glow)"/>
-        <circle cx="1050" cy="500" r="64" fill="var(--sc-glow)" opacity=".9"/>
-        <path d="M0 520 Q160 430 320 500 T620 470 Q800 400 980 480 T1300 450 Q1460 420 1600 480 V800 H0Z" fill="var(--sc-far)"/>
-        <path d="M0 590 Q200 500 420 570 T820 540 Q1020 480 1220 560 T1600 530 V800 H0Z" fill="var(--sc-mid-r)"/>
-        <path d="M0 650 Q260 580 520 640 T1000 620 Q1260 580 1600 650 V800 H0Z" fill="var(--sc-mass)"/>
-        <path d="M0 720 Q300 680 640 715 T1240 700 Q1440 690 1600 710 V800 H0Z" fill="var(--sc-mead)"/></svg>
-      <div class="hero__txt">
-        <p class="eyebrow" data-t="eyebrow"></p><p class="where" data-t="where"></p>
-        <h1 id="t" data-t="h1"></h1>
-        <p class="lede" data-t="lede"></p>
-        <div class="pills"><span class="pill pill--ind" data-t="p18"></span><span class="pill" data-t="pver"></span><span class="pill" data-t="prev"></span></div>
-      </div>
-    </section>
+<div class="three" role="list">
+<div role="listitem"><span class="ic" aria-hidden="true">♡</span><b data-t="s1"></b><span class="s" data-t="s1s"></span></div>
+<div role="listitem"><span class="ic" aria-hidden="true">◇</span><b data-t="s2"></b><span class="s" data-t="s2s"></span></div>
+<div role="listitem"><span class="ic" aria-hidden="true">✓</span><b data-t="s3"></b><span class="s" data-t="s3s"></span></div></div>
 
-    <div class="cards">
-      <section class="card" aria-labelledby="c1"><span class="n" aria-hidden="true">1</span><span class="tag" data-t="k1"></span><h2 id="c1" data-t="h_1"></h2><p data-t="b1"></p></section>
-      <section class="card" aria-labelledby="c2"><span class="n" aria-hidden="true">2</span><span class="tag" data-t="k2"></span><h2 id="c2" data-t="h_2"></h2><p data-t="b2"></p><p class="key" data-t="b2k"></p></section>
-      <section class="card card--wide" aria-labelledby="c3"><span class="n" aria-hidden="true">3</span><span class="tag" data-t="k3"></span><h2 id="c3" data-t="h_3"></h2>
-        <ul><li data-t="b3a"></li><li data-t="b3b"></li><li data-t="b3c"></li></ul><p class="key" data-t="b3k"></p></section>
-      <section class="card" aria-labelledby="c4"><span class="n" aria-hidden="true">4</span><span class="tag" data-t="k4"></span><h2 id="c4" data-t="h_4"></h2><p data-t="b4a"></p><p data-t="b4b"></p><p data-t="b4c"></p></section>
-      <section class="card" aria-labelledby="c5"><span class="n" aria-hidden="true">5</span><span class="tag" data-t="k5"></span><h2 id="c5" data-t="h_5"></h2><ul><li data-t="b5a"></li><li data-t="b5b"></li><li data-t="b5c"></li></ul></section>
-      <section class="card card--wide card--gold" aria-labelledby="c6"><span class="n" aria-hidden="true">6</span><span class="tag" data-t="k6"></span><h2 id="c6" data-t="h_6"></h2><p data-t="b6a"></p><p data-t="b6b"></p>
-        <div class="contact"><a class="btn" href="mailto:mauricio.roldan@iatech.com.co" data-t="mailbtn"></a><span class="mail">mauricio.roldan@iatech.com.co</span><button class="btn btn--ghost" id="copy" data-t="copy"></button><span id="copied" role="status" aria-live="polite"></span></div></section>
-    </div>
+<section class="ch" aria-labelledby="c1"><div class="open"><span class="kick" aria-hidden="true">1</span><h2 id="c1" data-t="h1c"></h2></div>
+<div class="two"><div class="box"><h3 data-t="yesh"></h3><p data-t="yesb"></p></div><div class="box box--no"><h3 data-t="noh"></h3><p data-t="nob"></p><p class="sos" data-t="sos"></p></div></div></section>
 
-    <section class="more" aria-labelledby="mh"><h2 id="mh" data-t="moreh"></h2>
-      <div class="row"><a class="link" href="#"><span><span data-t="l1"></span><small data-t="l1s"></small></span><span aria-hidden="true">→</span></a>
-      <a class="link" href="#"><span><span data-t="l2"></span><small data-t="l2s"></small></span><span aria-hidden="true">→</span></a></div></section>
-    <p class="ver" data-t="ver"></p>
-    <div class="next"><h2 data-t="nexth"></h2><p data-t="nextp"></p><a class="btn btn--fill" href="#" data-t="nav3"></a></div>
+<section class="ch" aria-labelledby="c2"><div class="open"><span class="kick" aria-hidden="true">2</span><h2 id="c2" data-t="h2c"></h2></div>
+<p data-t="d0"></p>
+<div class="chips" role="list"><span class="chip" role="listitem"><i></i><span data-t="ch1"></span></span><span class="chip" role="listitem"><i></i><span data-t="ch2"></span></span><span class="chip" role="listitem"><i></i><span data-t="ch3"></span></span><span class="chip" role="listitem"><i></i><span data-t="ch4"></span></span><span class="chip" role="listitem"><i></i><span data-t="ch5"></span></span><span class="chip" role="listitem"><i></i><span data-t="ch6"></span></span><span class="chip" role="listitem"><i></i><span data-t="ch7"></span></span></div>
+<p data-t="d1"></p><p data-t="d2"></p><p class="hl" data-t="d3"></p></section>
 
-    <section class="board" aria-labelledby="bh"><h2 id="bh" data-t="boardh"></h2>
-      <div class="legal">
-        <div class="banner"><span data-t="banner"></span><a href="#" data-t="bannera"></a></div>
-        <h1 data-t="lh1"></h1><div class="pills"><span class="pill" data-t="pver"></span><span class="pill" data-t="prev"></span></div>
-        <details class="pend"><summary data-t="pend"></summary><p style="padding:0 1rem" data-t="pendb"></p></details>
-        <div class="diff"><div class="was"><b data-t="was"></b><br><span data-t="wasb"></span></div><div class="now"><b data-t="now"></b><br><span data-t="nowb"></span></div></div>
-      </div>
-    </section>
-  </main>
-  <footer aria-label="Textos legales"><a href="#" data-t="f0"></a><a href="#" data-t="f1"></a><a href="#" data-t="f2"></a><a href="#" data-t="f3"></a></footer>
+<section class="ch" aria-labelledby="c3"><div class="open"><span class="kick" aria-hidden="true">3</span><h2 id="c3" data-t="h3c"></h2></div>
+<p data-t="a0"></p>
+<div class="flow"><div class="st"><b data-t="f1"></b><span data-t="f1s"></span></div><span class="ar" aria-hidden="true">→</span><div class="st"><b data-t="f2"></b><span data-t="f2s"></span></div><span class="ar" aria-hidden="true">→</span><div class="st"><b data-t="f3"></b><span data-t="f3s"></span></div></div>
+<div class="crisis"><b data-t="cr"></b> <span data-t="crb"></span></div>
+<p data-t="a1"></p></section>
+
+<section class="ch" aria-labelledby="c4"><div class="open"><span class="kick" aria-hidden="true">4</span><h2 id="c4" data-t="h4c"></h2></div>
+<div class="who"><div class="yes"><h3 data-t="w1h"></h3><ul><li data-t="w1a"></li><li data-t="w1b"></li></ul></div><div class="not"><h3 data-t="w2h"></h3><ul><li data-t="w2a"></li><li data-t="w2b"></li></ul></div></div>
+<p data-t="w3"></p></section>
+
+<section class="del" aria-labelledby="c5"><span class="kick" aria-hidden="true">5</span><h2 id="c5" data-t="h5c"></h2><p data-t="x1"></p><p data-t="x2"></p>
+<div class="contact"><a class="btn" href="mailto:mauricio.roldan@iatech.com.co" data-t="mailbtn"></a><span class="mail">mauricio.roldan@iatech.com.co</span><button class="btn btn--ghost" id="copy" data-t="copy"></button><span id="copied" role="status" aria-live="polite"></span></div></section>
+
+<section class="more" aria-labelledby="mh"><h2 id="mh" data-t="moreh"></h2><div class="row"><a class="link" href="#"><span><span data-t="l1"></span><small data-t="l1s"></small></span><span aria-hidden="true">→</span></a><a class="link" href="#"><span><span data-t="l2"></span><small data-t="l2s"></small></span><span aria-hidden="true">→</span></a></div></section>
+
+<section class="next" aria-labelledby="nh"><h2 id="nh" data-t="nexth"></h2><p data-t="nextp"></p><a class="btn btn--fill" href="#" data-t="nav3"></a></section>
+<p class="ver" data-t="ver"></p>
+
+<section class="board" aria-labelledby="bh"><h2 id="bh" data-t="boardh"></h2><div class="legal"><div class="banner"><span data-t="banner"></span><a href="#" data-t="bannera"></a></div><h1 data-t="lh1"></h1>
+<details class="pend"><summary data-t="pend"></summary><p style="padding:0 1rem" data-t="pendb"></p></details></div></section>
+</main>
+<footer aria-label="Textos legales"><a href="#" data-t="f0"></a><a href="#" data-t="fp"></a><a href="#" data-t="ft"></a><a href="#" data-t="fm"></a></footer>
 </div>
 <script>
-const T={es:{
-nav1:'Manifiesto',nav2:'Entrar',nav3:'Crear cuenta',eyebrow:'Aviso del piloto',h1:'Antes de empezar: lo esencial',
-lede:'Elevation es un piloto con pocas personas. Aquí te contamos, en simple, qué es, qué guarda y cómo pedir que lo borremos.',
-p18:'Solo mayores de 18',pver:'Versión piloto 0.1',prev:'Sin revisión legal',
-k1:'Uno',h_1:'Qué es Elevation',b1:'Te acompaña a conocerte, ordenar tus habilidades y probar pequeños pasos de avance. Es un piloto: puede cambiar y todavía estamos completando algunas protecciones.',
-k2:'Dos',h_2:'Qué no es',b2:'No es terapia, no hace diagnósticos, no receta nada y no promete resultados ni empleo.',b2k:'No es un servicio de emergencia. Si estás en peligro, busca ayuda de emergencia en tu país.',
-k3:'Tres',h_3:'Qué guardamos y para qué',b3a:'Tu cuenta: nombre, correo y contraseña (la contraseña se guarda como un resumen irreversible, nunca legible).',
-b3b:'Lo que haces: conversaciones, diario, ánimo, evidencias, mapa de habilidades y las hojas de vida que subas.',
-b3c:'Lo usamos para acompañarte, mantener tu cuenta segura y atender tus solicitudes. Te pedimos no escribir datos de salud ni de otras personas.',b3k:'No vendemos tus datos ni los usamos para publicidad.',
-k4:'Cuatro',h_4:'Cómo usamos la IA',b4a:'Las respuestas del chat las genera un modelo de IA de un proveedor externo (Anthropic). Para responderte, lo que escribes en el chat se envía a ese proveedor.',
-b4b:'Si un mensaje muestra un indicio grave de crisis, no se envía: te mostramos un mensaje de seguridad. El detector puede equivocarse.',b4c:'La IA puede equivocarse: no la uses como diagnóstico ni como consejo médico, psicológico o legal.',
-k5:'Cinco',h_5:'Quién ve tus datos',b5a:'Tu profesional ve datos tuyos solo si lo autorizas, y puedes retirar ese permiso cuando quieras.',
-b5b:'Tus conversaciones y tu diario no se comparten con profesionales.',b5c:'Para funcionar usamos servicios de alojamiento, base de datos y correo, en Estados Unidos. Las autoridades, solo si una ley o una orden válida lo exige.',
-k6:'Seis',h_6:'Pedir o borrar tus datos',b6a:'Escribe al contacto del piloto para ver, corregir, descargar o borrar tus datos, o retirar permisos de compartir.',
-b6b:'El borrado lo hacemos de forma manual y no prometemos un plazo. Al cerrar tu cuenta la bloqueamos; las notas que un profesional escribió sobre ti se conservan.',
-where:'Paso previo a crear tu cuenta · lectura de 2 minutos',nexth:'Qué sigue',nextp:'Si estás de acuerdo, crea tu cuenta y empieza con calma. Si tienes dudas, escríbenos antes.',copyfail:'No pudimos copiar el correo. Selecciónalo y cópialo a mano.',mailbtn:'Escribir al contacto',copy:'Copiar correo',copied:'Correo copiado',
-moreh:'Si quieres el detalle',l1:'Aviso de privacidad',l1s:'Qué datos, para qué y con quién, completo',l2:'Términos de uso',l2s:'Las reglas de uso del piloto',
-ver:'Este aviso resume los textos completos. Versión piloto 0.1 · última actualización: [fecha por confirmar] · sin revisión legal.',
-boardh:'Cambio en /privacidad y /terminos (se ve igual, con dos retoques)',banner:'¿Prefieres la versión corta y en simple?',bannera:'Ver el aviso del piloto →',lh1:'Aviso de privacidad',
-pend:'Notas del equipo sobre este texto (3 por completar, 4 por verificar)',pendb:'Hoy este resumen se muestra abierto con puntos de colores. Propuesta: cerrado y en gris.',
-was:'Hoy',wasb:'Resumen de «pendientes» con puntos de colores arriba del texto; sin salida hacia una versión corta.',now:'Propuesta',nowb:'Banda hacia el aviso corto; los pendientes quedan plegados y discretos. El texto legal no se toca.',
-f0:'Aviso del piloto',f1:'Aviso de privacidad',f2:'Términos de uso',f3:'Manifiesto ético'},
-en:{nav1:'Manifesto',nav2:'Log in',nav3:'Create account',eyebrow:'Pilot notice',h1:'Before you start: the essentials',
-lede:'Elevation is a pilot with a small group of people. Here is what it is, what it keeps and how to ask us to delete it, in plain words.',
-p18:'Adults only (18+)',pver:'Pilot version 0.1',prev:'Not legally reviewed',
-k1:'One',h_1:'What Elevation is',b1:'It helps you get to know yourself, organise your skills and try small steps forward. It is a pilot: it may change and we are still completing some protections.',
-k2:'Two',h_2:'What it is not',b2:'It is not therapy, it does not diagnose, it prescribes nothing and it does not promise results or a job.',b2k:'It is not an emergency service. If you are in danger, look for emergency help in your country.',
-k3:'Three',h_3:'What we keep and why',b3a:'Your account: name, email and password (the password is stored as an irreversible digest, never in readable text).',
-b3b:'What you do: conversations, journal, mood, evidence, skills map and any CVs you upload.',
-b3c:'We use it to support you, keep your account safe and answer your requests. Please do not write health data or data about other people.',b3k:'We do not sell your data or use it for advertising.',
-k4:'Four',h_4:'How we use AI',b4a:'Chat replies are generated by an AI model from an outside provider (Anthropic). To reply, what you write in the chat is sent to that provider.',
-b4b:'If a message shows a serious sign of crisis, it is not sent: we show you a safety message. The detector can be wrong.',b4c:'AI can be wrong: do not use it as a diagnosis or as medical, psychological or legal advice.',
-k5:'Five',h_5:'Who sees your data',b5a:'Your professional sees your data only if you allow it, and you can withdraw that permission at any time.',
-b5b:'Your conversations and journal are not shared with professionals.',b5c:'To run, we use hosting, database and email services, in the United States. Authorities only if a law or a valid order requires it.',
-k6:'Six',h_6:'Ask for or delete your data',b6a:'Write to the pilot contact to see, correct, download or delete your data, or to withdraw sharing permissions.',
-b6b:'We delete by hand and do not promise a deadline. When you close your account we block it; notes a professional wrote about you are kept.',
-where:'A step before creating your account · a 2-minute read',nexth:'What comes next',nextp:'If you agree, create your account and start at your own pace. If you have doubts, write to us first.',copyfail:'We could not copy the email. Select it and copy it by hand.',mailbtn:'Write to the contact',copy:'Copy email',copied:'Email copied',
-moreh:'If you want the detail',l1:'Privacy notice',l1s:'What data, why and with whom, in full',l2:'Terms of use',l2s:'The rules for using the pilot',
-ver:'This notice summarises the full texts. Pilot version 0.1 · last updated: [date to confirm] · not legally reviewed.',
-boardh:'Change on /privacidad and /terminos (looks the same, two touch-ups)',banner:'Prefer the short, plain version?',bannera:'See the pilot notice →',lh1:'Privacy notice',
-pend:'Team notes on this text (3 to complete, 4 to verify)',pendb:'Today this summary shows open with coloured dots. Proposal: closed and grey.',
-was:'Today',wasb:'A «pending items» summary with coloured dots above the text; no way out to a short version.',now:'Proposal',nowb:'A band to the short notice; pending items folded and discreet. The legal text is untouched.',
-f0:'Pilot notice',f1:'Privacy notice',f2:'Terms of use',f3:'Ethical manifesto'}};
+const T={es:{nav1:'Manifiesto',nav2:'Entrar',nav3:'Crear cuenta',eyebrow:'Aviso de uso',where:'Antes de crear tu cuenta · lectura de 2 minutos',h1:'Antes de empezar',
+lede:'Elevation te acompaña a conocerte y a dar pequeños pasos. Esto es lo que debes saber: qué es, qué guarda y cómo pedir que lo borremos.',p18:'Solo para mayores de 18',
+s1:'No es terapia',s1s:'Acompañamiento para conocerte; no diagnostica ni receta.',s2:'No vendemos tus datos',s2s:'Ni los usamos para publicidad.',s3:'Tú decides qué se comparte',s3s:'Tu profesional ve datos solo si lo autorizas.',
+h1c:'Qué es Elevation y qué no es',yesh:'Qué es',yesb:'Un espacio para conocerte, ordenar tus habilidades y probar pequeños pasos de avance, con un asistente de conversación y un diario privado.',
+noh:'Qué no es',nob:'No es terapia, no hace diagnósticos, no receta nada y no promete resultados ni empleo.',sos:'Tampoco es un servicio de emergencia. Si estás en peligro, busca ayuda de emergencia en tu país.',
+h2c:'Qué guardamos y para qué',d0:'Guardamos lo que tú pones en Elevation:',ch1:'Tu cuenta',ch2:'Conversaciones',ch3:'Diario',ch4:'Ánimo',ch5:'Evidencias',ch6:'Mapa de habilidades',ch7:'Hojas de vida (si las subes)',
+d1:'Tu cuenta es tu nombre, tu correo y tu contraseña. La contraseña se guarda como un resumen irreversible, nunca legible.',d2:'Lo usamos para acompañarte, mantener tu cuenta segura y atender tus solicitudes.',d3:'No vendemos tus datos ni los usamos para publicidad. Te pedimos no escribir datos de salud ni de otras personas.',
+h3c:'Cómo usamos la inteligencia artificial',a0:'Las respuestas del chat las genera un modelo de IA de un proveedor externo (Anthropic). Así funciona:',f1:'Tú escribes',f1s:'en el chat',f2:'Un modelo de IA responde',f2s:'recibe lo que escribiste',f3:'Tú lees la respuesta',f3s:'y decides qué hacer con ella',
+cr:'Si hay una señal grave de crisis,',crb:'tu mensaje no se envía al modelo: ves un mensaje de seguridad. El detector puede equivocarse.',a1:'La IA puede equivocarse. No la uses como diagnóstico ni como consejo médico, psicológico o legal.',
+h4c:'Quién ve tus datos',w1h:'Lo ve quien tú autorizas',w1a:'Tu profesional, solo si lo autorizas; puedes retirar el permiso cuando quieras.',w1b:'Las autoridades, solo si una ley o una orden válida lo exige.',
+w2h:'No se comparte con profesionales',w2a:'Tus conversaciones.',w2b:'Tu diario.',w3:'Para funcionar usamos servicios de alojamiento, base de datos y correo, en Estados Unidos.',
+h5c:'Pedir o borrar tus datos',x1:'Escríbenos para ver, corregir, descargar o borrar tus datos, o para retirar permisos de compartir.',x2:'El borrado lo hacemos nosotros, a mano, y no prometemos un plazo. Al cerrar tu cuenta la bloqueamos; las notas que un profesional escribió sobre ti se conservan.',
+mailbtn:'Escribir al contacto',copy:'Copiar correo',copied:'Correo copiado',copyfail:'No pudimos copiar el correo. Selecciónalo y cópialo a mano.',
+moreh:'Si quieres el detalle',l1:'Aviso de privacidad',l1s:'Qué datos, para qué y con quién, completo',l2:'Términos de uso',l2s:'Las reglas de uso de Elevation',
+nexth:'Qué sigue',nextp:'Si estás de acuerdo, crea tu cuenta y empieza con calma. Si tienes dudas, escríbenos antes.',ver:'Este aviso resume los textos completos. Última actualización: [fecha por confirmar].',
+boardh:'Cambio en /privacidad y /terminos',banner:'¿Prefieres la versión corta y en simple?',bannera:'Ver el aviso de uso →',lh1:'Aviso de privacidad',pend:'Notas del equipo sobre este texto',pendb:'Hoy este resumen se muestra abierto con puntos de colores. Propuesta: plegado y en gris. El texto legal no se toca.',
+f0:'Aviso de uso',fp:'Aviso de privacidad',ft:'Términos de uso',fm:'Manifiesto ético'},
+en:{nav1:'Manifesto',nav2:'Log in',nav3:'Create account',eyebrow:'Notice of use',where:'Before you create your account · a 2-minute read',h1:'Before you start',
+lede:'Elevation helps you get to know yourself and take small steps. Here is what to know: what it is, what it keeps and how to ask us to delete it.',p18:'Adults only (18+)',
+s1:'It is not therapy',s1s:'Support to know yourself; it does not diagnose or prescribe.',s2:'We do not sell your data',s2s:'Nor use it for advertising.',s3:'You decide what is shared',s3s:'Your professional sees data only if you allow it.',
+h1c:'What Elevation is and is not',yesh:'What it is',yesb:'A space to get to know yourself, organise your skills and try small steps forward, with a chat assistant and a private journal.',
+noh:'What it is not',nob:'It is not therapy, it does not diagnose, it prescribes nothing and it does not promise results or a job.',sos:'It is not an emergency service either. If you are in danger, look for emergency help in your country.',
+h2c:'What we keep and why',d0:'We keep what you put into Elevation:',ch1:'Your account',ch2:'Conversations',ch3:'Journal',ch4:'Mood',ch5:'Evidence',ch6:'Skills map',ch7:'CVs (if you upload them)',
+d1:'Your account is your name, email and password. The password is stored as an irreversible digest, never in readable text.',d2:'We use it to support you, keep your account safe and answer your requests.',d3:'We do not sell your data or use it for advertising. Please do not write health data or data about other people.',
+h3c:'How we use artificial intelligence',a0:'Chat replies are generated by an AI model from an outside provider (Anthropic). This is how it works:',f1:'You write',f1s:'in the chat',f2:'An AI model replies',f2s:'it receives what you wrote',f3:'You read the reply',f3s:'and decide what to do with it',
+cr:'If there is a serious sign of crisis,',crb:'your message is not sent to the model: you see a safety message. The detector can be wrong.',a1:'AI can be wrong. Do not use it as a diagnosis or as medical, psychological or legal advice.',
+h4c:'Who sees your data',w1h:'Seen by whoever you allow',w1a:'Your professional, only if you allow it; you can withdraw permission at any time.',w1b:'Authorities, only if a law or a valid order requires it.',
+w2h:'Not shared with professionals',w2a:'Your conversations.',w2b:'Your journal.',w3:'To run, we use hosting, database and email services, in the United States.',
+h5c:'Ask for or delete your data',x1:'Write to us to see, correct, download or delete your data, or to withdraw sharing permissions.',x2:'We delete by hand and do not promise a deadline. When you close your account we block it; notes a professional wrote about you are kept.',
+mailbtn:'Write to the contact',copy:'Copy email',copied:'Email copied',copyfail:'We could not copy the email. Select it and copy it by hand.',
+moreh:'If you want the detail',l1:'Privacy notice',l1s:'What data, why and with whom, in full',l2:'Terms of use',l2s:'The rules for using Elevation',
+nexth:'What comes next',nextp:'If you agree, create your account and start at your own pace. If you have doubts, write to us first.',ver:'This notice summarises the full texts. Last updated: [date to confirm].',
+boardh:'Change on /privacidad and /terminos',banner:'Prefer the short, plain version?',bannera:'See the notice of use →',lh1:'Privacy notice',pend:'Team notes on this text',pendb:'Today this summary shows open with coloured dots. Proposal: folded and grey. The legal text is untouched.',
+f0:'Notice of use',fp:'Privacy notice',ft:'Terms of use',fm:'Ethical manifesto'}};
 function setLang(l){document.documentElement.lang=l;document.querySelectorAll('[data-t]').forEach(e=>e.textContent=T[l][e.dataset.t]);bEs.setAttribute('aria-pressed',l=='es');bEn.setAttribute('aria-pressed',l=='en');document.title=T[l].eyebrow+' · Elevation'}
 function setTheme(t){document.body.dataset.theme=t;bLi.setAttribute('aria-pressed',t=='light');bDa.setAttribute('aria-pressed',t=='dark')}
 bEs.onclick=()=>setLang('es');bEn.onclick=()=>setLang('en');bLi.onclick=()=>setTheme('light');bDa.onclick=()=>setTheme('dark');
