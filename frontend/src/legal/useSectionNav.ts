@@ -13,15 +13,15 @@ export function jumpTo(event: MouseEvent<HTMLElement>, id: string, after?: () =>
 }
 
 /** Dado el borde de arriba de cada encabezado (en orden) y la altura de la ventana: el último que ya pasó la línea de lectura (15 % de la ventana), o null si ninguno (arriba del todo). */
-export function activeAt(tops: number[], ids: string[], viewport: number): string | null {
-  const line = viewport * 0.15
+export function activeAt(tops: number[], ids: string[], viewport: number, ratio = 0.15): string | null {
+  const line = viewport * ratio
   let active: string | null = null
   tops.forEach((top, index) => { if (top <= line) active = ids[index] })
   return active
 }
 
 /** QA-503-03: se recalcula al desplazarse (también hacia arriba): al volver al inicio no queda ninguna activa. */
-export function useActiveSection(ids: string[]): string | null {
+export function useActiveSection(ids: string[], ratio = 0.15): string | null {
   const [active, setActive] = useState<string | null>(null)
   const key = ids.join('|')
   useEffect(() => {
@@ -30,13 +30,13 @@ export function useActiveSection(ids: string[]): string | null {
     const update = () => {
       frame = 0
       const tops = ids.map(id => document.getElementById(id)?.getBoundingClientRect().top ?? Number.POSITIVE_INFINITY)
-      setActive(activeAt(tops, ids, window.innerHeight))
+      setActive(activeAt(tops, ids, window.innerHeight, ratio))
     }
     const schedule = () => { if (!frame) frame = window.requestAnimationFrame(update) }
     update()
     window.addEventListener('scroll', schedule, { passive: true }); window.addEventListener('resize', schedule)
     return () => { window.removeEventListener('scroll', schedule); window.removeEventListener('resize', schedule); if (frame) window.cancelAnimationFrame(frame) }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- `key` resume `ids`
-  }, [key])
+  }, [key, ratio])
   return active
 }

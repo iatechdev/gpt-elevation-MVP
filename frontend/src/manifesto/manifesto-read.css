@@ -138,6 +138,7 @@
   .mf-meta { grid-template-columns: 1fr 1fr; }
   .mf-meta .mf-wide { grid-column: 1 / -1; }
 }
+@media (max-width: 1099px) { .mf-open h2, .mf-body h3 { scroll-margin-top: 9rem; } }
 @media (max-width: 600px) { .mf-board, .mf-body { font-size: 1rem; } }
 
 /* movimiento reducido: versión estática completa (la barra y el índice siguen al lector: es estado, no animación) */

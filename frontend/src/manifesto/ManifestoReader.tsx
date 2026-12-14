@@ -67,7 +67,7 @@ export function ManifestoReader({ doc, title, pill, notice, esBody, after }: Pro
   const body = useRef<HTMLDivElement>(null)
   const details = useRef<HTMLDetailsElement>(null)
   const ids = doc.chapters.map(chapter => chapter.id)
-  const active = useActiveSection(ids)
+  const active = useActiveSection(ids, 0.3) // línea de lectura al 30 %: el encabezado queda bajo la cabecera y la tira móvil
   const percent = useReadingProgress(root, body)
   useReveal(root, doc)
   const activeIndex = active ? ids.indexOf(active) : -1
