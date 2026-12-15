@@ -825,6 +825,10 @@
     "denied": [],
     "session": true
   },
+  "GET /api/user/resume-facts/": {
+    "denied": [],
+    "session": true
+  },
   "GET /api/user/resume-skills/": {
     "denied": [],
     "session": true
@@ -848,6 +852,10 @@
   "GET /{*path}": {
     "denied": [],
     "session": false
+  },
+  "PATCH /api/user/resume-facts/:id": {
+    "denied": [],
+    "session": true
   },
   "POST /api/account/deletion-requests": {
     "denied": [],
@@ -1476,6 +1484,10 @@
     "session": true
   },
   "POST /api/therapist/validation/upload": {
+    "denied": [],
+    "session": true
+  },
+  "POST /api/user/resume-facts/": {
     "denied": [],
     "session": true
   },
