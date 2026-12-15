@@ -31,6 +31,8 @@ const CORE = [
   ['participantContext', 'ParticipantContext', 'UserId', ['id', 'version', 'content', 'completedAt', 'createdAt', 'updatedAt'], ['content'], ['content']],
   // ES-109: histórico de hojas de vida. Solo se exportan los metadatos (versión, tamaño, huella, fecha): el PDF cifrado se descarga desde «Mis hojas de vida»
   // y no se incluye en el JSON (hasta 25 MB). Se purga con el resto (la columna `data` no se exporta nunca).
+  // ES-468: «Lo que entendimos» (datos de la hoja con su estado). `payload` y `original` van cifrados v2: se entregan descifrados y como objeto al dueño. No se exportan `fingerprint` ni `requestId` (referencias técnicas).
+  ['resumeFacts', 'ResumeFact', 'UserId', ['id', 'kind', 'origin', 'status', 'payload', 'original', 'resumeVersion', 'sourceRevokedAt', 'version', 'createdAt', 'updatedAt'], ['payload', 'original'], ['payload', 'original']],
   ['participantResumes', 'ParticipantResume', 'UserId', ['id', 'version', 'size', 'sha256', 'createdAt']],
   // ES-29: evaluaciones de habilidad del Skill Map. `rationale` (la justificación de la persona) va cifrado v2 y se entrega descifrado. No se exportan
   // `rubricHash`, `requestId` ni la versión de la regla (referencias técnicas internas); `evidenceRefs` son solo ids y versiones, sin texto. El catálogo
