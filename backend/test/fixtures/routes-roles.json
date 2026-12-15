@@ -383,6 +383,14 @@
     "denied": [],
     "session": true
   },
+  "GET /api/esm/occupations": {
+    "denied": [],
+    "session": true
+  },
+  "GET /api/esm/occupations/:id": {
+    "denied": [],
+    "session": true
+  },
   "GET /api/evidence/": {
     "denied": [],
     "session": true
