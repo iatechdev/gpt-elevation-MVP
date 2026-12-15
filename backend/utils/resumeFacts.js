@@ -87,14 +87,19 @@ async function listFacts(userId) {
 // LA ÚNICA puerta hacia adelante (ES-469 chat, ES-470 mapa, ES-471 hoja final): solo lo que la persona confirmó o corrigió.
 async function getConfirmedFacts(userId, { transaction } = {}) {
   const rows = await ResumeFact.findAll({ where: { UserId: userId, status: PASSES }, order: [['id', 'ASC']], transaction });
-  return rows.map((row) => { const f = present(row); return { id: f.id, kind: f.kind, origin: f.origin, status: f.status, value: f.value, needsReview: f.needsReview }; });
+  // Sin `support` (la línea completa de la hoja): puede nombrar datos que la persona quitó o no confirmó. La cita es solo para su pantalla de revisión (listFacts);
+  // la trazabilidad hacia adelante (ES-471) usa el id del dato.
+  return rows.map((row) => {
+    const f = present(row); const { support, ...value } = f.value; void support;
+    return { id: f.id, kind: f.kind, origin: f.origin, status: f.status, value, needsReview: f.needsReview };
+  });
 }
 
 // ── Escritura ──────────────────────────────────────────────────────────────────────────────────────────────
 const lockOwner = (userId, transaction) => User.findOne({ where: { id: userId, active: true, role: 'user' }, attributes: ['id'], transaction, lock: Transaction.LOCK.UPDATE });
 
 // Tras el análisis: lo leído entra como `suggested`. Lo repetido se reconoce (no se duplica ni se resucita lo descartado); un dato ya confirmado
-// que reaparece en una hoja nueva queda respaldado por ella. Devuelve cuántos son nuevos.
+// que reaparece en una hoja nueva queda respaldado por ella. Devuelve { added, skipped }: `skipped` = datos nuevos que no cupieron en el tope (MAX_FACTS).
 async function recordSuggestions(userId, suggestions, resumeVersion) {
   const items = [];
   const push = (kind, list, map) => { for (const raw of Array.isArray(list) ? list : []) { try { const value = VALIDATE[kind](map(raw)); items.push({ kind, value, fp: fingerprint(kind, value) }); } catch { /* lo que no valida no se guarda */ } } };
@@ -105,18 +110,18 @@ async function recordSuggestions(userId, suggestions, resumeVersion) {
   return sequelize.transaction(async (transaction) => {
     if (!(await lockOwner(userId, transaction))) throw new ResumeFactsError(403, 'resume_forbidden', 'Acceso no permitido.', 'Access not allowed.');
     const existing = new Map((await ResumeFact.findAll({ where: { UserId: userId }, attributes: ['id', 'fingerprint', 'status', 'origin', 'sourceRevokedAt'], transaction })).map((r) => [r.fingerprint, r]));
-    let added = 0; let room = MAX_FACTS - existing.size;
+    let added = 0; let skipped = 0; let room = MAX_FACTS - existing.size;
     for (const { kind, value, fp } of items) {
       const row = existing.get(fp);
       if (row) {
         if (row.origin === 'resume' && row.sourceRevokedAt) { await row.update({ resumeVersion, sourceRevokedAt: null }, { transaction }); }
         continue;
       }
-      if (room <= 0) break;
+      if (room <= 0) { skipped += 1; continue; }
       await ResumeFact.create({ UserId: userId, kind, origin: 'resume', status: 'suggested', fingerprint: fp, payload: encode(value), original: null, resumeVersion }, { transaction });
       existing.set(fp, { fingerprint: fp }); room -= 1; added += 1;
     }
-    return { added };
+    return { added, skipped };
   });
 }
 

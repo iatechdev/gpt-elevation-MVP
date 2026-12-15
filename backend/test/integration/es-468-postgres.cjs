@@ -223,6 +223,38 @@ test('ES-468 PostgreSQL + HTTP: estados, propietario, solo confirmado pasa, entr
     assert.equal(end.facts.some((f) => f.status === 'suggested'), false);
   });
 
+  await t.test('H2: getConfirmedFacts NO devuelve la cita de la hoja: un dato quitado cuyo nombre está en la línea de otro confirmado no aparece en ningún lado de la salida', async () => {
+    const D = await mkUser(); assert.equal((await grant(D)).status, 200); output = structuredClone(BASE);
+    assert.equal((await analyze(D, 20)).status, 200);
+    const l = await list(D); const sql = byName(l, 'SQL'); const bi = byName(l, 'Power BI'); const pm = byName(l, 'Gestión de proyectos');
+    assert.match(sql.value.support, /Power BI/, 'la cita de SQL es la línea completa: nombra a Power BI (la pantalla de revisión sí la ve)');
+    await patch(D, bi.id, { action: 'remove', expectedVersion: bi.version });
+    await patch(D, pm.id, { action: 'confirm', expectedVersion: pm.version }); await patch(D, pm.id, { action: 'remove', expectedVersion: pm.version + 1 });
+    await patch(D, sql.id, { action: 'confirm', expectedVersion: sql.version });
+    const passed = await facts.getConfirmedFacts(D.id);
+    assert.deepEqual(passed.map((f) => f.value), [{ name: 'SQL' }]);
+    assert.deepEqual(Object.keys(passed[0]).sort(), ['id', 'kind', 'needsReview', 'origin', 'status', 'value']);
+    const dump = JSON.stringify(passed);
+    for (const name of ['Power BI', 'Gestión de proyectos', 'support', 'Habilidades']) assert.equal(dump.includes(name), false, `aparece en la salida hacia adelante: ${name}`);
+    // Corregida o propia: tampoco arrastran cita.
+    const fixed = await patch(D, sql.id, { action: 'correct', expectedVersion: sql.version + 1, value: { name: 'SQL', support: 'Power BI y SQL en Estudio Norte' } });
+    assert.equal(fixed.status, 200); assert.equal(JSON.stringify(await facts.getConfirmedFacts(D.id)).includes('Estudio Norte'), false);
+  });
+
+  await t.test('H4: con 300 datos el análisis no dice factsSaved:true si no guardó lo nuevo: devuelve la verdad y cuántos no cupieron', async () => {
+    const E = await mkUser(); assert.equal((await grant(E)).status, 200);
+    for (let i = 0; i < facts.MAX_FACTS; i++) await facts.addFact(E.id, { requestId: `req-limite-${i}-${crypto.randomBytes(4).toString('hex')}`, kind: 'achievement', value: { text: `Logro sintético número ${i}` } });
+    assert.equal(Number((await q('SELECT count(*)::int AS n FROM "ResumeFacts" WHERE "UserId"=$1', [E.id]))[0].n), facts.MAX_FACTS);
+    output = structuredClone(BASE);
+    const res = await analyze(E, 30);
+    assert.equal(res.status, 200, res.text); assert.equal(res.body.factsSaved, false); assert.equal(res.body.factsSkipped, 6);
+    assert.equal(Number((await q('SELECT count(*)::int AS n FROM "ResumeFacts" WHERE "UserId"=$1', [E.id]))[0].n), facts.MAX_FACTS, 'no pasó del tope');
+    assert.ok(res.body.suggestions.experience.length === 1, 'la respuesta de siempre sigue completa');
+    // Con espacio, sí se guarda todo y lo dice.
+    const F = await mkUser(); assert.equal((await grant(F)).status, 200);
+    const ok = await analyze(F, 31); assert.deepEqual([ok.body.factsSaved, ok.body.factsSkipped], [true, 0]);
+  });
+
   await t.test('derechos de datos: la exportación entrega los datos descifrados sin referencias técnicas y borrar la cuenta los elimina', async () => {
     const exported = await app.transaction(async (transaction) => personalData(await app.models.User.findByPk(A.id, { transaction }), 'es', transaction));
     assert.ok(Array.isArray(exported.resumeFacts) && exported.resumeFacts.length > 0);
@@ -235,7 +267,8 @@ test('ES-468 PostgreSQL + HTTP: estados, propietario, solo confirmado pasa, entr
   });
 
   await t.test('la única lectura hacia adelante es getConfirmedFacts: ningún otro archivo del backend consulta el modelo ResumeFact', async () => {
-    const allowed = new Set(['utils/resumeFacts.js', 'ResumeFact.js']);
+    // associations.js solo REGISTRA el modelo (sync, db:drift y derechos de datos); no lo consulta. Cualquier otro archivo que lo cargue falla aquí.
+    const allowed = new Set(['utils/resumeFacts.js', 'ResumeFact.js', 'associations.js']);
     const hits = [];
     const walk = (dir) => { for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
       if (['node_modules', 'test', 'migrations'].includes(e.name)) continue;
@@ -244,6 +277,9 @@ test('ES-468 PostgreSQL + HTTP: estados, propietario, solo confirmado pasa, entr
     } };
     walk(backend);
     assert.deepEqual(hits.filter((h) => !allowed.has(h)), [], 'otro archivo lee ResumeFact: debe pasar por getConfirmedFacts');
+    // En associations.js solo se admite el registro sin usar el valor (nada de `const X = require(...)`).
+    const assoc = fs.readFileSync(path.join(backend, 'associations.js'), 'utf8');
+    assert.equal(/(=|\(|,)\s*require\(['"]\.\/ResumeFact['"]\)/.test(assoc), false, 'associations.js debe cargar ResumeFact sin usarlo');
   });
 
   await t.test('la migración es idempotente y su down tiene guarda', async () => {
