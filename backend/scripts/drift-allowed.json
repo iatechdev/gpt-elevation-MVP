@@ -1,5 +1,5 @@
 {
-  "comentario": "Restricciones que existen solo en migraciones y no en los modelos de Sequelize. Cada una exige su motivo; una nueva se añade en el PR de su historia y la revisa QA.",
+  "comentario": "Restricciones que existen solo en migraciones y no en los modelos de Sequelize. Cada una exige su motivo; una nueva se añade en el PR de su historia y la revisa QA. La clave \"tablas\" admite tablas enteras que existen solo en migraciones (con sus columnas, índices y restricciones); lo que solo está en sync nunca se acepta.",
   "restricciones": {
     "RouteChoices_decision_check": "ES-32: CHECK de dominio que el modelo no declara",
     "RouteChoices_slot_check": "ES-32: CHECK de dominio que el modelo no declara",
@@ -34,5 +34,22 @@
     "users_email_lower_unique": "ES-306: índice único sobre lower(email) creado por la migración solo si no hay cuentas duplicadas; el modelo declara únicamente el único exacto",
     "legal_releases_one_published": "ES-336: índice único parcial: a lo sumo una publicación vigente; el modelo no declara índices parciales",
     "legal_releases_one_draft": "ES-336: índice único parcial: a lo sumo un borrador; el modelo no declara índices parciales"
+  },
+  "tablas": {
+    "esm_occupations": "ES-465: catálogo esm_* de solo lectura (cargos y competencias de Colombia), creado por la migración 20261215010000, sin modelo Sequelize",
+    "esm_occupation_i18n": "ES-465: catálogo esm_* de solo lectura (cargos y competencias de Colombia), creado por la migración 20261215010000, sin modelo Sequelize",
+    "esm_competencies": "ES-465: catálogo esm_* de solo lectura (cargos y competencias de Colombia), creado por la migración 20261215010000, sin modelo Sequelize",
+    "esm_competency_i18n": "ES-465: catálogo esm_* de solo lectura (cargos y competencias de Colombia), creado por la migración 20261215010000, sin modelo Sequelize",
+    "esm_proficiency_scales": "ES-465: catálogo esm_* de solo lectura (cargos y competencias de Colombia), creado por la migración 20261215010000, sin modelo Sequelize",
+    "esm_proficiency_levels": "ES-465: catálogo esm_* de solo lectura (cargos y competencias de Colombia), creado por la migración 20261215010000, sin modelo Sequelize",
+    "esm_competency_level_descriptors": "ES-465: catálogo esm_* de solo lectura (cargos y competencias de Colombia), creado por la migración 20261215010000, sin modelo Sequelize",
+    "esm_sources": "ES-465: catálogo esm_* de solo lectura (cargos y competencias de Colombia), creado por la migración 20261215010000, sin modelo Sequelize",
+    "esm_occupation_tasks": "ES-465: catálogo esm_* de solo lectura (cargos y competencias de Colombia), creado por la migración 20261215010000, sin modelo Sequelize",
+    "esm_task_competency_mappings": "ES-465: catálogo esm_* de solo lectura (cargos y competencias de Colombia), creado por la migración 20261215010000, sin modelo Sequelize",
+    "esm_occupation_requirements": "ES-465: catálogo esm_* de solo lectura (cargos y competencias de Colombia), creado por la migración 20261215010000, sin modelo Sequelize",
+    "esm_job_postings": "ES-465: catálogo esm_* de solo lectura (cargos y competencias de Colombia), creado por la migración 20261215010000, sin modelo Sequelize",
+    "esm_job_posting_competencies": "ES-465: catálogo esm_* de solo lectura (cargos y competencias de Colombia), creado por la migración 20261215010000, sin modelo Sequelize",
+    "esm_job_posting_observations": "ES-465: catálogo esm_* de solo lectura (cargos y competencias de Colombia), creado por la migración 20261215010000, sin modelo Sequelize",
+    "esm_occupation_task_evidence": "ES-465: catálogo esm_* de solo lectura (cargos y competencias de Colombia), creado por la migración 20261215010000, sin modelo Sequelize"
   }
 }
