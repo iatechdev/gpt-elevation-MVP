@@ -19,7 +19,7 @@ async function up(arg) {
 }
 
 async function down(queryInterface) {
-  require('../scripts/guard-down.cjs')('20261215010000-es468-resume-facts');
+  require('../scripts/guard-down.cjs')('20261215020000-es468-resume-facts');
   await queryInterface.dropTable('ResumeFacts');
 }
 
