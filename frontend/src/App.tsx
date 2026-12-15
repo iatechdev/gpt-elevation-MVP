@@ -46,6 +46,8 @@ const EvidenceListPage = lazy(() => import('./pages/EvidencePages.tsx').then(m =
 const EvidenceDetailPage = lazy(() => import('./pages/EvidencePages.tsx').then(m => ({ default: m.EvidenceDetailPage })))
 const EvidenceCreatePage = lazy(() => import('./pages/EvidencePages.tsx').then(m => ({ default: m.EvidenceCreatePage })))
 const EvidenceEditPage = lazy(() => import('./pages/EvidencePages.tsx').then(m => ({ default: m.EvidenceEditPage })))
+const DeliveryPage = lazy(() => import('./camino/DeliveryPage.tsx').then(m => ({ default: m.DeliveryPage }))) // ES-474 — marcador de «Entrega» hasta ES-471
+const CaminoKitPage = lazy(() => import('./camino/CaminoKitPage.tsx').then(m => ({ default: m.CaminoKitPage }))) // ES-474 — piezas del camino, sin datos
 const SkillMapPage = lazy(() => import('./pages/SkillMapPage.tsx').then(m => ({ default: m.SkillMapPage })))
 const ManifestoPage = lazy(() => import('./pages/ManifestoPage.tsx').then(m => ({ default: m.ManifestoPage }))) // ES-207 — manifiesto ético público
 const PrivacyPage = lazy(() => import('./legal/LegalPage.tsx').then(m => ({ default: () => <m.LegalPage doc="privacy" /> }))) // ES-301 — aviso de privacidad público
@@ -107,6 +109,7 @@ export default function App() {
       <Route path="/manifiesto" element={<ManifestoPage />} /> {/* ES-207 — lectura pública del manifiesto ético */}
       <Route path="/privacidad" element={<PrivacyPage />} /> {/* ES-301 — aviso de privacidad (borrador sin revisión legal) */}
       <Route path="/terminos" element={<TermsPage />} /> {/* ES-301 — términos de uso (borrador sin revisión legal) */}
+      <Route path="/design-system/camino" element={<CaminoKitPage />} /> {/* ES-474 — piezas compartidas del camino; sin datos ni navegación */}
       <Route path="/design-system" element={<DesignSystemPage />} /> {/* ES-152 — sin datos ni navegación; solo documenta el sistema */}
 
       {/* Regular user */}
@@ -149,6 +152,7 @@ export default function App() {
         <Route path="/app/evidence/:id" element={<EvidenceDetailPage />} />
         <Route path="/app/evidence/:id/edit" element={<EvidenceEditPage />} />
         <Route path="/app/skill-map"    element={<SkillMapPage />} />
+        <Route path="/app/delivery" element={<DeliveryPage />} /> {/* ES-474 — «Entrega»: marcador hasta ES-471 */}
         <Route path="/app/my-therapist" element={<MyTherapist />} />
         </Route>
         {/* HU-067 — sala de videollamada para el paciente: fuera del layout, pantalla completa */}

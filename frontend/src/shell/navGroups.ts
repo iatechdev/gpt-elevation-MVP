@@ -12,13 +12,17 @@ const ONLY_PERSON: readonly Role[] = ['user']
 /** Persona: «Mi panel» sin título; luego cuatro grupos. «Mi progreso» aparece solo aquí (en el chat va dentro del grupo «Conversación» de esa ruta, PR4). */
 export const PERSON_GROUPS: NavGroup[] = [
   { title: null, items: [{ to: '/app/dashboard', label: 'panel' }] },
+  // ES-474: las 4 secciones del camino (diseño aprobado en ES-466). Hablar, Mapa y Hoja de vida salen de los grupos de abajo (sin enlaces repetidos); sus rutas no cambian.
+  { title: 'grpPath', items: [
+    { to: '/app/context/resumes', label: 'pathCv', roles: ONLY_PERSON }, { to: '/app/chat', label: 'pathTalk' }, { to: '/app/skill-map', label: 'pathMap' }, { to: '/app/delivery', label: 'pathDelivery', roles: ONLY_PERSON },
+  ] },
   { title: 'grpSupport', items: [
-    { to: '/app/checkin', label: 'today' }, { to: '/app/chat', label: 'chat' }, { to: '/app/diary', label: 'diary' },
+    { to: '/app/checkin', label: 'today' }, { to: '/app/diary', label: 'diary' },
     { to: '/app/bridge', label: 'bridge' }, { to: '/app/space/tools', label: 'tools' }, { to: '/app/exercises', label: 'exercises' }, // «Ejercicios opcionales»: antes sin enlace entrante
   ] },
   { title: 'grpCareer', items: [
-    { to: '/app/skill-map', label: 'map' }, { to: '/app/evidence', label: 'evidence' }, { to: '/app/next-step', label: 'next', roles: ONLY_PERSON },
-    { to: '/app/compass', label: 'compass' }, { to: '/app/route-catalog', label: 'routeCatalog' }, { to: '/app/context/resumes', label: 'resumes', roles: ONLY_PERSON }, // Brújula y Catálogo de rutas: antes sin enlace entrante
+    { to: '/app/evidence', label: 'evidence' }, { to: '/app/next-step', label: 'next', roles: ONLY_PERSON },
+    { to: '/app/compass', label: 'compass' }, { to: '/app/route-catalog', label: 'routeCatalog' }, // Brújula y Catálogo de rutas: antes sin enlace entrante
   ] },
   { title: 'grpFollow', items: [{ to: '/app/progress', label: 'progress' }, { to: '/app/plan', label: 'plan' }] },
   { title: 'grpPro', items: [{ to: '/app/my-therapist', label: 'myProfessional', roles: ONLY_PERSON }, { to: '/app/professional-reviews', label: 'reviews' }] },
