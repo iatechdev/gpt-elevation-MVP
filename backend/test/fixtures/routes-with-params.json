@@ -23,6 +23,7 @@
   "GET /api/career-plan/versions/:id",
   "GET /api/chat/turns/:requestId",
   "GET /api/diary/:id",
+  "GET /api/esm/occupations/:id",
   "GET /api/evidence/:id",
   "GET /api/exercises/:key",
   "GET /api/experiments/:id",
