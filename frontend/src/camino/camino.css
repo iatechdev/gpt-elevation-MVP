@@ -1,0 +1,100 @@
+/* ES-474: base visual del camino (diseño aprobado en ES-466, comentarios 13196 y 13200; maqueta es463/maqueta-es466).
+   Los tokens --v7-* son los de la portada (landing-v7.css) y de ES-461; solo se añade --elv-control (borde de controles). Todo cuelga de .elv-v7: no toca los tokens globales
+   ni las pantallas existentes. Tema CLARO por defecto: el modo oscuro solo entra cuando la persona lo elige (data-theme="dark"). */
+.elv-v7 {
+  --v7-bg: #f5f6fc; --v7-ink: #14173d; --v7-muted: #4b507a; --v7-line: #d9dcf0; --v7-card: #fff; --v7-card-a: rgba(255, 255, 255, .84);
+  --v7-ind: #3a3796; --v7-ind2: #6a3fd0; --v7-on-ind: #fff; --v7-coral: #c4304f; --v7-gold: #f2b542; --v7-teal: #0e6b63;
+  --v7-soft-ind: #e8e9fb; --v7-soft-teal: #dff3ef; --v7-soft-gold: #fdf0d2; --v7-soft-coral: #fde3e8;
+  --v7-shadow: 0 2px 14px rgba(20, 23, 61, .08), 0 18px 40px rgba(58, 55, 150, .08);
+  --elv-control: #6d729c; /* borde de campos y botones secundarios: 4,63:1 sobre blanco */
+  --v7-font-display: 'Playfair Display', 'Iowan Old Style', Georgia, serif; --v7-font-voice: 'Noto Serif', Georgia, serif;
+  --v7-font-body: Inter, system-ui, -apple-system, 'Segoe UI', sans-serif; --v7-font-mono: 'Cascadia Code', SFMono-Regular, Consolas, monospace;
+  --elv-touch: 2.75rem; --elv-r-card: 1.25rem; --elv-r-pill: 999px;
+  color-scheme: light; color: var(--v7-ink); font-family: var(--v7-font-body); line-height: 1.6;
+}
+.elv-v7[data-theme='dark'] {
+  --v7-bg: #090c26; --v7-ink: #eef0ff; --v7-muted: #b6bbe3; --v7-line: rgba(160, 168, 255, .24); --v7-card: #121638; --v7-card-a: rgba(18, 22, 56, .82);
+  --v7-ind: #aeadff; --v7-ind2: #c4a8ff; --v7-on-ind: #090c26; --v7-coral: #ff8a9d; --v7-gold: #ffc468; --v7-teal: #5fd3c2;
+  --v7-soft-ind: #1a1f55; --v7-soft-teal: #0f2f30; --v7-soft-gold: #3a2d12; --v7-soft-coral: #3b1626;
+  --v7-shadow: 0 2px 14px rgba(0, 0, 0, .35), 0 18px 40px rgba(0, 0, 0, .3); --elv-control: #8d93cf; color-scheme: dark;
+}
+.elv-v7 *, .elv-v7 *::before, .elv-v7 *::after { box-sizing: border-box; }
+.elv-v7 :where(button, a, input, select, textarea, summary, [tabindex]):focus-visible { outline: 3px solid var(--v7-ind2); outline-offset: 3px; border-radius: .35rem; }
+@media (prefers-reduced-motion: reduce) { .elv-v7 * { animation: none !important; transition: none !important; } }
+
+/* ---- Botones: UNO principal por pantalla; el resto, secundario o de texto ---- */
+.cm-btn { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: var(--elv-touch); padding: .5rem 1.3rem; border-radius: var(--elv-r-pill); border: 1.5px solid transparent;
+  font: 600 1rem/1.25 var(--v7-font-body); cursor: pointer; text-decoration: none; text-align: center; }
+.cm-btn--p { background: var(--v7-ind); color: var(--v7-on-ind); }
+.cm-btn--s { background: var(--v7-card); color: var(--v7-ind); border-color: var(--elv-control); }
+.cm-btn--q { background: transparent; color: var(--v7-ind); text-decoration: underline; text-underline-offset: .25em; padding-inline: .6rem; }
+.cm-btn[disabled], .cm-btn[aria-disabled='true'] { opacity: .55; cursor: not-allowed; }
+.cm-actions { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; margin-top: 1rem; }
+.cm-spin { width: 1.1rem; height: 1.1rem; border: 3px solid var(--v7-line); border-top-color: currentColor; border-radius: 50%; animation: cm-sp .9s linear infinite; display: inline-block; }
+@keyframes cm-sp { to { transform: rotate(360deg); } }
+
+/* ---- Chips ---- */
+.cm-chip { display: inline-flex; align-items: center; min-height: 2rem; padding: .15rem .8rem; border: 1px solid var(--v7-line); border-radius: var(--elv-r-pill); background: var(--v7-card); font: 500 .85rem var(--v7-font-body); color: var(--v7-ink); }
+.cm-chip--ok { background: var(--v7-soft-teal); } .cm-chip--now { background: var(--v7-soft-gold); } .cm-chip--off { border-style: dashed; background: transparent; color: var(--v7-muted); }
+
+/* ---- Tarjeta de paso ---- */
+.cm-path { list-style: none; margin: 0 0 1rem; padding: 0; display: grid; gap: .7rem; }
+.cm-step { display: grid; grid-template-columns: 2.6rem 1fr; column-gap: .8rem; row-gap: .25rem; background: var(--v7-card); border: 1px solid var(--v7-line); border-radius: var(--elv-r-card); padding: 1rem 1.1rem; box-shadow: var(--v7-shadow); color: var(--v7-ink); }
+.cm-step__n { grid-row: 1 / 5; width: 2.6rem; height: 2.6rem; border-radius: 50%; border: 1.5px solid var(--v7-ind); display: grid; place-items: center; font-weight: 700; color: var(--v7-ind); background: var(--v7-card); }
+.cm-step > :not(.cm-step__n) { grid-column: 2; min-width: 0; }
+.cm-step__t { font: 600 1.05rem/1.3 var(--v7-font-body); margin: 0; display: flex; flex-wrap: wrap; gap: .3rem .6rem; align-items: center; }
+.cm-step__d { margin: 0; color: var(--v7-muted); font-size: .93rem; }
+.cm-step .cm-actions { margin-top: .5rem; }
+.cm-step--now { border: 2px solid var(--v7-ind); }
+.cm-step--done .cm-step__n { background: var(--v7-ind); color: var(--v7-on-ind); }
+.cm-step--lock { background: transparent; border-style: dashed; box-shadow: none; }
+.cm-step--lock .cm-step__n { border-color: var(--elv-control); color: var(--v7-muted); }
+
+/* ---- Indicador de pasos: compacto (barra + «Paso X de N») y ancho (4 columnas); responde al ancho de su contenedor ---- */
+.cm-tracker { container: cm-tracker / inline-size; margin: 0 0 1.2rem; }
+.cm-tr-c { background: var(--v7-card); border: 1px solid var(--v7-line); border-radius: 1rem; padding: .7rem .9rem; }
+.cm-tr-c p { margin: 0; font-size: .9rem; } .cm-tr-c b { font-weight: 600; }
+.cm-tr-c ol { display: flex; gap: 4px; margin: .5rem 0 .3rem; padding: 0; list-style: none; }
+.cm-tr-c li { flex: 1; height: .5rem; border-radius: 99px; background: var(--v7-line); }
+.cm-tr-c li.is-done { background: var(--v7-ind); } .cm-tr-c li.is-now { background: var(--v7-gold); outline: 1px solid var(--v7-ind); }
+.cm-tr-w { display: none; list-style: none; margin: 0; padding: 0; gap: .5rem; }
+.cm-tr-w li { flex: 1; display: flex; flex-direction: column; gap: .35rem; font-size: .85rem; line-height: 1.3; color: var(--v7-muted); }
+.cm-tr-w li::before { content: ''; height: .4rem; border-radius: 99px; background: var(--v7-line); }
+.cm-tr-w li.is-done::before { background: var(--v7-ind); } .cm-tr-w li.is-now::before { background: var(--v7-gold); outline: 1px solid var(--v7-ind); }
+.cm-tr-w li.is-now { color: var(--v7-ink); font-weight: 600; }
+.cm-tr-w .cm-k { font: 600 .68rem var(--v7-font-mono); letter-spacing: .08em; text-transform: uppercase; }
+@container cm-tracker (min-width: 36rem) { .cm-tr-c { display: none; } .cm-tr-w { display: flex; } }
+
+/* ---- Estados: vacío, cargando, error, guardado, informativo y no disponible. El texto va SIEMPRE en tinta; el color va en la barra, el icono y el fondo suave ---- */
+.cm-msg { display: grid; grid-template-columns: auto 1fr; gap: .2rem .7rem; border: 1px solid var(--v7-line); border-left-width: 5px; border-radius: .2rem 1rem 1rem .2rem; padding: .8rem 1rem; margin: 0 0 1rem; background: var(--v7-card); color: var(--v7-ink); }
+.cm-msg__ico { grid-row: 1 / 3; width: 1.6rem; height: 1.6rem; border-radius: 50%; display: grid; place-items: center; font: 700 .9rem var(--v7-font-body); color: #fff; margin-top: .1rem; }
+.cm-msg strong { font-weight: 600; } .cm-msg p { margin: 0; grid-column: 2; } .cm-msg .cm-actions { grid-column: 2; margin-top: .5rem; }
+.cm-msg--error { border-left-color: var(--v7-coral); background: var(--v7-soft-coral); } .cm-msg--error .cm-msg__ico { background: var(--v7-coral); }
+.cm-msg--saved { border-left-color: var(--v7-teal); background: var(--v7-soft-teal); } .cm-msg--saved .cm-msg__ico { background: var(--v7-teal); }
+.cm-msg--info { border-left-color: var(--v7-ind); background: var(--v7-soft-ind); } .cm-msg--info .cm-msg__ico { background: var(--v7-ind); color: var(--v7-on-ind); }
+.cm-msg--empty, .cm-msg--off { border-left-color: var(--elv-control); border-style: dashed; border-left-style: solid; } .cm-msg--empty .cm-msg__ico, .cm-msg--off .cm-msg__ico { background: var(--elv-control); }
+.cm-msg--loading { border-left-color: var(--v7-ind); } .cm-msg--loading .cm-msg__ico { background: transparent; }
+.elv-v7[data-theme='dark'] .cm-msg__ico { color: #090c26; }
+.cm-skel { grid-column: 1 / -1; border-radius: .7rem; background: linear-gradient(90deg, var(--v7-line), var(--v7-soft-ind), var(--v7-line)); background-size: 200% 100%; animation: cm-sk 1.4s linear infinite; height: 1rem; margin: .55rem 0 0; }
+@keyframes cm-sk { to { background-position: -200% 0; } }
+
+/* ---- Campo de oferta pegada ---- */
+.cm-field { display: grid; gap: .35rem; margin: 0 0 1rem; }
+.cm-field label { font-weight: 600; }
+.cm-field__hint { font-size: .88rem; color: var(--v7-muted); }
+.cm-input { min-height: var(--elv-touch); width: 100%; padding: .55rem .9rem; border: 1.5px solid var(--elv-control); border-radius: .9rem; background: var(--v7-card); color: var(--v7-ink); font: 400 1rem var(--v7-font-body); }
+textarea.cm-input { min-height: 8.5rem; resize: vertical; }
+.cm-input[aria-invalid='true'] { border-color: var(--v7-coral); border-width: 2px; }
+.cm-field__err { color: var(--v7-ink); font-weight: 600; display: flex; gap: .4rem; margin: 0; }
+.cm-field__err::before { content: '!'; flex: none; width: 1.3rem; height: 1.3rem; border-radius: 50%; background: var(--v7-coral); color: #fff; font: 700 .8rem/1.3rem var(--v7-font-body); text-align: center; }
+.cm-field__count { font-size: .85rem; color: var(--v7-muted); justify-self: end; }
+
+/* ---- Contenedores de página ---- */
+.cm-page { container: cm-page / inline-size; max-width: 62rem; margin: 0 auto; padding: 1.1rem 0 1.5rem; background: var(--v7-bg); }
+.cm-eyebrow { font: 600 .75rem var(--v7-font-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--v7-muted); margin: .2rem 0 .5rem; }
+.cm-h1 { font: 400 clamp(2rem, 1.2rem + 6cqi, 3.4rem)/1.1 var(--v7-font-display); margin: 0 0 .6rem; text-wrap: balance; }
+.cm-lede { font: italic 400 clamp(1.05rem, .95rem + 1.4cqi, 1.3rem)/1.5 var(--v7-font-voice); margin: .4rem 0 1.2rem; max-width: 46rem; }
+.cm-card { background: var(--v7-card); border: 1px solid var(--v7-line); border-radius: var(--elv-r-card); padding: 1.1rem 1.2rem; box-shadow: var(--v7-shadow); margin: 0 0 1rem; }
+.cm-kit h2 { font: 400 1.45rem/1.2 var(--v7-font-display); margin: 1.6rem 0 .6rem; }
+@media (max-width: 30rem) { .cm-actions .cm-btn { flex: 1 1 100%; } }
+.elv-v7 .cm-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
