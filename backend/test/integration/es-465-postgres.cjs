@@ -26,6 +26,11 @@ test('ES-465 PostgreSQL + HTTP: catálogo esm_* importado, idempotente, reversib
     assert.deepEqual((await q("SELECT DISTINCT occupation_status FROM esm_occupations")).map((r) => r.occupation_status), ['draft']);
   });
 
+  await t.test('ES-117: las 15 tablas tienen RLS activa', async () => {
+    const rows = await q("SELECT relname, relrowsecurity FROM pg_class WHERE relname LIKE 'esm\\_%' AND relkind='r'");
+    assert.equal(rows.length, 15); assert.ok(rows.every((r) => r.relrowsecurity === true), JSON.stringify(rows.filter((r) => !r.relrowsecurity)));
+  });
+
   await t.test('sin salario ni empleador en el esquema', async () => {
     const cols = await q("SELECT table_name, column_name FROM information_schema.columns WHERE table_name LIKE 'esm\\_%' AND (column_name ILIKE '%salary%' OR column_name ILIKE '%employer%')");
     assert.deepEqual(cols, []);

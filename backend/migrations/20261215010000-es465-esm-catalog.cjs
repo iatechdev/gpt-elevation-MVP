@@ -15,6 +15,8 @@ async function up(arg) {
     for (const t of TABLES) {
       await sequelize.query(createSql(t), { transaction });
       for (const sql of indexSql(t)) await sequelize.query(sql, { transaction });
+      // ES-117: toda tabla nueva activa RLS en su propia migración (sin política: la API pública de Supabase no la lee ni escribe). ENABLE es idempotente.
+      await sequelize.query(`ALTER TABLE "${t.name}" ENABLE ROW LEVEL SECURITY`, { transaction });
     }
     for (const t of TABLES) {
       const cols = t.columns.map(([c]) => `"${c}"`).join(', ');
