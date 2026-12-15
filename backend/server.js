@@ -130,6 +130,7 @@ app.use('/api/me',              verificarToken, require('./routes/pilotFeedback'
 app.use('/api/reviewer',        verificarTerapeuta, require('./routes/reviewer'));        // ES-175 — lado mínimo del revisor (rol therapist)
 app.use('/api/insights',        verificarToken, require('./routes/insights'));       // ES-121 — insights de El Puente (propuestas de la IA)
 app.use('/api/route-catalog',    verificarToken, require('./routes/routeCatalog'));   // ES-31 — catálogo de rutas (lectura)
+app.use('/api/esm',              verificarToken, require('./routes/esmCatalog'));     // ES-465 — cargos y competencias (esm_*, solo lectura, borrador)
 app.use('/api/routes',          verificarToken, require('./routes/routes'));         // ES-32 — rutas de la propia persona
 app.use('/api/experiments',      verificarToken, require('./routes/careerPlan').experiments); // ES-33 — recursos propios
 app.use('/api/career-plan',      verificarToken, require('./routes/careerPlan').plans);

@@ -2,7 +2,7 @@
 import type { ShellCopy } from './copy'
 import type { Role } from './access'
 
-export type GroupKey = 'grpSupport' | 'grpCareer' | 'grpFollow' | 'grpPro' | 'grpOverview' | 'grpPeople' | 'grpContent' | 'grpHome' | 'boardGroup'
+export type GroupKey = 'grpPath' | 'grpSupport' | 'grpCareer' | 'grpFollow' | 'grpPro' | 'grpOverview' | 'grpPeople' | 'grpContent' | 'grpHome' | 'boardGroup'
 export type NavKey = Exclude<keyof ShellCopy, GroupKey | 'skip' | 'language' | 'brandLabel' | 'userMenu' | 'admin' | 'preferences' | 'theme' | 'themeSystem' | 'themeLight' | 'themeDark' | 'themeLegacy' | 'rolePerson' | 'menu' | 'close'>
 export type NavItem = { to: string; label: NavKey; roles?: readonly Role[] }
 

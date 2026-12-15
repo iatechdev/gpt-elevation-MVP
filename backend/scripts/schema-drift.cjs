@@ -61,6 +61,12 @@ async function esquema(nombre) {
       for (const clave of Object.keys(s)) {
         const soloSync = s[clave].filter((x) => !m[clave].includes(x));
         let soloMig = m[clave].filter((x) => !s[clave].includes(x));
+        // Tablas enteras solo-migración (drift-allowed.json > tablas): sus columnas, índices y restricciones son diferencia aceptada, con el motivo por tabla.
+        const tablasOk = new Set(Object.keys(require('./drift-allowed.json').tablas || {}));
+        const tablaDe = (x) => { const o = JSON.parse(x); return String(o.table_name || o.tablename || o.tabla || '').replace(/"/g, ''); };
+        const enTabla = soloMig.filter((x) => tablasOk.has(tablaDe(x)));
+        if (enTabla.length) console.log('  (permitida, drift-allowed.json > tablas) solo en migraciones:', clave, enTabla.length, 'de', [...new Set(enTabla.map(tablaDe))].length, 'tablas');
+        soloMig = soloMig.filter((x) => !enTabla.includes(x));
         // Restricciones que solo existen en las migraciones (Sequelize no declara CHECK ni FK compuestas, ni el índice único que las respalda): solo las
         // listadas por nombre en drift-allowed.json cuentan como diferencia aceptada. Cualquier otra sigue siendo deriva,
         // y lo que solo está en sync nunca se acepta.

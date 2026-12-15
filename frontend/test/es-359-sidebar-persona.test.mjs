@@ -11,12 +11,13 @@ const app = read('../src/App.tsx')
 const links = PERSON_GROUPS.flatMap(group => group.items)
 
 test('ES-359 PR2: los 6 grupos aprobados con sus enlaces, en orden', () => {
-  assert.deepEqual(PERSON_GROUPS.map(g => g.title), [null, 'grpSupport', 'grpCareer', 'grpFollow', 'grpPro'])
+  assert.deepEqual(PERSON_GROUPS.map(g => g.title), [null, 'grpPath', 'grpSupport', 'grpCareer', 'grpFollow', 'grpPro']) // ES-474: «Mi camino» (4 secciones) tras «Mi panel»
   assert.deepEqual(PERSON_GROUPS[0].items.map(i => i.to), ['/app/dashboard'])
-  assert.deepEqual(PERSON_GROUPS[1].items.map(i => i.label), ['today', 'chat', 'diary', 'bridge', 'tools', 'exercises'])
-  assert.deepEqual(PERSON_GROUPS[2].items.map(i => i.label), ['map', 'evidence', 'next', 'compass', 'routeCatalog', 'resumes'])
-  assert.deepEqual(PERSON_GROUPS[3].items.map(i => i.label), ['progress', 'plan'])
-  assert.deepEqual(PERSON_GROUPS[4].items.map(i => i.label), ['myProfessional', 'reviews'])
+  assert.deepEqual(PERSON_GROUPS[1].items.map(i => i.label), ['pathCv', 'pathTalk', 'pathMap', 'pathDelivery'])
+  assert.deepEqual(PERSON_GROUPS[2].items.map(i => i.label), ['today', 'diary', 'bridge', 'tools', 'exercises'])
+  assert.deepEqual(PERSON_GROUPS[3].items.map(i => i.label), ['evidence', 'next', 'compass', 'routeCatalog'])
+  assert.deepEqual(PERSON_GROUPS[4].items.map(i => i.label), ['progress', 'plan'])
+  assert.deepEqual(PERSON_GROUPS[5].items.map(i => i.label), ['myProfessional', 'reviews'])
 })
 
 test('ES-359 PR2: las 3 entradas que no tenían enlace (Ejercicios, Brújula, Catálogo de rutas) existen y apuntan a rutas reales de App.tsx; ninguna ruta se repite', () => {
@@ -26,12 +27,12 @@ test('ES-359 PR2: las 3 entradas que no tenían enlace (Ejercicios, Brújula, Ca
 })
 
 test('ES-359 PR2/PR5: persona y superadministración ven los grupos de persona; profesional, administración y junta, los suyos', () => {
-  assert.equal(groupsFor('user').length, 5); assert.equal(groupsFor('superadmin').length, 5)
+  assert.equal(groupsFor('user').length, 6); assert.equal(groupsFor('superadmin').length, 6)
   assert.deepEqual(groupsFor('therapist').map(g => g.items.length), [3]); assert.equal(groupsFor('admin').length, 4); assert.equal(groupsFor('board').length, 1)
 })
 
 test('ES-359 PR2: textos ES/EN de grupos y de las 4 entradas, con las mismas claves', () => {
-  const GROUPS = { grpSupport: ['Acompañamiento', 'Support'], grpCareer: ['Mi carrera', 'My career'], grpFollow: ['Seguimiento', 'Follow-up'], grpPro: ['Con mi profesional', 'With my professional'], grpOverview: ['Resumen', 'Overview'], grpPeople: ['Personas', 'People'], grpContent: ['Contenido', 'Content'] }
+  const GROUPS = { grpPath: ['Mi camino', 'My path'], grpSupport: ['Acompañamiento', 'Support'], grpCareer: ['Mi carrera', 'My career'], grpFollow: ['Seguimiento', 'Follow-up'], grpPro: ['Con mi profesional', 'With my professional'], grpOverview: ['Resumen', 'Overview'], grpPeople: ['Personas', 'People'], grpContent: ['Contenido', 'Content'] }
   for (const [key, [es, en]] of Object.entries(GROUPS)) { assert.equal(shellCopy.es[key], es); assert.equal(shellCopy.en[key], en) }
   for (const key of ['panel', 'exercises', 'compass', 'routeCatalog']) assert.ok(shellCopy.es[key] && shellCopy.en[key], key)
   assert.deepEqual(Object.keys(shellCopy.es).sort(), Object.keys(shellCopy.en).sort())
