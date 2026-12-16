@@ -29,10 +29,24 @@ test('ES-467 PostgreSQL + HTTP: estado del camino por propietario', { timeout: 6
     assert.equal(out.next, 'resume');
   });
 
-  await t.test('la hoja de A hace avanzar a A y a nadie más', async () => {
+  await t.test('ES-468: con hoja y nada confirmado el paso 1 sigue en curso y Hablar queda bloqueado', async () => {
     await ParticipantResume.create({ UserId: idOf(a), version: 1, size: 1, sha256: 'a'.repeat(64), data: Buffer.from('x') });
+    assert.deepEqual((await get(a)).steps.slice(0, 2), [{ key: 'resume', state: 'now', reason: 'nothing_confirmed' }, { key: 'talk', state: 'blocked', reason: 'nothing_confirmed' }]);
+    const facts = require('../../utils/resumeFacts');
+    await facts.recordSuggestions(idOf(a), { declaredSkills: [{ name: 'Capacidad sintética' }] }, 1);
+    assert.deepEqual(await states(a), ['now', 'blocked', 'pending', 'pending'], 'lo sugerido no cuenta');
+  });
+
+  await t.test('un dato confirmado de A hace avanzar a A y a nadie más; si lo quita, vuelve a bloquearse', async () => {
+    const facts = require('../../utils/resumeFacts');
+    const [fact] = (await facts.listFacts(idOf(a))).facts;
+    const confirmed = await facts.changeFact(idOf(a), fact.id, { action: 'confirm', expectedVersion: fact.version });
     assert.deepEqual(await states(a), ['done', 'now', 'pending', 'pending']);
     assert.deepEqual(await states(b), ['now', 'pending', 'pending', 'pending']);
+    await facts.changeFact(idOf(a), fact.id, { action: 'remove', expectedVersion: confirmed.fact.version });
+    assert.deepEqual(await states(a), ['now', 'blocked', 'pending', 'pending']);
+    await facts.addFact(idOf(a), { requestId: 'sintetico-467', kind: 'achievement', value: { text: 'Logro sintético' } });
+    assert.deepEqual(await states(a), ['done', 'now', 'pending', 'pending']);
   });
 
   await t.test('un turno de chat pendiente o fallido no cuenta; uno respondido sí, solo para su dueña', async () => {

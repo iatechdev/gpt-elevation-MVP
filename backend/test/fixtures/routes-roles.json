@@ -817,6 +817,10 @@
     "denied": [],
     "session": true
   },
+  "GET /api/user/camino/": {
+    "denied": [],
+    "session": true
+  },
   "GET /api/user/context/": {
     "denied": [],
     "session": true
@@ -838,10 +842,6 @@
     "session": true
   },
   "GET /api/user/resume-skills/": {
-    "denied": [],
-    "session": true
-  },
-  "GET /api/user/camino/": {
     "denied": [],
     "session": true
   },
@@ -1500,6 +1500,10 @@
     "session": true
   },
   "POST /api/user/resume-facts/": {
+    "denied": [],
+    "session": true
+  },
+  "POST /api/user/resume-facts/review": {
     "denied": [],
     "session": true
   },

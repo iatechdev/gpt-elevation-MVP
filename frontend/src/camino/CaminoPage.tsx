@@ -1,7 +1,7 @@
 // ES-467: «Mi camino» (diseño aprobado en ES-466, pantalla 1). El estado de cada paso viene del servidor; esta pantalla solo lee y lleva al paso siguiente con un único botón.
 import { useLocation } from 'react-router-dom'
 import { CaminoButton, CaminoScope, StateMessage, StepCard, StepIndicator, StepList } from './components'
-import { STEP_ROUTES, type Camino } from './caminoApi'
+import { REVIEW_ROUTE, STEP_ROUTES, type Camino } from './caminoApi'
 import { heading, stepBody, stepName, trackerSteps, variantOf } from './caminoView'
 import { useCamino } from './useCamino'
 import { useCaminoCopy } from './useCaminoCopy'
@@ -22,7 +22,7 @@ function Ready({ c, camino }: { c: CaminoCopy; camino: Camino }) {
         {camino.steps.map((step, index) => {
           const state = ({ done: 'done', now: 'now', pending: 'next', blocked: 'locked' } as const)[step.state]
           const action = step.key === camino.next
-            ? <CaminoButton to={STEP_ROUTES[step.key]}>{step.reason === 'nothing_confirmed' ? c.reviewAgain : c.continue}</CaminoButton>
+            ? <CaminoButton to={step.reason === 'nothing_confirmed' ? REVIEW_ROUTE : STEP_ROUTES[step.key]}>{step.reason === 'nothing_confirmed' ? c.reviewAgain : c.continue}</CaminoButton>
             : variant === 'finished' && step.key === 'delivery' ? <CaminoButton to={STEP_ROUTES.delivery}>{c.seeResume}</CaminoButton> : undefined
           return <StepCard key={step.key} number={index + 1} state={state} title={stepName(c, step.key)} actions={action}>{stepBody(c, step)}</StepCard>
         })}

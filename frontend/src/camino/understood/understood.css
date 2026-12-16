@@ -1,0 +1,18 @@
+/* ES-468: «Lo que entendimos». Solo lo propio de esta pantalla; botones, chips, avisos y campos son los de la base visual (camino.css). */
+.cm-flow { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; margin: .4rem 0 1rem; }
+.cm-flow__ar { color: var(--v7-muted); }
+.cm-items { list-style: none; padding-block: .2rem; }
+.cm-item { display: grid; gap: .5rem; padding: .9rem 0; border-bottom: 1px solid var(--v7-line); min-width: 0; }
+.cm-item:last-child { border-bottom: 0; }
+.cm-item p, .cm-item .cm-field { margin: 0; }
+.cm-item__kind { font: 600 .72rem var(--v7-font-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--v7-muted); }
+.cm-item__text { font-size: 1.05rem; overflow-wrap: anywhere; }
+.cm-item__text--was { color: var(--v7-muted); text-decoration: line-through; }
+.cm-item__detail, .cm-item__origin { font-size: .88rem; color: var(--v7-muted); overflow-wrap: anywhere; }
+.cm-item__meta { display: flex; flex-wrap: wrap; gap: .3rem .6rem; align-items: center; }
+.cm-actions--item { margin-top: 0; }
+textarea.cm-input.cm-input--edit { min-height: 5.5rem; }
+.cm-bottom { position: sticky; bottom: 0; z-index: 5; display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; justify-content: flex-end; padding: .7rem .2rem calc(.7rem + env(safe-area-inset-bottom));
+  background: var(--v7-bg); border-top: 1px solid var(--v7-line); }
+.cm-bottom__info { flex: 1 1 12rem; font-size: .9rem; color: var(--v7-ink); }
+@media (max-width: 30rem) { .cm-bottom .cm-btn { flex: 1 1 100%; } }

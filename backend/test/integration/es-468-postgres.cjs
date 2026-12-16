@@ -255,6 +255,39 @@ test('ES-468 PostgreSQL + HTTP: estados, propietario, solo confirmado pasa, entr
     const ok = await analyze(F, 31); assert.deepEqual([ok.body.factsSaved, ok.body.factsSkipped], [true, 0]);
   });
 
+  await t.test('revisión de la pantalla (POST /review): todo o nada; versión vieja, id ajeno o texto inválido no dejan guardado ningún cambio', async () => {
+    const G = await mkUser(); const H = await mkUser();
+    assert.equal((await grant(G)).status, 200); assert.equal((await grant(H)).status, 200);
+    assert.equal((await analyze(G, 41)).status, 200); assert.equal((await analyze(H, 42)).status, 200);
+    const l = await list(G); const sql = byName(l, 'SQL'); const bi = byName(l, 'Power BI'); const role = byName(l, 'Líder de diseño'); const foreign = byName(await list(H), 'SQL');
+    const review = (who, changes) => call(who, 'POST', '/api/user/resume-facts/review', { changes });
+    const ok = { id: sql.id, expectedVersion: sql.version, action: 'confirm' };
+    const stored = () => q('SELECT id, status, version FROM "ResumeFacts" WHERE "UserId" IN ($1,$2) ORDER BY id', [G.id, H.id]);
+    const before = await stored();
+    for (const [bad, status, code] of [
+      [{ id: bi.id, expectedVersion: bi.version + 7, action: 'remove' }, 409, 'changed_elsewhere'],
+      [{ id: foreign.id, expectedVersion: foreign.version, action: 'confirm' }, 404, 'fact_not_found'],
+      [{ id: bi.id, expectedVersion: bi.version, action: 'correct', value: { name: 'escríbeme a persona@example.test' } }, 422, 'contact_not_allowed'],
+      [{ id: bi.id, expectedVersion: bi.version, action: 'borrar' }, 400, 'invalid_request'],
+      [{ ...ok }, 400, 'invalid_request'],
+    ]) {
+      const res = await review(G, [ok, bad]);
+      assert.deepEqual([res.status, res.body.code], [status, code], res.text);
+      assert.deepEqual(await stored(), before, `${code}: no quedó nada guardado`);
+    }
+    for (const changes of [[], null, 'x', [null]]) assert.equal((await review(G, changes)).status, 400);
+    assert.equal((await review(await mkUser('therapist'), [ok])).status, 403);
+    const done = await review(G, [ok, { id: bi.id, expectedVersion: bi.version, action: 'remove' }, { id: role.id, expectedVersion: role.version, action: 'correct', value: { ...role.value, role: 'Coordino diseño' } }]);
+    assert.equal(done.status, 200, done.text);
+    assert.deepEqual([done.body.summary.confirmed, done.body.summary.corrected], [1, 1]);
+    assert.equal(done.body.facts.some((f) => f.id === bi.id), false);
+    assert.equal((await review(G, [ok])).body.code, 'changed_elsewhere', 'repetir el mismo envío no vuelve a aplicar nada');
+    // Dos envíos a la vez sobre el mismo dato: entra uno solo.
+    const lang = byName(await list(G), 'Español');
+    const both = await Promise.all(['confirm', 'remove'].map((action) => review(G, [{ id: lang.id, expectedVersion: lang.version, action }])));
+    assert.deepEqual(both.map((r) => r.status).sort(), [200, 409]);
+  });
+
   await t.test('derechos de datos: la exportación entrega los datos descifrados sin referencias técnicas y borrar la cuenta los elimina', async () => {
     const exported = await app.transaction(async (transaction) => personalData(await app.models.User.findByPk(A.id, { transaction }), 'es', transaction));
     assert.ok(Array.isArray(exported.resumeFacts) && exported.resumeFacts.length > 0);
