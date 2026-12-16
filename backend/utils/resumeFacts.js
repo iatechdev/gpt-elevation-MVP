@@ -149,33 +149,48 @@ async function addFact(userId, body) {
 
 const ACTIONS = ['confirm', 'correct', 'remove', 'reset'];
 // action: confirm | correct (con value) | remove | reset (vuelve a «por revisar», con lo que decía la hoja). expectedVersion es obligatorio.
+const validChange = (id, body) => Number.isSafeInteger(id) && id >= 1 && object(body) && ACTIONS.includes(body.action) && Number.isSafeInteger(body.expectedVersion) && body.expectedVersion >= 1;
 async function changeFact(userId, id, body) {
-  if (!Number.isSafeInteger(id) || id < 1 || !object(body) || !ACTIONS.includes(body.action) || !Number.isSafeInteger(body.expectedVersion) || body.expectedVersion < 1) throw bad();
-  return sequelize.transaction(async (transaction) => {
-    const row = await ResumeFact.findOne({ where: { id, UserId: userId }, transaction, lock: Transaction.LOCK.UPDATE });
-    if (!row) throw new ResumeFactsError(404, 'fact_not_found', 'Dato no encontrado.', 'Item not found.');
-    if (!(await User.findOne({ where: { id: userId, active: true, role: 'user' }, attributes: ['id'], transaction }))) throw new ResumeFactsError(403, 'resume_forbidden', 'Acceso no permitido.', 'Access not allowed.');
-    if (row.version !== body.expectedVersion) throw new ResumeFactsError(409, 'changed_elsewhere', 'Este dato cambió en otro lugar. Vuelve a cargarlo.', 'This item changed elsewhere. Reload it.');
-    if (row.status === 'removed') { if (body.action !== 'confirm' || row.origin !== 'person') throw new ResumeFactsError(404, 'fact_not_found', 'Dato no encontrado.', 'Item not found.'); }
-    const next = { version: row.version + 1 };
-    if (body.action === 'confirm') { next.status = row.origin === 'resume' && row.original ? 'corrected' : 'confirmed'; }
-    else if (body.action === 'remove') { next.status = 'removed'; }
-    else if (body.action === 'correct') {
-      const value = VALIDATE[row.kind](body.value);
-      if (fingerprint(row.kind, value) !== row.fingerprint && row.origin === 'person') {
-        if (await ResumeFact.findOne({ where: { UserId: userId, fingerprint: fingerprint(row.kind, value) }, attributes: ['id'], transaction })) throw new ResumeFactsError(409, 'duplicate', 'Ese dato ya está en tu lista.', 'That item is already on your list.');
-        next.fingerprint = fingerprint(row.kind, value);
-      }
-      next.payload = encode(value);
-      if (row.origin === 'resume') { next.original = row.original ?? row.payload; next.status = JSON.stringify(value) === JSON.stringify(decode(next.original)) ? 'confirmed' : 'corrected'; if (next.status === 'confirmed') next.original = null; }
-      else next.status = 'confirmed';
-    } else { // reset
-      if (row.origin !== 'resume') throw bad('invalid_action');
-      next.status = 'suggested'; if (row.original) { next.payload = row.original; next.original = null; }
-    }
-    await row.update(next, { transaction });
-    return { fact: present(row) };
+  if (!validChange(id, body)) throw bad();
+  return sequelize.transaction((transaction) => applyChange(userId, id, body, transaction));
+}
+
+// Lo que la persona decidió en la pantalla, TODO O NADA: si un cambio falla (versión vieja, dato ajeno, texto inválido), no queda guardado ninguno.
+// Se aplican en orden de id para que dos revisiones simultáneas tomen los bloqueos en el mismo orden.
+async function reviewFacts(userId, body) {
+  const changes = object(body) && Array.isArray(body.changes) ? body.changes : null;
+  if (!changes || changes.length < 1 || changes.length > MAX_FACTS || !changes.every((c) => object(c) && validChange(c.id, c)) || new Set(changes.map((c) => c.id)).size !== changes.length) throw bad();
+  await sequelize.transaction(async (transaction) => {
+    if (!(await lockOwner(userId, transaction))) throw new ResumeFactsError(403, 'resume_forbidden', 'Acceso no permitido.', 'Access not allowed.');
+    for (const change of [...changes].sort((a, b) => a.id - b.id)) await applyChange(userId, change.id, change, transaction);
   });
+  return listFacts(userId);
+}
+
+async function applyChange(userId, id, body, transaction) {
+  const row = await ResumeFact.findOne({ where: { id, UserId: userId }, transaction, lock: Transaction.LOCK.UPDATE });
+  if (!row) throw new ResumeFactsError(404, 'fact_not_found', 'Dato no encontrado.', 'Item not found.');
+  if (!(await User.findOne({ where: { id: userId, active: true, role: 'user' }, attributes: ['id'], transaction }))) throw new ResumeFactsError(403, 'resume_forbidden', 'Acceso no permitido.', 'Access not allowed.');
+  if (row.version !== body.expectedVersion) throw new ResumeFactsError(409, 'changed_elsewhere', 'Este dato cambió en otro lugar. Vuelve a cargarlo.', 'This item changed elsewhere. Reload it.');
+  if (row.status === 'removed') { if (body.action !== 'confirm' || row.origin !== 'person') throw new ResumeFactsError(404, 'fact_not_found', 'Dato no encontrado.', 'Item not found.'); }
+  const next = { version: row.version + 1 };
+  if (body.action === 'confirm') { next.status = row.origin === 'resume' && row.original ? 'corrected' : 'confirmed'; }
+  else if (body.action === 'remove') { next.status = 'removed'; }
+  else if (body.action === 'correct') {
+    const value = VALIDATE[row.kind](body.value);
+    if (fingerprint(row.kind, value) !== row.fingerprint && row.origin === 'person') {
+      if (await ResumeFact.findOne({ where: { UserId: userId, fingerprint: fingerprint(row.kind, value) }, attributes: ['id'], transaction })) throw new ResumeFactsError(409, 'duplicate', 'Ese dato ya está en tu lista.', 'That item is already on your list.');
+      next.fingerprint = fingerprint(row.kind, value);
+    }
+    next.payload = encode(value);
+    if (row.origin === 'resume') { next.original = row.original ?? row.payload; next.status = JSON.stringify(value) === JSON.stringify(decode(next.original)) ? 'confirmed' : 'corrected'; if (next.status === 'confirmed') next.original = null; }
+    else next.status = 'confirmed';
+  } else { // reset
+    if (row.origin !== 'resume') throw bad('invalid_action');
+    next.status = 'suggested'; if (row.original) { next.payload = row.original; next.original = null; }
+  }
+  await row.update(next, { transaction });
+  return { fact: present(row) };
 }
 
 // ── Cuando la hoja de origen desaparece (borrado de la versión o retiro de la autorización de lectura con IA) ─────────────────────────
@@ -187,4 +202,4 @@ async function releaseForResume(userId, resumeVersion, transaction) {
   return marked;
 }
 
-module.exports = { ResumeFactsError, KINDS, MAX_FACTS, listFacts, getConfirmedFacts, recordSuggestions, addFact, changeFact, releaseForResume };
+module.exports = { ResumeFactsError, KINDS, MAX_FACTS, listFacts, getConfirmedFacts, recordSuggestions, addFact, changeFact, reviewFacts, releaseForResume };

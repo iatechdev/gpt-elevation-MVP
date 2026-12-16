@@ -1,16 +1,17 @@
 // ES-467 · Estado de los 4 pasos del camino (Hoja de vida → Hablar → Mapa → Entrega). SOLO lectura y SIEMPRE de la persona dueña: cada señal recibe el id del titular
-// (req.user.id) y lo lleva en la consulta. Las señales solo preguntan si EXISTE algo: nunca leen ni descifran el PDF, los mensajes, ni el texto de una evaluación.
+// (req.user.id) y lo lleva en la consulta. Las señales solo preguntan si EXISTE algo: nunca leen ni descifran el PDF, los mensajes, ni el texto de una evaluación (la de la hoja pregunta a getConfirmedFacts, de ES-468).
 const ParticipantResume = require('../ParticipantResume');
 const ChatTurn = require('../ChatTurn');
 const SkillAssessment = require('../SkillAssessment');
+const { getConfirmedFacts } = require('./resumeFacts');
 
 const exists = async (Model, where) => (await Model.findOne({ where, attributes: ['id'] })) !== null;
 
-// Paso 1 · Hoja de vida. Devuelve 'none' | 'nothing_confirmed' | 'done'.
-// POR CONECTAR con ES-468 (PR 517): hoy «listo» = la persona tiene una hoja guardada. Cuando exista `getConfirmedFacts`, ESTA es la única función que cambia:
-// sin hoja → 'none'; con hoja y ningún dato confirmado o corregido → 'nothing_confirmed'; con al menos uno → 'done'.
+// Paso 1 · Hoja de vida. Devuelve 'none' | 'nothing_confirmed' | 'done'. ES-468: listo SOLO con al menos un dato confirmado o corregido (getConfirmedFacts, la única lectura
+// hacia adelante; lo que la persona confirmó se conserva aunque borre la hoja); con hoja y nada confirmado → 'nothing_confirmed'; sin hoja ni datos → 'none'.
 async function resumeStepSignal(userId) {
-  return (await exists(ParticipantResume, { UserId: userId })) ? 'done' : 'none';
+  if ((await getConfirmedFacts(userId)).length > 0) return 'done';
+  return (await exists(ParticipantResume, { UserId: userId })) ? 'nothing_confirmed' : 'none';
 }
 
 // Paso 2 · Hablar. Provisional hasta que ES-469 defina cuándo la conversación está «lista para seguir»: hoy basta un turno respondido.

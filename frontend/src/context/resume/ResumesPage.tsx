@@ -8,6 +8,8 @@ import { Banner, Button, Card, Chip, Dialog, ItemList } from '../../cartografia'
 import { Notice, PersonScreen } from '../../space/PersonScreen'
 import { MAX_VERSIONS, checkResumeConsent, deleteResume, fetchResumeBlob, listResumes, readResumeConsent, setResumeConsent, type ResumeMeta } from './resumeApi'
 import { fill } from './resumeCopy'
+import { understoodCopy } from '../../camino/understood/understoodCopy'
+import { REVIEW_ROUTE } from '../../camino/caminoApi'
 import './resumeUpdate.css'
 
 type Phase = 'loading' | 'ready' | 'error'
@@ -96,7 +98,7 @@ export function ResumesPage() {
       {phase === 'error' && <Banner kind="error" title={t('resume_hist_error')}><div className="pg-actions"><Button variant="ghost" onClick={() => void load()}>{t('resume_hist_retry')}</Button></div></Banner>}
 
       {phase === 'ready' && <>
-        <div className="cv-prim"><Link className="cg-btn" to={UPDATE_PATH}>{t('resume_update')}</Link><p className="cg-hint">{t('resume_update_help')}</p></div>
+        <div className="cv-prim"><Link className="cg-btn" to={UPDATE_PATH}>{t('resume_update')}</Link><p className="cg-hint">{t('resume_update_help')}</p>{items.length > 0 && <Link className="cg-btn cg-btn--ghost" to={REVIEW_ROUTE}>{understoodCopy[lang === 'en' ? 'en' : 'es'].openFromResumes}</Link>}</div>
         <Card as="section" className="pg-card"><div className="pg-meta"><h2 id="rs-versions">{t('resume_hist_versions')}</h2><Chip>{fill(t('resume_hist_count'), { n: items.length, max })}</Chip></div>
           {items.length === 0 ? <p>{t('resume_hist_empty')}</p> : <ItemList label={t('resume_hist_versions')} items={items.map((item, index) => ({
             id: String(item.id),

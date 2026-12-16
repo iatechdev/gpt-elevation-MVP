@@ -7,6 +7,8 @@ export type Camino = { steps: CaminoStep[]; next: StepKey | null }
 
 export const STEP_KEYS: readonly StepKey[] = ['resume', 'talk', 'map', 'delivery']
 export const STEP_ROUTES: Record<StepKey, string> = { resume: '/app/context/resumes', talk: '/app/chat', map: '/app/skill-map', delivery: '/app/delivery' }
+/** ES-468: adonde lleva el paso 1 cuando ya hay hoja pero ningún dato confirmado. */
+export const REVIEW_ROUTE = '/app/context/resumes/review'
 const STATES: readonly string[] = ['done', 'now', 'pending', 'blocked']
 const REASONS: readonly unknown[] = [null, 'nothing_confirmed', 'waits_for_resume', 'waits_for_talk', 'waits_for_map']
 
