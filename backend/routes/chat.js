@@ -27,6 +27,7 @@ const { detectRisk, normalizeForRisk, buildSafetyReply, buildSupportNote, normal
 const { loadSafetyRegistry } = require('../utils/contactEntries'); // ES-193: los recursos de ayuda salen de la base (editables, con procedencia vigente)
 const { explicitPauseLanguage, PAUSE_REPLY, FALLBACK_REPLY, PHONE_FILTER_REPLY } = require('../utils/companionTone');
 const { COMPASS_KEY, validMode, composeCompassPrompt } = require('../utils/compassGuide');
+const guidedTalk = require('../utils/guidedTalk'); // ES-469: paso 2 «Hablar»
 
 const HISTORY_LIMIT = 20;
 const CHAT_MAX_TOKENS = 3000; // ES-142: con 2000, 4 de 5 respuestas largas en español cerraban por max_tokens (ES43-QA-01 ya lo había subido desde 1500); el presupuesto reserva este valor por llamada
@@ -90,10 +91,10 @@ const loadContextEntries = async (userId, ids) => {
 };
 
 // Reclama el turno de un requestId: crea uno nuevo, repite uno completado o reintenta uno fallido/vencido.
-const claimTurn = async (userId, requestId, message) => {
+const claimTurn = async (userId, requestId, message, mode) => {
   try {
     const turn = await ChatTurn.create({
-      UserId: userId, requestId, status: 'pending', userContent: encriptarV2(message),
+      UserId: userId, requestId, mode, status: 'pending', userContent: encriptarV2(message),
     });
     return { turn };
   } catch (error) {
@@ -101,7 +102,7 @@ const claimTurn = async (userId, requestId, message) => {
   }
   const existing = await ChatTurn.findOne({ where: { UserId: userId, requestId } });
   if (!existing) throw new Error('Turno no encontrado tras un choque de unicidad.');
-  if (desencriptar(existing.userContent) !== message) {
+  if (desencriptar(existing.userContent) !== message || (existing.mode ?? null) !== mode) {
     return refusal(409, 'request_id_reuse',
       'Este requestId ya se usó con otro mensaje. / This requestId was already used with a different message.', requestId);
   }
@@ -130,13 +131,30 @@ const failTurn = async (turn, failureCode) => {
   }
 };
 
+// ES-469: la primera pregunta y «Saltar» no llevan texto de la persona: el mensaje lo pone el servidor, y la primera pregunta tiene un requestId fijo por persona.
+const guidedAction = (req, res, next) => {
+  const body = req.body;
+  if (!body || typeof body !== 'object') return next();
+  if (body.action === undefined) {
+    if (body.requestId === guidedTalk.START_REQUEST_ID) return res.status(400).json({ error: 'Datos de entrada inválidos. / Invalid input data.' });
+    return next();
+  }
+  if (body.mode !== guidedTalk.MODE || !guidedTalk.ACTIONS.includes(body.action)) return res.status(400).json({ error: 'Datos de entrada inválidos. / Invalid input data.' });
+  if (body.action === 'start') { body.message = guidedTalk.START_TEXT; body.requestId = guidedTalk.START_REQUEST_ID; }
+  else body.message = guidedTalk.SKIP_TEXT[normalizeLang(body.lang) ?? 'es'];
+  next();
+};
+
 // POST /api/chat
-router.post('/chat', validateBody({
+router.post('/chat', guidedAction, validateBody({
   message: validMessage,
   requestId: optional(validRequestId),
   contextEntryIds: optional(validEntryIds),
-  mode: optional(validMode), // ES-13: solo cambia el prompt de esta solicitud; no se guarda
+  mode: optional((value) => value === guidedTalk.MODE || validMode(value)), // ES-13: la Brújula solo cambia el prompt de esta solicitud; ES-469: `guided` tiene historial propio
 }), async (req, res) => {
+  const guided = req.body.mode === guidedTalk.MODE;
+  const mode = guided ? guidedTalk.MODE : null;
+  if (guided && req.body.contextEntryIds?.length) return res.status(400).json({ error: 'Datos de entrada inválidos. / Invalid input data.' }); // el diario nunca entra en «Hablar»
   // ES-21: el texto se normaliza (controles e invisibles fuera) antes de usarse en cualquier parte del prompt.
   // ES-387: si normalizar borra los espacios que eran controles o invisibles («me[ZWSP]quiero[ZWSP]morir») y leídos como espacio SÍ activan el detector de crisis, se usa esa forma (también es la que se guarda: el historial la reevalúa igual).
   const mensajeUsuario = normalizeForRisk(req.body.message, normalizeText);
@@ -150,8 +168,8 @@ router.post('/chat', validateBody({
   const confirmTurn = async (respuesta, truncated = false) => {
     const transaction = await sequelize.transaction();
     try {
-      await Message.create({ role: 'user', content: encriptar(mensajeUsuario), UserId: userId }, { transaction });
-      await Message.create({ role: 'assistant', content: encriptar(respuesta), truncated, UserId: userId }, { transaction });
+      if (!(guided && req.body.action === 'start')) await Message.create({ role: 'user', content: encriptar(mensajeUsuario), mode, UserId: userId }, { transaction });
+      await Message.create({ role: 'assistant', content: encriptar(respuesta), mode, truncated, UserId: userId }, { transaction });
       if (turn) await turn.update({ status: 'completed', replyContent: encriptarV2(respuesta), truncated, failureCode: null }, { transaction });
       await transaction.commit();
     } catch (error) {
@@ -169,7 +187,7 @@ router.post('/chat', validateBody({
     }
 
     if (requestId) {
-      const claimed = await claimTurn(userId, requestId, mensajeUsuario);
+      const claimed = await claimTurn(userId, requestId, mensajeUsuario, mode);
       if (claimed.response) return res.status(claimed.status).json(claimed.response);
       turn = claimed.turn;
     }
@@ -198,7 +216,14 @@ router.post('/chat', validateBody({
     // ── Manifiesto Ético — se inyecta como contexto adicional ────────────────
     const manifest = await getActiveManifest();
     let systemPrompt;
-    if (compass) {
+    if (guided) {
+      // ES-469: se comprueba DESPUÉS del detector de crisis: sin nada confirmado, un mensaje de riesgo igual recibe la respuesta de seguridad.
+      systemPrompt = await guidedTalk.composeGuidedPrompt(userId, manifest);
+      if (systemPrompt === null) {
+        await failTurn(turn, 'nothing_confirmed');
+        return res.status(409).json({ error: 'Primero confirma algún dato de tu hoja de vida. / First confirm something from your résumé.', code: 'nothing_confirmed', requestId: requestId ?? null });
+      }
+    } else if (compass) {
       // ES-13: la Brújula usa su propio prompt (Vault o borrador) y NO el del terapeuta.
       systemPrompt = composeCompassPrompt({ vaultPrompt: await getActivePrompt(COMPASS_KEY), manifest, lang });
     } else {
@@ -233,7 +258,7 @@ ${manifest}
 
     // ── Historial: los mensajes MÁS RECIENTES, en orden, empezando por un turno del usuario ──
     const recientes = await Message.findAll({
-      where: { UserId: userId },
+      where: { UserId: userId, mode }, // ES-469: cada conversación ve solo su propio historial
       order: [['createdAt', 'DESC'], ['id', 'DESC']],
       limit: HISTORY_LIMIT,
     });
@@ -248,8 +273,10 @@ ${manifest}
       role: m.role,
       content: redactSecrets(capText(m.prompt)),
     })).filter(m => m.content);
+    // ES-469: la conversación guiada la abre la IA; el proveedor exige que el primer turno sea de usuario.
+    if (guided && historial[0]?.role === 'assistant') historial.unshift({ role: 'user', content: guidedTalk.OPENING_TURN });
     while (historial.length > 0 && historial[0].role === 'assistant') historial.shift();
-    historial.push({ role: 'user', content: redactSecrets(normalizeText(mensajeUsuario)) }); // F457-1: al proveedor SIEMPRE la forma normalizada (la guardada puede conservar controles)
+    historial.push({ role: 'user', content: guided && req.body.action === 'start' ? guidedTalk.OPENING_TURN : redactSecrets(normalizeText(mensajeUsuario)) }); // F457-1: al proveedor SIEMPRE la forma normalizada (la guardada puede conservar controles)
 
     let respuestaIA;
     let truncated = false;
@@ -331,7 +358,7 @@ router.get('/chat/turns/:requestId', async (req, res) => {
 router.get('/messages', async (req, res) => {
   try {
     const mensajes = await Message.findAll({
-      where: { UserId: req.user.id },
+      where: { UserId: req.user.id, mode: null }, // ES-469: la conversación guiada se lee en /api/user/talk
       order: [['createdAt', 'ASC'], ['id', 'ASC']],
     });
     const historial = mensajes.map(m => ({

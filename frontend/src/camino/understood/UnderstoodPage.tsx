@@ -132,13 +132,13 @@ export function UnderstoodPage() {
 
   async function go() {
     if (blocked || saving) return
-    if (changes.length === 0) { navigate('/app/chat'); return }
+    if (changes.length === 0) { navigate('/app/talk'); return }
     setSaving(true); setProblem(null); setSavedNone(false)
     const result = await saveReview(changes, facts)
     setSaving(false)
     if (result.status !== 'saved') { setProblem(result.status); return }
     setRead({ status: 'ready', facts: result.facts }); setDecisions({})
-    if (result.facts.some(fact => fact.status !== 'suggested')) navigate('/app/chat'); else setSavedNone(true)
+    if (result.facts.some(fact => fact.status !== 'suggested')) navigate('/app/talk'); else setSavedNone(true)
   }
 
   const empty = read.status === 'ready' && facts.length === 0

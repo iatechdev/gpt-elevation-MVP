@@ -1,0 +1,20 @@
+// ES-469: lectura y acciones de «Hablar». Los mensajes de la persona van por usePersonalChat (modo `guided`); aquí, el estado de la pantalla, la primera pregunta y «Saltar».
+import { request, SpaceError, type ChatMessage } from '../../space/api'
+import type { Fact } from '../understood/understoodLogic'
+
+export type TalkFact = Pick<Fact, 'id' | 'kind' | 'value'>
+export type Talk = { facts: TalkFact[]; messages: ChatMessage[]; ready: boolean }
+
+export function parseTalk(value: unknown): Talk {
+  const body = value as { facts?: unknown; messages?: unknown; ready?: unknown } | null
+  if (!body || !Array.isArray(body.facts) || !Array.isArray(body.messages) || typeof body.ready !== 'boolean') throw new SpaceError(502)
+  if (body.messages.some(m => !m || !['user', 'bot'].includes(m.role) || typeof m.text !== 'string')) throw new SpaceError(502)
+  if (body.facts.some(f => !f || !Number.isSafeInteger(f.id) || typeof f.kind !== 'string' || !f.value || typeof f.value !== 'object')) throw new SpaceError(502)
+  return { facts: body.facts as TalkFact[], messages: body.messages as ChatMessage[], ready: body.ready }
+}
+
+export const readTalk = async (token: string) => parseTalk(await request(token, '/api/user/talk'))
+
+export async function talkAction(token: string, action: 'start' | 'skip', lang: string): Promise<void> {
+  await request(token, '/api/chat', { method: 'POST', body: JSON.stringify({ mode: 'guided', action, lang, requestId: crypto.randomUUID() }) })
+}

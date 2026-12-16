@@ -23,8 +23,8 @@ const where = (rows, filter = {}) => rows.filter(row => Object.entries(filter).e
 function seed() {
   const data = {
     messages: [
-      record({ id: 1, UserId: A, role: 'user', content: 'texto-privado-de-A' }),
-      record({ id: 2, UserId: B, role: 'user', content: 'texto-privado-de-B' }),
+      record({ id: 1, UserId: A, role: 'user', content: 'texto-privado-de-A', mode: null }),
+      record({ id: 2, UserId: B, role: 'user', content: 'texto-privado-de-B', mode: null }),
     ],
     moods: [
       record({ id: 1, UserId: A, date: '2026-10-01', checkin_mood: 4 }),

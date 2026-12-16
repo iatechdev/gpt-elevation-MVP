@@ -821,6 +821,10 @@
     "denied": [],
     "session": true
   },
+  "GET /api/user/talk/": {
+    "denied": [],
+    "session": true
+  },
   "GET /api/user/context/": {
     "denied": [],
     "session": true

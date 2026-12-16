@@ -1,0 +1,17 @@
+/* ES-469: «Hablar». Solo lo propio de esta pantalla; botones, avisos y campos son los de la base visual (camino.css). */
+.cm-why { margin: .5rem 0; border: 1px solid var(--v7-line); border-radius: .75rem; padding: 0 .9rem; }
+.cm-why summary { min-height: 2.75rem; display: flex; align-items: center; gap: .5rem; cursor: pointer; font-weight: 600; }
+.cm-why summary::after { content: '+'; margin-left: auto; color: var(--v7-muted); }
+.cm-why[open] summary::after { content: '–'; }
+.cm-why p, .cm-why ul { margin: 0 0 .75rem; }
+.cm-why ul { padding-left: 1.1rem; overflow-wrap: anywhere; }
+.cm-why__note { font-size: .88rem; color: var(--v7-muted); }
+.cm-chat { display: grid; gap: .75rem; margin: 1rem 0; }
+.cm-bubble { max-width: min(92%, 38rem); border: 1px solid var(--v7-line); border-radius: 1rem; padding: .65rem .9rem; min-width: 0; }
+.cm-bubble--me { justify-self: end; background: var(--v7-bg); border-color: var(--v7-muted); }
+.cm-bubble__who { display: block; font: 600 .72rem var(--v7-font-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--v7-muted); margin-bottom: .25rem; }
+.cm-bubble p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.cm-composer { display: flex; flex-wrap: wrap; gap: .6rem; align-items: flex-end; }
+.cm-composer textarea.cm-input { flex: 1 1 16rem; min-height: 4.5rem; }
+.cm-risk { font-size: .85rem; color: var(--v7-muted); margin-top: 1rem; }
+@media (max-width: 30rem) { .cm-composer .cm-btn { flex: 1 1 100%; } }

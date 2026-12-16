@@ -3,6 +3,8 @@
 import { makeIntent } from './api.ts'
 import type { Intent } from './api.ts'
 const KEY = 'elevation_pending_chat'
+// ES-469: «Hablar» guarda su envío sin confirmar aparte; uno nunca aparece en la otra conversación.
+const keyFor = (guided: boolean) => (guided ? `${KEY}_guided` : KEY)
 // Huella de 53 bits del token completo (cyrb53): identifica la sesión sin guardar ningún fragmento del token.
 const fingerprint = (token: string) => {
   let a = 0xdeadbeef, b = 0x41c6ce57
@@ -12,17 +14,20 @@ const fingerprint = (token: string) => {
 }
 export function savePending(token: string, intent: Intent, store?: Storage) {
   try {
-    (store ?? sessionStorage).setItem(KEY, JSON.stringify({ t: fingerprint(token), message: intent.message, lang: intent.lang, requestId: intent.requestId, ids: intent.contextEntryIds ?? [], mode: intent.mode, country: intent.country }))
+    (store ?? sessionStorage).setItem(keyFor(intent.mode === 'guided'), JSON.stringify({ t: fingerprint(token), message: intent.message, lang: intent.lang, requestId: intent.requestId, ids: intent.contextEntryIds ?? [], mode: intent.mode, country: intent.country }))
   } catch { /* almacenamiento no disponible */ }
 }
-export function clearPending(store?: Storage) { try { (store ?? sessionStorage).removeItem(KEY) } catch { /* almacenamiento no disponible */ } }
-export function loadPending(token: string, store?: Storage): Intent | null {
+/** Sin `guided` borra los dos (cerrar sesión); con él, solo el de esa conversación. */
+export function clearPending(store?: Storage, guided?: boolean) {
+  for (const which of guided === undefined ? [false, true] : [guided]) { try { (store ?? sessionStorage).removeItem(keyFor(which)) } catch { /* almacenamiento no disponible */ } }
+}
+export function loadPending(token: string, store?: Storage, guided = false): Intent | null {
   try {
-    const raw = (store ?? sessionStorage).getItem(KEY)
+    const raw = (store ?? sessionStorage).getItem(keyFor(guided))
     if (!raw) return null
     const v = JSON.parse(raw) as { t?: unknown; message?: unknown; lang?: unknown; requestId?: unknown; ids?: unknown; mode?: unknown; country?: unknown }
-    if (!token || v.t !== fingerprint(token)) { clearPending(store); return null }
-    if (typeof v.message !== 'string' || typeof v.lang !== 'string' || typeof v.requestId !== 'string' || !Array.isArray(v.ids) || (v.mode != null && v.mode !== 'compass')) throw new Error('shape')
-    return makeIntent(v.message, v.lang, v.ids as number[], v.requestId, v.mode ?? undefined, typeof v.country === 'string' ? v.country : undefined)
-  } catch { clearPending(store); return null }
+    if (!token || v.t !== fingerprint(token)) { clearPending(store, guided); return null }
+    if (typeof v.message !== 'string' || typeof v.lang !== 'string' || typeof v.requestId !== 'string' || !Array.isArray(v.ids) || (guided ? v.mode !== 'guided' : v.mode != null && v.mode !== 'compass')) throw new Error('shape')
+    return makeIntent(v.message, v.lang, v.ids as number[], v.requestId, (v.mode ?? undefined) as Intent['mode'], typeof v.country === 'string' ? v.country : undefined)
+  } catch { clearPending(store, guided); return null }
 }

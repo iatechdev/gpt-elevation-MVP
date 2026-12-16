@@ -12,7 +12,9 @@ test('ES-467 PostgreSQL + HTTP: estado del camino por propietario', { timeout: 6
   const get = async (who) => { const out = await http(who, 'GET', '/api/user/camino'); assert.equal(out.status, 200, JSON.stringify(out.body)); return out.body; };
   const states = async (who) => (await get(who)).steps.map((s) => s.state);
   const idOf = (who) => who.id;
-  const turn = (who, requestId, status) => ChatTurn.create({ UserId: idOf(who), requestId, status, userContent: 'sintético' });
+  const { encriptarV2 } = require('../../utils/crypto');
+  const turn = (who, requestId, status, mode = 'guided') => ChatTurn.create({ UserId: idOf(who), requestId, status, mode, userContent: encriptarV2(`respuesta sintética ${requestId}`) });
+  const talked = async (who, prefix) => { for (let i = 0; i < require('../../utils/guidedTalk').READY_ANSWERS; i += 1) await turn(who, `${prefix}-${i}`, 'completed'); };
   const assessment = (who, requestId, status) => SkillAssessment.create({ UserId: idOf(who), skillKey: 'sintetica', track: 'self', level: 1, state: 'initial', catalogVersion: 1, rubricHash: 'x'.repeat(64), evidenceRefs: [], confidence: 'low', confidenceReasonCode: 'x', confidenceRuleVersion: 1, status, requestId });
 
   await t.test('sin sesión: 401', async () => {
@@ -49,11 +51,11 @@ test('ES-467 PostgreSQL + HTTP: estado del camino por propietario', { timeout: 6
     assert.deepEqual(await states(a), ['done', 'now', 'pending', 'pending']);
   });
 
-  await t.test('un turno de chat pendiente o fallido no cuenta; uno respondido sí, solo para su dueña', async () => {
-    await turn(a, 'p1', 'pending'); await turn(a, 'f1', 'failed'); await turn(b, 'c-b', 'completed');
+  await t.test('ES-469: solo cuentan las respuestas de la conversación guiada, respondidas y suficientes, y solo para su dueña', async () => {
+    await turn(a, 'p1', 'pending'); await turn(a, 'f1', 'failed'); await turn(a, 'libre', 'completed', null); await turn(a, 'c0', 'completed'); await talked(b, 'c-b');
     assert.deepEqual(await states(a), ['done', 'now', 'pending', 'pending']);
     assert.deepEqual(await states(b), ['now', 'done', 'pending', 'pending']);
-    await turn(a, 'c1', 'completed');
+    await talked(a, 'c1');
     assert.deepEqual(await states(a), ['done', 'done', 'now', 'pending']);
   });
 

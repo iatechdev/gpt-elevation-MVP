@@ -81,8 +81,8 @@ test('ES-134: otra sesión o cuenta no recupera el envío ajeno, y el almacenami
 
 test('ES-134: el chat restaura el pendiente al montar y lo persiste o borra según el estado', () => {
   const hook = read('../src/space/usePersonalChat.ts')
-  assert.match(hook, /useState<Intent \| null>\(\(\) => \(token \? loadPending\(token\) : null\)\)/)
-  assert.match(hook, /savePending\(token, intent\); else clearPending\(\)/)
+  assert.match(hook, /useState<Intent \| null>\(\(\) => \(token \? loadPending\(token, undefined, guided\) : null\)\)/)
+  assert.match(hook, /savePending\(token, intent\); else clearPending\(undefined, guided\)/)
   assert.match(hook, /\{ k: 'restored' \}/)
 })
 
