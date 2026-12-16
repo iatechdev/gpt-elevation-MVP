@@ -138,7 +138,7 @@ export function UnderstoodPage() {
     setSaving(false)
     if (result.status !== 'saved') { setProblem(result.status); return }
     setRead({ status: 'ready', facts: result.facts }); setDecisions({})
-    if (result.facts.some(fact => fact.status !== 'suggested')) navigate('/app/talk'); else setSavedNone(true)
+    if (result.facts.some(fact => fact.status !== 'suggested' && !fact.needsReview)) navigate('/app/talk'); else setSavedNone(true)
   }
 
   const empty = read.status === 'ready' && facts.length === 0

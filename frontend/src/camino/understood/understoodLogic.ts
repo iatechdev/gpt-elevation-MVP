@@ -2,7 +2,7 @@
 export type FactKind = 'experience' | 'education' | 'skill' | 'language' | 'achievement'
 export type FactStatus = 'suggested' | 'confirmed' | 'corrected'
 export type FactValue = Record<string, string | number | boolean | null>
-export type Fact = { id: number; kind: FactKind; origin: 'resume' | 'person'; status: FactStatus; value: FactValue; original: FactValue | null; version: number }
+export type Fact = { id: number; kind: FactKind; origin: 'resume' | 'person'; status: FactStatus; value: FactValue; original: FactValue | null; version: number; needsReview?: boolean }
 export type Decision = { action: 'confirm' } | { action: 'remove' } | { action: 'correct'; value: FactValue }
 export type Decisions = Readonly<Record<number, Decision>>
 export type Change = { id: number; expectedVersion: number; action: Decision['action']; value?: FactValue }
@@ -22,7 +22,7 @@ export function parseFacts(body: unknown): Fact[] | null {
   for (const raw of body.facts as unknown[]) {
     if (!isObject(raw) || !Number.isSafeInteger(raw.id) || !Number.isSafeInteger(raw.version) || !KINDS.includes(raw.kind as string) || !STATUSES.includes(raw.status)) return null
     if ((raw.origin !== 'resume' && raw.origin !== 'person') || !isObject(raw.value) || typeof raw.value[MAIN_FIELD[raw.kind as FactKind].key] !== 'string') return null
-    facts.push({ id: raw.id as number, kind: raw.kind as FactKind, origin: raw.origin, status: raw.status as FactStatus, value: raw.value as FactValue, original: isObject(raw.original) ? raw.original as FactValue : null, version: raw.version as number })
+    facts.push({ id: raw.id as number, kind: raw.kind as FactKind, origin: raw.origin, status: raw.status as FactStatus, value: raw.value as FactValue, original: isObject(raw.original) ? raw.original as FactValue : null, version: raw.version as number, ...(raw.needsReview === true ? { needsReview: true } : {}) })
   }
   return facts
 }
@@ -46,6 +46,8 @@ export type Shown = { status: ShownStatus; value: FactValue; before: FactValue |
 
 /** Cómo se ve un dato con lo decidido en la pantalla aplicado encima de lo guardado. */
 export function shownFact(fact: Fact, decision: Decision | undefined): Shown {
+  // Un dato «para revisión» (su hoja se borró o se retiró el permiso) se muestra por revisar hasta que la persona lo confirme, lo corrija o lo quite.
+  if (!decision && fact.needsReview) return { status: 'suggested', value: fact.value, before: null }
   if (!decision) return { status: fact.status, value: fact.value, before: fact.status === 'corrected' ? fact.original : null }
   if (decision.action === 'remove') return { status: 'removed', value: fact.value, before: null }
   if (decision.action === 'confirm') return { status: fact.original ? 'corrected' : 'confirmed', value: fact.value, before: fact.original }

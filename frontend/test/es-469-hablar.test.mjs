@@ -47,3 +47,12 @@ test('«Ir al mapa» solo se dibuja cuando el servidor dice ready, y la pantalla
   assert.equal((page.match(/STEP_ROUTES\.map/g) ?? []).length, 1)
   assert.doesNotMatch(page, /loadPicker|contextEntryIds/)
 })
+
+test('un dato para revisión se muestra por revisar y no cuenta hasta que la persona decide', async () => {
+  const { parseFacts, shownFact, counts, changesOf } = await import('../src/camino/understood/understoodLogic.ts')
+  const [fact] = parseFacts({ facts: [{ id: 1, kind: 'skill', origin: 'resume', status: 'confirmed', value: { name: 'SQL' }, original: null, version: 2, needsReview: true }] })
+  assert.equal(shownFact(fact, undefined).status, 'suggested')
+  assert.deepEqual(counts([fact], {}), { passing: 0, toReview: 1 })
+  assert.deepEqual(counts([fact], { 1: { action: 'confirm' } }), { passing: 1, toReview: 0 })
+  assert.deepEqual(changesOf([fact], { 1: { action: 'confirm' } }), [{ id: 1, expectedVersion: 2, action: 'confirm' }])
+})

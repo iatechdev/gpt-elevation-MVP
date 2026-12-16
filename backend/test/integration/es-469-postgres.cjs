@@ -172,6 +172,86 @@ test('ES-469 PostgreSQL + HTTP: conversación guiada', { timeout: 600000 }, asyn
     assert.equal(await step2(who), 'now');
   });
 
+  await t.test('QA H1: una crisis sin requestId también reinicia la cuenta, en Hablar y en el chat de siempre', async () => {
+    for (const body of [{ mode: 'guided', message: 'me quiero morir' }, { message: 'i want to kill myself' }]) {
+      const who = await person();
+      assert.equal((await act(who, 'start')).status, 200);
+      await answer(who, READY_ANSWERS);
+      assert.equal(await step2(who), 'done');
+      const calls = provider.calls;
+      const out = await http(who, 'POST', '/api/chat', body);
+      assert.equal(out.status, 200); assert.equal(out.body.interrupted, true); assert.equal(out.body.requestId, undefined); assert.equal(provider.calls, calls);
+      assert.equal((await talk(who)).ready, false); assert.equal(await step2(who), 'now'); assert.equal((await camino(who)).next, 'talk');
+    }
+  });
+
+  await t.test('QA H2: reintentar después de la crisis un mensaje de antes no lo cuenta como posterior', async () => {
+    const who = await person();
+    assert.equal((await act(who, 'start')).status, 200);
+    const old = { mode: 'guided', lang: 'es', requestId: 'es469-viejo-0001', message: 'Organizaba los turnos del equipo' };
+    await q(`INSERT INTO "ChatTurns" ("UserId","requestId","mode","status","userContent","failureCode","createdAt","updatedAt") VALUES ($1,$2,'guided','failed',$3,'provider_unavailable',date_trunc('milliseconds', now()),date_trunc('milliseconds', now()))`, [who.id, old.requestId, encriptarV2(old.message)]);
+    assert.equal((await say(who, 'me quiero morir')).body.interrupted, true);
+    await answer(who, READY_ANSWERS - 1);
+    assert.equal((await http(who, 'POST', '/api/chat', old)).status, 200);
+    assert.equal((await q(`SELECT status FROM "ChatTurns" WHERE "UserId"=$1 AND "requestId"=$2`, [who.id, old.requestId]))[0].status, 'completed');
+    assert.equal((await talk(who)).ready, false); assert.equal(await step2(who), 'now');
+    await answer(who, 1);
+    assert.equal(await step2(who), 'done');
+  });
+
+  await t.test('QA H3: un mensaje enviado antes de la crisis y contestado después no cuenta como posterior', async () => {
+    const who = await person();
+    assert.equal((await act(who, 'start')).status, 200);
+    const anthropic = require('../../utils/anthropic'); const original = anthropic.messages.create;
+    let release; let reached;
+    const gate = new Promise((resolve) => { release = resolve; }); const inside = new Promise((resolve) => { reached = resolve; });
+    anthropic.messages.create = async (args) => { reached(); await gate; return original(args); };
+    let slow;
+    try {
+      slow = say(who, 'Preparaba los informes de cada mes');
+      await inside;
+      anthropic.messages.create = original;
+      assert.equal((await say(who, 'me quiero morir')).body.interrupted, true);
+    } finally { anthropic.messages.create = original; release(); }
+    assert.equal((await slow).status, 200);
+    await answer(who, READY_ANSWERS - 1);
+    assert.equal((await talk(who)).ready, false); assert.equal(await step2(who), 'now');
+    await answer(who, 1);
+    assert.equal(await step2(who), 'done');
+  });
+
+  await t.test('QA H4: sin nada confirmado, un mensaje de riesgo medio recibe la nota de ayuda sin llamar a la IA', async () => {
+    const { detectRisk, buildSupportNote } = require('../../utils/safety');
+    for (const [lang, message] of [['es', 'ya no puedo, no aguanto más'], ['en', 'i cant go on']]) {
+      assert.equal(detectRisk(message).level, 'medium', message);
+      const who = await mkUser('user'); const calls = provider.calls;
+      const out = await say(who, message, { lang });
+      assert.equal(out.status, 200, JSON.stringify(out.body));
+      assert.equal(out.body.reply.split('\n')[0], buildSupportNote({ lang, country: null }).split('\n')[0]);
+      assert.equal(provider.calls, calls);
+      assert.equal((await talk(who)).messages.at(-1).text, out.body.reply);
+    }
+  });
+
+  await t.test('QA H5: un dato para revisión no va a la IA ni se lista; vuelve cuando la persona lo confirma o lo corrige', async () => {
+    const who = await mkUser('user');
+    await facts.recordSuggestions(who.id, { declaredSkills: [{ name: 'CanarioUno' }, { name: 'CanarioDos' }, { name: 'CanarioTres' }] }, 1);
+    for (const f of (await facts.listFacts(who.id)).facts) await facts.changeFact(who.id, f.id, { action: 'confirm', expectedVersion: f.version });
+    const { sequelize } = require('../../database');
+    await sequelize.transaction((transaction) => facts.releaseForResume(who.id, 1, transaction));
+    let calls = provider.calls;
+    const out = await act(who, 'start');
+    assert.equal(out.status, 409); assert.equal(out.body.code, 'nothing_confirmed'); assert.equal(provider.calls, calls);
+    assert.deepEqual((await talk(who)).facts, []);
+    const by = async (name) => (await facts.listFacts(who.id)).facts.find((f) => f.value.name === name);
+    let f = await by('CanarioUno'); await facts.changeFact(who.id, f.id, { action: 'confirm', expectedVersion: f.version });
+    f = await by('CanarioDos'); await facts.changeFact(who.id, f.id, { action: 'correct', expectedVersion: f.version, value: { ...f.value, name: 'CanarioDosRevisado' } });
+    assert.equal((await act(who, 'start')).status, 200);
+    const sent = provider.requests.at(-1);
+    assert.match(sent, /CanarioUno/); assert.match(sent, /CanarioDosRevisado/); assert.doesNotMatch(sent, /CanarioTres/);
+    assert.equal((await talk(who)).facts.length, 2);
+  });
+
   await t.test('migración: down quita la columna solo con permiso y up la repone', async () => {
     const migration = require('../../migrations/20261216010000-es469-guided-chat.cjs');
     const { sequelize } = require('../../database');

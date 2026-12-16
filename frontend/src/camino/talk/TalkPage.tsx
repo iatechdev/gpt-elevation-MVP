@@ -89,7 +89,11 @@ export function TalkPage() {
           : !loaded ? (loadFailed || chat.notice
             ? <StateMessage kind="error" title={l.loadErrorTitle} actions={<CaminoButton onClick={retryLoad}>{l.retry}</CaminoButton>}>{l.loadErrorBody}</StateMessage>
             : <StateMessage kind="loading" title={l.loading} />)
-          : blocked ? <StateMessage kind="off" title={l.blockedTitle} actions={<CaminoButton to={REVIEW_ROUTE}>{l.toReview}</CaminoButton>}>{l.blockedBody}</StateMessage>
+          : blocked ? <>
+            {/* Si el último envío recibió respuesta sin IA (nota de ayuda por riesgo), se ve aunque ya no quede nada confirmado. */}
+            {chat.announcement && <div className="cm-chat" role="log" aria-live="polite" aria-label={l.conversation}><div className="cm-bubble"><span className="cm-bubble__who">{l.ai}</span><p>{chat.announcement}</p></div></div>}
+            <StateMessage kind="off" title={l.blockedTitle} actions={<CaminoButton to={REVIEW_ROUTE}>{l.toReview}</CaminoButton>}>{l.blockedBody}</StateMessage>
+          </>
           : off ? <StateMessage kind="off" title={l.offTitle}>{l.offBody}</StateMessage>
           : <>
             <details className="cm-why"><summary>{l.howTitle}</summary><p>{l.howBody}</p></details>

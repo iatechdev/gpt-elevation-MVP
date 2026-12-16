@@ -174,6 +174,7 @@ async function applyChange(userId, id, body, transaction) {
   if (row.version !== body.expectedVersion) throw new ResumeFactsError(409, 'changed_elsewhere', 'Este dato cambió en otro lugar. Vuelve a cargarlo.', 'This item changed elsewhere. Reload it.');
   if (row.status === 'removed') { if (body.action !== 'confirm' || row.origin !== 'person') throw new ResumeFactsError(404, 'fact_not_found', 'Dato no encontrado.', 'Item not found.'); }
   const next = { version: row.version + 1 };
+  if (body.action === 'confirm' || body.action === 'correct') next.sourceRevokedAt = null; // ES-469: confirmar o corregir es la revisión de un dato marcado «para revisión»
   if (body.action === 'confirm') { next.status = row.origin === 'resume' && row.original ? 'corrected' : 'confirmed'; }
   else if (body.action === 'remove') { next.status = 'removed'; }
   else if (body.action === 'correct') {

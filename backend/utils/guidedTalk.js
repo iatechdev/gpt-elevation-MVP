@@ -31,11 +31,14 @@ const GUIDED_PROMPT = [
   'If the person wants to skip a question, accept it without asking why and ask about something else. Do not ask for contact details, ID numbers or other personal identifiers.',
 ].join('\n');
 
+// Lo que puede ir al modelo: confirmado o corregido y sin pendiente de revisión. Un dato cuya hoja se borró o cuyo permiso de lectura se retiró espera a que la persona lo revise (QA H5).
+const usableFacts = async (userId) => (await getConfirmedFacts(userId)).filter((fact) => !fact.needsReview);
+
 const describeFacts = (facts) => capText(facts.map(({ kind, value }) => JSON.stringify({ kind, ...value })).join('\n'), MAX_FACTS_CHARS);
 
 /** Prompt de sistema sin los límites finales (chat.js añade idioma y COMPANION_LIMITS al final). null = no hay nada confirmado: no se llama al proveedor. */
 async function composeGuidedPrompt(userId, manifest) {
-  const facts = await getConfirmedFacts(userId);
+  const facts = await usableFacts(userId);
   if (facts.length === 0) return null;
   const { block } = fenceUntrusted('work history items the person confirmed', redactSecrets(normalizeText(describeFacts(facts))));
   const ethics = manifest ? `\n\n---\nETHICS MANIFEST (Elevation Ethics Board — binding guidelines):\n${manifest}\n---` : '';
@@ -52,7 +55,7 @@ const isFixed = (text) => text === START_TEXT || text === SKIP_TEXT.es || text =
 async function talkProgress(userId) {
   const turns = await ChatTurn.findAll({
     where: { UserId: userId }, attributes: ['id', 'mode', 'status', 'userContent'],
-    order: [['updatedAt', 'DESC'], ['id', 'DESC']], limit: SCAN_LIMIT,
+    order: [['createdAt', 'DESC'], ['id', 'DESC']], limit: SCAN_LIMIT, // por cuándo LLEGÓ el mensaje: reintentarlo o contestarlo tarde no lo pasa a después de una crisis (QA H2, H3)
   });
   const ids = [];
   for (const turn of turns) {
@@ -80,7 +83,7 @@ async function getTalkAnswers(userId) {
 /** Lo que necesita la pantalla: lo confirmado, la conversación guiada propia y si ya se puede ofrecer el mapa. */
 async function readTalk(userId) {
   const [facts, rows, progress] = await Promise.all([
-    getConfirmedFacts(userId),
+    usableFacts(userId),
     Message.findAll({ where: { UserId: userId, mode: MODE }, order: [['createdAt', 'ASC'], ['id', 'ASC']] }),
     talkProgress(userId),
   ]);

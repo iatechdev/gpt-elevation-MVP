@@ -9,6 +9,7 @@
 // en el prompt si la persona elige las entradas (contextEntryIds).
 
 const express    = require('express');
+const { randomUUID } = require('crypto');
 const router     = express.Router();
 const { sequelize } = require('../database');
 const User       = require('../User');
@@ -194,6 +195,12 @@ router.post('/chat', guidedAction, validateBody({
 
     // ES-21: el nivel de riesgo solo vive en esta solicitud: no se guarda, no se registra y no sale de aquí.
     const risk = detectRisk(mensajeUsuario);
+    // ES-469 (QA H1): el avance de «Hablar» se reinicia releyendo los turnos propios. Un mensaje con riesgo enviado sin requestId también deja su turno, con un id del servidor.
+    if (risk.level && !turn) {
+      try {
+        turn = await ChatTurn.create({ UserId: userId, requestId: `srv-${randomUUID()}`, mode, status: 'pending', userContent: encriptarV2(mensajeUsuario) });
+      } catch (error) { console.error('⚠️ No se pudo crear el turno:', error && error.name); } // nunca impide la respuesta de ayuda
+    }
     const pauseLang = explicitPauseLanguage(mensajeUsuario);
     const lang = normalizeLang(req.body.lang) ?? risk.lang ?? pauseLang ?? 'es';
     replyLang = lang;
@@ -220,6 +227,12 @@ router.post('/chat', guidedAction, validateBody({
       // ES-469: se comprueba DESPUÉS del detector de crisis: sin nada confirmado, un mensaje de riesgo igual recibe la respuesta de seguridad.
       systemPrompt = await guidedTalk.composeGuidedPrompt(userId, manifest);
       if (systemPrompt === null) {
+        // QA H4: con riesgo medio la nota de ayuda se entrega igual, sin llamar a la IA.
+        if (risk.level === 'medium') {
+          const reply = buildSupportNote({ lang, country, registry: await loadSafetyRegistry() });
+          await confirmTurn(reply);
+          return res.json(requestId ? { reply, requestId } : { reply });
+        }
         await failTurn(turn, 'nothing_confirmed');
         return res.status(409).json({ error: 'Primero confirma algún dato de tu hoja de vida. / First confirm something from your résumé.', code: 'nothing_confirmed', requestId: requestId ?? null });
       }
