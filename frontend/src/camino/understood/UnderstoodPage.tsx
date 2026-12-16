@@ -134,7 +134,7 @@ export function UnderstoodPage() {
     if (blocked || saving) return
     if (changes.length === 0) { navigate('/app/chat'); return }
     setSaving(true); setProblem(null); setSavedNone(false)
-    const result = await saveReview(changes)
+    const result = await saveReview(changes, facts)
     setSaving(false)
     if (result.status !== 'saved') { setProblem(result.status); return }
     setRead({ status: 'ready', facts: result.facts }); setDecisions({})

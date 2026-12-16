@@ -77,11 +77,23 @@ export function changesOf(facts: readonly Fact[], decisions: Decisions): Change[
   })
 }
 
-/** Tras una respuesta perdida: ¿lo que hay en el servidor es exactamente el resultado de estos cambios? */
-export function alreadyApplied(fresh: readonly Fact[], changes: readonly Change[]): boolean {
-  return changes.every(change => {
-    const row = fresh.find(fact => fact.id === change.id)
+// Comparación de valores como los deja el servidor: texto sin espacios de más; null y ausente son lo mismo. Ante la duda, no coincide.
+const comparable = (item: FactValue[string] | undefined) => typeof item === 'string' ? (item.normalize('NFC').replace(/[ \t]+/g, ' ').trim() || null) : item ?? null
+const sameValue = (a: FactValue, b: FactValue) => [...new Set([...Object.keys(a), ...Object.keys(b)])].every(key => comparable(a[key]) === comparable(b[key]))
+
+/**
+ * Tras una respuesta perdida, qué se puede afirmar al releer:
+ * 'saved' = el servidor tiene exactamente lo enviado (acción Y valor); 'untouched' = nadie tocó esos datos, así que no se guardó nada;
+ * 'changed' = esos datos están de otra manera (otra pestaña o dispositivo): que la versión haya subido no dice que haya subido con ESTO.
+ */
+export function afterLostResponse(loaded: readonly Fact[], fresh: readonly Fact[], changes: readonly Change[]): 'saved' | 'untouched' | 'changed' {
+  const find = (list: readonly Fact[], id: number) => list.find(fact => fact.id === id)
+  const applied = changes.every(change => {
+    const row = find(fresh, change.id)
     if (change.action === 'remove') return !row
-    return Boolean(row) && row!.version === change.expectedVersion + 1 && row!.status !== 'suggested'
+    const expected = change.action === 'correct' ? change.value : find(loaded, change.id)?.value
+    return Boolean(row && expected) && row!.version === change.expectedVersion + 1 && row!.status !== 'suggested' && sameValue(row!.value, expected!)
   })
+  if (applied) return 'saved'
+  return changes.every(change => find(fresh, change.id)?.version === change.expectedVersion) ? 'untouched' : 'changed'
 }

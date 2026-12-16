@@ -1,7 +1,7 @@
 // ES-468: lógica y textos de «Lo que entendimos». Sin navegador ni red.
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { alreadyApplied, changesOf, correctedValue, counts, detailText, parseFacts, shownFact } from '../src/camino/understood/understoodLogic.ts'
+import { afterLostResponse, changesOf, correctedValue, counts, detailText, parseFacts, shownFact } from '../src/camino/understood/understoodLogic.ts'
 import { understoodCopy } from '../src/camino/understood/understoodCopy.ts'
 
 const fact = (over = {}) => ({ id: 1, kind: 'achievement', origin: 'resume', status: 'suggested', value: { text: 'Llevé el archivo' }, original: null, version: 1, ...over })
@@ -34,10 +34,29 @@ test('solo se envían los datos decididos, cada uno con su versión', () => {
 })
 
 test('respuesta perdida: solo se da por guardado si TODOS los cambios están en el servidor', () => {
+  const loaded = [fact(), fact({ id: 2 })]
   const changes = [{ id: 1, expectedVersion: 1, action: 'confirm' }, { id: 2, expectedVersion: 1, action: 'remove' }]
-  assert.equal(alreadyApplied([fact({ status: 'confirmed', version: 2 })], changes), true)
-  assert.equal(alreadyApplied([fact({ status: 'confirmed', version: 2 }), fact({ id: 2 })], changes), false)
-  assert.equal(alreadyApplied([fact()], changes), false)
+  assert.equal(afterLostResponse(loaded, [fact({ status: 'confirmed', version: 2 })], changes), 'saved')
+  assert.equal(afterLostResponse(loaded, loaded, changes), 'untouched')
+  assert.equal(afterLostResponse(loaded, [fact({ status: 'confirmed', version: 2 }), fact({ id: 2 })], changes), 'changed')
+})
+
+test('respuesta perdida (QA H1): otra pestaña confirmó el dato tal cual; la corrección de esta NO está guardada', () => {
+  const sql = fact({ kind: 'skill', value: { name: 'SQL', support: null } })
+  const changes = [{ id: 1, expectedVersion: 1, action: 'correct', value: { name: 'PostgreSQL avanzado', support: null } }]
+  assert.equal(afterLostResponse([sql], [{ ...sql, status: 'confirmed', version: 2 }], changes), 'changed')
+})
+
+test('respuesta perdida (QA H1): otra pestaña lo corrigió a otro texto; lo de esta NO está guardado', () => {
+  const bi = fact({ kind: 'skill', value: { name: 'Power BI', support: null } })
+  const changes = [{ id: 1, expectedVersion: 1, action: 'correct', value: { name: 'Tableros en Power BI', support: null } }]
+  assert.equal(afterLostResponse([bi], [{ ...bi, status: 'corrected', value: { name: 'Excel', support: null }, original: bi.value, version: 2 }], changes), 'changed')
+  assert.equal(afterLostResponse([bi], [{ ...bi, status: 'corrected', value: { name: 'Tableros en Power BI', support: null }, original: bi.value, version: 2 }], changes), 'saved')
+})
+
+test('respuesta perdida: confirmar aquí mientras otra pestaña lo corrigió tampoco cuenta como guardado', () => {
+  const changes = [{ id: 1, expectedVersion: 1, action: 'confirm' }]
+  assert.equal(afterLostResponse([fact()], [fact({ status: 'corrected', value: { text: 'otro' }, version: 2 })], changes), 'changed')
 })
 
 test('una respuesta con otra forma es un error, no una lista vacía', () => {

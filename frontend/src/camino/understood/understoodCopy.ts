@@ -19,7 +19,7 @@ const es = {
   contactBody: 'Una de tus correcciones parece tener un correo, un teléfono o un enlace. Quítalo y vuelve a intentar. No se guardó ningún cambio.',
   duplicateBody: 'Una de tus correcciones quedó igual a otro dato de tu lista. Cámbiala o quítala y vuelve a intentar. No se guardó ningún cambio.',
   changedTitle: 'Tu información cambió mientras revisabas', changedBody: 'Hay una versión más nueva en otra pestaña o dispositivo. No guardamos nada de esta pantalla para no pisarla.', changedAction: 'Ver la versión nueva',
-  emptyTitle: 'No encontramos datos claros en tu hoja', emptyBody: 'Puede pasar con archivos escaneados o con mucho diseño. No se guardó ningún dato. Puedes subir otro PDF.', emptyAction: 'Subir otro PDF',
+  emptyTitle: 'Todavía no hay datos de esta hoja de vida para revisar', emptyBody: 'Puede que aún no la hayamos leído o que no hayamos encontrado datos claros en ella. Súbela otra vez para intentarlo, o sube otro PDF.', emptyAction: 'Subir mi hoja de vida',
   savedNone: 'Guardado. Ahora no hay ningún dato confirmado, así que Hablar queda en espera hasta que confirmes uno.',
   openFromResumes: 'Revisar lo que entendimos',
 }
@@ -43,7 +43,7 @@ const en: typeof es = {
   contactBody: 'One of your edits seems to include an email, a phone number or a link. Remove it and try again. No change was saved.',
   duplicateBody: 'One of your edits is now the same as another item on your list. Change it or remove it and try again. No change was saved.',
   changedTitle: 'Your information changed while you were reviewing', changedBody: 'There is a newer version on another tab or device. We did not save anything from this screen so we would not overwrite it.', changedAction: 'See the newer version',
-  emptyTitle: 'We didn’t find clear information in your résumé', emptyBody: 'This can happen with scanned or heavily designed files. Nothing was saved. You can upload another PDF.', emptyAction: 'Upload another PDF',
+  emptyTitle: 'There are no details from this résumé to review yet', emptyBody: 'We may not have read it yet, or we may not have found clear information in it. Upload it again to try, or upload another PDF.', emptyAction: 'Upload my résumé',
   savedNone: 'Saved. Nothing is confirmed right now, so Talk will wait until you confirm one item.',
   openFromResumes: 'Review what we understood',
 }

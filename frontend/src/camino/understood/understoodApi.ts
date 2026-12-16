@@ -1,5 +1,5 @@
 // ES-468: llamadas de «Lo que entendimos». Nada se guarda en el navegador.
-import { alreadyApplied, parseFacts, type Change, type Fact } from './understoodLogic'
+import { afterLostResponse, parseFacts, type Change, type Fact } from './understoodLogic'
 
 const env = (import.meta as unknown as { env?: Record<string, string | boolean | undefined> }).env ?? {}
 const backend = (env.VITE_BACKEND_URL as string | undefined) ?? (env.DEV ? 'http://localhost:8080' : '')
@@ -32,7 +32,7 @@ export type SaveResult =
   | { status: 'error' }
 
 /** Guarda todo lo decidido en una sola petición (todo o nada en el servidor). Si la respuesta se pierde, relee antes de decir que no se guardó. */
-export async function saveReview(changes: readonly Change[]): Promise<SaveResult> {
+export async function saveReview(changes: readonly Change[], loaded: readonly Fact[]): Promise<SaveResult> {
   try {
     const response = await request('/api/user/resume-facts/review', { method: 'POST', body: JSON.stringify({ changes }) })
     const body = await response.json().catch(() => null) as { code?: string } | null
@@ -45,7 +45,9 @@ export async function saveReview(changes: readonly Change[]): Promise<SaveResult
   } catch { /* sin respuesta: se relee abajo */ }
   try {
     const fresh = await readFacts()
-    if (alreadyApplied(fresh, changes)) return { status: 'saved', facts: fresh }
+    const outcome = afterLostResponse(loaded, fresh, changes)
+    if (outcome === 'saved') return { status: 'saved', facts: fresh }
+    if (outcome === 'changed') return { status: 'changed' }
   } catch { /* tampoco se pudo leer */ }
   return { status: 'error' }
 }
