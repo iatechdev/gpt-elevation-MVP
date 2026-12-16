@@ -37,9 +37,13 @@ const URL = /\b(?:https?:\/\/|www\.)[^\s<>"')]+/gi;
 // una expresión regular anidada sobre texto hostil se vuelve cuadrática.
 const TLDS = new Set(['com', 'net', 'org', 'io', 'dev', 'me', 'co', 'app', 'ai', 'info', 'biz', 'edu', 'gov', 'xyz', 'site', 'online', 'tech', 'design', 'studio', 'page', 'link', 'pro', 'cloud', 'ly', 'gl', 'to', 'cc', 'ee', 'sh', 'is', 'es', 'mx', 'ar', 'cl', 'pe', 'br', 'uk', 'us', 'de', 'fr', 'it']);
 const LABEL = /^[a-z0-9][a-z0-9-]*$/i;
+// ES-475: nombres de tecnologías que se escriben igual que un dominio. Lista cerrada y solo para el token COMPLETO: con ruta, consulta,
+// subdominio o cualquier otro añadido («socket.io/ana», «ana.bun.sh») se sigue tratando como enlace.
+const TECH_NAMES = new Set(['asp.net', 'socket.io', 'spring.io', 'bun.sh']);
 function isDomainToken(raw) {
   if (raw.length > 300) return true; // un «token» de más de 300 caracteres no es una palabra: se trata como enlace y se quita
   const core = raw.replace(/^[("'<\[¿¡]+/, '').replace(/[)"'>\],;:!?]+$/, '').replace(/\.+$/, '');
+  if (TECH_NAMES.has(core.toLowerCase())) return false;
   const host = core.split(/[/?#]/, 1)[0];
   if (!host.includes('.')) return false;
   const labels = host.split('.');
