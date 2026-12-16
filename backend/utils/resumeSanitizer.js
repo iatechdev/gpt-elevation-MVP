@@ -90,29 +90,30 @@ function phoneLike(candidate) {
 
 // ES-476: dos reglas se llevan texto profesional: «TI» es también «tecnologías de la información» (ID_LABEL borra lo que sigue) y «Web» abre
 // cargos como «Web developer» (LABELS borra la línea). Las reglas NO cambian: se quita exactamente lo mismo, en el mismo punto, y solo al final
-// se devuelve lo quitado, y únicamente si encaja con estas formas cerradas y su línea entera pasa `safeToRestore`. Ante la duda, no se devuelve.
-const TI_PHRASE = /^TI[^\S\n]+(?:con|y|e|para|and|with|en|in|senior|junior|corporativ[ao]|empresarial)(?![\p{L}\p{N}])[^\n]*$/u;
-const WEB_PHRASE = /^[^\S\n]*web[^\S\n]+(?:developer|development|designer|design|engineer|engineering|apps?|applications?|services|performance|analytics|accessibility|technologies|programming|architecture|scraping|m[aá]ster)(?:[^\S\n]*$|[^\S\n]+(?:with|using|in|at|and|for|con|en|y|para)(?![\p{L}\p{N}])[^\n]*$)/iu;
-const claimTI = (match) => TI_PHRASE.test(match); // la línea entera se comprueba al devolverla: el tramo se corta a media palabra
-const claimWeb = (match) => WEB_PHRASE.test(match) && safeToRestore(match);
-// Vocabulario de dato personal, de documento o de contacto (se compara en minúsculas y sin tildes). Con cualquiera de estas palabras no se devuelve nada.
-const NOT_RESTORABLE = new RegExp(['edad', 'age\\b', 'aged', 'years old', 'y\\.o', 'nacimiento', 'nacid', 'nacio', 'born', 'birth', '\\bdob\\b',
-  'casad', 'solter', 'divorci', 'viud', 'union libre', 'married', 'single', 'widow', 'espos', 'conyuge', 'spouse', '\\bwife', 'husband', '\\bhij[oa]', 'children', '\\bkids',
-  'nacionalidad', 'nationality', 'citizen', 'colombian', 'venezolan', 'mexican', 'peruan', 'argentin', 'chilen', 'ecuatorian',
-  'sexo', 'genero', 'gender', '\\bsex\\b', '\\b(?:fe)?male\\b', 'hombre', 'mujer', 'masculin', 'femenin', 'religi', 'catolic', 'cristian', 'judi[oa]', 'musulm', 'discapacidad', 'disabilit',
-  'tarjeta', 'identidad', 'identific', 'documento', 'cedula', '\\bc\\.?\\s?[ce]\\b', 'pasaporte', 'passport', 'expedid', 'numero', '\\bno\\.', '\\bnum\\b', '#', '\\bid\\b', '\\b(?:dni|nie|nit|rut|curp|rfc|cpf|cnpj|ssn)\\b', 'licencia de conducir',
-  '\\bc\\.?p\\b', '\\bzip\\b', 'postal', '\\b(?:calle|carrera|carrer|cll?|cra?|kr|rua|rue|passeig|paseo|avenida|av|ave|avenue|diagonal|dg|transversal|tv|autopista|circular|manzana|mz|apartado|apto|street|st|road|rd|boulevard|blvd|lane|ln|drive|dr)\\b', 'direccion', 'domicilio', 'address', '\\bvivo\\b', 'resid', 'barrio', '\\blive[sd]?\\b',
-  '\\btel\\b', 'telefono', '\\bcel\\b', 'celular', 'movil\\b', '\\bmobile\\b', '\\bphone', 'whats', 'linkedin', 'github', 'gitlab', 'behance', 'dribbble', 'twitter', 'instagram', 'facebook', 'telegram', 'skype', 'portafolio', 'portfolio',
-  'usuario\\s*:', 'username', 'perfil\\s*:', 'correo', 'e-?mail', 'contacto', 'contact\\b', 'arroba', '\\bpunto\\b', '\\bdot\\b', '\\(\\s*at\\s*\\)', '\\[\\s*at\\s*\\]', 'www', 'https?',
-  'enferm', 'diagnos', 'embaraz', 'pregnan', 'diabet', 'cancer', '\\b(?:vih|hiv|gay)\\b', 'lesbian', 'sindicat',
-  'veinti', 'treinta', 'cuarenta', 'cincuenta', 'sesenta', 'twenty', 'thirty', 'forty', 'fifty', 'sixty'].join('|'));
-// Los únicos números admitidos: un año («2019») y «N años de experiencia».
-const ALLOWED_NUMBERS = /(?<![\p{N}/.-])(?:19|20)\d{2}(?![\p{N}/.])|(?<![\p{N}])\d{1,2}\+?[^\S\n]+(?:anos de experiencia|years of experience)/gu;
-function safeToRestore(line) {
-  if (line.includes('@') || hasDomain(line, isTechToken) || otherSignals(line)) return false;
-  const plain = line.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '');
-  return !NOT_RESTORABLE.test(plain) && !/\p{N}/u.test(plain.replace(ALLOWED_NUMBERS, ''));
+// se devuelve la línea, y únicamente si la línea ENTERA ya recompuesta está formada por palabras de estas listas cerradas. No hay texto libre:
+// cualquier otra palabra, dígito o signo deja la línea como en main. No ampliar con comodines ni convertir en lista de bloqueo (QA, PR 521).
+const oneOf = (words) => `(?:${words.join('|')})`;
+const TECHS = oneOf(['asp\\.net core', 'asp\\.net', 'socket\\.io', 'spring\\.io', 'bun\\.sh', 'node\\.js', 'react', 'angular', 'vue', 'javascript', 'typescript', 'python', 'java', 'php',
+  'html', 'css', 'sql', 'postgresql', 'mysql', 'mongodb', 'azure', 'aws', 'docker', 'kubernetes', 'django', 'laravel', 'linux', 'scrum', 'itil', 'sap', 'wordpress']);
+const TECH_LIST = `${TECHS}(?:(?:, ?| y | e | and )${TECHS}){0,7}`;
+const SECTORS = oneOf(['banca', 'seguros', 'retail', 'salud', 'log[ií]stica', 'educaci[oó]n', 'telecomunicaciones', 'manufactura',
+  'banking', 'insurance', 'healthcare', 'logistics', 'education', 'telecommunications', 'manufacturing']);
+const SECTOR_LIST = `${SECTORS}(?:(?:, ?| y | e | and )${SECTORS}){0,3}`;
+const ROLES = oneOf(['l[ií]der', 'gerente', 'director', 'directora', 'jefe', 'jefa', 'coordinador', 'coordinadora', 'analista', 'consultor', 'consultora',
+  '[aá]rea', 'equipo', 'departamento', 'soporte', 'head', 'manager', 'director', 'lead']);
+const RESTORABLE_LINES = [
+  new RegExp(`^(?:[-•*·] ?)?${ROLES} (?:de|of) TI(?: (?:en|in) ${SECTOR_LIST})?(?: (?:con|with) ${TECH_LIST})?\\.?$`, 'iu'),
+  new RegExp(`^(?:[-•*·] ?)?web (?:developer|development|designer|design)(?: (?:with|using|con|en) ${TECH_LIST})?\\.?$`, 'iu'),
+];
+function restorableLine(line) {
+  if (line.length > 300) return false;
+  const value = line.trim().replace(/[ \t]+/g, ' ');
+  if (/\bti\b/i.test(value) && !/\bTI\b/.test(value)) return false;
+  return RESTORABLE_LINES.some((form) => form.test(value));
 }
+// Qué tramos quedan pendientes de devolver; la decisión se toma al final, sobre la línea entera.
+const claimTI = (match) => /^TI[^\S\n][^\n]*$/.test(match);
+const claimWeb = (match) => /^[^\S\n]*web[^\S\n][^\n]*$/i.test(match);
 const mightRestore = (text) => hasTechToken(text) || /\bTI\b/.test(text) || /^[^\S\n]*web\b/im.test(text);
 
 // Quita lo que encaja con `pattern` (salvo lo que `keep` conserve). `state` = { text, marks, wounds }: `marks` es lo pendiente de devolver
@@ -171,10 +172,11 @@ function strip(state, firstPass) {
 }
 
 // Devuelve a su sitio lo pendiente, línea por línea: nada si otra regla quitó algo en esa línea y, cuando hay una frase de ES-476,
-// nada tampoco si la línea ya recompuesta no pasa `safeToRestore`.
+// nada tampoco si la línea ya recompuesta no es una de las formas cerradas. `names` es el mismo texto con las líneas de ES-476 tal como las deja main:
+// es lo que pasa por la comprobación final de ES-475, que no cambia.
 function withRestored({ text, marks, wounds }) {
   marks.sort((a, b) => a.at - b.at); wounds.sort((a, b) => a.at - b.at);
-  let out = ''; let done = 0; let w = 0; let i = 0;
+  let out = ''; let names = ''; let done = 0; let w = 0; let i = 0;
   while (i < marks.length) {
     const lineStart = marks[i].at === 0 ? 0 : text.lastIndexOf('\n', marks[i].at - 1) + 1;
     let lineEnd = text.indexOf('\n', marks[i].at);
@@ -188,11 +190,13 @@ function withRestored({ text, marks, wounds }) {
     line += text.slice(from, lineEnd);
     while (w < wounds.length && wounds[w].at < lineStart) w += 1;
     if (w < wounds.length && wounds[w].at <= lineEnd) continue;
-    if (phrase && !safeToRestore(line)) continue;
-    out += text.slice(done, lineStart) + line;
+    if (phrase && !restorableLine(line)) continue;
+    const before = text.slice(done, lineStart);
+    out += before + line;
+    names += before + (phrase ? text.slice(lineStart, lineEnd) : line);
     done = lineEnd;
   }
-  return out + text.slice(done);
+  return { restored: out + text.slice(done), names: names + text.slice(done) };
 }
 
 // Señales que NO deben sobrevivir a la limpieza (el servidor las comprueba de nuevo y falla cerrado).
@@ -236,8 +240,8 @@ function sanitizeResumeText(raw) {
   if (leftover(text)) throw new ResumeSanitizeError('contact_remaining');
   if (text.length < MIN_CHARS) throw new ResumeSanitizeError('no_text');
   if (state.marks.length) {
-    const restored = tidy(withRestored(state));
-    if (!leftover(restored, isTechToken)) text = restored; // ante la duda, se entrega el texto sin devolver nada
+    const { restored, names } = withRestored(state);
+    if (!containsContact(tidy(names))) text = tidy(restored); // ante la duda, se entrega el texto sin devolver nada
   }
   return { text, removed };
 }
