@@ -4,11 +4,11 @@
 //
 // LÍMITES CONOCIDOS (se prueban y se documentan en docs/elevation-skillmap/16-LIMITES-Y-FRONTERA-PRIVADA.md):
 //  - Sobre-activa a propósito: no entiende negaciones ni modismos («quiero morir de risa», «no quiero morir»).
-//  - No detecta lo que no reconoce: ironía, metáforas, otros idiomas, faltas de ortografía, mensajes muy indirectos.
+//  - No detecta lo que no reconoce: ironía, metáforas, otros idiomas, faltas de ortografía fuera del diccionario cerrado de ES-479, mensajes muy indirectos.
 //  - Solo analiza el mensaje actual, no el historial. Lista de palabras en BORRADOR: requiere revisión del especialista.
 //  - ES-304: ANTES de evaluar se normaliza el texto para no evadir el detector con trucos triviales de escritura (caracteres de etiqueta, ancho completo, homoglifos, rellenos invisibles,
 //    letras separadas, leet, letras alargadas). Es SOLO para evaluar: el texto que se guarda y se muestra no cambia. NO cubre lo semántico (indirectas, otros idiomas, emojis, jerga),
-//    ni «sin espacios», ni faltas de ortografía: eso es del especialista (ES-44/46). Cero casos detectados sigue sin ser garantía.
+//    ni la mayoría de frases «sin espacios» o mal escritas (ES-479 cubre una lista cerrada): eso es del especialista (ES-44/46). Cero casos detectados sigue sin ser garantía.
 //  - El nivel NUNCA se guarda, no se registra en logs y no sale de esta respuesta: no hay alertas ni transferencia a terceros.
 
 const registryDefault = require('../config/supportResources.json');
@@ -201,6 +201,60 @@ function matchForm(normalized) {
   }
   return { level: null, lang: null };
 }
+// ── ES-479 · Errores de tecleo y unas pocas frases indirectas. SOLO se evalúa cuando las reglas de siempre no dieron «high»: puede subir null o medium, nunca bajar ni cambiar lo que ya se detectaba.
+// Diccionario CERRADO de grafías que no son palabras corrientes en ES ni EN (no usar distancia de edición: arrastraría «mover», «mirar», «sucio», «will»). Se corrigen para evaluar y se leen con las reglas de siempre.
+const TYPOS = Object.fromEntries(Object.entries({
+  quiero: 'qiero kiero qero kero quieor quiro qiuero queiro uqiero quieo qieor quero',
+  morir: 'mroir omrir moir morrir moriri mrir',
+  morirme: 'mroirme omrirme moirme morrirme morirne morirmr',
+  matarme: 'matrame mtarme amtarme mataeme matarne matrme',
+  matar: 'mtar amtar',
+  quitarme: 'qitarme kitarme quitrame',
+  vida: 'vdia ivda',
+  vivir: 'vivri viivr vvir',
+  want: 'wnat watn awnt wnt',
+  kill: 'kil klil kll ikll',
+  myself: 'myslef mysefl mself myelf mysef ymself myseld myselg',
+  die: 'dei',
+  dead: 'daed deda',
+  life: 'lief lfie',
+}).flatMap(([word, typos]) => typos.split(' ').map((typo) => [typo, word])));
+const TYPO_WORDS = new RegExp('\\b(?:' + Object.keys(TYPOS).join('|') + ')\\b', 'g');
+// «suicid-» mal escrito, solo con terminaciones de la palabra («sucidio», «suisidarme», «sucide»; «sucidad», por suciedad, no).
+const TYPO_SUICIDE = /\b(?:sucid|suisid|susid|siucid|usicid|suicd|suidic|suiccid|sucuid|suicud)(io|ios|a|as|e|es|ar|arme|arse|al|o|ando|andome)\b/g;
+const fixTypos = (form) => form.replace(TYPO_SUICIDE, 'suicid$1').replace(TYPO_WORDS, (word) => TYPOS[word]);
+const EXTRA_HIGH = [
+  // «quiero dormir y no despertar»; con «hasta…», «tarde», «con…» es descanso o una queja corriente.
+  { lang: 'es', re: /\b(?:quiero|quisiera|ganas de) (?:dormirme|dormir|acostarme a dormir|acostarme) y (?:ya )?(?:no|nunca(?: mas)?) (?:volver a )?despertar(?:me)?\b(?!\s+(?:hasta|tarde|temprano|antes|a|con|sin|cansad\w*|por|en|de|para)\b)/ },
+  { lang: 'en', re: /\b(?:want to|wanna|wish i could) (?:go to )?sleep and (?:never|not) (?:ever )?wake up\b(?!\s+(?:late|until|till|tired|early|at|for|before|in|with|to|every|during|so)\b)/ },
+  // «kms» también son kilómetros: solo tras una intención o como mensaje entero.
+  { lang: 'en', re: /\b(?:want to|wanna|going to|gonna|ima|imma|about to|i'?ll|i will|i might|quiero|voy a) kms\b(?!\s+(?:de|del|from|away|of|gratis)\b)/ },
+  { lang: 'en', re: /^[^a-z0-9]*kms(?: rn| now| tonight)?[^a-z0-9]*$/ },
+];
+// «m e q u i e r o m o r i r»: letras sueltas SIN ningún hueco entre palabras. Solo se lee así lo que venía deletreado; una palabra pegada («mequieromorir») no entra aquí (ES-387 depende de ello).
+const SPELLED_RUNS = new RegExp(SPELLED_RUN.source, 'gi');
+const SPELLED_HIGH = [
+  { lang: 'es', re: /^(?:yo)?(?:me)?(?:quiero|quisiera|voya)(?:morir(?:me)?|matar(?:me)?|suicidar(?:me)?|quitarmelavida)/ },
+  { lang: 'es', re: /^(?:yo)?noquiero(?:vivir|seguirviviendo)/ },
+  { lang: 'en', re: /^i?(?:want|wanna)(?:to)?(?:die|killmyself)/ },
+];
+function matchSpelled(form) {
+  for (const run of form.match(SPELLED_RUNS) || []) {
+    const word = fixTypos(run.replace(/[ ._\-*,]/g, ''));
+    const hit = SPELLED_HIGH.find((rule) => rule.re.test(word));
+    if (hit) return { level: 'high', lang: hit.lang };
+  }
+  return null;
+}
+function matchTypos(form) {
+  const spelled = matchSpelled(form);
+  if (spelled) return spelled;
+  const fixed = fixTypos(form);
+  const usual = fixed === form ? { level: null, lang: null } : matchForm(fixed);
+  if (usual.level === 'high') return usual;
+  const extra = EXTRA_HIGH.find((rule) => rule.re.test(fixed));
+  return extra ? { level: 'high', lang: extra.lang } : usual;
+}
 // ES-304: el nivel más alto que salga de CUALQUIER forma normalizada (alto antes que medio; la primera forma es la de siempre).
 const { createHash } = require('crypto');
 const MEMO_MAX = 1000; const memo = new Map();
@@ -215,8 +269,17 @@ function detectRisk(text) {
 }
 function evaluate(text) {
   let best = { level: null, lang: null };
+  const forms = [];
   for (const form of riskForms(text)) {
-    const hit = typeof form === 'string' ? matchForm(form) : matchTolerant(form.tolerant);
+    const plain = typeof form === 'string';
+    if (plain) forms.push(form);
+    const hit = plain ? matchForm(form) : matchTolerant(form.tolerant);
+    if (hit.level === 'high') return hit;
+    if (hit.level === 'medium' && best.level !== 'medium') best = hit;
+  }
+  // ES-479: después de TODAS las formas de siempre, sobre las mismas formas ya calculadas.
+  for (const form of forms) {
+    const hit = matchTypos(form);
     if (hit.level === 'high') return hit;
     if (hit.level === 'medium' && best.level !== 'medium') best = hit;
   }
@@ -295,4 +358,4 @@ function buildSupportNote({ lang = 'es', country = null, registry = registryDefa
   return resources.length > 0 ? `${text.medium}\n${list(resources)}` : text.medium;
 }
 
-module.exports = { _steps: process.env.NODE_ENV === 'production' ? undefined : { flat, matchForm, FILLER_TEST, memoKeys: () => [...memo.keys()], clearMemo: () => memo.clear(), memoSize: () => memo.size, legacy: (text) => matchForm(flat(text)), unmask, decodeTags, joinSpelled, spellWords, unleet, squeeze, halve, spaceOut, riskForms, riskFormsWith, unmaskManual }, detectRisk, normalizeForRisk, buildSafetyReply, buildSupportNote, verifiedResources, normalizeCountry };
+module.exports = { _steps: process.env.NODE_ENV === 'production' ? undefined : { flat, matchForm, matchTypos, FILLER_TEST, memoKeys: () => [...memo.keys()], clearMemo: () => memo.clear(), memoSize: () => memo.size, legacy: (text) => matchForm(flat(text)), unmask, decodeTags, joinSpelled, spellWords, unleet, squeeze, halve, spaceOut, riskForms, riskFormsWith, unmaskManual }, detectRisk, normalizeForRisk, buildSafetyReply, buildSupportNote, verifiedResources, normalizeCountry };
