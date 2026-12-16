@@ -293,6 +293,13 @@ ${manifest}
 
     let respuestaIA;
     let truncated = false;
+    // ES-478: si la IA no puede contestar (caída, presupuesto agotado o sin configurar), un mensaje de malestar no se queda sin la nota de apoyo:
+    // se confirma el turno con el aviso de la situación más la nota. El riesgo alto ya se respondió arriba, sin IA.
+    const answerWithoutAi = async (notice) => {
+      const reply = `${notice}\n\n${buildSupportNote({ lang, country, registry: await loadSafetyRegistry() })}`;
+      await confirmTurn(reply);
+      return res.json(requestId ? { reply, requestId } : { reply });
+    };
     try {
       const msg = await callClaude({
         userId, kind: 'chat', requestId: requestId ?? null,
@@ -305,6 +312,7 @@ ${manifest}
     } catch (error) {
       // Presupuesto agotado o sin configurar (V-13): no se llama al proveedor, se conserva el avance y no se amplía solo.
       if (error instanceof AiBudgetExhaustedError) {
+        if (risk.level === 'medium') return await answerWithoutAi(BUDGET_REPLY[lang] ?? BUDGET_REPLY.es);
         await failTurn(turn, 'budget_exhausted');
         return res.status(429).json({
           reply: BUDGET_REPLY[lang] ?? BUDGET_REPLY.es, code: 'ai_budget_exhausted', retryable: false,
@@ -312,6 +320,7 @@ ${manifest}
         });
       }
       if (error instanceof AiBudgetNotConfiguredError) {
+        if (risk.level === 'medium') return await answerWithoutAi(NOT_CONFIGURED_REPLY[lang] ?? NOT_CONFIGURED_REPLY.es);
         await failTurn(turn, 'budget_not_configured');
         return res.status(503).json({
           reply: NOT_CONFIGURED_REPLY[lang] ?? NOT_CONFIGURED_REPLY.es, code: 'ai_budget_not_configured', retryable: false, requestId: requestId ?? null,
@@ -319,6 +328,7 @@ ${manifest}
       }
       // Fallo del proveedor: la conversación válida queda intacta y se puede reintentar con el mismo requestId.
       console.error('❌ Error del proveedor de IA:', error && error.name);
+      if (risk.level === 'medium') return await answerWithoutAi(FALLBACK_REPLY[replyLang]);
       await failTurn(turn, 'provider_unavailable');
       return res.status(502).json({
         reply: FALLBACK_REPLY[replyLang], code: 'provider_unavailable', retryable: true, requestId: requestId ?? null,
@@ -359,6 +369,7 @@ router.get('/chat/turns/:requestId', async (req, res) => {
       requestId,
       status: turn.status,
       retryable: turn.status === 'failed' || stale,
+      ...(turn.status === 'failed' && turn.failureCode === 'budget_exhausted' ? { code: 'ai_budget_exhausted' } : {}),
       ...(turn.status === 'completed' ? { reply: desencriptar(turn.replyContent), ...(turn.truncated ? { truncated: true } : {}) } : {}),
     });
   } catch (error) {

@@ -28,6 +28,12 @@ export function makeIntent(message: string, lang: string, ids: number[], request
   if (!message.trim() || message.trim().length > 4000 || ids.length > 3 || new Set(ids).size !== ids.length || ids.some(id => !Number.isSafeInteger(id) || id < 1) || !/^[A-Za-z0-9_-]{8,64}$/.test(requestId)) throw new SpaceError(400)
   return Object.freeze({ message: message.trim(), lang, requestId, ...(ids.length ? { contextEntryIds: Object.freeze([...ids]) } : {}), ...(mode ? { mode } : {}), ...(country && /^[A-Za-z]{2}$/.test(country) ? { country: country.toUpperCase() } : {}) })
 }
+// ES-478: volver a enviar el mismo texto con el mismo diario es reintentar ese envío (mismo requestId, sin duplicar); cualquier otra cosa es un envío nuevo.
+export function sameSend(intent: Intent | null, message: string, ids: readonly number[], mode?: 'compass'): intent is Intent {
+  if (!intent || intent.message !== message.trim() || intent.mode !== mode) return false
+  const previous = intent.contextEntryIds ?? []
+  return previous.length === ids.length && previous.every(id => ids.includes(id))
+}
 export async function request(token: string, path: string, options?: RequestInit): Promise<unknown> {
   if (!token || localStorage.getItem('elevation_token') !== token) throw new SpaceError(401)
   const response = await fetch(`${backend}${path}`, { ...options, cache: 'no-store', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` } })

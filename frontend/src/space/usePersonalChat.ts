@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { copy } from './copy'
-import { history, listEntries, makeIntent, readEntry, request, SpaceError } from './api'
+import { history, listEntries, makeIntent, readEntry, request, sameSend, SpaceError } from './api'
 import type { ChatMessage, ChatMode, Entry, Intent } from './api'
 import { useDraftGuard, useSpaceToken } from './hooks'
 import { isAlert, noticeForError, noticeText } from './notices'
@@ -105,13 +105,14 @@ export function usePersonalChat(lang: 'es' | 'en', enabled = true, mode?: ChatMo
   }
   const stop = () => { if (abortRef.current) { stoppedRef.current = true; abortRef.current.abort() } }
   const send = async () => {
-    if (!enabled || lock.current || intent || !input.trim() || input.trim().length > 4000 || expired || !loaded) return
+    // ES-478: un envío anterior sin confirmar NO impide enviar: la persona tiene que poder pedir ayuda aunque la IA esté caída o el presupuesto agotado.
+    if (!enabled || lock.current || !input.trim() || input.trim().length > 4000 || expired || !loaded) return
     lock.current = true; setBusy(true); setNotice(null)
     try {
       const [latest, personCountry] = await Promise.all([Promise.all(selected.map(e => readEntry(token, e.id))), country.current.resolve(token)])
       if (!current()) return
       if (latest.some((e, index) => e.updatedAt !== selected[index].updatedAt)) { setSelected([]); setNotice({ k: 'contextChanged' }); return }
-      const body = makeIntent(input, lang, selected.map(e => e.id), undefined, mode, personCountry)
+      const body = sameSend(intent, input, selected.map(e => e.id), mode) ? intent : makeIntent(input, lang, selected.map(e => e.id), undefined, mode, personCountry)
       setIntent(body); setSentBase(messages.length); setRetryable(false)
       await post(body)
     } catch (error) { if (current()) { setSelected([]); fail(error, { k: 'contextChanged' }) } }
@@ -133,11 +134,11 @@ export function usePersonalChat(lang: 'es' | 'en', enabled = true, mode?: ChatMo
     if (!intent || lock.current) return
     lock.current = true; setBusy(true); setRetryable(false)
     try {
-      const result = await request(token, `/api/chat/turns/${intent.requestId}`) as { requestId?: string; status?: string; retryable?: boolean }
+      const result = await request(token, `/api/chat/turns/${intent.requestId}`) as { requestId?: string; status?: string; retryable?: boolean; code?: string }
       if (!current()) return
       if (result?.requestId !== intent.requestId || !['completed', 'pending', 'failed'].includes(result.status || '')) throw new SpaceError(502)
       if (result.status === 'completed') await confirm(intent)
-      else { setRetryable(result.retryable === true); setNotice({ k: result.status === 'pending' ? 'pending' : 'sendError' }) }
+      else { setRetryable(result.retryable === true); setNotice({ k: result.status === 'pending' ? 'pending' : result.code === 'ai_budget_exhausted' ? 'budgetGeneric' : 'sendError' }) }
     } catch (error) {
       if (current() && error instanceof SpaceError && error.status === 404) { setRetryable(true); setNotice({ k: 'sendError' }) }
       else fail(error, { k: 'sendError' })

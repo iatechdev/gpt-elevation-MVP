@@ -41,7 +41,7 @@ test('ES-123 selector del diario: botón que abre la hoja (aria-expanded), Esc l
   for (const key of ['c.contextLimit', 'c.contextPrivacy', 'c.deselect']) assert.ok(!outside.includes(key), `${key} no debe estar siempre visible`)
   // ES-333 (PR 2): «Asistente de IA» (copy.ai) deja el compositor y pasa a la etiqueta de CADA respuesta de la IA («✦ ELEVATION · Asistente de IA»): la identificación sigue visible junto a cada texto de la IA.
   const page = read('../src/pages/ChatPage.tsx'); assert.match(page, /<span className="chat-msg-who">✦ \{logo\} · \{ai\}<\/span>/); assert.match(page, /<span className="chat-msg-who">✦ \{t\('logo'\)\} · \{copy\[lang\]\.ai\}<\/span>/)
-  assert.match(controls, /blocked\.paused \|\| blocked\.exhausted/); assert.match(controls, /\|\| off/) // escritura bloqueada al pausar o agotar (ES-112)
+  assert.match(controls, /disabled=\{chat\.busy \|\| !chat\.loaded \|\| paused\}/) // ES-478: la pausa bloquea la caja; el límite agotado ya no // escritura bloqueada al pausar o agotar (ES-112)
 })
 
 test('ES-123 adenda 1: etiqueta «Mensaje» sin cifra, contador desde 3.600 con aria-live y límite de 2.000 en lenguaje claro dentro del panel', () => {
