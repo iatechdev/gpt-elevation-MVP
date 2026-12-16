@@ -46,6 +46,7 @@ const EvidenceListPage = lazy(() => import('./pages/EvidencePages.tsx').then(m =
 const EvidenceDetailPage = lazy(() => import('./pages/EvidencePages.tsx').then(m => ({ default: m.EvidenceDetailPage })))
 const EvidenceCreatePage = lazy(() => import('./pages/EvidencePages.tsx').then(m => ({ default: m.EvidenceCreatePage })))
 const EvidenceEditPage = lazy(() => import('./pages/EvidencePages.tsx').then(m => ({ default: m.EvidenceEditPage })))
+const CaminoPage = lazy(() => import('./camino/CaminoPage.tsx').then(m => ({ default: m.CaminoPage }))) // ES-467 — «Mi camino»
 const DeliveryPage = lazy(() => import('./camino/DeliveryPage.tsx').then(m => ({ default: m.DeliveryPage }))) // ES-474 — marcador de «Entrega» hasta ES-471
 const CaminoKitPage = lazy(() => import('./camino/CaminoKitPage.tsx').then(m => ({ default: m.CaminoKitPage }))) // ES-474 — piezas del camino, sin datos
 const SkillMapPage = lazy(() => import('./pages/SkillMapPage.tsx').then(m => ({ default: m.SkillMapPage })))
@@ -152,6 +153,7 @@ export default function App() {
         <Route path="/app/evidence/:id" element={<EvidenceDetailPage />} />
         <Route path="/app/evidence/:id/edit" element={<EvidenceEditPage />} />
         <Route path="/app/skill-map"    element={<SkillMapPage />} />
+        <Route path="/app/camino" element={<CaminoPage />} /> {/* ES-467 — los 4 pasos con su estado y el botón «Continuar» */}
         <Route path="/app/delivery" element={<DeliveryPage />} /> {/* ES-474 — «Entrega»: marcador hasta ES-471 */}
         <Route path="/app/my-therapist" element={<MyTherapist />} />
         </Route>

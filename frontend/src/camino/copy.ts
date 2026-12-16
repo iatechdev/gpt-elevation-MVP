@@ -2,7 +2,7 @@
 // y siguen sujetos a la revisión de tono con la guía Brújula antes de QA. El inglés es borrador.
 const es = {
   // estados de un paso
-  stepDone: 'Hecho', stepNow: 'Ahora', stepNext: 'Siguiente', stepLocked: 'Bloqueado', step: 'Paso',
+  stepDone: 'Listo', stepNow: 'En curso', stepNext: 'Pendiente', stepLocked: 'Bloqueado', step: 'Paso',
   // indicador de pasos
   trackerLabel: 'Tu camino', trackerOf: 'de', trackerDone: 'Hecho:',
   // estados genéricos
@@ -34,9 +34,27 @@ const es = {
   // Entrega: mientras la pantalla no exista (ES-471)
   deliveryTitle: 'Entrega', deliveryLede: 'Aquí vas a descargar tu hoja de vida enriquecida.',
   deliveryOffTitle: 'Todavía no disponible', deliveryOffBody: 'Esta parte del camino se abre más adelante. Mientras tanto puedes seguir con tu hoja de vida, hablar o mirar tu mapa.',
+  // ES-467: «Mi camino» y el indicador (textos de la maqueta aprobada en ES-466, pantalla 1)
+  pageTitle: 'Mi camino', stepsLabel: 'Tus cuatro pasos',
+  pathResume: 'Hoja de vida', pathTalk: 'Hablar', pathMap: 'Mapa', pathDelivery: 'Entrega',
+  continue: 'Continuar', reviewAgain: 'Volver a revisar', seeResume: 'Ver mi hoja de vida', tryAgain: 'Intentar de nuevo',
+  loadingSteps: 'Buscando en qué paso vas…', errorTitle: 'No pudimos ver en qué paso vas',
+  errorBody: 'Esta pantalla solo lee: no cambió nada de lo que ya guardaste. Prueba otra vez en un momento.',
+  firstTitle: 'Vamos paso a paso.', firstLede: 'Cuatro pasos, uno a la vez. Puedes parar cuando quieras y seguir donde quedaste.',
+  ongoingTitle: 'Seguimos donde quedaste.',
+  ledeResume: 'Sigue subir tu hoja de vida.', ledeTalk: 'Ya tienes lista tu hoja de vida. Sigue hablar de tu trabajo.', ledeMap: 'Ya hablaste de tu trabajo. Sigue armar tu mapa.', ledeDelivery: 'Ya tienes tu mapa. Sigue la entrega.',
+  blockedTitle: 'Primero, un paso atrás', blockedLede: 'Para hablar necesitamos algo que hayas confirmado.',
+  finishedTitle: 'Terminaste tu camino.', finishedLede: 'Tu hoja de vida enriquecida está guardada. Puedes volver a cualquier paso.',
+  aboutResume: 'Subes tu hoja y confirmas lo que entendimos de ti.', aboutTalk: 'Una IA te hace preguntas sobre situaciones reales de tu trabajo.',
+  aboutMap: 'Ves qué capacidades ya puedes respaldar con lo que viviste.', aboutDelivery: 'Recibes tu hoja de vida enriquecida, hecha solo con lo que confirmaste.',
+  doneResume: 'Subiste tu hoja de vida.', doneTalk: 'Hablaste de tu trabajo con la IA.', doneMap: 'Armaste tu mapa.', doneDelivery: 'Tu hoja de vida enriquecida está lista.',
+  waitsResume: 'Se abre cuando termines el paso 1.', waitsTalk: 'Se abre cuando termines de hablar.', waitsMap: 'Se abre cuando tengas tu mapa.',
+  nowNothing: 'No quedó ningún dato confirmado de tu hoja. Confirma al menos uno.', blockedNothing: 'Bloqueado: la conversación parte de lo que confirmaste y ahora no hay nada.',
+  chipNotTherapy: 'No es terapia ni diagnóstico', chipNoJobPromise: 'No promete empleo', chipAdults: 'Solo para mayores de 18 años',
+  whoSees: '¿Quién ve mi información?', whoSeesBody: 'Solo tú. Tu hoja de vida y tus conversaciones son privadas.',
 }
 const en: typeof es = {
-  stepDone: 'Done', stepNow: 'Now', stepNext: 'Next', stepLocked: 'Locked', step: 'Step',
+  stepDone: 'Done', stepNow: 'In progress', stepNext: 'Not started', stepLocked: 'Blocked', step: 'Step',
   trackerLabel: 'Your path', trackerOf: 'of', trackerDone: 'Done:',
   loadingDefault: 'Loading…', savedDefault: 'Saved.', errorDefault: 'We could not complete this.', retry: 'Try again', working: 'One moment…',
   offerLabel: 'Job posting (optional)',
@@ -63,6 +81,23 @@ const en: typeof es = {
   kitOff: 'Not available yet', kitOffBody: 'This part of the path opens later.',
   deliveryTitle: 'Delivery', deliveryLede: 'Here you will download your enriched résumé.',
   deliveryOffTitle: 'Not available yet', deliveryOffBody: 'This part of the path opens later. Meanwhile you can keep going with your résumé, talk, or look at your map.',
+  pageTitle: 'My path', stepsLabel: 'Your four steps',
+  pathResume: 'Résumé', pathTalk: 'Talk', pathMap: 'Map', pathDelivery: 'Delivery',
+  continue: 'Continue', reviewAgain: 'Go back and review', seeResume: 'See my résumé', tryAgain: 'Try again',
+  loadingSteps: 'Finding which step you are on…', errorTitle: 'We couldn’t see which step you are on',
+  errorBody: 'This screen only reads: it did not change anything you had already saved. Try again in a moment.',
+  firstTitle: 'Let’s go step by step.', firstLede: 'Four steps, one at a time. You can stop whenever you like and pick up where you left off.',
+  ongoingTitle: 'Let’s continue where you left off.',
+  ledeResume: 'Next is uploading your résumé.', ledeTalk: 'Your résumé is done. Next is talking about your work.', ledeMap: 'You talked about your work. Next is building your map.', ledeDelivery: 'You have your map. Next is the delivery.',
+  blockedTitle: 'First, one step back', blockedLede: 'To talk we need something you have confirmed.',
+  finishedTitle: 'You finished your path.', finishedLede: 'Your enriched résumé is saved. You can go back to any step.',
+  aboutResume: 'You upload your résumé and confirm what we understood about you.', aboutTalk: 'An AI asks about real situations from your work.',
+  aboutMap: 'You see which abilities you can already back up with what you lived.', aboutDelivery: 'You get your enriched résumé, built only from what you confirmed.',
+  doneResume: 'You uploaded your résumé.', doneTalk: 'You talked about your work with the AI.', doneMap: 'You built your map.', doneDelivery: 'Your enriched résumé is ready.',
+  waitsResume: 'Opens when you finish step 1.', waitsTalk: 'Opens when you finish talking.', waitsMap: 'Opens when you have your map.',
+  nowNothing: 'Nothing from your résumé is confirmed. Confirm at least one item.', blockedNothing: 'Blocked: the conversation starts from what you confirmed and right now there is nothing.',
+  chipNotTherapy: 'Not therapy or diagnosis', chipNoJobPromise: 'Does not promise a job', chipAdults: 'Only for people 18 and over',
+  whoSees: 'Who sees my information?', whoSeesBody: 'Only you. Your résumé and conversations are private.',
 }
 export const caminoCopy = { es, en }
 export type CaminoCopy = typeof es

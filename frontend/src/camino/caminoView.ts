@@ -1,0 +1,35 @@
+// ES-467: del estado del servidor a lo que se dibuja. Puro, para probarlo en `npm test`. No decide nada: solo elige textos.
+import type { Camino, CaminoStep, StepKey } from './caminoApi'
+import type { CaminoCopy } from './copy'
+import type { StepState, TrackerStep } from './components'
+
+const UI_STATE: Record<CaminoStep['state'], StepState> = { done: 'done', now: 'now', pending: 'next', blocked: 'locked' }
+
+export const stepName = (c: CaminoCopy, key: StepKey) => ({ resume: c.pathResume, talk: c.pathTalk, map: c.pathMap, delivery: c.pathDelivery })[key]
+
+export function trackerSteps(c: CaminoCopy, camino: Camino): TrackerStep[] {
+  return camino.steps.map(step => ({ key: step.key, label: stepName(c, step.key), state: UI_STATE[step.state] }))
+}
+
+export function stepBody(c: CaminoCopy, step: CaminoStep): string {
+  if (step.state === 'done') return { resume: c.doneResume, talk: c.doneTalk, map: c.doneMap, delivery: c.doneDelivery }[step.key]
+  if (step.reason === 'nothing_confirmed') return step.state === 'blocked' ? c.blockedNothing : c.nowNothing
+  if (step.state === 'now') return { resume: c.aboutResume, talk: c.aboutTalk, map: c.aboutMap, delivery: c.aboutDelivery }[step.key]
+  return { waits_for_resume: c.waitsResume, waits_for_talk: c.waitsTalk, waits_for_map: c.waitsMap }[step.reason ?? 'waits_for_resume']
+}
+
+export type CaminoVariant = 'first' | 'ongoing' | 'blocked' | 'finished'
+
+export function variantOf(camino: Camino): CaminoVariant {
+  if (camino.next === null) return 'finished'
+  if (camino.steps.some(step => step.state === 'blocked')) return 'blocked'
+  return camino.steps.some(step => step.state === 'done') ? 'ongoing' : 'first'
+}
+
+export function heading(c: CaminoCopy, camino: Camino): { title: string; lede: string } {
+  const variant = variantOf(camino)
+  if (variant === 'finished') return { title: c.finishedTitle, lede: c.finishedLede }
+  if (variant === 'blocked') return { title: c.blockedTitle, lede: c.blockedLede }
+  if (variant === 'first') return { title: c.firstTitle, lede: c.firstLede }
+  return { title: c.ongoingTitle, lede: { resume: c.ledeResume, talk: c.ledeTalk, map: c.ledeMap, delivery: c.ledeDelivery }[camino.next!] }
+}

@@ -254,6 +254,10 @@ jobs:
         run: npm run test:purge-ordinals:pg
         env:
           ES276_TEST_DATABASE_URL: postgres://postgres@127.0.0.1:5432/postgres
+      - name: ES-467 estado del camino - por propietario, solo persona y solo lectura (PostgreSQL real)
+        run: npm run test:camino:pg
+        env:
+          ES467_TEST_DATABASE_URL: postgres://postgres@127.0.0.1:5432/postgres
       - name: ES-280 IDs hostiles en todas las rutas con parámetro - nunca 5xx ni detalle interno (PostgreSQL real)
         run: npm run test:hostile-ids:pg
         env:

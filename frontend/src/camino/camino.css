@@ -98,3 +98,15 @@ textarea.cm-input { min-height: 8.5rem; resize: vertical; }
 .cm-kit h2 { font: 400 1.45rem/1.2 var(--v7-font-display); margin: 1.6rem 0 .6rem; }
 @media (max-width: 30rem) { .cm-actions .cm-btn { flex: 1 1 100%; } }
 .elv-v7 .cm-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* ---- ES-467: «Mi camino» y el indicador sobre las pantallas del camino ---- */
+.cm-chips { display: flex; flex-wrap: wrap; gap: .4rem; margin: .6rem 0 1.1rem; padding: 0; list-style: none; }
+.cm-page--camino { padding-inline: clamp(.9rem, 4cqi, 2rem); border-radius: var(--elv-r-card); }
+.cm-why { border: 1px solid var(--v7-line); border-radius: 1rem; background: var(--v7-card); margin: 0 0 1rem; }
+.cm-why summary { cursor: pointer; min-height: var(--elv-touch); padding: .6rem 1rem; font-weight: 600; display: flex; align-items: center; gap: .5rem; list-style: none; }
+.cm-why summary::before { content: '?'; width: 1.5rem; height: 1.5rem; border-radius: 50%; background: var(--v7-soft-ind); color: var(--v7-ind); display: grid; place-items: center; font-weight: 700; flex: none; }
+.cm-why[open] summary::before { content: '–'; }
+.cm-why div { padding: 0 1rem 1rem; } .cm-why p { margin: 0; }
+.cm-trackbar { display: grid; justify-items: start; gap: 0; max-width: 62rem; width: 100%; margin: .6rem auto .8rem; min-height: 3rem; background: var(--v7-bg); border-radius: 1rem; }
+.cm-trackbar .cm-tracker { justify-self: stretch; margin: 0; }
+.cm-trackbar__note { margin: 0; padding: .7rem .9rem 0; font-size: .9rem; color: var(--v7-ink); }

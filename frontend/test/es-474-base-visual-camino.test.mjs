@@ -46,7 +46,8 @@ test('ES-474: textos ES/EN con las mismas claves, sin «piloto» ni «sin revisi
 test('ES-474: ningún componente del camino lleva texto fijo, llama al servidor ni usa la palabra «piloto»', () => {
   for (const file of readdirSync(DIR).filter(name => /\.tsx?$/.test(name) && name !== 'copy.ts')) {
     const source = read(`../src/camino/${file}`)
-    assert.doesNotMatch(source, /fetch\(|apiFetch|localStorage\.setItem|\/api\//, `${file}: sin red ni escrituras`)
+    // ES-467 añadió UNA lectura, aislada en caminoApi.ts; las piezas siguen sin red
+    if (file !== 'caminoApi.ts') assert.doesNotMatch(source, /fetch\(|apiFetch|localStorage\.setItem|\/api\//, `${file}: sin red ni escrituras`)
     assert.doesNotMatch(source.replace(/\/\/.*$/gm, '').replace(/\/\*[\s\S]*?\*\//g, ''), /piloto/i, file)
     // el texto visible sale de copy.ts: un literal en JSX entre > y < con letras (fuera de expresiones) es texto fijo
     const jsx = source.replace(/\/\/.*$/gm, '').replace(/\/\*[\s\S]*?\*\//g, '')
