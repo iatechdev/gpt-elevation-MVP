@@ -39,15 +39,23 @@ const TLDS = new Set(['com', 'net', 'org', 'io', 'dev', 'me', 'co', 'app', 'ai',
 const LABEL = /^[a-z0-9][a-z0-9-]*$/i;
 function isDomainToken(raw) {
   if (raw.length > 300) return true; // un «token» de más de 300 caracteres no es una palabra: se trata como enlace y se quita
-  const core = raw.replace(/^[("'<\[¿¡]+/, '').replace(/[)"'>\],;:!?]+$/, '').replace(/\.+$/, '');
+  const core = tokenCore(raw);
   const host = core.split(/[/?#]/, 1)[0];
   if (!host.includes('.')) return false;
   const labels = host.split('.');
   if (labels.length < 2 || !labels.every((label) => LABEL.test(label))) return false;
   return TLDS.has(labels[labels.length - 1].toLowerCase());
 }
-const stripDomains = (text) => text.replace(/\S+/g, (token) => (isDomainToken(token) ? '' : token));
-const hasDomain = (text) => { for (const m of text.matchAll(/\S+/g)) if (isDomainToken(m[0])) return true; return false; };
+const tokenCore = (raw) => raw.replace(/^[("'<\[¿¡]+/, '').replace(/[)"'>\],;:!?]+$/, '').replace(/\.+$/, '');
+// ES-475: nombres de tecnologías que se escriben igual que un dominio. Lista cerrada y solo para el token COMPLETO: con ruta, consulta,
+// subdominio o cualquier otro añadido («socket.io/ana», «ana.bun.sh») es un enlace.
+// Para TODAS las reglas siguen siendo un dominio (se quitan en el mismo punto), así que las demás reglas ven exactamente el mismo texto
+// que verían sin la excepción: ni alargan una línea, ni se interponen entre una etiqueta y su valor, ni parten un teléfono.
+// Solo al final se devuelve el nombre a su sitio, y únicamente si ninguna otra regla quitó nada de su línea.
+const TECH_NAMES = new Set(['asp.net', 'socket.io', 'spring.io', 'bun.sh']);
+const isTechToken = (raw) => raw.length <= 300 && TECH_NAMES.has(tokenCore(raw).toLowerCase());
+const hasTechToken = (text) => { for (const m of text.matchAll(/\S+/g)) if (isTechToken(m[0])) return true; return false; };
+const hasDomain = (text, except = () => false) => { for (const m of text.matchAll(/\S+/g)) if (isDomainToken(m[0]) && !except(m[0])) return true; return false; };
 const EMAIL = /(?<![a-z0-9._%+-])[a-z0-9._%+-]{1,64}\s{0,5}(?:@|\(\s{0,3}at\s{0,3}\)|\[\s{0,3}at\s{0,3}\]|\s{1,3}arroba\s{1,3})\s{0,5}[a-z0-9-]{1,63}(?:\s{0,5}(?:\.|\(\s{0,3}dot\s{0,3}\)|\[\s{0,3}dot\s{0,3}\]|\s{1,3}punto\s{1,3})\s{0,5}[a-z0-9-]{1,63}){1,6}/gi;
 const HANDLE = /(?<![\w@])@[a-z0-9_.]{3,30}\b/gi;
 // Teléfonos: secuencias de 7–15 dígitos con separadores; se descartan años y rangos de años.
@@ -80,27 +88,89 @@ function phoneLike(candidate) {
   return true;
 }
 
-function strip(text) {
-  let out = text;
-  out = out.replace(LABELS, '').replace(PERSONAL_LABEL, '').replace(PERSONAL_LINE, '');
-  out = out.replace(EMAIL, '');
-  out = out.replace(URL, '');
-  out = stripDomains(out);
-  out = out.replace(HANDLE, '');
-  out = out.replace(ID_LABEL, '');
-  for (const shape of ID_SHAPES) out = out.replace(shape, '');
-  out = out.replace(POSTAL, '').replace(STREET, '').replace(STREET_US, '');
-  out = out.replace(PHONE, (match) => (phoneLike(match) ? '' : match));
-  return out;
+// Quita lo que encaja con `pattern` (salvo lo que `keep` conserve). `state` = { text, marks, wounds }: `marks` son los nombres de tecnología
+// pendientes de devolver y `wounds` los puntos donde una regla (que no sea la de dominios) quitó algo; ambos se mueven con el texto.
+function cut(state, pattern, { keep = () => false, wound = true, onCut = null } = {}) {
+  const ranges = [];
+  let gone = 0;
+  const found = [];
+  state.text = state.text.replace(pattern, (...args) => {
+    const match = args[0]; const at = args[args.length - 2];
+    if (!match.length || keep(match)) return match;
+    ranges.push([at, at + match.length]);
+    if (onCut) onCut(match, at - gone, found);
+    gone += match.length;
+    return '';
+  });
+  if (!ranges.length || !state.track) return;
+  const move = (points) => {
+    points.sort((a, b) => a.at - b.at);
+    let i = 0; let before = 0;
+    for (const point of points) {
+      while (i < ranges.length && ranges[i][1] <= point.at) { before += ranges[i][1] - ranges[i][0]; i += 1; }
+      point.at = (i < ranges.length && ranges[i][0] < point.at ? ranges[i][0] : point.at) - before;
+    }
+  };
+  move(state.marks); move(state.wounds);
+  state.marks.push(...found);
+  if (wound) {
+    let before = 0;
+    for (const [from, to] of ranges) { state.wounds.push({ at: from - before }); before += to - from; }
+  }
+}
+
+function strip(state, firstPass) {
+  cut(state, LABELS); cut(state, PERSONAL_LABEL); cut(state, PERSONAL_LINE);
+  cut(state, EMAIL);
+  cut(state, URL);
+  cut(state, /\S+/g, {
+    keep: (token) => !isDomainToken(token), wound: false,
+    onCut: firstPass && state.track ? (token, at, found) => { if (isTechToken(token)) found.push({ at, token }); } : null,
+  });
+  cut(state, HANDLE);
+  cut(state, ID_LABEL);
+  for (const shape of ID_SHAPES) cut(state, shape);
+  cut(state, POSTAL); cut(state, STREET); cut(state, STREET_US);
+  cut(state, PHONE, { keep: (match) => !phoneLike(match) });
+}
+
+// Devuelve a su sitio los nombres cuya línea no tocó ninguna otra regla.
+function withTechNames({ text, marks, wounds }) {
+  marks.sort((a, b) => a.at - b.at); wounds.sort((a, b) => a.at - b.at);
+  let out = ''; let done = 0; let w = 0; let lineStart = 0; let lineEnd = -1;
+  for (const mark of marks) {
+    if (mark.at > lineEnd) {
+      lineStart = mark.at === 0 ? 0 : text.lastIndexOf('\n', mark.at - 1) + 1;
+      lineEnd = text.indexOf('\n', mark.at);
+      if (lineEnd < 0) lineEnd = text.length;
+    }
+    while (w < wounds.length && wounds[w].at < lineStart) w += 1;
+    if (w < wounds.length && wounds[w].at <= lineEnd) continue;
+    out += text.slice(done, mark.at) + mark.token;
+    done = mark.at;
+  }
+  return out + text.slice(done);
 }
 
 // Señales que NO deben sobrevivir a la limpieza (el servidor las comprueba de nuevo y falla cerrado).
-function leftover(text) {
-  if (new RegExp(EMAIL.source, 'i').test(text) || /\b(?:https?:\/\/|www\.)\S/i.test(text)) return true;
-  if (hasDomain(text)) return true;
+function otherSignals(text) {
   if (new RegExp(PERSONAL_LABEL.source, 'im').test(text) || new RegExp(PERSONAL_LINE.source, 'im').test(text)) return true;
   for (const match of text.matchAll(PHONE)) if (phoneLike(match[0])) return true;
   return ID_SHAPES.some((shape) => new RegExp(shape.source, shape.flags.replace('g', '')).test(text));
+}
+function leftover(text, except) {
+  if (new RegExp(EMAIL.source, 'i').test(text) || /\b(?:https?:\/\/|www\.)\S/i.test(text)) return true;
+  if (hasDomain(text, except)) return true;
+  return otherSignals(text);
+}
+// Para lo que devuelve el modelo: un nombre de la lista no es contacto por sí mismo; con él presente, el texto se rechaza si alguna regla
+// quitaría algo al verlo sin el nombre.
+function containsContact(text) {
+  if (!hasTechToken(text)) return leftover(text);
+  if (leftover(text, isTechToken)) return true;
+  const state = { text, track: true, marks: [], wounds: [] };
+  strip(state, true);
+  return state.wounds.length > 0 || leftover(state.text);
 }
 
 // -> { text, removed } con `removed` = número de fragmentos quitados (sin contenido). Lanza ResumeSanitizeError si no es seguro continuar.
@@ -111,15 +181,21 @@ function sanitizeResumeText(raw) {
   let text = normalizeText(raw.normalize('NFKC'));
   if (text.length > MAX_CHARS) throw new ResumeSanitizeError('too_long');
   let removed = 0;
+  const state = { text, track: hasTechToken(text), marks: [], wounds: [] };
   // Dos pasadas: lo que una regla deja al quitar otra (p. ej. un teléfono tras quitar su etiqueta) se limpia en la segunda.
   for (let pass = 0; pass < 2; pass++) {
-    const before = text;
-    text = strip(text);
-    if (text !== before) removed += 1;
+    const before = state.text;
+    strip(state, pass === 0);
+    if (state.text !== before) removed += 1;
   }
-  text = text.replace(/[ \t]+\n/g, '\n').replace(/[ \t]{2,}/g, ' ').replace(/\n{3,}/g, '\n\n').trim();
+  const tidy = (value) => value.replace(/[ \t]+\n/g, '\n').replace(/[ \t]{2,}/g, ' ').replace(/\n{3,}/g, '\n\n').trim();
+  text = tidy(state.text);
   if (leftover(text)) throw new ResumeSanitizeError('contact_remaining');
   if (text.length < MIN_CHARS) throw new ResumeSanitizeError('no_text');
+  if (state.marks.length) {
+    const restored = tidy(withTechNames(state));
+    if (!containsContact(restored)) text = restored; // ante la duda, se entrega el texto sin los nombres
+  }
   return { text, removed };
 }
-module.exports = { sanitizeResumeText, ResumeSanitizeError, containsContact: leftover, MAX_CHARS, MIN_CHARS };
+module.exports = { sanitizeResumeText, ResumeSanitizeError, containsContact, MAX_CHARS, MIN_CHARS };
