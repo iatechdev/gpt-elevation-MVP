@@ -51,7 +51,7 @@ const es = {
   waitsResume: 'Se abre cuando termines el paso 1.', waitsTalk: 'Se abre cuando termines de hablar.', waitsMap: 'Se abre cuando tengas tu mapa.',
   nowNothing: 'No quedó ningún dato confirmado de tu hoja. Confirma al menos uno.', blockedNothing: 'Bloqueado: la conversación parte de lo que confirmaste y ahora no hay nada.',
   chipNotTherapy: 'No es terapia ni diagnóstico', chipNoJobPromise: 'No promete empleo', chipAdults: 'Solo para mayores de 18 años',
-  whoSees: '¿Quién ve mi información?', whoSeesBody: 'Solo tú. Tu hoja de vida y tus conversaciones son privadas.',
+  whoSees: '¿Quién ve mi información?', whoSeesBody: 'Tu hoja de vida y tus conversaciones son privadas. Una IA te ayuda a procesarlas y tú decides qué compartes.',
 }
 const en: typeof es = {
   stepDone: 'Done', stepNow: 'In progress', stepNext: 'Not started', stepLocked: 'Blocked', step: 'Step',
@@ -97,7 +97,7 @@ const en: typeof es = {
   waitsResume: 'Opens when you finish step 1.', waitsTalk: 'Opens when you finish talking.', waitsMap: 'Opens when you have your map.',
   nowNothing: 'Nothing from your résumé is confirmed. Confirm at least one item.', blockedNothing: 'Blocked: the conversation starts from what you confirmed and right now there is nothing.',
   chipNotTherapy: 'Not therapy or diagnosis', chipNoJobPromise: 'Does not promise a job', chipAdults: 'Only for people 18 and over',
-  whoSees: 'Who sees my information?', whoSeesBody: 'Only you. Your résumé and conversations are private.',
+  whoSees: 'Who sees my information?', whoSeesBody: 'Your resume and your conversations are private. AI helps you process them, and you decide what you share.',
 }
 export const caminoCopy = { es, en }
 export type CaminoCopy = typeof es

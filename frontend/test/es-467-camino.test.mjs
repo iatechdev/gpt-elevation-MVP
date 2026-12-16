@@ -40,6 +40,11 @@ test('ES-467: todo paso que no está listo ni en curso dice su motivo, en ES y E
   }
 })
 
+test('ES-467: la respuesta de privacidad es la aprobada y menciona la IA, en ES y EN', () => {
+  assert.equal(caminoCopy.es.whoSeesBody, 'Tu hoja de vida y tus conversaciones son privadas. Una IA te ayuda a procesarlas y tú decides qué compartes.')
+  assert.equal(caminoCopy.en.whoSeesBody, 'Your resume and your conversations are private. AI helps you process them, and you decide what you share.')
+})
+
 test('ES-467: el error dice qué no pasó', () => {
   assert.match(caminoCopy.es.errorBody, /no cambió nada/); assert.match(caminoCopy.en.errorBody, /did not change anything/)
 })
