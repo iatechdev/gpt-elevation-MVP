@@ -88,17 +88,55 @@ function phoneLike(candidate) {
   return true;
 }
 
-// Quita lo que encaja con `pattern` (salvo lo que `keep` conserve). `state` = { text, marks, wounds }: `marks` son los nombres de tecnología
-// pendientes de devolver y `wounds` los puntos donde una regla (que no sea la de dominios) quitó algo; ambos se mueven con el texto.
-function cut(state, pattern, { keep = () => false, wound = true, onCut = null } = {}) {
+// ES-476: dos reglas se llevan texto profesional: «TI» es también «tecnologías de la información» (ID_LABEL borra lo que sigue) y «Web» abre
+// cargos como «Web developer» (LABELS borra la línea). Las reglas NO cambian: se quita exactamente lo mismo, en el mismo punto, y solo al final
+// se devuelve lo quitado, y únicamente si encaja con estas formas cerradas y su línea entera pasa `safeToRestore`. Ante la duda, no se devuelve.
+const TI_PHRASE = /^TI[^\S\n]+(?:con|y|e|para|and|with|en|in|senior|junior|corporativ[ao]|empresarial)(?![\p{L}\p{N}])[^\n]*$/u;
+const WEB_PHRASE = /^[^\S\n]*web[^\S\n]+(?:developer|development|designer|design|engineer|engineering|apps?|applications?|services|performance|analytics|accessibility|technologies|programming|architecture|scraping|m[aá]ster)(?:[^\S\n]*$|[^\S\n]+(?:with|using|in|at|and|for|con|en|y|para)(?![\p{L}\p{N}])[^\n]*$)/iu;
+const claimTI = (match) => TI_PHRASE.test(match); // la línea entera se comprueba al devolverla: el tramo se corta a media palabra
+const claimWeb = (match) => WEB_PHRASE.test(match) && safeToRestore(match);
+// Vocabulario de dato personal, de documento o de contacto (se compara en minúsculas y sin tildes). Con cualquiera de estas palabras no se devuelve nada.
+const NOT_RESTORABLE = new RegExp(['edad', 'age\\b', 'aged', 'years old', 'y\\.o', 'nacimiento', 'nacid', 'nacio', 'born', 'birth', '\\bdob\\b',
+  'casad', 'solter', 'divorci', 'viud', 'union libre', 'married', 'single', 'widow', 'espos', 'conyuge', 'spouse', '\\bwife', 'husband', '\\bhij[oa]', 'children', '\\bkids',
+  'nacionalidad', 'nationality', 'citizen', 'colombian', 'venezolan', 'mexican', 'peruan', 'argentin', 'chilen', 'ecuatorian',
+  'sexo', 'genero', 'gender', '\\bsex\\b', '\\b(?:fe)?male\\b', 'hombre', 'mujer', 'masculin', 'femenin', 'religi', 'catolic', 'cristian', 'judi[oa]', 'musulm', 'discapacidad', 'disabilit',
+  'tarjeta', 'identidad', 'identific', 'documento', 'cedula', '\\bc\\.?\\s?[ce]\\b', 'pasaporte', 'passport', 'expedid', 'numero', '\\bno\\.', '\\bnum\\b', '#', '\\bid\\b', '\\b(?:dni|nie|nit|rut|curp|rfc|cpf|cnpj|ssn)\\b', 'licencia de conducir',
+  '\\bc\\.?p\\b', '\\bzip\\b', 'postal', '\\b(?:calle|carrera|carrer|cll?|cra?|kr|rua|rue|passeig|paseo|avenida|av|ave|avenue|diagonal|dg|transversal|tv|autopista|circular|manzana|mz|apartado|apto|street|st|road|rd|boulevard|blvd|lane|ln|drive|dr)\\b', 'direccion', 'domicilio', 'address', '\\bvivo\\b', 'resid', 'barrio', '\\blive[sd]?\\b',
+  '\\btel\\b', 'telefono', '\\bcel\\b', 'celular', 'movil\\b', '\\bmobile\\b', '\\bphone', 'whats', 'linkedin', 'github', 'gitlab', 'behance', 'dribbble', 'twitter', 'instagram', 'facebook', 'telegram', 'skype', 'portafolio', 'portfolio',
+  'usuario\\s*:', 'username', 'perfil\\s*:', 'correo', 'e-?mail', 'contacto', 'contact\\b', 'arroba', '\\bpunto\\b', '\\bdot\\b', '\\(\\s*at\\s*\\)', '\\[\\s*at\\s*\\]', 'www', 'https?',
+  'enferm', 'diagnos', 'embaraz', 'pregnan', 'diabet', 'cancer', '\\b(?:vih|hiv|gay)\\b', 'lesbian', 'sindicat',
+  'veinti', 'treinta', 'cuarenta', 'cincuenta', 'sesenta', 'twenty', 'thirty', 'forty', 'fifty', 'sixty'].join('|'));
+// Los únicos números admitidos: un año («2019») y «N años de experiencia».
+const ALLOWED_NUMBERS = /(?<![\p{N}/.-])(?:19|20)\d{2}(?![\p{N}/.])|(?<![\p{N}])\d{1,2}\+?[^\S\n]+(?:anos de experiencia|years of experience)/gu;
+function safeToRestore(line) {
+  if (line.includes('@') || hasDomain(line, isTechToken) || otherSignals(line)) return false;
+  const plain = line.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '');
+  return !NOT_RESTORABLE.test(plain) && !/\p{N}/u.test(plain.replace(ALLOWED_NUMBERS, ''));
+}
+const mightRestore = (text) => hasTechToken(text) || /\bTI\b/.test(text) || /^[^\S\n]*web\b/im.test(text);
+
+// Quita lo que encaja con `pattern` (salvo lo que `keep` conserve). `state` = { text, marks, wounds }: `marks` es lo pendiente de devolver
+// (nombres de tecnología y, con `claim`, frases de ES-476) y `wounds` los puntos donde una regla quitó algo que no se va a devolver.
+function cut(state, pattern, { keep = () => false, wound = true, onCut = null, claim = null } = {}) {
   const ranges = [];
+  const lost = [];
   let gone = 0;
   const found = [];
   state.text = state.text.replace(pattern, (...args) => {
     const match = args[0]; const at = args[args.length - 2];
     if (!match.length || keep(match)) return match;
     ranges.push([at, at + match.length]);
-    if (onCut) onCut(match, at - gone, found);
+    if (claim && claim(match)) {
+      // lo que ya estaba pendiente dentro de este tramo (un nombre de tecnología) viaja dentro de la frase, en su sitio
+      let token = match;
+      const inside = state.marks.filter((mark) => mark.at > at && mark.at <= at + match.length).sort((a, b) => b.at - a.at);
+      for (const mark of inside) token = token.slice(0, mark.at - at) + mark.token + token.slice(mark.at - at);
+      if (inside.length) state.marks = state.marks.filter((mark) => !inside.includes(mark));
+      found.push({ at: at - gone, token, phrase: true });
+    } else {
+      lost.push(at - gone);
+      if (onCut) onCut(match, at - gone, found);
+    }
     gone += match.length;
     return '';
   });
@@ -113,14 +151,12 @@ function cut(state, pattern, { keep = () => false, wound = true, onCut = null } 
   };
   move(state.marks); move(state.wounds);
   state.marks.push(...found);
-  if (wound) {
-    let before = 0;
-    for (const [from, to] of ranges) { state.wounds.push({ at: from - before }); before += to - from; }
-  }
+  if (wound) for (const at of lost) state.wounds.push({ at });
 }
 
 function strip(state, firstPass) {
-  cut(state, LABELS); cut(state, PERSONAL_LABEL); cut(state, PERSONAL_LINE);
+  const restoring = firstPass && state.track && !state.namesOnly;
+  cut(state, LABELS, { claim: restoring ? claimWeb : null }); cut(state, PERSONAL_LABEL); cut(state, PERSONAL_LINE);
   cut(state, EMAIL);
   cut(state, URL);
   cut(state, /\S+/g, {
@@ -128,26 +164,33 @@ function strip(state, firstPass) {
     onCut: firstPass && state.track ? (token, at, found) => { if (isTechToken(token)) found.push({ at, token }); } : null,
   });
   cut(state, HANDLE);
-  cut(state, ID_LABEL);
+  cut(state, ID_LABEL, { claim: restoring ? claimTI : null });
   for (const shape of ID_SHAPES) cut(state, shape);
   cut(state, POSTAL); cut(state, STREET); cut(state, STREET_US);
   cut(state, PHONE, { keep: (match) => !phoneLike(match) });
 }
 
-// Devuelve a su sitio los nombres cuya línea no tocó ninguna otra regla.
-function withTechNames({ text, marks, wounds }) {
+// Devuelve a su sitio lo pendiente, línea por línea: nada si otra regla quitó algo en esa línea y, cuando hay una frase de ES-476,
+// nada tampoco si la línea ya recompuesta no pasa `safeToRestore`.
+function withRestored({ text, marks, wounds }) {
   marks.sort((a, b) => a.at - b.at); wounds.sort((a, b) => a.at - b.at);
-  let out = ''; let done = 0; let w = 0; let lineStart = 0; let lineEnd = -1;
-  for (const mark of marks) {
-    if (mark.at > lineEnd) {
-      lineStart = mark.at === 0 ? 0 : text.lastIndexOf('\n', mark.at - 1) + 1;
-      lineEnd = text.indexOf('\n', mark.at);
-      if (lineEnd < 0) lineEnd = text.length;
+  let out = ''; let done = 0; let w = 0; let i = 0;
+  while (i < marks.length) {
+    const lineStart = marks[i].at === 0 ? 0 : text.lastIndexOf('\n', marks[i].at - 1) + 1;
+    let lineEnd = text.indexOf('\n', marks[i].at);
+    if (lineEnd < 0) lineEnd = text.length;
+    let line = ''; let from = lineStart; let phrase = false;
+    for (; i < marks.length && marks[i].at <= lineEnd; i++) {
+      line += text.slice(from, marks[i].at) + marks[i].token;
+      from = marks[i].at;
+      phrase = phrase || Boolean(marks[i].phrase);
     }
+    line += text.slice(from, lineEnd);
     while (w < wounds.length && wounds[w].at < lineStart) w += 1;
     if (w < wounds.length && wounds[w].at <= lineEnd) continue;
-    out += text.slice(done, mark.at) + mark.token;
-    done = mark.at;
+    if (phrase && !safeToRestore(line)) continue;
+    out += text.slice(done, lineStart) + line;
+    done = lineEnd;
   }
   return out + text.slice(done);
 }
@@ -168,7 +211,7 @@ function leftover(text, except) {
 function containsContact(text) {
   if (!hasTechToken(text)) return leftover(text);
   if (leftover(text, isTechToken)) return true;
-  const state = { text, track: true, marks: [], wounds: [] };
+  const state = { text, track: true, namesOnly: true, marks: [], wounds: [] };
   strip(state, true);
   return state.wounds.length > 0 || leftover(state.text);
 }
@@ -181,7 +224,7 @@ function sanitizeResumeText(raw) {
   let text = normalizeText(raw.normalize('NFKC'));
   if (text.length > MAX_CHARS) throw new ResumeSanitizeError('too_long');
   let removed = 0;
-  const state = { text, track: hasTechToken(text), marks: [], wounds: [] };
+  const state = { text, track: mightRestore(text), marks: [], wounds: [] };
   // Dos pasadas: lo que una regla deja al quitar otra (p. ej. un teléfono tras quitar su etiqueta) se limpia en la segunda.
   for (let pass = 0; pass < 2; pass++) {
     const before = state.text;
@@ -193,8 +236,8 @@ function sanitizeResumeText(raw) {
   if (leftover(text)) throw new ResumeSanitizeError('contact_remaining');
   if (text.length < MIN_CHARS) throw new ResumeSanitizeError('no_text');
   if (state.marks.length) {
-    const restored = tidy(withTechNames(state));
-    if (!containsContact(restored)) text = restored; // ante la duda, se entrega el texto sin los nombres
+    const restored = tidy(withRestored(state));
+    if (!leftover(restored, isTechToken)) text = restored; // ante la duda, se entrega el texto sin devolver nada
   }
   return { text, removed };
 }
