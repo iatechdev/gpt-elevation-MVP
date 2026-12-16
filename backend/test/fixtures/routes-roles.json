@@ -837,6 +837,10 @@
     "denied": [],
     "session": true
   },
+  "GET /api/user/camino/": {
+    "denied": [],
+    "session": true
+  },
   "GET /api/user/resumes/": {
     "denied": [],
     "session": true

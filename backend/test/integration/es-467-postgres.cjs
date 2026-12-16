@@ -1,0 +1,64 @@
+// ES-467 · GET /api/user/camino: el estado sale de los datos de la persona dueña y de nadie más (A/B), solo rol persona, solo lectura. PostgreSQL REAL + server.js REAL, datos sintéticos.
+//   ES467_TEST_DATABASE_URL=postgres://elevation:elevation_local@127.0.0.1:54467/postgres node --test test/integration/es-467-postgres.cjs
+// @pg-env ES467_TEST_DATABASE_URL=postgres://elevation:elevation_local@127.0.0.1:54467/postgres
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const { startRealApi } = require('../support/realApi.cjs');
+
+test('ES-467 PostgreSQL + HTTP: estado del camino por propietario', { timeout: 600000 }, async (t) => {
+  const { http, mkUser } = await startRealApi(t, { envVar: 'ES467_TEST_DATABASE_URL', prefix: 'es467' });
+  const a = await mkUser('user'); const b = await mkUser('user');
+  const ParticipantResume = require('../../ParticipantResume'); const ChatTurn = require('../../ChatTurn'); const SkillAssessment = require('../../SkillAssessment');
+  const get = async (who) => { const out = await http(who, 'GET', '/api/user/camino'); assert.equal(out.status, 200, JSON.stringify(out.body)); return out.body; };
+  const states = async (who) => (await get(who)).steps.map((s) => s.state);
+  const idOf = (who) => who.id;
+  const turn = (who, requestId, status) => ChatTurn.create({ UserId: idOf(who), requestId, status, userContent: 'sintético' });
+  const assessment = (who, requestId, status) => SkillAssessment.create({ UserId: idOf(who), skillKey: 'sintetica', track: 'self', level: 1, state: 'initial', catalogVersion: 1, rubricHash: 'x'.repeat(64), evidenceRefs: [], confidence: 'low', confidenceReasonCode: 'x', confidenceRuleVersion: 1, status, requestId });
+
+  await t.test('sin sesión: 401', async () => {
+    assert.equal((await http(null, 'GET', '/api/user/camino')).status, 401);
+  });
+
+  await t.test('roles que no son persona: 403', async () => {
+    for (const role of ['therapist', 'admin', 'board']) assert.equal((await http(await mkUser(role), 'GET', '/api/user/camino')).status, 403, role);
+  });
+
+  await t.test('persona nueva: paso 1 en curso', async () => {
+    const out = await get(a);
+    assert.deepEqual(out.steps.map((s) => s.state), ['now', 'pending', 'pending', 'pending']);
+    assert.equal(out.next, 'resume');
+  });
+
+  await t.test('la hoja de A hace avanzar a A y a nadie más', async () => {
+    await ParticipantResume.create({ UserId: idOf(a), version: 1, size: 1, sha256: 'a'.repeat(64), data: Buffer.from('x') });
+    assert.deepEqual(await states(a), ['done', 'now', 'pending', 'pending']);
+    assert.deepEqual(await states(b), ['now', 'pending', 'pending', 'pending']);
+  });
+
+  await t.test('un turno de chat pendiente o fallido no cuenta; uno respondido sí, solo para su dueña', async () => {
+    await turn(a, 'p1', 'pending'); await turn(a, 'f1', 'failed'); await turn(b, 'c-b', 'completed');
+    assert.deepEqual(await states(a), ['done', 'now', 'pending', 'pending']);
+    assert.deepEqual(await states(b), ['now', 'done', 'pending', 'pending']);
+    await turn(a, 'c1', 'completed');
+    assert.deepEqual(await states(a), ['done', 'done', 'now', 'pending']);
+  });
+
+  await t.test('solo una evaluación vigente completa el mapa', async () => {
+    await assessment(a, 's-old', 'superseded');
+    assert.deepEqual(await states(a), ['done', 'done', 'now', 'pending']);
+    await assessment(a, 's-now', 'current');
+    assert.deepEqual(await states(a), ['done', 'done', 'done', 'now']);
+    assert.equal((await get(a)).next, 'delivery');
+    assert.deepEqual(await states(b), ['now', 'done', 'pending', 'pending']);
+  });
+
+  await t.test('un id ajeno en la consulta no cambia de quién se lee', async () => {
+    const out = await http(b, 'GET', `/api/user/camino?userId=${idOf(a)}&UserId=${idOf(a)}`);
+    assert.equal(out.status, 200);
+    assert.deepEqual(out.body.steps.map((s) => s.state), ['now', 'done', 'pending', 'pending']);
+  });
+
+  await t.test('solo lectura: no hay escritura en esta ruta', async () => {
+    for (const method of ['POST', 'PUT', 'PATCH', 'DELETE']) assert.ok([404, 405].includes((await http(a, method, '/api/user/camino', {})).status), method);
+  });
+});

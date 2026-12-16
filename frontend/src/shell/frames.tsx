@@ -51,7 +51,7 @@ export function PersonChrome({ children, migrated = false, footer = true }: { ch
   const navItems = visibleFor(PERSON_NAV, readRole('user')) // ES-359: sin enlaces a pantallas que el rol no puede usar
   // ES-359 (PR4): el chat añade su grupo «Conversación» arriba del cajón y pide no repetir lo que ya lleva (p. ej. «Mi progreso»).
   const drawerOnly = extra?.omit ? groups.map(g => ({ ...g, items: g.items.filter(i => !extra.omit?.includes(i.to)) })).filter(g => g.items.length) : groups
-  return <Frame brandTo="/app/dashboard" nav={<NavLinks items={navItems} label={c.main} className="cg-nav cg-nav--grid3" />} preferences={null} account={<AccountMenu name={readName('Elevation')} roleLabel={c.rolePerson} items={PERSON_MENU} legacyTheme={!migrated} />} mainClassName={migrated ? '' : 'elv-theme'} theme={migrated ? theme : 'light'} sidebar={<SideNav groups={groups} label={c.main} />} sidebarWide footer={footer} mobileOrder
+  return <Frame brandTo={readRole('user') === 'user' ? '/app/camino' : '/app/dashboard'} nav={<NavLinks items={navItems} label={c.main} className="cg-nav cg-nav--grid3" />} preferences={null} account={<AccountMenu name={readName('Elevation')} roleLabel={c.rolePerson} items={PERSON_MENU} legacyTheme={!migrated} />} mainClassName={migrated ? '' : 'elv-theme'} theme={migrated ? theme : 'light'} sidebar={<SideNav groups={groups} label={c.main} />} sidebarWide footer={footer} mobileOrder
     drawer={{ groups: drawerGroups(drawerOnly, PERSON_MENU, c, PERSON_NAV), name: readName('Elevation'), roleLabel: c.rolePerson, legacyTheme: !migrated, extra: extra?.render }}>{children}</Frame>
 }
 
