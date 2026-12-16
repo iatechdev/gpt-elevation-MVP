@@ -1,0 +1,190 @@
+// ES-468 — «Lo que entendimos»: los datos leídos de la hoja de vida con su estado, confirmados o corregidos por la persona.
+// Reglas:
+//  - Estados: suggested (leído, sin revisar) · confirmed · corrected (la persona cambió el valor; se guarda también lo que decía la hoja) · removed (descartado).
+//    Origen: 'resume' (de tu hoja) o 'person' (lo dijo la persona; nace confirmado).
+//  - SOLO `confirmed` y `corrected` pasan adelante. La ÚNICA lectura para chat, mapa y hoja final es getConfirmedFacts: ningún otro código lee lo sugerido.
+//  - El propietario sale siempre de la sesión y se verifica en la consulta (UserId): un id ajeno es indistinguible de uno inexistente.
+//  - Todo texto de la persona se normaliza (sin invisibles ni controles), se acota y se rechaza si lleva datos de contacto. Nunca se registra el contenido.
+//  - Cambios con versión por fila (expectedVersion): si cambió en otro lugar, 409 y no se guarda nada.
+const { createHash } = require('crypto');
+const { Transaction } = require('sequelize');
+const { sequelize } = require('../database');
+const User = require('../User');
+const ResumeFact = require('../ResumeFact');
+const { encriptarV2, desencriptar } = require('./crypto');
+const { normalizeText } = require('./promptSafety');
+const { containsContact } = require('./resumeSanitizer');
+
+class ResumeFactsError extends Error {
+  constructor(status, code, es, en) { super(`${es} / ${en}`); this.status = status; this.code = code; }
+}
+const bad = (code = 'invalid_request') => new ResumeFactsError(400, code, 'Solicitud inválida.', 'Invalid request.');
+
+const KINDS = ['experience', 'education', 'skill', 'language', 'achievement'];
+const MAX_FACTS = 300;
+const REQUEST_ID = /^[A-Za-z0-9_-]{8,64}$/;
+const yearNow = () => new Date().getUTCFullYear();
+
+// ── Validación de valores (mismos límites que el contexto v2) ──────────────────────────────────────────────
+const object = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
+function str(value, max, { required = false } = {}) {
+  if (value === null || value === undefined) { if (required) throw bad('invalid_value'); return null; }
+  if (typeof value !== 'string') throw bad('invalid_value');
+  const clean = normalizeText(value).replace(/[ \t]+/g, ' ').trim();
+  if (clean.length === 0) { if (required) throw bad('invalid_value'); return null; }
+  if (clean.length > max) throw bad('invalid_value');
+  if (containsContact(clean)) throw new ResumeFactsError(422, 'contact_not_allowed', 'No incluyas datos de contacto (correo, teléfono, enlaces).', 'Do not include contact details (email, phone, links).');
+  return clean;
+}
+const year = (v) => { if (v === null || v === undefined) return null; if (!Number.isInteger(v) || v < 1950 || v > yearNow()) throw bad('invalid_value'); return v; };
+const only = (value, keys) => { if (!object(value) || Object.keys(value).some((k) => !keys.includes(k))) throw bad('invalid_value'); return value; };
+
+const VALIDATE = {
+  experience(v) {
+    only(v, ['role', 'organization', 'startYear', 'endYear', 'isCurrent']);
+    const out = { role: str(v.role, 120, { required: true }), organization: str(v.organization, 120), startYear: year(v.startYear), endYear: year(v.endYear), isCurrent: v.isCurrent === true };
+    if (out.isCurrent && out.endYear !== null) throw bad('invalid_value');
+    if (out.startYear !== null && out.endYear !== null && out.startYear > out.endYear) throw bad('invalid_value');
+    return out;
+  },
+  education(v) {
+    only(v, ['kind', 'title', 'institution', 'year']);
+    if (v.kind !== 'education' && v.kind !== 'certification') throw bad('invalid_value');
+    return { kind: v.kind, title: str(v.title, 160, { required: true }), institution: str(v.institution, 120), year: year(v.year) };
+  },
+  skill(v) { only(v, ['name', 'support']); return { name: str(v.name, 60, { required: true }), support: str(v.support, 200) }; },
+  language(v) { only(v, ['name', 'level']); return { name: str(v.name, 40, { required: true }), level: str(v.level, 40) }; },
+  achievement(v) { only(v, ['text']); return { text: str(v.text, 500, { required: true }) }; },
+};
+const fold = (s) => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
+const IDENTITY = {
+  experience: (v) => [v.role, v.organization, v.startYear, v.endYear],
+  education: (v) => [v.kind, v.title, v.institution, v.year],
+  skill: (v) => [v.name],
+  language: (v) => [v.name],
+  achievement: (v) => [v.text],
+};
+const fingerprint = (kind, value) => createHash('sha256').update(`${kind}|${IDENTITY[kind](value).map(fold).join('|')}`).digest('hex');
+
+const encode = (value) => encriptarV2(JSON.stringify(value));
+const decode = (text) => JSON.parse(desencriptar(text));
+const present = (row) => ({
+  id: row.id, kind: row.kind, origin: row.origin, status: row.status, value: decode(row.payload),
+  original: row.original ? decode(row.original) : null, resumeVersion: row.resumeVersion,
+  needsReview: row.sourceRevokedAt !== null && row.sourceRevokedAt !== undefined, version: row.version, updatedAt: row.updatedAt,
+});
+const PASSES = ['confirmed', 'corrected'];
+
+// ── Lectura ────────────────────────────────────────────────────────────────────────────────────────────────
+// Lo que ve la persona en la pantalla: todo menos nada ajeno. Los `removed` no se listan (solo sirven para no volver a sugerirlos).
+async function listFacts(userId) {
+  const rows = await ResumeFact.findAll({ where: { UserId: userId }, order: [['id', 'ASC']] });
+  const facts = rows.filter((r) => r.status !== 'removed').map(present);
+  const count = (s) => facts.filter((f) => f.status === s).length;
+  return { facts, summary: { suggested: count('suggested'), confirmed: count('confirmed'), corrected: count('corrected'), total: facts.length } };
+}
+
+// LA ÚNICA puerta hacia adelante (ES-469 chat, ES-470 mapa, ES-471 hoja final): solo lo que la persona confirmó o corrigió.
+async function getConfirmedFacts(userId, { transaction } = {}) {
+  const rows = await ResumeFact.findAll({ where: { UserId: userId, status: PASSES }, order: [['id', 'ASC']], transaction });
+  // Sin `support` (la línea completa de la hoja): puede nombrar datos que la persona quitó o no confirmó. La cita es solo para su pantalla de revisión (listFacts);
+  // la trazabilidad hacia adelante (ES-471) usa el id del dato.
+  return rows.map((row) => {
+    const f = present(row); const { support, ...value } = f.value; void support;
+    return { id: f.id, kind: f.kind, origin: f.origin, status: f.status, value, needsReview: f.needsReview };
+  });
+}
+
+// ── Escritura ──────────────────────────────────────────────────────────────────────────────────────────────
+const lockOwner = (userId, transaction) => User.findOne({ where: { id: userId, active: true, role: 'user' }, attributes: ['id'], transaction, lock: Transaction.LOCK.UPDATE });
+
+// Tras el análisis: lo leído entra como `suggested`. Lo repetido se reconoce (no se duplica ni se resucita lo descartado); un dato ya confirmado
+// que reaparece en una hoja nueva queda respaldado por ella. Devuelve { added, skipped }: `skipped` = datos nuevos que no cupieron en el tope (MAX_FACTS).
+async function recordSuggestions(userId, suggestions, resumeVersion) {
+  const items = [];
+  const push = (kind, list, map) => { for (const raw of Array.isArray(list) ? list : []) { try { const value = VALIDATE[kind](map(raw)); items.push({ kind, value, fp: fingerprint(kind, value) }); } catch { /* lo que no valida no se guarda */ } } };
+  push('experience', suggestions?.experience, (e) => e);
+  push('education', suggestions?.education, (e) => e);
+  push('skill', suggestions?.declaredSkills, (s) => ({ name: s.name, support: s.support ?? null }));
+  push('language', suggestions?.languages, (l) => l);
+  return sequelize.transaction(async (transaction) => {
+    if (!(await lockOwner(userId, transaction))) throw new ResumeFactsError(403, 'resume_forbidden', 'Acceso no permitido.', 'Access not allowed.');
+    const existing = new Map((await ResumeFact.findAll({ where: { UserId: userId }, attributes: ['id', 'fingerprint', 'status', 'origin', 'sourceRevokedAt'], transaction })).map((r) => [r.fingerprint, r]));
+    let added = 0; let skipped = 0; let room = MAX_FACTS - existing.size;
+    for (const { kind, value, fp } of items) {
+      const row = existing.get(fp);
+      if (row) {
+        if (row.origin === 'resume' && row.sourceRevokedAt) { await row.update({ resumeVersion, sourceRevokedAt: null }, { transaction }); }
+        continue;
+      }
+      if (room <= 0) { skipped += 1; continue; }
+      await ResumeFact.create({ UserId: userId, kind, origin: 'resume', status: 'suggested', fingerprint: fp, payload: encode(value), original: null, resumeVersion }, { transaction });
+      existing.set(fp, { fingerprint: fp }); room -= 1; added += 1;
+    }
+    return { added, skipped };
+  });
+}
+
+// La persona agrega un dato propio («Lo dijiste tú»): nace confirmado. Idempotente por requestId.
+async function addFact(userId, body) {
+  if (!object(body) || !KINDS.includes(body.kind) || typeof body.requestId !== 'string' || !REQUEST_ID.test(body.requestId)) throw bad();
+  const value = VALIDATE[body.kind](body.value);
+  const fp = fingerprint(body.kind, value);
+  return sequelize.transaction(async (transaction) => {
+    if (!(await lockOwner(userId, transaction))) throw new ResumeFactsError(403, 'resume_forbidden', 'Acceso no permitido.', 'Access not allowed.');
+    const same = await ResumeFact.findOne({ where: { UserId: userId, requestId: body.requestId }, transaction });
+    if (same) return { fact: present(same), created: false };
+    const dup = await ResumeFact.findOne({ where: { UserId: userId, fingerprint: fp }, transaction });
+    if (dup) {
+      if (dup.status !== 'removed') throw new ResumeFactsError(409, 'duplicate', 'Ese dato ya está en tu lista.', 'That item is already on your list.');
+      // Lo que quitó y ahora vuelve a decir ella misma: se reactiva como suyo.
+      await dup.update({ status: 'confirmed', origin: 'person', payload: encode(value), original: null, resumeVersion: null, sourceRevokedAt: null, version: dup.version + 1, requestId: body.requestId }, { transaction });
+      return { fact: present(dup), created: true };
+    }
+    if ((await ResumeFact.count({ where: { UserId: userId }, transaction })) >= MAX_FACTS) throw new ResumeFactsError(409, 'facts_limit', 'Llegaste al máximo de datos. Quita alguno antes de agregar otro.', 'You reached the maximum number of items. Remove one before adding another.');
+    const row = await ResumeFact.create({ UserId: userId, kind: body.kind, origin: 'person', status: 'confirmed', fingerprint: fp, payload: encode(value), original: null, resumeVersion: null, requestId: body.requestId }, { transaction });
+    return { fact: present(row), created: true };
+  });
+}
+
+const ACTIONS = ['confirm', 'correct', 'remove', 'reset'];
+// action: confirm | correct (con value) | remove | reset (vuelve a «por revisar», con lo que decía la hoja). expectedVersion es obligatorio.
+async function changeFact(userId, id, body) {
+  if (!Number.isSafeInteger(id) || id < 1 || !object(body) || !ACTIONS.includes(body.action) || !Number.isSafeInteger(body.expectedVersion) || body.expectedVersion < 1) throw bad();
+  return sequelize.transaction(async (transaction) => {
+    const row = await ResumeFact.findOne({ where: { id, UserId: userId }, transaction, lock: Transaction.LOCK.UPDATE });
+    if (!row) throw new ResumeFactsError(404, 'fact_not_found', 'Dato no encontrado.', 'Item not found.');
+    if (!(await User.findOne({ where: { id: userId, active: true, role: 'user' }, attributes: ['id'], transaction }))) throw new ResumeFactsError(403, 'resume_forbidden', 'Acceso no permitido.', 'Access not allowed.');
+    if (row.version !== body.expectedVersion) throw new ResumeFactsError(409, 'changed_elsewhere', 'Este dato cambió en otro lugar. Vuelve a cargarlo.', 'This item changed elsewhere. Reload it.');
+    if (row.status === 'removed') { if (body.action !== 'confirm' || row.origin !== 'person') throw new ResumeFactsError(404, 'fact_not_found', 'Dato no encontrado.', 'Item not found.'); }
+    const next = { version: row.version + 1 };
+    if (body.action === 'confirm') { next.status = row.origin === 'resume' && row.original ? 'corrected' : 'confirmed'; }
+    else if (body.action === 'remove') { next.status = 'removed'; }
+    else if (body.action === 'correct') {
+      const value = VALIDATE[row.kind](body.value);
+      if (fingerprint(row.kind, value) !== row.fingerprint && row.origin === 'person') {
+        if (await ResumeFact.findOne({ where: { UserId: userId, fingerprint: fingerprint(row.kind, value) }, attributes: ['id'], transaction })) throw new ResumeFactsError(409, 'duplicate', 'Ese dato ya está en tu lista.', 'That item is already on your list.');
+        next.fingerprint = fingerprint(row.kind, value);
+      }
+      next.payload = encode(value);
+      if (row.origin === 'resume') { next.original = row.original ?? row.payload; next.status = JSON.stringify(value) === JSON.stringify(decode(next.original)) ? 'confirmed' : 'corrected'; if (next.status === 'confirmed') next.original = null; }
+      else next.status = 'confirmed';
+    } else { // reset
+      if (row.origin !== 'resume') throw bad('invalid_action');
+      next.status = 'suggested'; if (row.original) { next.payload = row.original; next.original = null; }
+    }
+    await row.update(next, { transaction });
+    return { fact: present(row) };
+  });
+}
+
+// ── Cuando la hoja de origen desaparece (borrado de la versión o retiro de la autorización de lectura con IA) ─────────────────────────
+// Lo sugerido o descartado de esa versión es solo derivado del documento: se borra. Lo que la persona confirmó o corrigió se conserva, marcado «para revisión»
+// (mismo criterio que ES-110: nada de lo que ella respaldó desaparece sin que ella lo decida). Dentro de la transacción que borra la hoja.
+async function releaseForResume(userId, resumeVersion, transaction) {
+  await ResumeFact.destroy({ where: { UserId: userId, origin: 'resume', resumeVersion, status: ['suggested', 'removed'] }, transaction });
+  const [marked] = await ResumeFact.update({ sourceRevokedAt: new Date() }, { where: { UserId: userId, origin: 'resume', resumeVersion, status: PASSES, sourceRevokedAt: null }, transaction });
+  return marked;
+}
+
+module.exports = { ResumeFactsError, KINDS, MAX_FACTS, listFacts, getConfirmedFacts, recordSuggestions, addFact, changeFact, releaseForResume };

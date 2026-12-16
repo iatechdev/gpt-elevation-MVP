@@ -7,6 +7,7 @@ const DerivedInvalidation = require('../DerivedInvalidation');
 const Evidence = require('../Evidence');
 const EvidenceVersion = require('../EvidenceVersion');
 const User = require('../User');
+const resumeFacts = require('./resumeFacts');
 const { encriptarBuffer, desencriptarBuffer } = require('./crypto');
 
 const MAX_VERSIONS = 5; // recomendación aprobada el 29-oct: al llegar al tope se pide borrar una versión; nunca se borra sola
@@ -63,9 +64,11 @@ async function markDraftsForReview(userId, resumeId, transaction) {
 
 // Borra de verdad, sin copias. Lo derivado de esa versión se marca «para revisión» (invalidación registrada, ES-20; borradores de evidencia, ES-110).
 async function deleteResume(userId, id, transaction) {
-  const row = await ParticipantResume.findOne({ where: { id, UserId: userId }, attributes: ['id'], transaction, lock: transaction ? Transaction.LOCK.UPDATE : undefined });
+  const row = await ParticipantResume.findOne({ where: { id, UserId: userId }, attributes: ['id', 'version'], transaction, lock: transaction ? Transaction.LOCK.UPDATE : undefined });
   if (!row) return false;
+  const version = row.version;
   await row.destroy({ transaction });
+  await resumeFacts.releaseForResume(userId, version, transaction); // ES-468: lo derivado sin confirmar se borra; lo confirmado queda «para revisión»
   await DerivedInvalidation.create({ UserId: userId, sourceType: 'resume', sourceId: id, reason: 'deleted' }, { transaction });
   await markDraftsForReview(userId, id, transaction);
   return true;
@@ -73,9 +76,11 @@ async function deleteResume(userId, id, transaction) {
 
 // Al retirar la autorización de lectura con IA se borran todas las versiones, en la misma transacción que la revocación (consent.setConsent).
 async function revokeForConsent(userId, transaction) {
-  const rows = await ParticipantResume.findAll({ where: { UserId: userId }, attributes: ['id'], transaction, lock: Transaction.LOCK.UPDATE });
+  const rows = await ParticipantResume.findAll({ where: { UserId: userId }, attributes: ['id', 'version'], transaction, lock: Transaction.LOCK.UPDATE });
   for (const row of rows) {
+    const version = row.version;
     await row.destroy({ transaction });
+    await resumeFacts.releaseForResume(userId, version, transaction);
     await DerivedInvalidation.create({ UserId: userId, sourceType: 'resume', sourceId: row.id, reason: 'deleted' }, { transaction });
     await markDraftsForReview(userId, row.id, transaction);
   }

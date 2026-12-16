@@ -42,6 +42,7 @@
   "GET /api/therapist/pacientes/:id/resumen-ia",
   "GET /api/therapist/validation/:id/download",
   "GET /api/user/resumes/:id/file",
+  "PATCH /api/user/resume-facts/:id",
   "POST /api/admin/exercises/:id/publish",
   "POST /api/admin/exercises/:id/review",
   "POST /api/admin/exercises/:id/withdraw",

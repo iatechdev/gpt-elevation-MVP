@@ -19,7 +19,7 @@ for (const name of ['RouteConstraintsVersion', 'RouteChoice', 'RouteReviewReques
   replaceModule(name + '.js', models[name]);
 }
 for (const name of [
-  'User', 'ParticipantContext', 'ParticipantResume', 'message', 'MoodLog', 'SessionRating', 'ClinicalNote',
+  'User', 'ParticipantContext', 'ParticipantResume', 'ResumeFact', 'message', 'MoodLog', 'SessionRating', 'ClinicalNote',
   'WellnessRecommendation', 'Exercise', 'ExerciseAudit', 'AdminAuditEntry', 'TherapistPersonOrdinal', 'TherapistOrdinalCounter', 'LegalRelease', 'LegalDocumentVersion', 'TherapistProfile', 'MatchingRequest', 'MatchingOption',
   'TherapySession', 'SessionNote', 'EthicManifest', 'PricingPlan',
   'PlanRequest', 'TherapistValidation', 'ProfessionalApplication', 'ProfessionalApplicationFile', 'LandingContent', 'RevokedToken', 'AuthRevocation', 'PasswordReset', 'Consent', 'ConsentEvent', 'ChatTurn', 'DiaryEntry', 'DerivedInvalidation', 'AiBudgetCounter', 'AiUsage', 'ExportRequest', 'DeletionRequest', 'CareerContextVersion', 'BridgeTransfer', 'Evidence', 'EvidenceVersion', 'SkillCatalog', 'SkillDefinition', 'SkillAssessment', 'RouteCatalog', 'RouteCatalogItem', 'AiJob', 'SkillCandidate', 'ContactEntry', 'ContactEntryAudit', 'PromptRule', 'Invitation', 'ReviewShare', 'ReviewerInvite', 'ProfessionalReview', 'PilotFeedback', 'ReviewObjection', 'ReviewResponse',
@@ -39,6 +39,9 @@ models.Invitation.update = models.Invitation.update || (async () => [0]);
 { const ordinals = []; models.TherapistPersonOrdinal.findAll = async ({ where }) => ordinals.filter(o => o.therapistId === where.therapistId && [].concat(where.personId).includes(o.personId));
   models.TherapistPersonOrdinal.max = async (field, { where }) => Math.max(0, ...ordinals.filter(o => o.therapistId === where.therapistId).map(o => o.ordinal));
   models.TherapistPersonOrdinal.create = async (values) => { ordinals.push({ ...values }); return values; }; }
+// ES-468: «Lo que entendimos»: al borrar una hoja se liberan sus datos derivados; por defecto no hay ninguno (las pruebas de la tabla viven en test/integration/es-468-postgres.cjs).
+models.ResumeFact.destroy = async () => 0;
+models.ResumeFact.update = async () => [0];
 models.RevokedToken.upsert = async () => {};
 models.RevokedToken.destroy = async () => 0;
 models.AuthRevocation.findByPk = async () => null;
