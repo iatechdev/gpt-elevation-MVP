@@ -6,6 +6,7 @@
 //  - Los textos de la persona salen tal como los confirmó (solo limpieza de caracteres invisibles); solo cambian los encabezados fijos según el idioma. Nada se traduce solo.
 //  - El contacto (ciudad, correo, teléfono, enlace) no sale de los hechos: lo escribe la persona al generar, se valida aquí y NO se guarda ni se registra.
 const { normalizeText, stripInvisible } = require('./promptSafety');
+const { stripUnsupported } = require('./resumeGlyphs');
 
 class DeliveryError extends Error {
   constructor(status, code, es, en) { super(`${es} / ${en}`); this.status = status; this.code = code; }
@@ -27,10 +28,11 @@ const LABELS = {
 };
 const SECTION_ORDER = ['experience', 'education', 'certification', 'skill', 'language', 'achievement'];
 
-const clean = (value, max = 600) => {
+const baseClean = (value, max = 600) => {
   const text = stripInvisible(normalizeText(String(value ?? ''))).replace(/\s+/g, ' ').trim();
   return text.length > max ? text.slice(0, max).trim() : text;
 };
+const clean = baseClean;
 
 // ── Años ────────────────────────────────────────────────────────────────────────────────────────────────────
 function yearsLabel(lang, { startYear = null, endYear = null, isCurrent = false } = {}) {
@@ -70,6 +72,9 @@ const source = (fact) => ({ factId: fact.id, origin: fact.origin });
 function buildDocument({ lang, name, facts }) {
   if (!isLang(lang)) throw new DeliveryError(400, 'invalid_language', 'Idioma inválido.', 'Invalid language.');
   const l = LABELS[lang];
+  // Lo que la fuente no dibuja se quita del texto y se cuenta (se avisa en la vista previa); un bloque que se queda sin texto se descarta.
+  let omitted = 0;
+  const clean = (value, max) => { const r = stripUnsupported(baseClean(value, max)); omitted += r.omitted; return r.text; };
   const usable = (Array.isArray(facts) ? facts : []).filter((f) => f && f.status !== 'suggested' && f.status !== 'removed' && !f.needsReview && ['confirmed', 'corrected'].includes(f.status));
   const of = (kind, predicate = () => true) => usable.filter((f) => f.kind === kind && predicate(f.value));
 
@@ -89,7 +94,7 @@ function buildDocument({ lang, name, facts }) {
   const skills = of('skill').sort(byId);
   add('skill', skills.length ? [{ kind: 'inline', text: skills.map((f) => clean(f.value.name, 60)).filter(Boolean).join(' · '), sources: skills.map(source) }] : []);
   const languages = of('language').sort(byId);
-  add('language', languages.length ? [{ kind: 'inline', text: languages.map((f) => (f.value.level ? `${clean(f.value.name, 40)} (${clean(f.value.level, 40)})` : clean(f.value.name, 40))).join(' · '), sources: languages.map(source) }] : []);
+  add('language', languages.length ? [{ kind: 'inline', text: languages.map((f) => { const name = clean(f.value.name, 40); const level = clean(f.value.level, 40); return name && level ? `${name} (${level})` : name; }).filter(Boolean).join(' · '), sources: languages.map(source) }] : []);
   add('achievement', of('achievement').sort(byId).map((f) => ({ kind: 'bullet', text: clean(f.value.text, 500), sources: [source(f)] })));
 
   // Trazabilidad por construcción: ningún bloque sin origen confirmado, ni con un origen que no esté en el conjunto usable.
@@ -108,7 +113,7 @@ function buildDocument({ lang, name, facts }) {
 
   const current = experiences.find((f) => clean(f.value.role, 120));
   const headline = current ? { text: clean(current.value.role, 120), sources: [source(current)] } : null;
-  return { lang, header: { name: clean(name, 120), headline }, sections: kept, counts: { confirmed: usable.length } };
+  return { lang, header: { name: clean(name, 120), headline }, sections: kept, counts: { confirmed: usable.length }, omitted };
 }
 
 // ── Contacto (lo escribe la persona al generar; entrada NO confiable; no se guarda) ────────────────────────────────
@@ -127,6 +132,7 @@ function normalizeContact(input) {
     if (raw === undefined || raw === null) continue;
     if (typeof raw !== 'string' || raw.length > 400) throw bad();
     const text = clean(raw, 400);
+    if (stripUnsupported(text).omitted > 0) throw bad();
     if (!text) continue;
     if (key === 'city') { if (!CITY.test(text)) throw bad(); out.city = text; }
     else if (key === 'email') { if (text.length > 160 || !EMAIL.test(text)) throw bad(); out.email = text; }

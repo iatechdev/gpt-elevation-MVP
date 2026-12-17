@@ -204,6 +204,18 @@ test('ES-471 PostgreSQL + HTTP: solo lo confirmado entra al PDF, propietario, en
     const txt = (await extractResumeText(r.buf)).text; assert.equal(/[​‮\u0000]/.test(txt), false);
   });
 
+  await t.test('M2: emoji, CJK y árabe en los datos: el PDF no dibuja recuadros ni trae NUL, la vista previa avisa cuántos se omitieron; en el contacto → 422', async () => {
+    const E2 = await mkUser('user', 'Mia 😀 日本'); await add(E2, 'achievement', { text: 'Logro 😀 日本語 مرحبا Привет ñ final' }); await add(E2, 'skill', { name: '😀', support: null }); await add(E2, 'skill', { name: 'Excel', support: null });
+    const p = await preview(E2); assert.equal(p.status, 200); assert.ok(p.body.document.omitted > 0, 'la vista previa trae cuántos caracteres se omitieron');
+    assert.equal(JSON.stringify(p.body).match(/[\u{1F300}-\u{1FAFF}\u3040-\u30FF\u4E00-\u9FFF\u0600-\u06FF]/u), null);
+    const r = await pdf(E2, { lang: 'es' }); assert.equal(r.status, 200);
+    const txt = (await extractResumeText(r.buf)).text;
+    assert.equal(txt.includes('\u0000'), false, 'sin NUL en el texto extraído'); assert.ok(txt.includes('Logro') && txt.includes('Привет') && txt.includes('ñ final') && txt.includes('Excel') && txt.includes('Mia'));
+    assert.equal(/[\u{1F300}-\u{1FAFF}\u3040-\u30FF\u4E00-\u9FFF\u0600-\u06FF]/u.test(txt), false);
+    for (const contact of [{ city: '東京' }, { city: 'Bogotá 😀' }]) { const bad = await pdf(E2, { lang: 'es', contact }); assert.deepEqual([bad.status, bad.body.code], [422, 'invalid_contact']); }
+    assert.equal((await preview(A)).body.document.omitted, 0, 'sin nada que omitir no se avisa');
+  });
+
   await t.test('no registra datos personales ni contenido en los logs, ni al generar ni al fallar', async () => {
     const seen = []; const orig = { log: console.log, error: console.error, warn: console.warn, info: console.info };
     for (const k of Object.keys(orig)) console[k] = (...a) => { seen.push(a.map((x) => (typeof x === 'string' ? x : JSON.stringify(x))).join(' ')); };

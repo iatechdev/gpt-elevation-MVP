@@ -44,3 +44,20 @@ test('contacto: válido se normaliza; vacío o ausente es opcional; lo demás es
     { city: '=cmd|calc' }, { city: 'x'.repeat(200) }, { admin: 1 }, 'texto', [], 5];
   for (const c of bad) assert.throws(() => normalizeContact(c), (e) => e instanceof DeliveryError && e.status === 422 && e.code === 'invalid_contact', JSON.stringify(c));
 });
+
+test('caracteres sin glifo (emoji, CJK, árabe): se quitan del texto, se cuentan y un bloque que queda vacío se descarta; cirílico, acentos y ñ se conservan', () => {
+  const m = buildDocument({ lang: 'es', name: 'Ana 😀', facts: [
+    F(1, 'achievement', { text: 'Logro 😀 日本語 مرحبا Привет ñ Ł' }), F(2, 'achievement', { text: '😀😀' }), F(3, 'language', { name: '日本語', level: 'B1' }), F(4, 'skill', { name: 'Excel 😀' }),
+  ] });
+  assert.equal(m.header.name, 'Ana');
+  assert.deepEqual(m.sections.map((s) => s.key), ['skill', 'achievement'], 'el idioma y el logro que quedaron vacíos no dejan secciones ni bloques');
+  assert.equal(m.sections.find((s) => s.key === 'achievement').blocks.length, 1);
+  assert.equal(m.sections.find((s) => s.key === 'achievement').blocks[0].text, 'Logro Привет ñ Ł');
+  assert.equal(m.sections.find((s) => s.key === 'skill').blocks[0].text, 'Excel');
+  assert.ok(m.omitted > 0);
+  assert.equal(buildDocument({ lang: 'es', name: 'Ana', facts: [F(1, 'skill', { name: 'Ñandú' })] }).omitted, 0, 'sin nada que quitar, no se avisa');
+});
+
+test('contacto con caracteres que la fuente no dibuja → 422 (no se calla ni se dibuja un recuadro)', () => {
+  for (const c of [{ city: '東京' }, { city: 'Bogotá 😀' }, { email: 'a@b.co😀' }]) assert.throws(() => normalizeContact(c), (e) => e instanceof DeliveryError && e.code === 'invalid_contact', JSON.stringify(c));
+});
