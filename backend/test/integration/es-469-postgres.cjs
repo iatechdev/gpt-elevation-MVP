@@ -113,7 +113,7 @@ test('ES-469 PostgreSQL + HTTP: conversación guiada', { timeout: 600000 }, asyn
     assert.equal((await act(who, 'start')).status, 200);
     await answer(who, READY_ANSWERS - 1);
     assert.equal((await act(who, 'skip')).status, 200);
-    await q(`INSERT INTO "ChatTurns" ("UserId","requestId","mode","status","userContent","createdAt","updatedAt") VALUES ($1,'es469-fallido','guided','failed',$2,now(),now())`, [who.id, encriptarV2('respuesta que no llegó')]);
+    await q(`INSERT INTO "ChatTurns" ("UserId","requestId","mode","status","userContent","createdAt","updatedAt") VALUES ($1,'es469-fallido','guided','failed',$2,$3,$3)`, [who.id, encriptarV2('respuesta que no llegó'), new Date()]); // la hora de la fila la pone Node, como el servidor (now() de PostgreSQL va por delante en Windows: ~7 ms)
     assert.equal((await talk(who)).ready, false); assert.equal(await step2(who), 'now');
     await answer(who, 1);
     assert.equal((await talk(who)).ready, true); assert.equal(await step2(who), 'done');
@@ -189,7 +189,7 @@ test('ES-469 PostgreSQL + HTTP: conversación guiada', { timeout: 600000 }, asyn
     const who = await person();
     assert.equal((await act(who, 'start')).status, 200);
     const old = { mode: 'guided', lang: 'es', requestId: 'es469-viejo-0001', message: 'Organizaba los turnos del equipo' };
-    await q(`INSERT INTO "ChatTurns" ("UserId","requestId","mode","status","userContent","failureCode","createdAt","updatedAt") VALUES ($1,$2,'guided','failed',$3,'provider_unavailable',date_trunc('milliseconds', now()),date_trunc('milliseconds', now()))`, [who.id, old.requestId, encriptarV2(old.message)]);
+    await q(`INSERT INTO "ChatTurns" ("UserId","requestId","mode","status","userContent","failureCode","createdAt","updatedAt") VALUES ($1,$2,'guided','failed',$3,'provider_unavailable',$4,$4)`, [who.id, old.requestId, encriptarV2(old.message), new Date()]); // hora de Node, la misma fuente que usa el servidor para ChatTurns.createdAt: con now() de PostgreSQL, en Windows (reloj ~7 ms adelantado) el turno «de antes» a veces quedaba como posterior a la crisis y la prueba fallaba sin que el código lo hiciera
     assert.equal((await say(who, 'me quiero morir')).body.interrupted, true);
     await answer(who, READY_ANSWERS - 1);
     assert.equal((await http(who, 'POST', '/api/chat', old)).status, 200);
