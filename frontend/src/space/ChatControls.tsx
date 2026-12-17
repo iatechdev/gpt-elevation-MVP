@@ -52,14 +52,15 @@ export function ChatStatus({ chat }: { chat: PersonalChat }) {
 }
 // ES-333 (PR 2): el diario es una hoja inferior (Dialog) y no un panel que empuja el hilo; «Enter envía…» vive en el menú (el estado lo guarda quien monta el chat).
 export function ChatInput({ chat, enterSends }: { chat: PersonalChat; enterSends: boolean }) {
-  const { c } = chat; const { lang } = useLanguage(); const blocked = useChatBlocked(); const off = blocked.paused || blocked.exhausted
+  // ES-478: ni un envío sin confirmar ni el presupuesto agotado cierran la caja: el servidor responde a un mensaje de riesgo sin IA. Solo la cierra la pausa que la propia persona puso.
+  const { c } = chat; const { lang } = useLanguage(); const { paused } = useChatBlocked()
   const toggle = useRef<HTMLButtonElement>(null); const field = useRef<HTMLTextAreaElement>(null); const hadFocus = useRef(false)
   // E314-3: mientras se envía la caja se deshabilita y el foco caería al <body>; al terminar el envío vuelve a la caja si la persona estaba en ella (o en «Enviar»), salvo que el aviso de límite (ES-134) reclame el foco.
   useEffect(() => { if (!chat.busy && hadFocus.current && !chat.alert) { hadFocus.current = false; field.current?.focus() } }, [chat.busy, chat.alert])
   if (chat.expired) return null
-  const locked = chat.busy || !!chat.intent
+  const locked = chat.busy
   const closePicker = () => chat.setPicker(false) // el Dialog devuelve el foco al botón «Diario» que lo abrió
-  const canSend = !(chat.busy || chat.intent || !chat.loaded || off || !chat.input.trim())
+  const canSend = !(chat.busy || !chat.loaded || paused || !chat.input.trim())
   const diary = chat.selected.length ? c.diaryCount.replace('{n}', String(chat.selected.length)) : c.diaryNone
   return <form className="space-scope chat-composer" onSubmit={event => { event.preventDefault(); hadFocus.current = document.activeElement === field.current || (document.activeElement instanceof HTMLElement && document.activeElement.closest('.chat-composer-row') !== null); void chat.send() }}>
     <div className="chat-composer-top">
@@ -76,9 +77,9 @@ export function ChatInput({ chat, enterSends }: { chat: PersonalChat; enterSends
     </Dialog>
     <p role="status" aria-live="polite" className="space-note chat-counter">{chat.input.length >= COUNTER_FROM ? (chat.input.length >= MAX_MESSAGE ? c.counterMax : c.counter.replace('{n}', chat.input.length.toLocaleString(lang === 'es' ? 'es-CO' : 'en-US'))) : ''}</p>
     <div className="chat-composer-row">
-      <label><span className="sr-only">{c.composer}</span><textarea ref={field} className="elv-textarea space-message" value={chat.input} maxLength={MAX_MESSAGE} disabled={chat.busy || !!chat.intent || !chat.loaded || off} onChange={event => chat.setInput(event.target.value)} rows={1}
+      <label><span className="sr-only">{c.composer}</span><textarea ref={field} className="elv-textarea space-message" value={chat.input} maxLength={MAX_MESSAGE} disabled={chat.busy || !chat.loaded || paused} onChange={event => chat.setInput(event.target.value)} rows={1}
         onKeyDown={event => { if (enterShouldSend({ key: event.key, shiftKey: event.shiftKey, ctrlKey: event.ctrlKey, altKey: event.altKey, metaKey: event.metaKey, isComposing: event.nativeEvent.isComposing, keyCode: event.nativeEvent.keyCode }, enterSends)) { event.preventDefault(); if (canSend) { hadFocus.current = true; void chat.send() } } }} /></label>
-      <button className="elv-btn elv-btn-primary" disabled={chat.busy || !!chat.intent || !chat.loaded || off || !chat.input.trim()}>{chat.busy ? c.sending : c.send}</button>
+      <button className="elv-btn elv-btn-primary" disabled={!canSend}>{chat.busy ? c.sending : c.send}</button>
     </div>
   </form>
 }
