@@ -7,7 +7,7 @@
 //  - Todo texto de la persona se normaliza (sin invisibles ni controles), se acota y se rechaza si lleva datos de contacto. Nunca se registra el contenido.
 //  - Cambios con versión por fila (expectedVersion): si cambió en otro lugar, 409 y no se guarda nada.
 const { createHash } = require('crypto');
-const { Transaction } = require('sequelize');
+const { Transaction, Op } = require('sequelize');
 const { sequelize } = require('../database');
 const User = require('../User');
 const ResumeFact = require('../ResumeFact');
@@ -93,6 +93,16 @@ async function getConfirmedFacts(userId, { transaction } = {}) {
     const f = present(row); const { support, ...value } = f.value; void support;
     return { id: f.id, kind: f.kind, origin: f.origin, status: f.status, value, needsReview: f.needsReview };
   });
+}
+
+// ES-471 (Entrega): SOLO números, nunca contenido, para avisar «hay N datos que no entran». `suggested` = por revisar; `needsReview` = confirmados o corregidos cuya hoja de origen
+// se borró o cuyo permiso de lectura se retiró (esperan a que la persona los revise).
+async function getFactCounts(userId, { transaction } = {}) {
+  const [suggested, needsReview] = await Promise.all([
+    ResumeFact.count({ where: { UserId: userId, status: 'suggested' }, transaction }),
+    ResumeFact.count({ where: { UserId: userId, status: PASSES, sourceRevokedAt: { [Op.ne]: null } }, transaction }),
+  ]);
+  return { suggested, needsReview };
 }
 
 // ── Escritura ──────────────────────────────────────────────────────────────────────────────────────────────
@@ -203,4 +213,4 @@ async function releaseForResume(userId, resumeVersion, transaction) {
   return marked;
 }
 
-module.exports = { ResumeFactsError, KINDS, MAX_FACTS, listFacts, getConfirmedFacts, recordSuggestions, addFact, changeFact, reviewFacts, releaseForResume };
+module.exports = { ResumeFactsError, KINDS, MAX_FACTS, listFacts, getConfirmedFacts, getFactCounts, recordSuggestions, addFact, changeFact, reviewFacts, releaseForResume };

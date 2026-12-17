@@ -1,0 +1,144 @@
+// ES-471 · Hoja de vida enriquecida: MODELO DEL DOCUMENTO (puro, sin base de datos ni PDF).
+// Es lo único que leen la vista previa y el escritor de PDF. Reglas (contrato aprobado en ES-471, comentario 13272):
+//  - Solo entran datos `confirmed`/`corrected` sin `needsReview` (los filtra quien llama con getConfirmedFacts). Todo lo demás es imposible de dibujar: no llega a este módulo.
+//  - TODO bloque de texto lleva los ids de los datos de origen (`sources`). Un bloque sin origen confirmado NO se crea: el constructor lanza (trazabilidad por construcción).
+//  - Orden y años son deterministas; el modelo de IA no interviene y no se calcula ninguna cifra («años de experiencia»).
+//  - Los textos de la persona salen tal como los confirmó (solo limpieza de caracteres invisibles); solo cambian los encabezados fijos según el idioma. Nada se traduce solo.
+//  - El contacto (ciudad, correo, teléfono, enlace) no sale de los hechos: lo escribe la persona al generar, se valida aquí y NO se guarda ni se registra.
+const { normalizeText, stripInvisible } = require('./promptSafety');
+
+class DeliveryError extends Error {
+  constructor(status, code, es, en) { super(`${es} / ${en}`); this.status = status; this.code = code; }
+}
+
+const LANGS = ['es', 'en'];
+const isLang = (value) => LANGS.includes(value);
+
+// Encabezados y palabras fijas: viven en código, no en datos.
+const LABELS = {
+  es: {
+    title: 'Hoja de vida', present: 'Actual', until: 'hasta',
+    sections: { experience: 'Experiencia', education: 'Educación', certification: 'Certificaciones', skill: 'Habilidades', language: 'Idiomas', achievement: 'Logros' },
+  },
+  en: {
+    title: 'Résumé', present: 'Present', until: 'until',
+    sections: { experience: 'Experience', education: 'Education', certification: 'Certifications', skill: 'Skills', language: 'Languages', achievement: 'Key achievements' },
+  },
+};
+const SECTION_ORDER = ['experience', 'education', 'certification', 'skill', 'language', 'achievement'];
+
+const clean = (value, max = 600) => {
+  const text = stripInvisible(normalizeText(String(value ?? ''))).replace(/\s+/g, ' ').trim();
+  return text.length > max ? text.slice(0, max).trim() : text;
+};
+
+// ── Años ────────────────────────────────────────────────────────────────────────────────────────────────────
+function yearsLabel(lang, { startYear = null, endYear = null, isCurrent = false } = {}) {
+  const l = LABELS[lang];
+  if (startYear !== null && isCurrent) return `${startYear} – ${l.present}`;
+  if (startYear !== null && endYear !== null) return startYear === endYear ? `${startYear}` : `${startYear} – ${endYear}`;
+  if (startYear !== null) return `${startYear}`;
+  if (endYear !== null) return `${l.until} ${endYear}`;
+  return '';
+}
+
+// ── Orden: más reciente primero; lo que no tiene años va al final en su orden de creación (id) ─────────────────────
+const num = (value) => (Number.isInteger(value) ? value : null);
+const byId = (a, b) => a.id - b.id;
+function compareExperience(a, b) {
+  const av = a.value; const bv = b.value;
+  if (av.isCurrent !== bv.isCurrent) return av.isCurrent ? -1 : 1;
+  const ae = num(av.endYear); const be = num(bv.endYear);
+  if (ae !== be) { if (ae === null) return 1; if (be === null) return -1; return be - ae; }
+  const as = num(av.startYear); const bs = num(bv.startYear);
+  if (as !== bs) { if (as === null) return 1; if (bs === null) return -1; return bs - as; }
+  return byId(a, b);
+}
+function compareEducation(a, b) {
+  const ay = num(a.value.year); const by = num(b.value.year);
+  if (ay !== by) { if (ay === null) return 1; if (by === null) return -1; return by - ay; }
+  return byId(a, b);
+}
+
+const source = (fact) => ({ factId: fact.id, origin: fact.origin });
+
+/**
+ * facts: lo que devuelve getConfirmedFacts YA filtrado (confirmado/corregido, sin needsReview): [{ id, kind, origin, status, value }].
+ * Devuelve { lang, header: { name, headline }, sections: [{ key, heading, blocks }], counts: { confirmed } }.
+ * Cada bloque: { kind: 'entry' | 'inline' | 'bullet', ..., sources: [{ factId, origin }] }.
+ */
+function buildDocument({ lang, name, facts }) {
+  if (!isLang(lang)) throw new DeliveryError(400, 'invalid_language', 'Idioma inválido.', 'Invalid language.');
+  const l = LABELS[lang];
+  const usable = (Array.isArray(facts) ? facts : []).filter((f) => f && f.status !== 'suggested' && f.status !== 'removed' && !f.needsReview && ['confirmed', 'corrected'].includes(f.status));
+  const of = (kind, predicate = () => true) => usable.filter((f) => f.kind === kind && predicate(f.value));
+
+  const sections = [];
+  const add = (key, blocks) => { if (blocks.length > 0) sections.push({ key, heading: l.sections[key], blocks }); };
+
+  const experiences = of('experience').sort(compareExperience);
+  add('experience', experiences.map((f) => ({
+    kind: 'entry', emphasis: true, title: clean(f.value.role, 120), detail: clean(f.value.organization, 120), dates: yearsLabel(lang, f.value), sources: [source(f)],
+  })));
+  add('education', of('education', (v) => v.kind === 'education').sort(compareEducation).map((f) => ({
+    kind: 'entry', emphasis: true, title: clean(f.value.title, 160), detail: clean(f.value.institution, 120), dates: yearsLabel(lang, { startYear: num(f.value.year) }), sources: [source(f)],
+  })));
+  add('certification', of('education', (v) => v.kind === 'certification').sort(compareEducation).map((f) => ({
+    kind: 'entry', emphasis: false, title: clean(f.value.title, 160), detail: clean(f.value.institution, 120), dates: yearsLabel(lang, { startYear: num(f.value.year) }), sources: [source(f)],
+  })));
+  const skills = of('skill').sort(byId);
+  add('skill', skills.length ? [{ kind: 'inline', text: skills.map((f) => clean(f.value.name, 60)).filter(Boolean).join(' · '), sources: skills.map(source) }] : []);
+  const languages = of('language').sort(byId);
+  add('language', languages.length ? [{ kind: 'inline', text: languages.map((f) => (f.value.level ? `${clean(f.value.name, 40)} (${clean(f.value.level, 40)})` : clean(f.value.name, 40))).join(' · '), sources: languages.map(source) }] : []);
+  add('achievement', of('achievement').sort(byId).map((f) => ({ kind: 'bullet', text: clean(f.value.text, 500), sources: [source(f)] })));
+
+  // Trazabilidad por construcción: ningún bloque sin origen confirmado, ni con un origen que no esté en el conjunto usable.
+  const allowed = new Set(usable.map((f) => f.id));
+  for (const section of sections) {
+    for (const block of section.blocks) {
+      const textOf = block.kind === 'entry' ? `${block.title}${block.detail}` : block.text;
+      if (!textOf) { block.empty = true; continue; }
+      if (!Array.isArray(block.sources) || block.sources.length === 0 || !block.sources.every((s) => allowed.has(s.factId))) {
+        throw new Error('El documento tiene un texto sin origen confirmado.');
+      }
+    }
+    section.blocks = section.blocks.filter((block) => !block.empty);
+  }
+  const kept = sections.filter((s) => s.blocks.length > 0);
+
+  const current = experiences.find((f) => clean(f.value.role, 120));
+  const headline = current ? { text: clean(current.value.role, 120), sources: [source(current)] } : null;
+  return { lang, header: { name: clean(name, 120), headline }, sections: kept, counts: { confirmed: usable.length } };
+}
+
+// ── Contacto (lo escribe la persona al generar; entrada NO confiable; no se guarda) ────────────────────────────────
+const CONTACT_KEYS = ['city', 'email', 'phone', 'link'];
+const bad = () => new DeliveryError(422, 'invalid_contact', 'Revisa los datos de contacto.', 'Check the contact details.');
+const CITY = /^[\p{L}\p{M}][\p{L}\p{M} .,'’()-]{0,79}$/u;
+const EMAIL = /^[^\s@<>"'`\\]{1,64}@[^\s@<>"'`\\]{1,120}\.[^\s@<>"'`\\]{2,24}$/;
+const PHONE = /^\+?[0-9 ()\-.]{6,30}$/;
+
+function normalizeContact(input) {
+  if (input === undefined || input === null) return null;
+  if (typeof input !== 'object' || Array.isArray(input) || Object.keys(input).some((k) => !CONTACT_KEYS.includes(k))) throw bad();
+  const out = {};
+  for (const key of CONTACT_KEYS) {
+    const raw = input[key];
+    if (raw === undefined || raw === null) continue;
+    if (typeof raw !== 'string' || raw.length > 400) throw bad();
+    const text = clean(raw, 400);
+    if (!text) continue;
+    if (key === 'city') { if (!CITY.test(text)) throw bad(); out.city = text; }
+    else if (key === 'email') { if (text.length > 160 || !EMAIL.test(text)) throw bad(); out.email = text; }
+    else if (key === 'phone') { if (!PHONE.test(text) || text.replace(/\D/g, '').length < 6 || text.replace(/\D/g, '').length > 15) throw bad(); out.phone = text; }
+    else {
+      let url; try { url = new URL(text.includes('://') ? text : `https://${text}`); } catch { throw bad(); }
+      if (url.protocol !== 'https:' || url.username || url.password || !url.hostname.includes('.') || text.length > 200 || /\s/.test(text)) throw bad();
+      out.link = `${url.hostname}${url.pathname === '/' ? '' : url.pathname}${url.search}`.slice(0, 200);
+    }
+  }
+  return Object.keys(out).length ? out : null;
+}
+const contactLine = (contact) => (contact ? [contact.city, contact.email, contact.phone, contact.link].filter(Boolean).join(' · ') : '');
+
+module.exports = { DeliveryError, LANGS, LABELS, SECTION_ORDER, isLang, yearsLabel, buildDocument, normalizeContact, contactLine, clean };

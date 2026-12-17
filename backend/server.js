@@ -147,6 +147,7 @@ app.use('/api/user/resume-facts', verificarToken, require('./routes/resumeFacts'
 app.use('/api/user/resume-skills', verificarToken, require('./routes/resumeSkills'));      // ES-110 — habilidades de la hoja de vida → Mis evidencias
 app.use('/api/user/camino',    verificarToken, require('./routes/camino'));             // ES-467 — estado de los 4 pasos del camino (solo lectura)
 app.use('/api/user/talk',    verificarToken, require('./routes/talk'));             // ES-469
+app.use('/api/user/delivery', verificarToken, require('./routes/delivery'));       // ES-471 — «Entrega»: hoja de vida enriquecida en PDF (solo lo confirmado)
 app.use('/api/user',            verificarToken, require('./routes/progress'));
 app.use('/api/user/plan',       verificarToken, require('./routes/plans'));          // HU-077 — plan del usuario
 app.use('/api/plan-requests',   verificarToken, require('./routes/planRequests'));   // HU-077 — solicitudes usuario

@@ -3,6 +3,7 @@
 const ParticipantResume = require('../ParticipantResume');
 const { talkProgress } = require('./guidedTalk');
 const SkillAssessment = require('../SkillAssessment');
+const ResumeDelivery = require('../ResumeDelivery');
 const { getConfirmedFacts } = require('./resumeFacts');
 
 const exists = async (Model, where) => (await Model.findOne({ where, attributes: ['id'] })) !== null;
@@ -24,9 +25,9 @@ async function mapStepSignal(userId) {
   return (await exists(SkillAssessment, { UserId: userId, status: 'current' })) ? 'done' : 'none';
 }
 
-// Paso 4 · Entrega: la hoja enriquecida llega con ES-471; hasta entonces nunca está lista.
-async function deliveryStepSignal() {
-  return 'none';
+// Paso 4 · Entrega (ES-471): listo con al menos un PDF generado sin error (ResumeDelivery, solo fecha y número de veces; no se sabe si la persona lo abrió).
+async function deliveryStepSignal(userId) {
+  return (await exists(ResumeDelivery, { UserId: userId })) ? 'done' : 'none';
 }
 
 const KEYS = ['resume', 'talk', 'map', 'delivery'];
