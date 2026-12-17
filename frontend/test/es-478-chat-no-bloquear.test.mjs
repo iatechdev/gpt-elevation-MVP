@@ -35,3 +35,11 @@ test('ES-478: el mismo texto y diario reutiliza el requestId; otro texto, otro d
 test('ES-478: «Consultar estado» de un envío rechazado por presupuesto habla del límite', () => {
   assert.match(hook, /result\.code === 'ai_budget_exhausted' \? 'budgetGeneric' : 'sendError'/)
 })
+
+test('ES-478: Hablar no cierra la caja ni la pantalla por un envío fallido (solo por el arranque, el historial o un envío en curso)', () => {
+  const talk = readFileSync(new URL('../src/camino/talk/TalkPage.tsx', import.meta.url), 'utf8')
+  assert.match(talk, /const locked = busy \|\| !loaded/)
+  assert.doesNotMatch(talk, /const locked = [^\n]*chat\.intent/)
+  assert.match(talk, /const off = action\.status === 'error' && action\.code === 'ai_budget_not_configured'/)
+  assert.match(talk, /disabled=\{locked\} onChange/)
+})

@@ -29,7 +29,7 @@ export function makeIntent(message: string, lang: string, ids: number[], request
   return Object.freeze({ message: message.trim(), lang, requestId, ...(ids.length ? { contextEntryIds: Object.freeze([...ids]) } : {}), ...(mode ? { mode } : {}), ...(country && /^[A-Za-z]{2}$/.test(country) ? { country: country.toUpperCase() } : {}) })
 }
 // ES-478: volver a enviar el mismo texto con el mismo diario es reintentar ese envío (mismo requestId, sin duplicar); cualquier otra cosa es un envío nuevo.
-export function sameSend(intent: Intent | null, message: string, ids: readonly number[], mode?: 'compass'): intent is Intent {
+export function sameSend(intent: Intent | null, message: string, ids: readonly number[], mode?: ChatMode): intent is Intent {
   if (!intent || intent.message !== message.trim() || intent.mode !== mode) return false
   const previous = intent.contextEntryIds ?? []
   return previous.length === ids.length && previous.every(id => ids.includes(id))

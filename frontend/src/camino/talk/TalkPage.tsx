@@ -71,9 +71,10 @@ export function TalkPage() {
   useEffect(() => { if (!busy && refocus.current) { refocus.current = false; field.current?.focus() } }, [busy])
 
   const code = action.status === 'error' ? action.code : chat.intent ? chat.failure : ''
-  const off = code === 'ai_budget_not_configured'
+  // ES-478: «no disponible» solo si fue el arranque de la conversación el que lo dijo; un envío rechazado después no quita la caja (la persona debe poder pedir ayuda).
+  const off = action.status === 'error' && action.code === 'ai_budget_not_configured'
   const blocked = (loaded && facts.length === 0) || code === 'nothing_confirmed'
-  const locked = busy || !!chat.intent || !loaded
+  const locked = busy || !loaded // ES-478: un envío anterior sin confirmar NO cierra la caja
   const submit = () => {
     if (locked || !chat.input.trim()) return
     refocus.current = true; setAction({ status: 'idle' }); void chat.send()
