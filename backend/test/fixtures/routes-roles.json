@@ -821,6 +821,10 @@
     "denied": [],
     "session": true
   },
+  "GET /api/user/delivery/": {
+    "denied": [],
+    "session": true
+  },
   "GET /api/user/talk/": {
     "denied": [],
     "session": true
@@ -1516,6 +1520,10 @@
     "session": true
   },
   "POST /api/user/resumes/analyze": {
+    "denied": [],
+    "session": true
+  },
+  "POST /api/user/delivery/resume.pdf": {
     "denied": [],
     "session": true
   },

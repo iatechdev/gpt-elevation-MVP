@@ -15,6 +15,7 @@ const setupAssociations = () => {
   const PlanRequest            = require('./PlanRequest');
   require('./AiJob');          // ES-85 — worker de análisis de IA (registra el modelo para sync y db:drift)
   require('./SkillCandidate'); // ES-85
+  require('./ResumeDelivery'); // ES-471 — «Entrega»: una fila por persona (sin contenido); registra el modelo para sync, db:drift y el registro de derechos de datos
   require('./ResumeFact');     // ES-468 — «Lo que entendimos» (registra el modelo para sync, db:drift y el registro de derechos de datos)
 
   User.hasMany(Message);
