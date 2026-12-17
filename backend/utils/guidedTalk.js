@@ -94,4 +94,4 @@ async function readTalk(userId) {
   };
 }
 
-module.exports = { MODE, ACTIONS, START_REQUEST_ID, START_TEXT, SKIP_TEXT, OPENING_TURN, READY_ANSWERS, composeGuidedPrompt, talkProgress, getTalkAnswers, readTalk };
+module.exports = { usableFacts, describeFacts, MODE, ACTIONS, START_REQUEST_ID, START_TEXT, SKIP_TEXT, OPENING_TURN, READY_ANSWERS, composeGuidedPrompt, talkProgress, getTalkAnswers, readTalk };

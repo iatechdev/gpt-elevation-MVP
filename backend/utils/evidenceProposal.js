@@ -115,4 +115,4 @@ async function proposeEvidence(userId, rawBody) {
   return { proposal: { payload, origins }, usedTurns: usable.size, warnings, token: signed.token, expiresAt: signed.expiresAt };
 }
 
-module.exports = { proposeEvidence };
+module.exports = { proposeEvidence, buildPayload };

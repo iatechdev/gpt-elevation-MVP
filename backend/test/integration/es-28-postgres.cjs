@@ -89,9 +89,9 @@ test('ES-28 PostgreSQL: propuestas con cifrado y presupuesto reales, confirmaci�
 
   await t.test('propuesta B + confirmación: ocho confirmaciones con el mismo requestId a la vez crean una sola vez', async () => {
     const e = await evidence.create(2, evBody());
-    provider.out = [{ skillKey: 'comunicacion', level: 3, evidenceRefs: [{ evidenceId: e.id, version: 1 }], rationale: 'Coordinó al equipo.' }];
+    provider.out = [{ skillKey: 'comunicacion', level: 2, evidenceRefs: [{ evidenceId: e.id, version: 1 }], rationale: 'Coordinó al equipo.' }];
     const p = await proposeAssessments(2, {});
-    assert.equal(p.proposals[0].level, 3);
+    assert.equal(p.proposals[0].level, 2);
     assert.equal(await Assessment.count({ where: { UserId: 2 } }), 0);
     const body = { token: p.token, proposals: p.proposals, requestId: 'pg-same-000001', accept: ['comunicacion'] };
     const results = await Promise.allSettled(Array.from({ length: 8 }, () => confirmProposals(2, body)));
@@ -105,7 +105,7 @@ test('ES-28 PostgreSQL: propuestas con cifrado y presupuesto reales, confirmaci�
 
   await t.test('confirmaciones distintas de la misma habilidad a la vez dejan una sola vigente y ningún error', async () => {
     const e = await evidence.create(3, evBody());
-    provider.out = [{ skillKey: 'planificacion', level: 3, evidenceRefs: [{ evidenceId: e.id, version: 1 }], rationale: 'Organizó su trabajo.' }];
+    provider.out = [{ skillKey: 'planificacion', level: 2, evidenceRefs: [{ evidenceId: e.id, version: 1 }], rationale: 'Organizó su trabajo.' }];
     const p = await proposeAssessments(3, {});
     const results = await Promise.allSettled(Array.from({ length: 6 }, () => confirmProposals(3, { token: p.token, proposals: p.proposals, requestId: rid(), accept: ['planificacion'] })));
     assert.deepEqual(results.filter((r) => r.status === 'rejected').map((r) => r.reason.message), []);
@@ -117,8 +117,8 @@ test('ES-28 PostgreSQL: propuestas con cifrado y presupuesto reales, confirmaci�
     const { selfAssess } = require('../../utils/skillMap');
     await selfAssess(4, { skillKey: 'comunicacion', level: 2, evidenceRefs: [{ evidenceId: e.id, version: 1 }], requestId: rid() });
     provider.out = [
-      { skillKey: 'comunicacion', level: 3, evidenceRefs: [{ evidenceId: e.id, version: 1 }], rationale: 'uno' },
-      { skillKey: 'planificacion', level: 3, evidenceRefs: [{ evidenceId: e.id, version: 1 }], rationale: 'dos' },
+      { skillKey: 'comunicacion', level: 2, evidenceRefs: [{ evidenceId: e.id, version: 1 }], rationale: 'uno' },
+      { skillKey: 'planificacion', level: 2, evidenceRefs: [{ evidenceId: e.id, version: 1 }], rationale: 'dos' },
     ];
     const p = await proposeAssessments(4, {});
     await sequelize.query(`CREATE FUNCTION es28_inject_failure() RETURNS trigger AS $$

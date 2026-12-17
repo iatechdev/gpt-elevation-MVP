@@ -15,7 +15,10 @@ test('ES-467 PostgreSQL + HTTP: estado del camino por propietario', { timeout: 6
   const { encriptarV2 } = require('../../utils/crypto');
   const turn = (who, requestId, status, mode = 'guided') => ChatTurn.create({ UserId: idOf(who), requestId, status, mode, userContent: encriptarV2(`respuesta sintética ${requestId}`) });
   const talked = async (who, prefix) => { for (let i = 0; i < require('../../utils/guidedTalk').READY_ANSWERS; i += 1) await turn(who, `${prefix}-${i}`, 'completed'); };
-  const assessment = (who, requestId, status) => SkillAssessment.create({ UserId: idOf(who), skillKey: 'sintetica', track: 'self', level: 1, state: 'initial', catalogVersion: 1, rubricHash: 'x'.repeat(64), evidenceRefs: [], confidence: 'low', confidenceReasonCode: 'x', confidenceRuleVersion: 1, status, requestId });
+  const Evidence = require('../../Evidence'); const EvidenceVersion = require('../../EvidenceVersion');
+  // ES-470: el paso 3 pide una capacidad CON NIVEL cuyo respaldo sigue vigente; cada evaluación sintética cita una evidencia confirmada propia.
+  const backing = async (who, requestId) => { const ev = await Evidence.create({ UserId: idOf(who), currentVersion: 1 }); await EvidenceVersion.create({ EvidenceId: ev.id, UserId: idOf(who), version: 1, status: 'confirmed', authoring: 'person', payload: encriptarV2(JSON.stringify({ title: 'Respaldo sintético' })), origins: [], hasChatOrigin: false, requestId: 'ev-' + requestId }); return [{ evidenceId: ev.id, version: 1 }]; };
+  const assessment = async (who, requestId, status) => SkillAssessment.create({ UserId: idOf(who), skillKey: 'sintetica', track: 'self', level: 1, state: 'initial', catalogVersion: 1, rubricHash: 'x'.repeat(64), evidenceRefs: await backing(who, requestId), confidence: 'low', confidenceReasonCode: 'x', confidenceRuleVersion: 1, status, requestId });
 
   await t.test('sin sesión: 401', async () => {
     assert.equal((await http(null, 'GET', '/api/user/camino')).status, 401);
