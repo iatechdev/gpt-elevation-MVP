@@ -1,7 +1,7 @@
 // ES-467 · Estado de los 4 pasos del camino (Hoja de vida → Hablar → Mapa → Entrega). SOLO lectura y SIEMPRE de la persona dueña: cada señal recibe el id del titular
-// (req.user.id) y lo lleva en la consulta. Las señales solo preguntan si EXISTE algo: nunca leen ni descifran el PDF, los mensajes, ni el texto de una evaluación (la de la hoja pregunta a getConfirmedFacts, de ES-468).
+// (req.user.id) y lo lleva en la consulta. Ninguna señal lee el PDF ni el texto de una evaluación; la de la hoja pregunta a getConfirmedFacts (ES-468) y la de «Hablar», a talkProgress (ES-469), que relee los turnos propios para no contar los de crisis.
 const ParticipantResume = require('../ParticipantResume');
-const ChatTurn = require('../ChatTurn');
+const { talkProgress } = require('./guidedTalk');
 const SkillAssessment = require('../SkillAssessment');
 const { getConfirmedFacts } = require('./resumeFacts');
 
@@ -14,9 +14,9 @@ async function resumeStepSignal(userId) {
   return (await exists(ParticipantResume, { UserId: userId })) ? 'nothing_confirmed' : 'none';
 }
 
-// Paso 2 · Hablar. Provisional hasta que ES-469 defina cuándo la conversación está «lista para seguir»: hoy basta un turno respondido.
+// Paso 2 · Hablar. ES-469: listo con suficientes respuestas en la conversación guiada; un turno de crisis no cuenta y reinicia la cuenta. La respuesta no dice por qué.
 async function talkStepSignal(userId) {
-  return (await exists(ChatTurn, { UserId: userId, status: 'completed' })) ? 'done' : 'none';
+  return (await talkProgress(userId)).ready ? 'done' : 'none';
 }
 
 // Paso 3 · Mapa: hay al menos una capacidad vigente en el mapa de la persona.

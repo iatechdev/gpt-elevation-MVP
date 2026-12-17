@@ -3,8 +3,8 @@ const DataRightsError = require('./dataRightsError');
 
 // Closed registry: adding a personal-data model requires an explicit export/purge decision.
 const CORE = [
-  ['messages', 'message', 'UserId', ['id', 'role', 'content', 'createdAt', 'updatedAt'], ['content']],
-  ['chatTurns', 'ChatTurn', 'UserId', ['id', 'requestId', 'status', 'userContent', 'replyContent', 'failureCode', 'createdAt', 'updatedAt'], ['userContent', 'replyContent']],
+  ['messages', 'message', 'UserId', ['id', 'role', 'content', 'mode', 'createdAt', 'updatedAt'], ['content']],
+  ['chatTurns', 'ChatTurn', 'UserId', ['id', 'requestId', 'status', 'userContent', 'replyContent', 'failureCode', 'mode', 'createdAt', 'updatedAt'], ['userContent', 'replyContent']],
   ['diary', 'DiaryEntry', 'UserId', ['id', 'entryDate', 'content', 'createdAt', 'updatedAt'], ['content']],
   ['moods', 'MoodLog', 'UserId', ['id', 'checkin_mood', 'checkout_mood', 'date', 'createdAt', 'updatedAt']],
   ['ratings', 'SessionRating', 'UserId', ['id', 'rating', 'date', 'createdAt', 'updatedAt']],

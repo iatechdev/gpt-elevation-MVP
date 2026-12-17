@@ -48,6 +48,7 @@ const EvidenceCreatePage = lazy(() => import('./pages/EvidencePages.tsx').then(m
 const EvidenceEditPage = lazy(() => import('./pages/EvidencePages.tsx').then(m => ({ default: m.EvidenceEditPage })))
 const CaminoPage = lazy(() => import('./camino/CaminoPage.tsx').then(m => ({ default: m.CaminoPage }))) // ES-467 — «Mi camino»
 const UnderstoodPage = lazy(() => import('./camino/understood/UnderstoodPage.tsx').then(m => ({ default: m.UnderstoodPage }))) // ES-468 — «Lo que entendimos»
+const TalkPage = lazy(() => import('./camino/talk/TalkPage.tsx').then(m => ({ default: m.TalkPage })))
 const DeliveryPage = lazy(() => import('./camino/DeliveryPage.tsx').then(m => ({ default: m.DeliveryPage }))) // ES-474 — marcador de «Entrega» hasta ES-471
 const CaminoKitPage = lazy(() => import('./camino/CaminoKitPage.tsx').then(m => ({ default: m.CaminoKitPage }))) // ES-474 — piezas del camino, sin datos
 const SkillMapPage = lazy(() => import('./pages/SkillMapPage.tsx').then(m => ({ default: m.SkillMapPage })))
@@ -147,6 +148,7 @@ export default function App() {
         <Route path="/app/context/resumes/update" element={<ResumeUpdatePage />} /> {/* ES-110 — actualizar mi hoja de vida */}
         <Route path="/app/checkin"      element={<CheckinPage />} />
         <Route path="/app/chat"         element={<SpaceSession><ChatPage /></SpaceSession>} />
+        <Route path="/app/talk"         element={<SpaceSession><TalkPage /></SpaceSession>} /> {/* ES-469 — paso 2 «Hablar»: conversación guiada */}
         <Route path="/app/progress"     element={<UserProgress />} />
         <Route path="/app/dashboard"    element={<SpaceSession><UserDashboard /></SpaceSession>} />
         <Route path="/app/evidence" element={<EvidenceListPage />} />

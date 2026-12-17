@@ -1,23 +1,25 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { copy } from './copy'
 import { history, listEntries, makeIntent, readEntry, request, SpaceError } from './api'
-import type { ChatMessage, Entry, Intent } from './api'
+import type { ChatMessage, ChatMode, Entry, Intent } from './api'
 import { useDraftGuard, useSpaceToken } from './hooks'
 import { isAlert, noticeForError, noticeText } from './notices'
 import type { Notice } from './notices'
 import { clearPending, loadPending, savePending } from './pending'
 import { isNetworkFailure, SLOW_AFTER_MS } from './chatKeys'
 import { createCountryResolver } from './chatCountry'
-export function usePersonalChat(lang: 'es' | 'en', enabled = true, mode?: 'compass') {
-  const token = useSpaceToken(); const c = copy[lang]
+// ES-469: `load` permite leer el historial de otra conversación (debe ser estable entre pintados); por defecto, el del chat de siempre.
+export function usePersonalChat(lang: 'es' | 'en', enabled = true, mode?: ChatMode, load: (token: string) => Promise<ChatMessage[]> = history) {
+  const token = useSpaceToken(); const c = copy[lang]; const guided = mode === 'guided'
+  const [failure, setFailure] = useState('') // código del último envío fallido ('' = ninguno o sin respuesta del servidor)
   const [messages, setMessages] = useState<ChatMessage[]>([]); const [input, setInput] = useState('')
   const [busy, setBusy] = useState(false); const [expired, setExpired] = useState(!token)
   const [loaded, setLoaded] = useState(false)
-  const [notice, setNotice] = useState<Notice | null>(() => (token && loadPending(token) ? { k: 'restored' } : null))
+  const [notice, setNotice] = useState<Notice | null>(() => (token && loadPending(token, undefined, guided) ? { k: 'restored' } : null))
   const [selected, setSelected] = useState<Entry[]>([]); const [entries, setEntries] = useState<Entry[]>([])
   const [picker, setPicker] = useState(new URLSearchParams(window.location.search).get('journal') === 'choose')
   const [pickerLoading, setPickerLoading] = useState(false); const [pickerError, setPickerError] = useState(false)
-  const [intent, setIntent] = useState<Intent | null>(() => (token ? loadPending(token) : null)); const [retryable, setRetryable] = useState(false)
+  const [intent, setIntent] = useState<Intent | null>(() => (token ? loadPending(token, undefined, guided) : null)); const [retryable, setRetryable] = useState(false)
   const [sentBase, setSentBase] = useState<number | null>(null) // ES-396: cuántos mensajes tenía el hilo al enviar (null si el envío pendiente se restauró tras recargar)
   const lock = useRef(false); const alive = useRef(true)
   // ES-457: el país de la persona (el mismo origen que «Hoy») viaja con cada mensaje para que, ante una crisis, el servidor muestre las líneas de ayuda verificadas de ese país.
@@ -30,17 +32,17 @@ export function usePersonalChat(lang: 'es' | 'en', enabled = true, mode?: 'compa
   const current = useCallback(() => alive.current && localStorage.getItem('elevation_token') === token, [token])
   useEffect(() => { if (enabled && token && !expired) void country.current.resolve(token) }, [enabled, token, expired]) // se pide al abrir el chat; el envío no espera si ya llegó
   useDraftGuard(!expired && (!!input || !!intent), c.leave)
-  useEffect(() => { if (intent && token && !expired) savePending(token, intent); else clearPending() }, [intent, token, expired])
+  useEffect(() => { if (intent && token && !expired) savePending(token, intent); else clearPending(undefined, guided) }, [intent, token, expired, guided])
   const fail = (error: unknown, fallback: Notice) => {
     if (!current()) return
     if (error instanceof SpaceError && error.status === 401) { setExpired(true); setMessages([]); setInput(''); setSelected([]); setEntries([]); setIntent(null) }
     else setNotice(fallback)
   }
   const reload = useCallback(async () => {
-    const rows = await history(token)
+    const rows = await load(token)
     if (current()) { setMessages(rows); setLoaded(true) }
     return rows
-  }, [token, current])
+  }, [token, current, load])
   useEffect(() => {
     alive.current = true
     if (enabled) void reload().catch(error => {
@@ -73,7 +75,7 @@ export function usePersonalChat(lang: 'es' | 'en', enabled = true, mode?: 'compa
   }, [waiting])
   // ES-396: el historial nuevo y el fin del envío pendiente se aplican en el MISMO bloque síncrono (un solo render): la burbuja provisional del mensaje propio se cambia por la del servidor sin duplicarse.
   const confirm = async (sent?: Intent) => {
-    const rows = await history(token)
+    const rows = await load(token)
     if (!current()) return
     setMessages(rows); setLoaded(true)
     // ES-162: la respuesta nueva se anuncia solo cuando llega tras un envío (nunca al cargar el historial ni al cambiar de idioma).
@@ -84,7 +86,7 @@ export function usePersonalChat(lang: 'es' | 'en', enabled = true, mode?: 'compa
     setIntent(null); setSentBase(null); setInput(''); setSelected([]); setPicker(false); setEntries([]); setRetryable(false); setNotice({ k: 'confirmed' })
   }
   const post = async (body: Intent) => {
-    const controller = new AbortController(); abortRef.current = controller; stoppedRef.current = false; setWaiting(true); setSlow(false)
+    const controller = new AbortController(); abortRef.current = controller; stoppedRef.current = false; setWaiting(true); setSlow(false); setFailure('')
     try {
       const response = await request(token, '/api/chat', { method: 'POST', body: JSON.stringify(body), signal: controller.signal }) as { reply?: unknown; requestId?: unknown }
       if (typeof response?.reply !== 'string' || response.requestId !== body.requestId) throw new SpaceError(502)
@@ -93,6 +95,7 @@ export function usePersonalChat(lang: 'es' | 'en', enabled = true, mode?: 'compa
       if (!current()) return
       // ES-162: dejar de esperar corta la espera del navegador, NO al servidor; el envío queda sin confirmar y «Consultar estado» dice si ya se guardó.
       if (stoppedRef.current && error instanceof DOMException && error.name === 'AbortError') { setRetryable(false); setNotice({ k: 'stopped' }); return }
+      setFailure(error instanceof SpaceError ? error.code : '')
       setRetryable((error instanceof SpaceError && error.retryable) || isNetworkFailure(error)) // sin conexión: el mismo requestId se puede reintentar sin duplicar
       fail(error, noticeForError(error))
     } finally {
@@ -146,6 +149,6 @@ export function usePersonalChat(lang: 'es' | 'en', enabled = true, mode?: 'compa
     try { await post(intent) } finally { if (current()) setBusy(false); lock.current = false }
   }
   const canLeave = () => expired || (!input && !intent) || window.confirm(c.leave)
-  return { sentBase, waiting, slow, stop, announcement, announceKey, messages, input, setInput, busy, expired, loaded, notice: noticeText(notice, lang), alert: isAlert(notice), selected, setSelected, entries, picker, setPicker, pickerLoading, pickerError, intent, retryable, send, continueReply, check, retry, loadPicker, reload, canLeave, c }
+  return { failure, sentBase, waiting, slow, stop, announcement, announceKey, messages, input, setInput, busy, expired, loaded, notice: noticeText(notice, lang), alert: isAlert(notice), selected, setSelected, entries, picker, setPicker, pickerLoading, pickerError, intent, retryable, send, continueReply, check, retry, loadPicker, reload, canLeave, c }
 }
 export type PersonalChat = ReturnType<typeof usePersonalChat>

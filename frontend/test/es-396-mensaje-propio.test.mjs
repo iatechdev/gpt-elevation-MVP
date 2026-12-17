@@ -8,7 +8,7 @@ const page = read('../src/pages/ChatPage.tsx'); const hook = read('../src/space/
 const confirm = hook.slice(hook.indexOf('const confirm = async'), hook.indexOf('const post = async'))
 
 test('ES-396: confirm() aplica el historial y cierra el envío pendiente en el mismo bloque síncrono (un solo render)', () => {
-  assert.match(confirm, /const rows = await history\(token\)\n    if \(!current\(\)\) return\n    setMessages\(rows\); setLoaded\(true\)/)
+  assert.match(confirm, /const rows = await load\(token\)\n    if \(!current\(\)\) return\n    setMessages\(rows\); setLoaded\(true\)/)
   assert.doesNotMatch(confirm.slice(confirm.indexOf('setMessages(rows)')), /\bawait\b/) // sin esperas entre setMessages y setIntent(null)
   assert.equal((confirm.match(/setIntent\(null\); setSentBase\(null\)/g) ?? []).length, 2)
 })
