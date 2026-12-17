@@ -9,7 +9,7 @@ export type Block =
   | { kind: 'inline'; text: string; sources: Source[] }
   | { kind: 'bullet'; text: string; sources: Source[] }
 export type Section = { key: string; heading: string; blocks: Block[] }
-export type DeliveryDocument = { lang: DeliveryLang; header: { name: string; headline: { text: string; sources: Source[] } | null }; sections: Section[]; counts: { confirmed: number } }
+export type DeliveryDocument = { lang: DeliveryLang; header: { name: string; headline: { text: string; sources: Source[] } | null }; sections: Section[]; counts: { confirmed: number }; omitted: number }
 export type DeliveryCounts = { confirmed: number; pending: number; needsReview: number }
 export type Delivery = { state: 'ready'; document: DeliveryDocument; counts: DeliveryCounts } | { state: 'blocked'; document: null; counts: DeliveryCounts }
 export type Contact = { city: string; email: string; phone: string; link: string }
@@ -36,15 +36,16 @@ export function parseDelivery(value: unknown, lang: DeliveryLang): Delivery {
   if (!body || body.lang !== lang || !c || !isCount(c.confirmed) || !isCount(c.pending) || !isCount(c.needsReview)) throw new SpaceError(502)
   const counts = { confirmed: c.confirmed as number, pending: c.pending as number, needsReview: c.needsReview as number }
   if (body.state === 'blocked' && body.document === null) return { state: 'blocked', document: null, counts }
-  const d = body.document as { lang?: unknown; header?: { name?: unknown; headline?: { text?: unknown; sources?: unknown } | null }; sections?: unknown } | null
+  const d = body.document as { omitted?: unknown; lang?: unknown; header?: { name?: unknown; headline?: { text?: unknown; sources?: unknown } | null }; sections?: unknown } | null
   if (body.state !== 'ready' || !d || !d.header || !isText(d.header.name) || !Array.isArray(d.sections)) throw new SpaceError(502)
+  if (d.omitted !== undefined && !isCount(d.omitted)) throw new SpaceError(502)
   const headline = d.header.headline
   if (headline && (!isText(headline.text) || !isSources(headline.sources))) throw new SpaceError(502)
   const sections = d.sections.map((s: { key?: unknown; heading?: unknown; blocks?: unknown }) => {
     if (!s || !isText(s.key) || !isText(s.heading) || !Array.isArray(s.blocks)) throw new SpaceError(502)
     return { key: s.key as string, heading: s.heading as string, blocks: s.blocks.map(parseBlock) }
   })
-  return { state: 'ready', counts, document: { lang, header: { name: d.header.name as string, headline: headline ? { text: headline.text as string, sources: headline.sources as Source[] } : null }, sections, counts: { confirmed: counts.confirmed } } }
+  return { state: 'ready', counts, document: { lang, header: { name: d.header.name as string, headline: headline ? { text: headline.text as string, sources: headline.sources as Source[] } : null }, sections, counts: { confirmed: counts.confirmed }, omitted: (d.omitted as number | undefined) ?? 0 } }
 }
 
 const tokenOf = () => { try { return localStorage.getItem('elevation_token') ?? '' } catch { return '' } }

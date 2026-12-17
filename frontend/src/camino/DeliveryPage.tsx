@@ -50,12 +50,12 @@ function Sources({ doc, l }: { doc: DeliveryDocument; l: DeliveryCopy }) {
   )
 }
 
-function ContactFields({ contact, onChange, disabled, l }: { contact: Contact; onChange: (c: Contact) => void; disabled: boolean; l: DeliveryCopy }) {
+function ContactFields({ contact, onChange, disabled, invalidId, l }: { contact: Contact; onChange: (c: Contact) => void; disabled: boolean; invalidId?: string; l: DeliveryCopy }) {
   const id = useId()
   const field = (key: keyof Contact, label: string, type: string, autoComplete: string, extra: object = {}) => (
     <div className="cm-field" key={key}>
       <label htmlFor={`${id}-${key}`}>{label}</label>
-      <input id={`${id}-${key}`} className="cm-input" type={type} autoComplete={autoComplete} value={contact[key]} maxLength={200} disabled={disabled} onChange={e => onChange({ ...contact, [key]: e.target.value })} {...extra} />
+      <input id={`${id}-${key}`} className="cm-input" type={type} autoComplete={autoComplete} value={contact[key]} maxLength={200} disabled={disabled} aria-invalid={invalidId ? true : undefined} aria-describedby={invalidId} onChange={e => onChange({ ...contact, [key]: e.target.value })} {...extra} />
     </div>
   )
   return (
@@ -79,6 +79,7 @@ export function DeliveryPage() {
   const [contact, setContact] = useState<Contact>(EMPTY_CONTACT)
   const [download, setDownload] = useState<Download>({ status: 'idle' })
   const lock = useRef(false)
+  const messages = useRef<HTMLDivElement>(null); const errorId = useId()
 
   useEffect(() => {
     const controller = new AbortController()
@@ -90,6 +91,8 @@ export function DeliveryPage() {
     return () => controller.abort()
   }, [lang, attempt])
 
+  // Al terminar la descarga el botón vuelve a estar activo, pero mientras estuvo ocupado el foco se perdió: se lleva al mensaje de resultado (que además se anuncia).
+  useEffect(() => { if (download.status === 'done' || download.status === 'error') messages.current?.focus() }, [download.status])
   const run = useCallback(async () => {
     if (lock.current) return
     lock.current = true; setDownload({ status: 'busy' })
@@ -114,14 +117,17 @@ export function DeliveryPage() {
       : errorKind === 'rate_limited' || errorKind === '429' ? [l.rateTitle, l.rateBody] : [l.downloadErrorTitle, l.downloadErrorBody]
     body = <>
       {h1}<p className="cm-lede">{l.lede}</p>
-      {left > 0 && <StateMessage kind="info" title={l.leftOutTitle} actions={<CaminoButton to={REVIEW_ROUTE} variant="secondary">{l.review}</CaminoButton>}>{l.leftOut(counts.pending, counts.needsReview)}</StateMessage>}
+      <div ref={messages} tabIndex={-1} className="dl-msg" id={errorId}>
       {download.status === 'error' && <StateMessage kind="error" title={errorText[0]}>{errorText[1]}</StateMessage>}
       {download.status === 'done' && <StateMessage kind="saved" title={l.savedTitle}>{l.savedBody}</StateMessage>}
+      </div>
+      {doc!.omitted > 0 && <StateMessage kind="info" title={l.omittedTitle}>{l.omittedBody}</StateMessage>}
+      {left > 0 && <StateMessage kind="info" title={l.leftOutTitle} actions={<CaminoButton to={REVIEW_ROUTE} variant="secondary">{l.review}</CaminoButton>}>{l.leftOut(counts.pending, counts.needsReview)}</StateMessage>}
       <div className="dl-split">
         <div><Preview doc={doc!} contact={contact} l={l} /></div>
         <div>
           <section className="cm-card"><h2 className="dl-h2">{l.atsTitle}</h2><ul className="dl-list"><li>{l.ats1}</li><li>{l.ats2}</li><li>{l.ats3}</li></ul><p className="dl-note">{l.noPromise}</p></section>
-          <ContactFields contact={contact} onChange={setContact} disabled={busy} l={l} />
+          <ContactFields contact={contact} onChange={c => { setContact(c); if (errorKind === 'invalid_contact') setDownload({ status: 'idle' }) }} disabled={busy} invalidId={errorKind === 'invalid_contact' ? errorId : undefined} l={l} />
           <Sources doc={doc!} l={l} />
         </div>
       </div>

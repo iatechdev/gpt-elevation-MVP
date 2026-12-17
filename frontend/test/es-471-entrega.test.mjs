@@ -62,3 +62,29 @@ test('pantalla: texto solo por i18n, un solo botón principal, contacto fuera de
 test('la ruta /app/delivery sigue en el menú y usa la pantalla nueva', () => {
   assert.match(read('../src/App.tsx'), /path="\/app\/delivery" element=\{<DeliveryPage \/>\}/)
 })
+
+test('QA M3: al terminar la descarga el foco va al mensaje de resultado (el botón ocupado lo pierde) y ese mensaje se anuncia', () => {
+  const page = read('../src/camino/DeliveryPage.tsx')
+  assert.match(page, /tabIndex=\{-1\}/); assert.match(page, /download\.status === 'done' \|\| download\.status === 'error'\) messages\.current\?\.focus\(\)/)
+  assert.match(page, /StateMessage kind="saved"/); assert.match(page, /StateMessage kind="error"/)
+})
+
+test('QA B3: las listas recuperan la viñeta (el reset del camino la quita)', () => {
+  const css = read('../src/camino/delivery/delivery.css')
+  assert.match(css, /\.dl-list \{[^}]*list-style: disc/); assert.match(css, /\.dl-cv ul \{[^}]*list-style: disc/)
+})
+
+test('QA B4: con contacto inválido los campos llevan aria-invalid y aria-describedby al mensaje; al editar se limpia', () => {
+  const page = read('../src/camino/DeliveryPage.tsx')
+  assert.match(page, /aria-invalid=\{invalidId \? true : undefined\}/); assert.match(page, /aria-describedby=\{invalidId\}/)
+  assert.match(page, /invalidId=\{errorKind === 'invalid_contact' \? errorId : undefined\}/); assert.match(page, /if \(errorKind === 'invalid_contact'\) setDownload\(\{ status: 'idle' \}\)/)
+})
+
+test('QA M2: la vista previa avisa cuando el servidor omitió caracteres sin glifo; la forma se valida y ES/EN tienen el aviso', () => {
+  const doc = { ...ready.document, omitted: 3 }
+  assert.equal(parseDelivery({ ...ready, document: doc }, 'es').document.omitted, 3)
+  assert.equal(parseDelivery(ready, 'es').document.omitted, 0, 'sin el campo (servidor anterior) = nada omitido')
+  for (const bad of [-1, '3', 1.5, null]) assert.throws(() => parseDelivery({ ...ready, document: { ...ready.document, omitted: bad } }, 'es'))
+  for (const lang of ['es', 'en']) assert.ok(deliveryCopy[lang].omittedTitle && deliveryCopy[lang].omittedBody)
+  assert.match(read('../src/camino/DeliveryPage.tsx'), /doc!\.omitted > 0 && <StateMessage kind="info" title=\{l\.omittedTitle\}/)
+})
