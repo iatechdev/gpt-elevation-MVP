@@ -75,6 +75,7 @@
     "test:smtp-route:pg": "node --test test/integration/es-371-postgres.cjs",
     "test:passwordreset:pg": "node --test test/integration/es-132-postgres.cjs",
     "test:contact-entries:pg": "node --test test/integration/es-193-postgres.cjs",
+    "test:support-resources:pg": "node --test test/integration/es-481-postgres.cjs",
     "test:prompt-review:pg": "node --test test/integration/es-191-postgres.cjs",
     "test:invitations:pg": "node --test test/integration/es-192-postgres.cjs",
     "test:admin-metrics:pg": "node --test test/integration/es-180-postgres.cjs",

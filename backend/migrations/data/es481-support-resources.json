@@ -1,0 +1,32 @@
+{
+  "_nota": "ES-481: líneas de ayuda del piloto (CO y DK), leídas el 2026-12-17 de páginas oficiales. Si falta o cambia algo, se corrige desde Contenido (ES-193), no aquí. Aún nadie ha llamado a estos números (criterio de ES-481).",
+  "seededBy": "ES-481 migración",
+  "verifiedBy": "Infra-Claude (lectura de página oficial); carga autorizada por Mauricio Roldán",
+  "verifiedAt": "2026-12-17",
+  "entries": [
+    {
+      "country": "CO", "position": 0, "name": "Línea 106", "contact": "106",
+      "descriptionEs": "Orientación en salud mental, gratuita y confidencial, las 24 horas, todos los días.",
+      "descriptionEn": "Mental health guidance, free and confidential, 24 hours a day, every day.",
+      "source": "https://minsalud.gov.co/salud/publica/salud-mental/Paginas/linea-106.aspx"
+    },
+    {
+      "country": "CO", "position": 1, "name": "Línea de emergencias 123", "contact": "123",
+      "descriptionEs": "Atención de emergencias. Si tú o alguien más está en peligro inmediato.",
+      "descriptionEn": "Emergency services. If you or someone else is in immediate danger.",
+      "source": "https://www.policia.gov.co/"
+    },
+    {
+      "country": "DK", "position": 0, "name": "Livslinien", "contact": "70 201 201",
+      "descriptionEs": "Línea de ayuda en Dinamarca (+45 70 201 201). Teléfono todos los días de 09:00 a 05:00, hora de Dinamarca.",
+      "descriptionEn": "Helpline in Denmark (+45 70 201 201). Phone every day from 09:00 to 05:00, Danish time.",
+      "source": "https://www.livslinien.dk/"
+    },
+    {
+      "country": "DK", "position": 1, "name": "Alarm 112", "contact": "112",
+      "descriptionEs": "Emergencias en Dinamarca, ante una necesidad urgente («acute behov»).",
+      "descriptionEn": "Emergencies in Denmark, for an urgent need («acute behov»).",
+      "source": "https://politi.dk/kontakt-politiet/alarm-112"
+    }
+  ]
+}
