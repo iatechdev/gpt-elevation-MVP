@@ -1,0 +1,58 @@
+// ES-471: textos de «Entrega» (maqueta aprobada en ES-471, comentario 13272). Pendientes de revisión de tono con la guía Brújula; el inglés es borrador.
+// Sin promesas de empleabilidad: lo dice la nota fija «No prometemos…». Todo texto de usuario pasa por aquí (ES/EN).
+const es = {
+  eyebrow: 'Paso 4 de 4 · Entrega', title: 'Tu hoja de vida enriquecida', lede: 'La armamos solo con lo que tú confirmaste. Revísala antes de descargarla.',
+  previewLabel: 'Vista previa de la hoja de vida',
+  atsTitle: 'Pensada para los buscadores de talento', ats1: 'Una sola columna y texto real, que se puede copiar.', ats2: 'Títulos estándar: Experiencia, Educación, Habilidades, Idiomas.',
+  ats3: 'Solo lo que confirmaste. Ordenamos; no agregamos logros, cifras ni herramientas.',
+  noPromise: 'No prometemos que tu hoja «pase» los filtros de una empresa: cada empresa usa su propio sistema.',
+  contactTitle: 'Datos de contacto (opcional)', contactHint: 'Se escriben aquí, solo para armar esta hoja. No se guardan en nuestros servidores ni se envían a la IA.',
+  city: 'Ciudad', email: 'Correo', phone: 'Teléfono', link: 'Enlace (https)',
+  whyTitle: 'Ver de dónde sale cada línea', whyBody: 'Cada línea de tu hoja remite a un dato que confirmaste en «Lo que entendimos». Si algo no tiene origen confirmado, no aparece.',
+  fromResume: 'De tu hoja', fromYou: 'Lo dijiste tú',
+  fix: 'Corregir algo', download: 'Descargar (PDF)', generating: 'Preparando tu hoja…', again: 'Descargar otra vez', retry: 'Intentar de nuevo', home: 'Volver a mi camino',
+  leftOutTitle: 'Hay datos que no entran', review: 'Revisar datos',
+  leftOut: (pending: number, needsReview: number) => [
+    pending > 0 ? (pending === 1 ? '1 dato sigue «por revisar»' : `${pending} datos siguen «por revisar»`) : '',
+    needsReview > 0 ? (needsReview === 1 ? '1 espera tu revisión porque quitaste el permiso de leer una hoja' : `${needsReview} esperan tu revisión porque quitaste el permiso de leer una hoja`) : '',
+  ].filter(Boolean).join(' y ') + '. No están en esta hoja hasta que los revises.',
+  loadingTitle: 'Armando la vista previa', loadingBody: 'Solo con lo que confirmaste.',
+  previewErrorTitle: 'No pudimos armar la vista previa', previewErrorBody: 'No se descargó nada y tus datos siguen como estaban. Puedes intentarlo de nuevo.',
+  downloadErrorTitle: 'No se descargó tu hoja', downloadErrorBody: 'No pasó nada con tus datos. Puedes intentarlo de nuevo.',
+  contactErrorTitle: 'Revisa los datos de contacto', contactErrorBody: 'Alguno no tiene el formato esperado (correo, teléfono o un enlace que empiece con https). Corrígelo y descarga de nuevo.',
+  tooLongTitle: 'Tu hoja es demasiado larga', tooLongBody: 'Tiene más contenido del que cabe en un solo documento. Quita algo que no necesites en «Lo que entendimos» y vuelve a intentar.',
+  rateTitle: 'Muchas descargas seguidas', rateBody: 'Espera un rato antes de descargar otra vez. Tus datos siguen como estaban.',
+  savedTitle: 'Tu hoja se descargó', savedBody: 'Si algo no está bien, corrígelo en «Lo que entendimos» y descárgala otra vez.',
+  blockedTitle: 'Primero confirma algo de tu hoja', blockedBody: 'La hoja enriquecida se arma solo con datos confirmados y todavía no hay ninguno.', blockedAction: 'Ir a «Lo que entendimos»',
+  offTitle: 'Todavía no disponible', offBody: 'Esta parte del camino se abre más adelante. Mientras tanto puedes seguir con tu hoja de vida, hablar o mirar tu mapa.',
+  disclaimer: 'Elevation es acompañamiento y autoconocimiento. No es terapia ni diagnóstico.',
+}
+const en: typeof es = {
+  eyebrow: 'Step 4 of 4 · Delivery', title: 'Your enriched résumé', lede: 'We build it only from what you confirmed. Check it before you download it.',
+  previewLabel: 'Résumé preview',
+  atsTitle: 'Built for talent search tools', ats1: 'One column and real text you can copy.', ats2: 'Standard headings: Experience, Education, Skills, Languages.',
+  ats3: 'Only what you confirmed. We order it; we add no achievements, figures or tools.',
+  noPromise: 'We do not promise your résumé will “pass” a company’s filters: each company uses its own system.',
+  contactTitle: 'Contact details (optional)', contactHint: 'Typed here, only to build this résumé. They are not saved on our servers and are not sent to the AI.',
+  city: 'City', email: 'Email', phone: 'Phone', link: 'Link (https)',
+  whyTitle: 'See where each line comes from', whyBody: 'Each line of your résumé points to an item you confirmed in “What we understood”. Anything without a confirmed source does not appear.',
+  fromResume: 'From your résumé', fromYou: 'You said it',
+  fix: 'Fix something', download: 'Download (PDF)', generating: 'Preparing your résumé…', again: 'Download again', retry: 'Try again', home: 'Back to my path',
+  leftOutTitle: 'Some items are left out', review: 'Review items',
+  leftOut: (pending: number, needsReview: number) => [
+    pending > 0 ? (pending === 1 ? '1 item is still “to review”' : `${pending} items are still “to review”`) : '',
+    needsReview > 0 ? (needsReview === 1 ? '1 waits for your review because you withdrew the permission to read a résumé' : `${needsReview} wait for your review because you withdrew the permission to read a résumé`) : '',
+  ].filter(Boolean).join(' and ') + '. They are not in this résumé until you review them.',
+  loadingTitle: 'Building the preview', loadingBody: 'Only with what you confirmed.',
+  previewErrorTitle: 'We could not build the preview', previewErrorBody: 'Nothing was downloaded and your data stays as it was. You can try again.',
+  downloadErrorTitle: 'Your résumé was not downloaded', downloadErrorBody: 'Nothing happened to your data. You can try again.',
+  contactErrorTitle: 'Check the contact details', contactErrorBody: 'One of them does not have the expected format (email, phone, or a link starting with https). Fix it and download again.',
+  tooLongTitle: 'Your résumé is too long', tooLongBody: 'It has more content than fits in one document. Remove something you do not need in “What we understood” and try again.',
+  rateTitle: 'Too many downloads in a row', rateBody: 'Wait a while before downloading again. Your data stays as it was.',
+  savedTitle: 'Your résumé was downloaded', savedBody: 'If something is off, fix it in “What we understood” and download it again.',
+  blockedTitle: 'First confirm something from your résumé', blockedBody: 'The enriched résumé is built only from confirmed items and there are none yet.', blockedAction: 'Go to “What we understood”',
+  offTitle: 'Not available yet', offBody: 'This part of the path opens later. Meanwhile you can keep going with your résumé, talk or look at your map.',
+  disclaimer: 'Elevation is companionship and self-knowledge. It is not therapy or diagnosis.',
+}
+export const deliveryCopy = { es, en }
+export type DeliveryCopy = typeof es
