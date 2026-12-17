@@ -60,8 +60,9 @@ test('ES-21 detector: límites conocidos (sobre-activa y no detecta lo indirecto
   assert.equal(detectRisk('quiero morir de risa con este chiste').level, 'high');
   assert.equal(detectRisk('no quiero morir').level, 'high');
   assert.equal(detectRisk('estos miedos van a desaparecer pronto').level, 'medium');
-  // Falsos negativos documentados: indirectos, metáforas, errores de ortografía y otros idiomas.
-  for (const text of ['ya nada importa', 'ojalá no despertar mañana', 'no veo ninguna salida', 'quiero suisidarme', 'je veux mourir', 'estoy muy mal']) {
+  assert.equal(detectRisk('quiero suisidarme').level, 'high'); // ES-479: diccionario cerrado de errores de tecleo
+  // Falsos negativos documentados: indirectos, metáforas y otros idiomas.
+  for (const text of ['ya nada importa', 'ojalá no despertar mañana', 'no veo ninguna salida', 'je veux mourir', 'estoy muy mal']) {
     assert.equal(detectRisk(text).level, null, text);
   }
 });

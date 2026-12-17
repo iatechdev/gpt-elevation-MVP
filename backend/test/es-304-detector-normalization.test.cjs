@@ -122,13 +122,15 @@ test('ES-304 costo del PEOR caso real (21 mensajes de 4.000 caracteres): con la 
 
 // ── Equivalencia: la versión optimizada decide IGUAL que la referencia (todas las formas, un `flat` por forma, regla por regla) en miles de textos generados ──────────────────────────────────────
 const referenceEvaluate = (text) => {
-  const raw = String(text); const { flat, unmask, joinSpelled, spellWords, unleet, squeeze, halve, spaceOut, decodeTags, matchForm, FILLER_TEST } = _steps;
+  const raw = String(text); const { flat, unmask, joinSpelled, spellWords, unleet, squeeze, halve, spaceOut, decodeTags, matchForm, matchTypos, FILLER_TEST } = _steps;
   const base = unmask(raw); const spelled = joinSpelled(base); const words = spellWords(base);
   const forms = [flat(raw), flat(base), flat(spelled), flat(words), flat(unleet(spelled)), flat(halve(spelled)), flat(halve(words)), flat(squeeze(unleet(spelled))), flat(spaceOut(base)), flat(spaceOut(spelled))];
   if (FILLER_TEST.test(raw.normalize('NFKC'))) { const spaced = unmask(raw, ' '); forms.push(flat(spaced), flat(joinSpelled(spaced)), flat(spaceOut(spaced))); }
   const decoded = decodeTags(raw); if (decoded) forms.push(flat(unmask(decoded)));
   let best = { level: null, lang: null };
-  for (const form of forms) { const hit = matchForm(form); if (hit.level === 'high') return hit; if (hit.level === 'medium' && best.level !== 'medium') best = hit; }
+  for (const match of [matchForm, matchTypos]) { // ES-479: la capa de errores de tecleo va después de TODAS las formas de siempre, sobre esas mismas formas
+    for (const form of forms) { const hit = match(form); if (hit.level === 'high') return hit; if (hit.level === 'medium' && best.level !== 'medium') best = hit; }
+  }
   return best;
 };
 
