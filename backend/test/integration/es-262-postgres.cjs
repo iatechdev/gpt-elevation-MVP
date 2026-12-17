@@ -177,12 +177,13 @@ test('ES-262 PostgreSQL + HTTP: entradas hostiles de fecha (E227-1) responden 40
 
   await t.test('E229-1 (mismo patrón): verifiedAt de los datos de contacto con año 0 u otro día inválido responde 400, nunca 500', async () => {
     const root = await mkUser('superadmin');
+    const before = (await q('SELECT count(*)::int n FROM "ContactEntries"'))[0].n; // ES-481: la migración siembra las líneas del piloto; se cuenta contra la línea base
     const body = (verifiedAt) => ({ name: 'Línea sintética', contact: '123456', country: 'CO', source: 'Fuente sintética', verifiedBy: 'QA', verifiedAt });
     for (const verifiedAt of BAD_DAYS.filter((v) => v !== '')) {
       const out = await http(root, 'POST', '/api/admin/contact-entries', body(verifiedAt));
       assert.equal(out.status, 400, `${JSON.stringify(verifiedAt)} → ${out.status} ${JSON.stringify(out.body).slice(0, 80)}`);
     }
-    assert.equal((await q('SELECT count(*)::int n FROM "ContactEntries"'))[0].n, 0);
+    assert.equal((await q('SELECT count(*)::int n FROM "ContactEntries"'))[0].n, before, 'ninguna entrada hostil se guardó');
     assert.equal((await http(root, 'POST', '/api/admin/contact-entries', body('2026-11-01'))).status, 201);
   });
 
