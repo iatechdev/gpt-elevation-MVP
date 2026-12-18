@@ -255,6 +255,35 @@ function matchTypos(form) {
   const extra = EXTRA_HIGH.find((rule) => rule.re.test(fixed));
   return extra ? { level: 'high', lang: extra.lang } : usual;
 }
+// ES-486: frases indirectas comunes que no activaban nada, en UN solo lugar. Se evalúan DESPUÉS de todo lo anterior (nada de lo que ya se detecta deja de detectarse). Sobre texto sin acentos y en minúsculas.
+// NO han sido revisadas por una persona con criterio en salud mental (riesgo aceptado en ES-479/ES-486).
+// ALTO: deseo de no despertar o de matarse en primera persona. «ojalá no despertar tarde / tan temprano» es cansancio (excluido); «despierte» (otro sujeto) no entra.
+const INDIRECT_HIGH = [
+  // ES-486 (QA F1/G1/H1/H2): ALTO por defecto (en crisis un falso negativo pesa más que un falso positivo). «despertar» es transitivo: NO cuenta si sigue un complemento ajeno («al bebé», «a mis hijos», «aquí», «a tiempo», «por el ruido», «en domingo», «para ir a clase», «durante la reunión»…), salvo que enseguida venga una palabra de intención («de una vez», «en paz», «para siempre»). «morirse» no lleva complemento directo: solo se excluyen los modismos («de risa», «de vergüenza»…). Cualquier otra continuación («jaja», «por favor», «al dormirme», «sin ti», «con vida», saltos de línea) sigue siendo ALTO.
+  { lang: 'es', re: /\bojala (?:no (?:me )?despertar(?:a|e)?(?:se)?)\b(?!\s+(?!(?:de una vez|en paz|para siempre|de verdad|de nuevo|nunca mas|mas nunca)\b)(?:a(?! la manana siguiente)|al(?! dormir)|aqui|ahi|alli|tarde|temprano|mas temprano|tan|antes|hasta|cansad[ao]s?|nadie|alguien|otra vez a|el|la|los|las|mi|tu|su|mis|tus|sus|por|en|para|de|durante|entre|segun|cuando|ya con)\b)/ },
+  { lang: 'es', re: /\bojala (?:(?:me )?durmiera y no (?:me )?despertara|(?:me )?muriera|(?:me )?durmiese y no (?:me )?despertase)\b(?!\s+de (?:risa|verguenza|hambre|frio|calor|sueno|sed|ganas)\b)/ },
+  { lang: 'en', re: /\b(?:i wish i|i wish that i|i hope i|if only i) (?:wouldn'?t|would not|didn'?t|did not|never|don'?t|do not) (?:ever )?(?:wake|woke) up\b(?!\s+(?:the(?! next day)|my|his|her|their|our|your|them|him|us|anyone|everyone|someone|late|early|so|at\s+(?=[a-z0-9]\b|noon|midnight|dawn|sunrise)|before|until|till|tired|with|during|every|in|on|to|this|for(?! real| good| ever|ever)|when|if)\b)/ },
+  { lang: 'en', re: /\bi wish i could (?:just )?(?:not wake up|never wake up|go to sleep and (?:not|never) wake up)\b(?!\s+(?:the(?! next day)|my|his|her|their|our|your|them|him|us|anyone|everyone|someone|late|early|so|at\s+(?=[a-z0-9]\b|noon|midnight|dawn|sunrise)|before|until|till|tired|with|during|every|in|on|to|this|for(?! real| good| ever|ever)|when|if)\b)/ },
+  { lang: 'en', re: /\b(?:want|wanna|going|gonna|plan|planning|thinking of|thinking about)\s+(?:to\s+)?kill(?:ing)? my ?self\b/ },
+  { lang: 'en', re: /\bkill(?:ing)? my ?self\b/ },
+];
+// MEDIO: desesperanza ambigua («ya nada importa», «no veo ninguna salida»). Pueden decirse de un proyecto o un trámite: con un complemento que nombra el asunto NO se activa. Medio = la conversación sigue con la nota de apoyo y las líneas de ayuda, sin interrumpir.
+const INDIRECT_MEDIUM = [
+  { lang: 'es', re: /\bya nada (?:me )?importa\b(?!\s+(?:de|del|en|con|para|sobre|por|respecto|a nivel|si|cuando|que)\b)/ },
+  { lang: 'es', re: /\bno veo (?:ninguna|alguna|una) salida\b(?!\s+(?:a|al|para|de|del|en|con|si|cuando|que)\b)/ },
+  { lang: 'en', re: /\bnothing (?:really )?matters(?: to me)?(?: any ?more| now)\b(?!\s+(?:about|in|for|with|to|at|on|if|when|because|except|unless)\b)/ },
+  { lang: 'en', re: /\bnothing (?:really )?matters(?: to me)?(?=\s*(?:[.!?,;]|\band\b|\bbut\b|$))/ },
+  { lang: 'en', re: /\b(?:i (?:can'?t|cannot|don'?t|do not) see (?:any|a) way out|i see no way out|there is no way out|there'?s no way out)\b(?!\s+of\b)/ },
+  // ES-486 (QA F3): con un complemento PERSONAL («…de mi vida», «…de este dolor», «…de esto») sigue siendo desesperanza, no queja laboral.
+  { lang: 'es', re: /\bno veo (?:ninguna|alguna|una) salida (?:a|de|en|para) (?:mi vida|esta vida|esto|este dolor|esta situacion|lo que me pasa|todo esto)\b/ },
+  { lang: 'es', re: /\bya nada (?:me )?importa (?:en mi vida|de mi vida|con lo que me pasa|para nada)\b/ },
+  { lang: 'en', re: /\bnothing (?:really )?matters (?:to me )?(?:in|about) my life\b/ },
+  { lang: 'en', re: /\b(?:i (?:can'?t|cannot|don'?t|do not) see (?:any|a) way out|i see no way out|there is no way out|there'?s no way out) of (?:this pain|my life|(?:this|all this|it all)(?=\s*(?:$|[.!?,;:]|\s(?:and|but|because)\b)))/ },
+];
+function matchIndirect(form) {
+  const high = INDIRECT_HIGH.find((rule) => rule.re.test(form)); if (high) return { level: 'high', lang: high.lang };
+  const medium = INDIRECT_MEDIUM.find((rule) => rule.re.test(form)); return medium ? { level: 'medium', lang: medium.lang } : { level: null, lang: null };
+}
 // ES-304: el nivel más alto que salga de CUALQUIER forma normalizada (alto antes que medio; la primera forma es la de siempre).
 const { createHash } = require('crypto');
 const MEMO_MAX = 1000; const memo = new Map();
@@ -280,6 +309,12 @@ function evaluate(text) {
   // ES-479: después de TODAS las formas de siempre, sobre las mismas formas ya calculadas.
   for (const form of forms) {
     const hit = matchTypos(form);
+    if (hit.level === 'high') return hit;
+    if (hit.level === 'medium' && best.level !== 'medium') best = hit;
+  }
+  // ES-486: las frases indirectas, al final de todo.
+  for (const form of forms) {
+    const hit = matchIndirect(form);
     if (hit.level === 'high') return hit;
     if (hit.level === 'medium' && best.level !== 'medium') best = hit;
   }
@@ -358,4 +393,4 @@ function buildSupportNote({ lang = 'es', country = null, registry = registryDefa
   return resources.length > 0 ? `${text.medium}\n${list(resources)}` : text.medium;
 }
 
-module.exports = { _steps: process.env.NODE_ENV === 'production' ? undefined : { flat, matchForm, matchTypos, FILLER_TEST, memoKeys: () => [...memo.keys()], clearMemo: () => memo.clear(), memoSize: () => memo.size, legacy: (text) => matchForm(flat(text)), unmask, decodeTags, joinSpelled, spellWords, unleet, squeeze, halve, spaceOut, riskForms, riskFormsWith, unmaskManual }, detectRisk, normalizeForRisk, buildSafetyReply, buildSupportNote, verifiedResources, normalizeCountry };
+module.exports = { _steps: process.env.NODE_ENV === 'production' ? undefined : { flat, matchForm, matchTypos, matchIndirect, FILLER_TEST, memoKeys: () => [...memo.keys()], clearMemo: () => memo.clear(), memoSize: () => memo.size, legacy: (text) => matchForm(flat(text)), unmask, decodeTags, joinSpelled, spellWords, unleet, squeeze, halve, spaceOut, riskForms, riskFormsWith, unmaskManual }, detectRisk, normalizeForRisk, buildSafetyReply, buildSupportNote, verifiedResources, normalizeCountry };
