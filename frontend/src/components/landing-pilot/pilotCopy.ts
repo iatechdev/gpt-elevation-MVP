@@ -60,7 +60,7 @@ const es: PilotCopy = {
   privTag: 'Privacidad', privTitle: 'Privacidad, en palabras simples',
   priv: [
     { label: 'Lo que entra', body: 'Tu hoja de vida (PDF, hasta 5 MB), lo que cuentas en la conversación y, si quieres, tu país.' },
-    { label: 'Quién lo ve', body: 'Dentro de Elevation, nadie más lee tu conversación. Para responderte, el chat envía a un proveedor de IA tu mensaje y los mensajes recientes de la conversación; y para leer tu hoja de vida le enviamos su texto, sin datos de contacto como teléfono o correo.' },
+    { label: 'Quién lo ve', body: 'Elevation no muestra tu conversación a otras personas. Para responderte, el chat envía a un proveedor de IA tu mensaje y los mensajes recientes de la conversación; y para leer tu hoja de vida le enviamos su texto, sin datos de contacto como teléfono o correo.' },
     { label: 'Tu país y la crisis', body: 'Tu país solo sirve para mostrarte ayuda de tu país. No guardamos ninguna alerta de crisis sobre ti ni la compartimos con nadie. Si escribes algo que parezca una crisis grave, ese mensaje no se envía a la IA y recibes una respuesta con ayuda.' },
     { label: 'Borrar tus datos', body: '' },
   ],
@@ -112,7 +112,7 @@ const en: PilotCopy = {
   privTag: 'Privacy', privTitle: 'Privacy, in plain words',
   priv: [
     { label: 'What goes in', body: 'Your résumé (PDF, up to 5 MB), what you say in the conversation and, if you want, your country.' },
-    { label: 'Who sees it', body: 'Inside Elevation, nobody else reads your conversation. To answer you, the chat sends your message and the recent messages of the conversation to an AI provider; and to read your résumé we send its text, without contact details such as phone or email.' },
+    { label: 'Who sees it', body: 'Elevation does not show your conversation to other people. To answer you, the chat sends your message and the recent messages of the conversation to an AI provider; and to read your résumé we send its text, without contact details such as phone or email.' },
     { label: 'Your country and crisis', body: 'Your country is only used to show you help from your country. We do not store any crisis alert about you or share it with anyone. If you write something that looks like a serious crisis, that message is not sent to the AI and you get a reply with help.' },
     { label: 'Deleting your data', body: '' },
   ],
