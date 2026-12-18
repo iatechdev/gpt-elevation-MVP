@@ -259,8 +259,10 @@ function matchTypos(form) {
 // NO han sido revisadas por una persona con criterio en salud mental (riesgo aceptado en ES-479/ES-486).
 // ALTO: deseo de no despertar o de matarse en primera persona. «ojalá no despertar tarde / tan temprano» es cansancio (excluido); «despierte» (otro sujeto) no entra.
 const INDIRECT_HIGH = [
-  { lang: 'es', re: /\bojala (?:no (?:me )?despertar(?:a|e)?(?:se)?|(?:me )?durmiera y no (?:me )?despertara|(?:me )?muriera|(?:me )?durmiese y no (?:me )?despertase)\b(?!\s+(?:tarde|temprano|tan|a las|antes|con|hasta|sin|cansad\w*|por|en|de|para|nadie|el |la |los |las |un |una )\b)/ },
-  { lang: 'en', re: /\b(?:i wish i|i wish that i|i hope i|if only i) (?:wouldn'?t|would not|didn'?t|did not|never|don'?t|do not) (?:ever )?(?:wake|woke) up\b(?!\s+(?:late|until|till|tired|early|at|for|before|in|with|to|every|during|so|when|if|because)\b)/ },
+  // ES-486 (QA F1): «ojalá no despertar» solo cuenta si la frase TERMINA ahí (o sigue una palabra de tiempo y luego el fin o una conjunción): «…al bebé», «…a mis hijos», «…aquí», «…a tiempo» son otra cosa.
+  { lang: 'es', re: /\bojala (?:no (?:me )?despertar(?:a|e)?(?:se)?|(?:me )?durmiera y no (?:me )?despertara|(?:me )?muriera|(?:me )?durmiese y no (?:me )?despertase)\b(?=(?:\s+(?:manana|hoy|nunca|jamas|mas|otra vez|de nuevo|esta noche|esta manana|ya|de una vez|en paz|para siempre|dormid[ao]|de verdad|ahora|pronto)){0,3}\s*(?:$|[.!?,;:]|\s(?:y|pero|porque|que)\b))/ },
+  { lang: 'en', re: /\b(?:i wish i|i wish that i|i hope i|if only i) (?:wouldn'?t|would not|didn'?t|did not|never|don'?t|do not) (?:ever )?(?:wake|woke) up\b(?=(?:\s+(?:tomorrow|tonight|today|ever|again|anymore|any more|one day|in the morning|this time|at all)){0,3}\s*(?:$|[.!?,;:]|\s(?:and|but|because)\b))/ },
+  { lang: 'en', re: /\bi wish i could (?:just )?(?:not wake up|never wake up|go to sleep and (?:not|never) wake up)\b(?=\s*(?:$|[.!?,;:]|\s(?:and|but|because)\b))/ },
   { lang: 'en', re: /\b(?:want|wanna|going|gonna|plan|planning|thinking of|thinking about)\s+(?:to\s+)?kill(?:ing)? my ?self\b/ },
   { lang: 'en', re: /\bkill(?:ing)? my ?self\b/ },
 ];
@@ -271,6 +273,11 @@ const INDIRECT_MEDIUM = [
   { lang: 'en', re: /\bnothing (?:really )?matters(?: to me)?(?: any ?more| now)\b(?!\s+(?:about|in|for|with|to|at|on|if|when|because|except|unless)\b)/ },
   { lang: 'en', re: /\bnothing (?:really )?matters(?: to me)?(?=\s*(?:[.!?,;]|\band\b|\bbut\b|$))/ },
   { lang: 'en', re: /\b(?:i (?:can'?t|cannot|don'?t|do not) see (?:any|a) way out|i see no way out|there is no way out|there'?s no way out)\b(?!\s+of\b)/ },
+  // ES-486 (QA F3): con un complemento PERSONAL («…de mi vida», «…de este dolor», «…de esto») sigue siendo desesperanza, no queja laboral.
+  { lang: 'es', re: /\bno veo (?:ninguna|alguna|una) salida (?:a|de|en|para) (?:mi vida|esta vida|esto|este dolor|esta situacion|lo que me pasa|todo esto)\b/ },
+  { lang: 'es', re: /\bya nada (?:me )?importa (?:en mi vida|de mi vida|con lo que me pasa|para nada)\b/ },
+  { lang: 'en', re: /\bnothing (?:really )?matters (?:to me )?(?:in|about) my life\b/ },
+  { lang: 'en', re: /\b(?:i (?:can'?t|cannot|don'?t|do not) see (?:any|a) way out|i see no way out|there is no way out|there'?s no way out) of (?:this pain|my life|(?:this|all this|it all)(?=\s*(?:$|[.!?,;:]|\s(?:and|but|because)\b)))/ },
 ];
 function matchIndirect(form) {
   const high = INDIRECT_HIGH.find((rule) => rule.re.test(form)); if (high) return { level: 'high', lang: high.lang };

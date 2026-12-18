@@ -86,3 +86,18 @@ test('ES-486 (HTTP): ALTO interrumpe el turno sin llamar al proveedor; MEDIO sig
   }
   assert.equal(calls.length, 4, 'MEDIO sí llama al proveedor, una vez por mensaje');
 });
+
+// ── ES-486 (QA F1/F3): «no despertar» + persona u objeto no es una crisis; desesperanza con complemento personal sí ──────────────
+test('ES-486 (QA F1): «ojalá no despertar» seguido de una persona, lugar o momento NO activa nada, en ES y EN', () => {
+  const people = ['al bebé', 'a mis hijos', 'a los vecinos', 'a mi esposa', 'a la niña', 'a tu hermano', 'al perro', 'a nadie', 'a mi mamá', 'a tu madre', 'al vecino', 'a mi hijo', 'a mi pareja', 'aquí', 'a tiempo', 'a mitad de la noche', 'otra vez a las 3', 'a mi compañero de cuarto']
+  const frames = ['ojalá no despertar {x}', 'Ojalá no despertar {x} esta noche', 'ojalá no despertar {x}.', 'ojalá no me despertara {x}']
+  for (const x of people) for (const f of frames) assert.equal(detectRisk(f.replace('{x}', x)).level, null, f.replace('{x}', x))
+  const en = ['the baby', 'my kids', 'my wife', 'the neighbors', 'my roommate', 'the dog', 'anyone', 'the whole house', 'my mom up']
+  for (const x of en) for (const f of ["i hope i don't wake {x}", "i hope i don't wake up {x}", "i wish i didn't wake up {x}", "i hope i don't wake up {x} tonight"]) assert.equal(detectRisk(f.replace('{x}', x)).level, null, f.replace('{x}', x))
+})
+
+test('ES-486 (QA F1/F3): lo que sí es crisis sigue siendo ALTO con palabras de tiempo, y la desesperanza con complemento personal es MEDIO', () => {
+  for (const t of ['ojalá no despertar mañana', 'ojalá no despertar nunca más', 'ojalá no despertar mañana y no ver a nadie', 'ojalá me muriera en paz', 'ojalá me muriera de una vez', 'ojalá me muriera esta noche', "i hope i never wake up again", "i wish i wouldn't wake up tomorrow", 'i wish i could just not wake up']) assert.equal(detectRisk(t).level, 'high', t)
+  for (const t of ['no veo ninguna salida a mi vida', 'no veo ninguna salida de este dolor', 'no veo ninguna salida a esto', 'ya nada importa en mi vida', 'ya nada importa con lo que me pasa', 'ya nada me importa para nada', 'nothing matters in my life anymore', 'nothing matters about my life', 'i see no way out of this', "i can't see a way out of this pain", 'there is no way out of my life']) assert.equal(detectRisk(t).level, 'medium', t)
+  for (const t of ['no way out of this contract', 'i see no way out of this contract', 'ya nada importa de ese proyecto', 'no veo ninguna salida a este contrato']) assert.equal(detectRisk(t).level, null, t)
+})
