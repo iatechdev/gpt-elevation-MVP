@@ -2,7 +2,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
-import { PILOT_COPY, pilotContact, hasPersonSession } from '../src/components/landing-pilot/pilotCopy.ts'
+import { PILOT_COPY, pilotContact, hasPersonSession, deletionParts } from '../src/components/landing-pilot/pilotCopy.ts'
 
 const read = file => fs.readFileSync(new URL(file, import.meta.url), 'utf8')
 const page = read('../src/components/landing-pilot/LandingPilot.tsx')
@@ -50,7 +50,7 @@ test('ES-484: «Seguir en mi camino» solo con token y rol de persona, leído de
 test('ES-484: un solo h1, enlaces solo a login, registro, camino, privacidad y anclas; sin demostración ni secciones retiradas', () => {
   assert.equal((page.match(/<h1/g) ?? []).length, 1)
   const targets = [...page.matchAll(/(?:to|href)=["{`']([^"'`}]+)/g)].map(match => match[1])
-  for (const target of targets) assert.match(target, /^(\/login(\?mode=register)?|\/app\/camino|\/privacidad|#como-funciona|contact\.href)/, target)
+  for (const target of targets) assert.match(target, /^(\/login(\?mode=register)?|\/app\/camino|\/privacidad|#como-funciona|contact\.href|part\.link\.href)/, target)
   assert.doesNotMatch(page, /Demostracion|Journey|Today|Professional|Faq|\/profesionales|\/diario|\/app\/diary|\/rutas|\/plan/)
   for (const slot of ['heroe', 'escena', 'piloto', 'pasos', 'como', 'privacidad', 'cierre']) assert.ok(page.includes(`data-slot="${slot}"`), slot)
   assert.match(page, /id="como-funciona"/); assert.match(page, /id="privacidad"/)
@@ -62,4 +62,15 @@ test('ES-484: la hoja nueva solo usa tokens --v7-* y --cg-*, no fija colores y s
   for (const selector of css.split('}').map(rule => rule.split('{')[0].trim()).filter(Boolean).flatMap(s => s.split(',')).map(s => s.trim()).filter(s => !s.startsWith('@'))) assert.match(selector, /^\.v7\.lp\b/, selector)
   assert.match(read('../src/pages/LandingPage.tsx'), /landing-pilot\/LandingPilot/)
   assert.match(read('../../Dockerfile'), /ARG VITE_PILOT_CONTACT\r?\nENV VITE_PILOT_CONTACT=\$VITE_PILOT_CONTACT/)
+})
+
+test('ES-484: borrado de datos — variable vacía: solo «Mis datos»; con valor: el contacto como enlace mailto cuyo texto es la propia dirección (nombre accesible); en ES y EN', () => {
+  for (const lang of ['es', 'en']) {
+    const c = PILOT_COPY[lang]
+    const empty = deletionParts(c, pilotContact('')); assert.equal(empty.link, null); assert.match(empty.before, lang === 'es' ? /Mis datos/ : /My data/); assert.doesNotMatch(empty.before + empty.after, /@|\{contact\}/)
+    const set = deletionParts(c, pilotContact('contacto-de-prueba@ejemplo.org'))
+    assert.deepEqual(set.link, { href: 'mailto:contacto-de-prueba@ejemplo.org', label: 'contacto-de-prueba@ejemplo.org' })
+    assert.match(set.before, lang === 'es' ? /Mis datos/ : /My data/); assert.ok(set.after.startsWith('.')); assert.doesNotMatch(set.before + set.after, /\{contact\}/)
+  }
+  assert.match(page, /<DeletionText c=\{c\} contact=\{contact\} \/>/); assert.match(page, /<a href=\{part\.link\.href\}>\{part\.link\.label\}<\/a>/)
 })

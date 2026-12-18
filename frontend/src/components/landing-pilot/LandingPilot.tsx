@@ -10,7 +10,7 @@ import { useReducedMotion, useSceneAutoplay } from '../amanecer/hooks'
 import { FooterV7 } from '../portada-v7/FooterV7'
 import { landingV7Text } from '../../content/landingV7Content'
 import type { LandingLanguage, LandingValues } from '../../content/landingContent'
-import { PILOT_COPY, hasPersonSession, pilotContact } from './pilotCopy'
+import { PILOT_COPY, deletionParts, hasPersonSession, pilotContact } from './pilotCopy'
 import '../portada-v7/landing-v7.css'
 import '../portada-v7/hero-v7.css'
 import '../portada-v7/secciones.css'
@@ -36,9 +36,9 @@ function EntryButtons({ c, signedIn, className = '' }: { c: (typeof PILOT_COPY)[
     : <div className={`v7-actions ${className}`}><Link className="v7-btn" to="/login?mode=register">{c.create}</Link><Link className="v7-btn v7-btn--ghost" to="/login">{c.signIn}</Link></div>
 }
 
-function withContact(template: string, contact: { href: string; label: string }) {
-  const [before, after] = template.split('{contact}')
-  return <>{before}<a href={contact.href}>{contact.label}</a>{after}</>
+function DeletionText({ c, contact }: { c: (typeof PILOT_COPY)['es']; contact: ReturnType<typeof pilotContact> }) {
+  const part = deletionParts(c, contact)
+  return <>{part.before}{part.link && <a href={part.link.href}>{part.link.label}</a>}{part.after}</>
 }
 
 export default function LandingPilot({ lang, values }: { lang: LandingLanguage; values: LandingValues | null }) {
@@ -127,7 +127,7 @@ export default function LandingPilot({ lang, values }: { lang: LandingLanguage; 
             {c.priv.map((row, i) => (
               <div key={row.label}><dt>{row.label}</dt>
                 <dd>{i === c.priv.length - 1
-                  ? (contact ? withContact(c.deletionContact, contact) : c.deletionNoContact)
+                  ? <DeletionText c={c} contact={contact} />
                   : row.body}</dd></div>
             ))}
           </dl>

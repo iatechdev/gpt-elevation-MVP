@@ -143,3 +143,10 @@ export function pilotContact(raw: unknown): { href: string; label: string } | nu
 export function hasPersonSession(read: (key: string) => string | null): boolean {
   try { return !!read('elevation_token') && read('elevation_role') === 'user' } catch { return false }
 }
+
+/** La fila «Borrar tus datos»: con contacto válido, el texto con el enlace en su lugar; sin él, solo «Mis datos». Separado de React para probar los dos casos. */
+export function deletionParts(c: Pick<PilotCopy, 'deletionContact' | 'deletionNoContact'>, contact: { href: string; label: string } | null): { before: string; after: string; link: { href: string; label: string } | null } {
+  if (!contact) return { before: c.deletionNoContact, after: '', link: null }
+  const [before, after] = c.deletionContact.split('{contact}')
+  return { before, after: after ?? '', link: contact }
+}
