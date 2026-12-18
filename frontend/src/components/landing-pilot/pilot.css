@@ -1,0 +1,39 @@
+/* ES-484: solo lo nuevo de la landing del piloto. Todo dentro de .v7 y con tokens --v7-* (sin tokens nuevos). */
+.v7.lp .lp-lede { margin: 0.3rem 0 1.2rem; max-width: 46rem; font: italic 400 clamp(1.05rem, 1.6vw, 1.25rem)/1.5 var(--v7-font-voice); }
+.v7.lp .lp-status { margin: 1rem 0 0; font-weight: 600; }
+.v7.lp .lp-seesteps { margin: 0.4rem 0 0; }
+.v7.lp .lp-pilot { display: grid; gap: 0.4rem; padding: 1rem 1.2rem; border: 1px solid var(--v7-line); border-left: 5px solid var(--v7-gold); border-radius: 0.3rem 1.2rem 1.2rem 0.3rem; background: var(--v7-card); }
+.v7.lp .lp-pilot h2 { margin: 0; font: 600 1.1rem var(--v7-font-body); }
+.v7.lp .lp-pilot p { margin: 0; }
+.v7.lp .lp-steps { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; margin: 1rem 0 0; padding: 0; list-style: none; }
+.v7.lp .lp-step { display: grid; gap: 0.5rem; align-content: start; padding: 1.2rem 1.3rem; border: 1px solid var(--v7-line); border-radius: 1.25rem; background: var(--v7-card); }
+.v7.lp .lp-step__n { display: grid; place-items: center; flex: none; width: 2.6rem; height: 2.6rem; border: 1.5px solid var(--v7-ind); border-radius: 50%; background: var(--v7-card); color: var(--v7-ind); font-weight: 700; }
+.v7.lp .lp-step h3 { margin: 0.1rem 0 0; font: 400 1.5rem/1.15 var(--v7-font-display); }
+.v7.lp .lp-step dl { display: grid; gap: 0.6rem; margin: 0; }
+.v7.lp .lp-step dt, .v7.lp .lp-priv dt { font: 600 0.75rem var(--v7-font-body); letter-spacing: 0.08em; text-transform: uppercase; color: var(--v7-muted); }
+.v7.lp .lp-step dd, .v7.lp .lp-priv dd { margin: 0.1rem 0 0; }
+.v7.lp .lp-step__limit { margin: 0; padding-top: 0.6rem; border-top: 1px solid var(--v7-line); color: var(--v7-muted); font-size: 0.95rem; }
+.v7.lp .lp-two { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.4rem; align-items: start; }
+.v7.lp .lp-peek { margin: 0; padding: 1rem; border: 1px solid var(--v7-line); border-radius: 1.25rem; background: var(--v7-card); }
+.v7.lp .lp-peek ol { display: grid; gap: 0.7rem; margin: 0; padding: 0; list-style: none; }
+.v7.lp .lp-peek li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.8rem; align-items: start; padding: 0.7rem 0.8rem; border: 1px solid var(--v7-line); border-radius: 1rem; }
+.v7.lp .lp-peek li p { margin: 0.2rem 0 0; color: var(--v7-muted); font-size: 0.95rem; }
+.v7.lp .lp-peek__now { border: 2px solid var(--v7-ind); }
+.v7.lp .lp-peek figcaption { margin-top: 0.7rem; color: var(--v7-muted); font-size: 0.9rem; }
+.v7.lp .lp-prin { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; margin-top: 1.4rem; }
+.v7.lp .lp-priv { display: grid; margin: 1rem 0; padding: 0.4rem 1.2rem; border: 1px solid var(--v7-line); border-radius: 1.25rem; background: var(--v7-card); }
+.v7.lp .lp-priv > div { padding: 0.9rem 0; border-bottom: 1px solid var(--v7-line); }
+.v7.lp .lp-priv > div:last-child { border-bottom: 0; }
+.v7.lp .lp-link { margin: 0 0 1rem; }
+.v7.lp .lp-nottitle { margin-top: 1.4rem; }
+.v7.lp .lp-not { display: grid; gap: 0.4rem; margin: 0.6rem 0 0; padding: 0; list-style: none; }
+.v7.lp .lp-not li::before { content: '– '; color: var(--v7-muted); font-weight: 700; }
+.v7.lp .lp-final { text-align: center; padding: clamp(1.6rem, 5vw, 2.6rem) 1.2rem; }
+.v7.lp .lp-final p { max-width: 34rem; margin: 0.2rem auto; }
+.v7.lp .lp-final .v7-actions { justify-content: center; }
+@media (min-width: 760px) {
+  .v7.lp .lp-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .v7.lp .lp-two { grid-template-columns: 1.1fr 1fr; }
+  .v7.lp .lp-prin { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 600px) { .v7.lp .lp-final .v7-btn { width: 100%; } }
