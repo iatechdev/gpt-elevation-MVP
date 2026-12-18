@@ -68,7 +68,7 @@ test('ES-155 C: la pieza de ejemplo no hace red ni guarda nada; la portada no us
     assert.ok(!src.includes('style={{'), `${file} sin estilos en línea`); assert.ok(!/\p{Extended_Pictographic}/u.test(src), `${file} sin emojis`)
   }
   for (const file of ['portada.css', 'portadaBody.css', 'portadaTail.css']) assert.ok(!/#[0-9a-fA-F]{3,8}\b/.test(read(`../src/components/portada/${file}`)), `${file} solo tokens --cg-*`)
-  const page = read('../src/pages/LandingPage.tsx')
+  const page = read('../src/pages/LandingLegacy.tsx')
   assert.ok(page.includes("lazy(() => import('../components/portada/PortadaBody'))") && page.includes("lazy(() => import('../components/landing/LandingTail'))") && page.includes('<PublicFrame migrated>'))
   assert.ok(!/ExampleStrip|HeroDoors|LandingJourney|LandingHeader/.test(page), 'lo reemplazado ya no se monta (los componentes se conservan)')
   const tail = read('../src/components/landing/LandingTail.tsx')
@@ -78,7 +78,7 @@ test('ES-155 C: la pieza de ejemplo no hace red ni guarda nada; la portada no us
 })
 
 test('ES-155 C E282-1: el cuerpo y lo conservado comparten un solo límite de Suspense; el estado del catálogo de planes no se encoge; el salto al ancla espera al catálogo', () => {
-  const page = read('../src/pages/LandingPage.tsx')
+  const page = read('../src/pages/LandingLegacy.tsx')
   assert.match(page, /<Suspense fallback=\{<div className="pt-try-skel" aria-hidden="true" \/>\}>\s*<PortadaBody text=\{text\} \/>\s*<LandingTail /)
   // ES-419: la rama de la v7 (bandera) es un return aparte con su propio límite; aserción conservada sobre la portada de siempre
   assert.ok(!/<Suspense fallback=\{null\}>/.test(page.replace(/\n\s*if \(LandingV7\) return [^\n]*/, '')), 'sin un segundo límite que deje llegar el bloque de abajo antes')

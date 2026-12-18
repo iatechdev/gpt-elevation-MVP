@@ -1,0 +1,145 @@
+// ES-484: textos de la landing del piloto (diseño aprobado, comentario 13270). ES/EN. Sujetos a la revisión de tono con la guía ética; el inglés es borrador.
+// Las dos frases de privacidad marcadas «por confirmar» se contrastaron con lo que hace el sistema (ver el PR); si Infra pide otro texto se cambia aquí.
+export type PilotLang = 'es' | 'en'
+
+type Step = { n: number; title: string; does: string; gets: string; limit: string }
+export type PilotCopy = {
+  pageTitle: string; skip: string
+  eyebrow: string; titleFirst: string; titleRest: string; lede: string
+  create: string; signIn: string; continue: string; signedIn: string; seeSteps: string
+  chips: string[]
+  pilotTitle: string; pilotBody: string
+  stepsTag: string; stepsTitle: string; stepsLede: string; stepWord: string; stepsLabel: string; doesLabel: string; getsLabel: string
+  steps: Step[]
+  howTag: string; howTitle: string; howLede: string; howSeen: string; peekCaption: string; peekNow: string; peekPending: string
+  peek: { title: string; body: string }[]
+  principles: { title: string; body: string }[]
+  privTag: string; privTitle: string
+  priv: { label: string; body: string }[]
+  deletionContact: string; deletionNoContact: string
+  privacyLink: string
+  helpTitle: string; helpBody: string
+  notTitle: string; notItems: string[]
+  finalTitle: string; finalBody: string
+  pause: string; play: string; sceneAlt: string
+}
+
+const es: PilotCopy = {
+  pageTitle: 'Elevation · Reconoce tu camino',
+  skip: 'Saltar al contenido',
+  eyebrow: 'Piloto cerrado · Solo mayores de 18 años',
+  titleFirst: 'Reconoce', titleRest: 'tu camino',
+  lede: 'En cuatro pasos partes de tu hoja de vida y terminas con una hoja de vida nueva, hecha solo con lo que tú confirmaste.',
+  create: 'Crear cuenta', signIn: 'Iniciar sesión', continue: 'Seguir en mi camino', signedIn: 'Ya tienes la sesión abierta.', seeSteps: 'Ver los cuatro pasos',
+  chips: ['No es terapia ni diagnóstico', 'No promete empleo', 'Solo para mayores de 18 años'],
+  pilotTitle: 'Elevation está en piloto cerrado',
+  pilotBody: 'Por ahora el servicio es para un grupo pequeño de personas, en Colombia y Dinamarca. Si ya tienes cuenta, inicia sesión. Mientras lo probamos, algunas cosas pueden cambiar.',
+  stepsTag: 'El recorrido', stepsTitle: 'Cuatro pasos, uno a la vez',
+  stepsLede: 'Puedes parar cuando quieras y seguir donde quedaste. Cada paso se abre cuando terminas el anterior.',
+  stepWord: 'Paso', stepsLabel: 'Los cuatro pasos', doesLabel: 'Qué haces', getsLabel: 'Qué obtienes',
+  steps: [
+    { n: 1, title: 'Hoja de vida', does: 'Subes tu hoja de vida en PDF (hasta 5 MB), o nos cuentas escribiendo. Revisas lo que entendimos: confirmas, corriges o quitas cada dato.', gets: 'Un resumen de ti que tú validaste.', limit: 'Solo lo que confirmas pasa al siguiente paso.' },
+    { n: 2, title: 'Hablar', does: 'Conversas con una IA que parte de lo que confirmaste. Te pregunta por situaciones reales de tu trabajo.', gets: 'Tus propias palabras, convertidas en respaldos que revisas.', limit: 'La IA siempre aparece señalada como IA y puede equivocarse. Tú revisas.' },
+    { n: 3, title: 'Mapa', does: 'Confirmas los respaldos y miras tu mapa de habilidades: tus capacidades como un relieve.', gets: 'Una imagen de qué ya puedes respaldar con lo que viviste.', limit: 'Lo plano no es un déficit y el nivel no certifica nada.' },
+    { n: 4, title: 'Entrega', does: 'Revisas tu hoja de vida nueva y la descargas.', gets: 'Tu hoja de vida enriquecida, hecha solo con lo que confirmaste.', limit: 'No promete pasar filtros ni conseguir empleo.' },
+  ],
+  howTag: 'Cómo funciona', howTitle: 'Qué vas a ver al entrar',
+  howLede: 'Entras a «Mi camino»: los cuatro pasos con su estado y un solo botón, «Continuar», que te lleva al siguiente.',
+  howSeen: 'En todas las pantallas del camino ves en qué paso vas.',
+  peekCaption: '«Mi camino», tu pantalla de inicio. Ejemplo: no son datos de nadie.', peekNow: 'En curso', peekPending: 'Pendiente',
+  peek: [
+    { title: 'Hoja de vida', body: 'Subes tu hoja y confirmas lo que entendimos de ti.' },
+    { title: 'Hablar', body: 'Se abre cuando termines el paso 1.' },
+    { title: 'Mapa', body: 'Se abre cuando termines de hablar.' },
+  ],
+  principles: [
+    { title: 'Tú confirmas', body: 'Nada pasa al siguiente paso sin que lo confirmes. Puedes corregir o quitar cualquier dato.' },
+    { title: 'La IA propone, tú decides', body: 'Una IA te hace preguntas y sugiere capacidades. Puede equivocarse: tú revisas lo que propone.' },
+    { title: 'A tu ritmo', body: 'Puedes parar y seguir donde quedaste. «Mi camino» te dice en qué paso vas.' },
+  ],
+  privTag: 'Privacidad', privTitle: 'Privacidad, en palabras simples',
+  priv: [
+    { label: 'Lo que entra', body: 'Tu hoja de vida (PDF, hasta 5 MB), lo que cuentas en la conversación y, si quieres, tu país.' },
+    { label: 'Quién lo ve', body: 'Dentro de Elevation, nadie más lee tu conversación. Para responderte, el chat envía a un proveedor de IA tu mensaje y los mensajes recientes de la conversación; y para leer tu hoja de vida le enviamos su texto, sin datos de contacto como teléfono o correo.' },
+    { label: 'Tu país y la crisis', body: 'Tu país solo sirve para mostrarte ayuda de tu país. No guardamos ninguna alerta de crisis sobre ti ni la compartimos con nadie. Si escribes algo que parezca una crisis grave, ese mensaje no se envía a la IA y recibes una respuesta con ayuda.' },
+    { label: 'Borrar tus datos', body: '' },
+  ],
+  deletionContact: 'Puedes pedir que se borren desde tu cuenta, en «Mis datos», o escribiendo al contacto del piloto: {contact}. El borrado es manual.',
+  deletionNoContact: 'Puedes pedir que se borren desde tu cuenta, en «Mis datos». El borrado es manual.',
+  privacyLink: 'Leer la política de privacidad',
+  helpTitle: 'Si necesitas ayuda',
+  helpBody: 'Elevation no es terapia, diagnóstico ni atención de urgencias. Si dices tu país, Colombia o Dinamarca, el chat puede mostrarte números de ayuda de tu país.',
+  notTitle: 'Lo que Elevation no es',
+  notItems: ['No es terapia, diagnóstico ni atención de urgencias.', 'No certifica tus competencias.', 'No promete empleo ni resultados.', 'La IA puede equivocarse. Tú revisas lo que propone.'],
+  finalTitle: 'Empieza con tu hoja de vida',
+  finalBody: 'Crea tu cuenta o inicia sesión. El piloto es solo para mayores de 18 años.',
+  pause: 'Pausar animación', play: 'Reanudar animación', sceneAlt: 'Ilustración decorativa: un paisaje al amanecer con un sendero.',
+}
+
+const en: PilotCopy = {
+  pageTitle: 'Elevation · Recognize your path',
+  skip: 'Skip to content',
+  eyebrow: 'Closed pilot · Only people 18 and over',
+  titleFirst: 'Recognize', titleRest: 'your path',
+  lede: 'In four steps you start from your résumé and end with a new résumé, built only from what you confirmed.',
+  create: 'Create account', signIn: 'Sign in', continue: 'Continue on my path', signedIn: 'You are already signed in.', seeSteps: 'See the four steps',
+  chips: ['Not therapy or diagnosis', 'Does not promise a job', 'Only for people 18 and over'],
+  pilotTitle: 'Elevation is in a closed pilot',
+  pilotBody: 'For now the service is for a small group of people, in Colombia and Denmark. If you already have an account, sign in. While we test it, some things may change.',
+  stepsTag: 'The path', stepsTitle: 'Four steps, one at a time',
+  stepsLede: 'You can stop whenever you like and pick up where you left off. Each step opens when you finish the previous one.',
+  stepWord: 'Step', stepsLabel: 'The four steps', doesLabel: 'What you do', getsLabel: 'What you get',
+  steps: [
+    { n: 1, title: 'Résumé', does: 'You upload your résumé as a PDF (up to 5 MB), or tell us by typing. You review what we understood: confirm, correct or remove each item.', gets: 'A summary of you that you validated.', limit: 'Only what you confirm moves on to the next step.' },
+    { n: 2, title: 'Talk', does: 'You talk with an AI that starts from what you confirmed. It asks about real situations from your work.', gets: 'Your own words, turned into backing that you review.', limit: 'The AI is always labelled as AI and can be wrong. You review.' },
+    { n: 3, title: 'Map', does: 'You confirm the backing and look at your skill map: your abilities as a relief.', gets: 'A picture of what you can already back up with what you lived.', limit: 'Flat is not a deficit and a level certifies nothing.' },
+    { n: 4, title: 'Delivery', does: 'You review your new résumé and download it.', gets: 'Your enriched résumé, built only from what you confirmed.', limit: 'It does not promise to pass filters or to get a job.' },
+  ],
+  howTag: 'How it works', howTitle: 'What you will see when you sign in',
+  howLede: 'You land on “My path”: the four steps with their status and a single button, “Continue”, that takes you to the next one.',
+  howSeen: 'On every screen of the path you can see which step you are on.',
+  peekCaption: '“My path”, your home screen. Example: not anyone’s data.', peekNow: 'In progress', peekPending: 'Not started',
+  peek: [
+    { title: 'Résumé', body: 'You upload your résumé and confirm what we understood about you.' },
+    { title: 'Talk', body: 'Opens when you finish step 1.' },
+    { title: 'Map', body: 'Opens when you finish talking.' },
+  ],
+  principles: [
+    { title: 'You confirm', body: 'Nothing moves to the next step unless you confirm it. You can correct or remove any item.' },
+    { title: 'The AI proposes, you decide', body: 'An AI asks questions and suggests abilities. It can be wrong: you review what it proposes.' },
+    { title: 'At your pace', body: 'You can stop and pick up where you left off. “My path” tells you which step you are on.' },
+  ],
+  privTag: 'Privacy', privTitle: 'Privacy, in plain words',
+  priv: [
+    { label: 'What goes in', body: 'Your résumé (PDF, up to 5 MB), what you say in the conversation and, if you want, your country.' },
+    { label: 'Who sees it', body: 'Inside Elevation, nobody else reads your conversation. To answer you, the chat sends your message and the recent messages of the conversation to an AI provider; and to read your résumé we send its text, without contact details such as phone or email.' },
+    { label: 'Your country and crisis', body: 'Your country is only used to show you help from your country. We do not store any crisis alert about you or share it with anyone. If you write something that looks like a serious crisis, that message is not sent to the AI and you get a reply with help.' },
+    { label: 'Deleting your data', body: '' },
+  ],
+  deletionContact: 'You can ask for them to be deleted from your account, under “My data”, or by writing to the pilot contact: {contact}. Deletion is manual.',
+  deletionNoContact: 'You can ask for them to be deleted from your account, under “My data”. Deletion is manual.',
+  privacyLink: 'Read the privacy policy',
+  helpTitle: 'If you need help',
+  helpBody: 'Elevation is not therapy, diagnosis or emergency care. If you tell us your country, Colombia or Denmark, the chat can show you help numbers from your country.',
+  notTitle: 'What Elevation is not',
+  notItems: ['It is not therapy, diagnosis or emergency care.', 'It does not certify your skills.', 'It does not promise a job or results.', 'The AI can be wrong. You review what it proposes.'],
+  finalTitle: 'Start with your résumé',
+  finalBody: 'Create your account or sign in. The pilot is only for people 18 and over.',
+  pause: 'Pause animation', play: 'Resume animation', sceneAlt: 'Decorative illustration: a landscape at sunrise with a path.',
+}
+
+export const PILOT_COPY: Record<PilotLang, PilotCopy> = { es, en }
+
+/** Contacto del piloto para pedir el borrado: lo da el equipo por VITE_PILOT_CONTACT (correo o https). Sin valor válido, la landing no muestra contacto: nunca se inventa. */
+export function pilotContact(raw: unknown): { href: string; label: string } | null {
+  const value = typeof raw === 'string' ? raw.trim() : ''
+  if (!value || value.length > 200) return null
+  if (/^[^\s@<>"']+@[^\s@<>"']+\.[^\s@<>"']{2,}$/.test(value)) return { href: `mailto:${value}`, label: value }
+  try { const url = new URL(value); if (url.protocol === 'https:') return { href: url.toString(), label: url.host } } catch { /* no es una dirección */ }
+  return null
+}
+
+/** Con sesión de persona (token guardado y rol «user») la entrada pasa a «Seguir en mi camino»: se lee del almacenamiento, sin red, para no demorar la carga. */
+export function hasPersonSession(read: (key: string) => string | null): boolean {
+  try { return !!read('elevation_token') && read('elevation_role') === 'user' } catch { return false }
+}

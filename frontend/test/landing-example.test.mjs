@@ -5,7 +5,7 @@ import { exampleAccessibleTitle, exampleApproved } from '../src/content/landingE
 
 const read = path => readFileSync(new URL(path, import.meta.url), 'utf8')
 const component = read('../src/components/landing/ExampleStrip.tsx')
-const page = read('../src/pages/LandingPage.tsx')
+const page = read('../src/pages/LandingLegacy.tsx')
 const css = read('../src/components/landing/landing.css') + read('../src/components/landing/landingScope.css') // ES-155 C: las reglas de las secciones viven en landingScope.css
 const catalog = JSON.parse(read('../../shared/landing-content.json'))
 const byKey = Object.fromEntries(catalog.map(entry => [entry.key, entry]))

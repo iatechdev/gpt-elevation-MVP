@@ -22,7 +22,7 @@ test('ES-207 acceso: editar el manifiesto es de administración y superadministr
 test('ES-207 enlaces: /manifiesto en el menú público, de la persona, del profesional y de la junta; el pie de la landing lo recibe por propiedad', () => {
   for (const [name, items] of [['público', PUBLIC_NAV], ['persona', PERSON_MENU], ['profesional', PROFESSIONAL_MENU], ['junta', BOARD_NAV]])
     assert.ok(items.some(item => item.to === '/manifiesto' && item.label === 'adManifest'), name)
-  assert.match(read('../src/pages/LandingPage.tsx'), /manifestLabel=\{t\('manifest_public_title'\)\}/)
+  assert.match(read('../src/pages/LandingLegacy.tsx'), /manifestLabel=\{t\('manifest_public_title'\)\}/)
   assert.match(read('../src/components/landing/LandingClosing.tsx'), /to="\/manifiesto"/)
 })
 

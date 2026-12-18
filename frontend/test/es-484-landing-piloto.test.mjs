@@ -1,0 +1,65 @@
+// ES-484: landing del piloto (diseño aprobado, comentario 13270). Textos ES/EN completos, contacto configurable sin inventar, sesión sin red y sin enlaces fuera del piloto.
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import fs from 'node:fs'
+import { PILOT_COPY, pilotContact, hasPersonSession } from '../src/components/landing-pilot/pilotCopy.ts'
+
+const read = file => fs.readFileSync(new URL(file, import.meta.url), 'utf8')
+const page = read('../src/components/landing-pilot/LandingPilot.tsx')
+
+test('ES-484: ES y EN tienen las mismas claves y ningún texto vacío (salvo la fila de borrado, que se arma aparte)', () => {
+  const walk = (value, path, out) => {
+    if (typeof value === 'string') out.push([path, value])
+    else if (typeof value === 'function') return
+    else if (Array.isArray(value)) value.forEach((item, i) => walk(item, `${path}[${i}]`, out))
+    else for (const [key, item] of Object.entries(value)) walk(item, `${path}.${key}`, out)
+    return out
+  }
+  const es = walk(PILOT_COPY.es, '', []), en = walk(PILOT_COPY.en, '', [])
+  assert.deepEqual(es.map(([key]) => key), en.map(([key]) => key))
+  for (const [key, value] of [...es, ...en]) if (!key.endsWith('priv[3].body')) assert.ok(value.trim(), key)
+  assert.equal(PILOT_COPY.es.steps.length, 4); assert.equal(PILOT_COPY.en.steps.length, 4)
+  assert.deepEqual(PILOT_COPY.es.steps.map(step => step.title), ['Hoja de vida', 'Hablar', 'Mapa', 'Entrega'])
+})
+
+test('ES-484: sin promesas, sin «eliges el cargo» (ES-472 no existe) y sin funciones fuera del piloto en los textos', () => {
+  const all = JSON.stringify(PILOT_COPY).toLowerCase()
+  for (const banned of ['eliges el cargo', 'choose the role', 'diario', 'journal', 'brújula', 'compass', 'rutas', 'routes', 'precio', 'price', 'plan ', 'profesional', 'garantiz', 'guarantee']) assert.ok(!all.includes(banned), banned)
+  assert.match(PILOT_COPY.es.steps[3].limit, /No promete/); assert.match(PILOT_COPY.en.steps[3].limit, /does not promise/i)
+})
+
+test('ES-484: el contacto del piloto solo es un correo o una dirección https; si no, no hay contacto (nunca se inventa)', () => {
+  assert.equal(pilotContact(undefined), null); assert.equal(pilotContact(''), null); assert.equal(pilotContact('   '), null)
+  assert.equal(pilotContact('javascript:alert(1)'), null); assert.equal(pilotContact('http://ejemplo.org'), null); assert.equal(pilotContact('no es un correo'), null)
+  assert.equal(pilotContact('a@b'), null); assert.equal(pilotContact('x'.repeat(300) + '@b.co'), null)
+  assert.deepEqual(pilotContact('piloto@ejemplo.org'), { href: 'mailto:piloto@ejemplo.org', label: 'piloto@ejemplo.org' })
+  assert.deepEqual(pilotContact(' https://ejemplo.org/ayuda '), { href: 'https://ejemplo.org/ayuda', label: 'ejemplo.org' })
+  assert.match(page, /import\.meta\.env\.VITE_PILOT_CONTACT/); assert.doesNotMatch(page, /@[a-z0-9-]+\.(com|co|org|dk)/i)
+})
+
+test('ES-484: «Seguir en mi camino» solo con token y rol de persona, leído del almacenamiento (sin red) y sin romperse si está bloqueado', () => {
+  const store = values => key => values[key] ?? null
+  assert.equal(hasPersonSession(store({})), false)
+  assert.equal(hasPersonSession(store({ elevation_token: 'x' })), false)
+  assert.equal(hasPersonSession(store({ elevation_token: 'x', elevation_role: 'admin' })), false)
+  assert.equal(hasPersonSession(store({ elevation_token: 'x', elevation_role: 'user' })), true)
+  assert.equal(hasPersonSession(() => { throw new Error('bloqueado') }), false)
+  assert.doesNotMatch(page, /fetch\(|readVerifiedSession|\/api\//)
+})
+
+test('ES-484: un solo h1, enlaces solo a login, registro, camino, privacidad y anclas; sin demostración ni secciones retiradas', () => {
+  assert.equal((page.match(/<h1/g) ?? []).length, 1)
+  const targets = [...page.matchAll(/(?:to|href)=["{`']([^"'`}]+)/g)].map(match => match[1])
+  for (const target of targets) assert.match(target, /^(\/login(\?mode=register)?|\/app\/camino|\/privacidad|#como-funciona|contact\.href)/, target)
+  assert.doesNotMatch(page, /Demostracion|Journey|Today|Professional|Faq|\/profesionales|\/diario|\/app\/diary|\/rutas|\/plan/)
+  for (const slot of ['heroe', 'escena', 'piloto', 'pasos', 'como', 'privacidad', 'cierre']) assert.ok(page.includes(`data-slot="${slot}"`), slot)
+  assert.match(page, /id="como-funciona"/); assert.match(page, /id="privacidad"/)
+})
+
+test('ES-484: la hoja nueva solo usa tokens --v7-* y --cg-*, no fija colores y se limita a la landing del piloto', () => {
+  const css = read('../src/components/landing-pilot/pilot.css').replace(/\/\*[\s\S]*?\*\//g, '')
+  assert.doesNotMatch(css, /#[0-9a-fA-F]{3,8}\b|rgba?\(|--[a-z]+-[a-z0-9-]+\s*:/)
+  for (const selector of css.split('}').map(rule => rule.split('{')[0].trim()).filter(Boolean).flatMap(s => s.split(',')).map(s => s.trim()).filter(s => !s.startsWith('@'))) assert.match(selector, /^\.v7\.lp\b/, selector)
+  assert.match(read('../src/pages/LandingPage.tsx'), /landing-pilot\/LandingPilot/)
+  assert.match(read('../../Dockerfile'), /ARG VITE_PILOT_CONTACT\r?\nENV VITE_PILOT_CONTACT=\$VITE_PILOT_CONTACT/)
+})

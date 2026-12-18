@@ -5,7 +5,7 @@ import { doorTarget, splitLastWord } from '../src/content/landingDoors.ts'
 
 const read = path => readFileSync(new URL(path, import.meta.url), 'utf8')
 const component = read('../src/components/landing/HeroDoors.tsx')
-const page = read('../src/pages/LandingPage.tsx')
+const page = read('../src/pages/LandingLegacy.tsx')
 const css = read('../src/components/landing/landing.css') + read('../src/components/landing/landingScope.css') // ES-155 C: las reglas de las secciones viven en landingScope.css
 const catalog = JSON.parse(read('../../shared/landing-content.json'))
 test('ES-63: ambas puertas conservan /login con o sin sesión, para cualquier rol', () => {

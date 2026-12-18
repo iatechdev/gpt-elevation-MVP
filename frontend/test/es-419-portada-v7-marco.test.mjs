@@ -5,7 +5,7 @@ import fs from 'node:fs'
 
 const read = file => fs.readFileSync(new URL(file, import.meta.url), 'utf8')
 // ES-423: el héroe pasó a su propio archivo y hoja; las aserciones miran ambos
-const page = read('../src/pages/LandingPage.tsx'), v7 = read('../src/components/portada-v7/LandingV7.tsx') + read('../src/components/portada-v7/HeroV7.tsx'), css = read('../src/components/portada-v7/landing-v7.css') + read('../src/components/portada-v7/hero-v7.css')
+const page = read('../src/pages/LandingLegacy.tsx'), v7 = read('../src/components/portada-v7/LandingV7.tsx') + read('../src/components/portada-v7/HeroV7.tsx'), css = read('../src/components/portada-v7/landing-v7.css') + read('../src/components/portada-v7/hero-v7.css')
 
 test('ES-419: la v7 solo existe con VITE_ENABLE_LANDING_V7 exactamente «true»; sin ella se dibuja la portada de siempre; el Dockerfile la declara sin valor', () => {
   assert.match(page, /const LandingV7 = import\.meta\.env\.VITE_ENABLE_LANDING_V7 === 'true' \? lazy\(\(\) => import\('\.\.\/components\/portada-v7\/LandingV7'\)\) : null/)

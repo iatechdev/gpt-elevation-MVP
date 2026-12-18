@@ -18,6 +18,10 @@ ENV VITE_ENABLE_CAREER_PREVIEW=$VITE_ENABLE_CAREER_PREVIEW
 ARG VITE_ENABLE_LANDING_V7
 ENV VITE_ENABLE_LANDING_V7=$VITE_ENABLE_LANDING_V7
 
+# ES-484: contacto del piloto para pedir el borrado de datos (correo o https). Vacío = la landing solo indica pedirlo desde la cuenta («Mis datos»). Lo da el equipo; no es un secreto.
+ARG VITE_PILOT_CONTACT
+ENV VITE_PILOT_CONTACT=$VITE_PILOT_CONTACT
+
 COPY . .
 
 RUN rm -f backend/.env backend/package-lock.json
