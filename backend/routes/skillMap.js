@@ -62,6 +62,7 @@ router.post('/backing/confirm', handle(async (req, res) => {
 }));
 // ES-470 · Pantalla «Mapa»: respaldos de una habilidad, declaración de liderazgo, recálculo y borrador de respaldos por confirmar. Nada de esto llama a la IA.
 router.get('/skills/:skillKey/backings', handle(async (req, res) => { res.json(await skillBackings.listBackings(req.user.id, req.params.skillKey)); }));
+router.patch('/skills/:skillKey/backings/:evidenceId', handle(async (req, res) => { res.json(await skillBackings.correctBacking(req.user.id, req.params.skillKey, req.params.evidenceId, req.body)); })); // ES-470: «Corregir»
 router.delete('/skills/:skillKey/backings/:evidenceId', handle(async (req, res) => { res.json(await skillBackings.removeBacking(req.user.id, req.params.skillKey, req.params.evidenceId)); }));
 router.post('/skills/:skillKey/leadership', handle(async (req, res) => { res.json(await skillBackings.setLeadership(req.user.id, req.params.skillKey, req.body)); }));
 router.post('/skills/:skillKey/recalculate', handle(async (req, res) => { res.json(await skillBackings.recalculateRoute(req.user.id, req.params.skillKey, req.body)); }));

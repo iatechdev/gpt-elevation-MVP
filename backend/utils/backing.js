@@ -48,12 +48,10 @@ function parseLocale(body) {
 const core = (p) => ({ skillKey: p.skillKey, payload: p.payload, origins: p.origins });
 
 async function requireConsents(userId) {
-  // Sin permisos no se llama a la IA (no se podría confirmar y se gastaría presupuesto). Se dice cuál falta para que la pantalla lo pida.
+  // El mapa es privado de la persona: basta el permiso de analizar la conversación (insights_chat). NO se exige el del puente profesional, y lo confirmado aquí no viaja al motor.
+  // Sin el permiso no se llama a la IA (no se podría confirmar y se gastaría presupuesto).
   if (!await consent.hasConsent(userId, 'insights_chat')) {
     throw new ProposalError(403, 'source_consent_required', 'Autoriza el análisis de la conversación antes de usarla como origen.', 'Authorize the analysis of the conversation before using it as an origin.', { purpose: 'insights_chat' });
-  }
-  if (!await consent.hasConsent(userId, 'professional_bridge')) {
-    throw new ProposalError(403, 'consent_required', 'Necesitas autorizar el puente profesional.', 'You need to authorize the professional bridge.', { purpose: 'professional_bridge' });
   }
 }
 
@@ -130,7 +128,7 @@ async function saveAccepted(userId, requestId, byKey, accept) {
   let created = false;
   for (const p of chosen) {
     const itemId = `b-${createHash('sha256').update(`${requestId}|${p.skillKey}`).digest('hex').slice(0, 30)}`;
-    const result = await evidence.create(userId, { payload: p.payload, status: 'confirmed', requestId: itemId, origins: p.origins, proposalToken: proposalToken.sign('evidence_proposal', userId).token });
+    const result = await evidence.create(userId, { payload: p.payload, status: 'confirmed', requestId: itemId, origins: p.origins, proposalToken: proposalToken.sign('evidence_proposal', userId).token }, { ownUse: true }); // ES-470: mapa propio
     await skillBackings.linkBacking(userId, p.skillKey, result.id); // ES-470: a qué habilidad respalda
     saved.push({ skillKey: p.skillKey, evidenceId: result.id, version: result.version });
     created = created || result.created;

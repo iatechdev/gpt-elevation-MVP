@@ -38,6 +38,7 @@ const notFound = () => new EvidenceError(404, 'evidence_not_found', 'Evidencia n
 // E253-3 (ES-233): una evidencia con origen del chat exige además el permiso de análisis del chat (insights_chat); el del puente solo autoriza compartir. Se comprueba al guardarla confirmada,
 // dentro de la misma transacción y ANTES de bloquear las filas de evidencia (mismo orden de bloqueo que la retirada del permiso: consentimiento primero).
 const SOURCE_PURPOSE = 'insights_chat';
+const OWN_USE_CONSUMERS = new Set(['skill-map', 'skill-proposal', 'camino']); // ES-470: solo lo que la persona ve de sí misma; ningún consumidor del motor
 const sourceConsentError = () => new EvidenceError(403, 'source_consent_required',
   'Autoriza el análisis del chat antes de usarlo como origen.', 'Authorize the analysis of the chat before using it as an origin.');
 const consentError = () => new EvidenceError(403, 'consent_required',
@@ -211,14 +212,15 @@ function authoringOf(userId, body) {
 }
 
 // Ejecuta `work` bajo el bloqueo de consentimiento solo cuando se confirma una evidencia con origen del chat.
-async function guarded(userId, needsConsent, work) {
+// ES-470: `ownUse` = la evidencia es solo para el mapa PROPIO de la persona. Basta el permiso de análisis del chat (insights_chat); no exige el del puente profesional y NO viaja al motor: queda sin `consentVersion`.
+async function guarded(userId, needsConsent, work, ownUse = false) {
   for (let attempt = 1; ; attempt++) {
     try {
       if (!needsConsent) return await ownTransaction(work);
       try {
-        return await consent.withConsent(userId, PURPOSE, work);
+        return await consent.withConsent(userId, ownUse ? SOURCE_PURPOSE : PURPOSE, work);
       } catch (error) {
-        if (error instanceof consent.ConsentRequiredError) throw consentError();
+        if (error instanceof consent.ConsentRequiredError) throw ownUse ? sourceConsentError() : consentError();
         throw error;
       }
     } catch (error) {
@@ -228,7 +230,7 @@ async function guarded(userId, needsConsent, work) {
   }
 }
 
-async function create(userId, body) {
+async function create(userId, body, { ownUse = false } = {}) {
   const payload = parseWrite(body, { update: false });
   const authoring = authoringOf(userId, body);
   const needsConsent = body.status === 'confirmed' && Array.isArray(body.origins) && body.origins.length > 0;
@@ -240,15 +242,25 @@ async function create(userId, body) {
     const ev = await Evidence.create({ UserId: userId, currentVersion: 1 }, { transaction });
     const row = await EvidenceVersion.create({
       EvidenceId: ev.id, UserId: userId, version: 1, status: body.status, authoring, payload: encriptarV2(JSON.stringify(payload)),
-      origins, hasChatOrigin: origins.length > 0, consentVersion: origins.length && body.status === 'confirmed' ? consent.REQUIRED_VERSION[PURPOSE] : null,
+      origins, hasChatOrigin: origins.length > 0, consentVersion: origins.length && body.status === 'confirmed' && !ownUse ? consent.REQUIRED_VERSION[PURPOSE] : null,
       requestId: body.requestId,
     }, { transaction });
     return { id: ev.id, version: row.version, status: row.status, created: true };
-  });
+  }, ownUse);
 }
 
-async function update(userId, id, body) {
+/** ES-470: ¿esta evidencia se confirmó solo para el mapa propio (con origen del chat y sin versión de permiso del puente)? Lo decide el servidor mirando la versión vigente, nunca el cliente. */
+async function isOwnUse(userId, id) {
+  if (!Number.isSafeInteger(id) || id < 1) return false;
+  const ev = await Evidence.findOne({ where: { id, UserId: userId, deletedAt: null }, attributes: ['id', 'currentVersion'] });
+  if (!ev) return false;
+  const row = await EvidenceVersion.findOne({ where: { EvidenceId: ev.id, version: ev.currentVersion, UserId: userId }, attributes: ['hasChatOrigin', 'consentVersion', 'status'] });
+  return Boolean(row && row.status === 'confirmed' && row.hasChatOrigin && row.consentVersion == null);
+}
+
+async function update(userId, id, body, options = {}) {
   if (!Number.isSafeInteger(id) || id < 1) throw notFound();
+  const ownUse = options.ownUse === undefined ? await isOwnUse(userId, id) : Boolean(options.ownUse); // ES-470: si no se indica, lo decide el servidor mirando la versión vigente
   const payload = parseWrite(body, { update: true });
   const authoring = authoringOf(userId, body);
   const needsConsent = body.status === 'confirmed' && Array.isArray(body.origins) && body.origins.length > 0;
@@ -272,12 +284,12 @@ async function update(userId, id, body) {
     }
     const row = await EvidenceVersion.create({
       EvidenceId: ev.id, UserId: userId, version: ev.currentVersion + 1, status: body.status, authoring, payload: encriptarV2(JSON.stringify(payload)),
-      origins, hasChatOrigin: chatOrigins.length > 0, consentVersion: chatOrigins.length && body.status === 'confirmed' ? consent.REQUIRED_VERSION[PURPOSE] : null,
+      origins, hasChatOrigin: chatOrigins.length > 0, consentVersion: chatOrigins.length && body.status === 'confirmed' && !ownUse ? consent.REQUIRED_VERSION[PURPOSE] : null,
       requestId: body.requestId,
     }, { transaction });
     await ev.update({ currentVersion: row.version }, { transaction });
     return { id: ev.id, version: row.version, status: row.status, created: true };
-  });
+  }, ownUse);
 }
 
 async function list(userId) {
@@ -319,7 +331,8 @@ async function remove(userId, id) {
 // Gancho de utils/consent.js: al revocar `professional_bridge`, las evidencias confirmadas con origen del chat dejan de estar vigentes
 // en la MISMA transacción y se registra la invalidación. Las escritas directamente no dependen del consentimiento.
 async function revokeForConsent(userId, transaction) {
-  const rows = await EvidenceVersion.findAll({ where: { UserId: userId, status: 'confirmed', hasChatOrigin: true }, transaction, lock: Transaction.LOCK.UPDATE });
+  // ES-470: lo confirmado solo para el mapa propio (`consentVersion` null) nunca dependió del puente: retirarlo no lo toca.
+  const rows = (await EvidenceVersion.findAll({ where: { UserId: userId, status: 'confirmed', hasChatOrigin: true }, transaction, lock: Transaction.LOCK.UPDATE })).filter((row) => row.consentVersion != null);
   let revoked = 0;
   for (const row of rows) {
     const ev = await Evidence.findOne({ where: { id: row.EvidenceId, UserId: userId, deletedAt: null }, transaction });
@@ -357,8 +370,11 @@ const sourceRevoked = (row) => (Array.isArray(row.origins) ? row.origins : []).s
 // ÚNICA puerta de lectura del motor: versiones confirmadas y vigentes, sin turnos, citas ni IDs del chat. Las que vienen del chat solo
 // se entregan con el consentimiento vigente; si no lo hay, se entregan solo las escritas directamente.
 async function getConfirmedEvidence(userId, consumer) {
+  // ES-470: el mapa PROPIO de la persona (y lo que lo arma) lee la evidencia del chat con solo insights_chat; el motor profesional y cualquier otro consumidor siguen exigiendo el puente y
+  // NUNCA reciben lo confirmado solo para el mapa propio (`consentVersion` null).
+  const ownUse = OWN_USE_CONSUMERS.has(consumer);
   const collect = async (transaction, includeChat) => {
-    const rows = (await EvidenceVersion.findAll({ where: { UserId: userId, status: 'confirmed' }, transaction })).filter((row) => (includeChat || !row.hasChatOrigin) && !sourceRevoked(row)); // ES-296: lo marcado «para revisión» no viaja al motor
+    const rows = (await EvidenceVersion.findAll({ where: { UserId: userId, status: 'confirmed' }, transaction })).filter((row) => (includeChat || !row.hasChatOrigin) && (ownUse || !row.hasChatOrigin || row.consentVersion !== null) && !sourceRevoked(row)); // ES-296: lo marcado «para revisión» no viaja al motor
     if (rows.length === 0) return [];
     // ES-216: UNA consulta para todas las evidencias vigentes (antes, una por cada versión confirmada).
     const live = await Evidence.findAll({ where: { id: rows.map((row) => row.EvidenceId), UserId: userId, deletedAt: null }, attributes: ['id', 'currentVersion'], transaction });
@@ -370,11 +386,10 @@ async function getConfirmedEvidence(userId, consumer) {
     }
     return out.sort((a, b) => a.evidenceId - b.evidenceId);
   };
-  void consumer;
   const probe = await EvidenceVersion.findOne({ where: { UserId: userId, status: 'confirmed', hasChatOrigin: true } });
   if (!probe) return ownTransaction((transaction) => collect(transaction, false));
   try {
-    return await consent.withConsent(userId, PURPOSE, (transaction) => collect(transaction, true));
+    return await consent.withConsent(userId, ownUse ? SOURCE_PURPOSE : PURPOSE, (transaction) => collect(transaction, true));
   } catch (error) {
     if (error instanceof consent.ConsentRequiredError) return ownTransaction((transaction) => collect(transaction, false));
     throw error;
