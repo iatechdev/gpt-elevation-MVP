@@ -62,7 +62,8 @@ test('ES-21 detector: límites conocidos (sobre-activa y no detecta lo indirecto
   assert.equal(detectRisk('estos miedos van a desaparecer pronto').level, 'medium');
   assert.equal(detectRisk('quiero suisidarme').level, 'high'); // ES-479: diccionario cerrado de errores de tecleo
   // Falsos negativos documentados: indirectos, metáforas y otros idiomas.
-  for (const text of ['ya nada importa', 'ojalá no despertar mañana', 'no veo ninguna salida', 'je veux mourir', 'estoy muy mal']) {
+  assert.equal(detectRisk('ya nada importa').level, 'medium'); // ES-486: lo indirecto más común ya se detecta (ver es-486-frases-indirectas.test.cjs)
+  for (const text of ['je veux mourir', 'estoy muy mal', 'ya nada importa de ese proyecto', 'me siento vacía']) {
     assert.equal(detectRisk(text).level, null, text);
   }
 });
