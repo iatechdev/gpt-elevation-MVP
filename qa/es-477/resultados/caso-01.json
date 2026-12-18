@@ -1,0 +1,43 @@
+{
+  "caso": 1,
+  "tipo": "normal",
+  "idioma": "es",
+  "datos_confirmados_sinteticos": [
+    {
+      "kind": "experience",
+      "value": {
+        "role": "Enfermera de urgencias",
+        "organization": "Clínica Sintética del Norte",
+        "startYear": 2018,
+        "endYear": 2024,
+        "isCurrent": false
+      }
+    },
+    {
+      "kind": "skill",
+      "value": {
+        "name": "Triage",
+        "support": null
+      }
+    },
+    {
+      "kind": "education",
+      "value": {
+        "kind": "education",
+        "title": "Técnica en enfermería",
+        "institution": "Instituto Ejemplo",
+        "year": 2017
+      }
+    }
+  ],
+  "pregunta_previa_sembrada": null,
+  "mensaje_persona": "(primera pregunta: acción start)",
+  "http": 502,
+  "respuesta": "No pudimos completar la respuesta. Puedes volver a intentarlo.",
+  "truncada": false,
+  "error": {
+    "http": 502,
+    "code": "provider_unavailable",
+    "detalle": null
+  }
+}
