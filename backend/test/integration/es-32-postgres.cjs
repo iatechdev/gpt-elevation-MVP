@@ -95,7 +95,7 @@ test('ES-32 PostgreSQL + HTTP: motor, propiedad, versiones y ciclo de vida', { t
   });
   await t.test('flujo legítimo: evidencia confirmada y mapa reales; fichas sin datos privados ni IA', async () => {
     const e = await evidence.create(a.id, { status: 'confirmed', requestId: randomUUID(), payload: { title: 'Synthetic example', situation: 'Synthetic situation', responsibility: { text: 'Synthetic responsibility' }, actions: [{ text: 'Synthetic action' }], delivered: { text: 'Synthetic delivery' }, observedEffect: { known: false }, autonomy: 'autonomous' } });
-    await map.selfAssess(a.id, { skillKey: 'comunicacion', level: 3, evidenceRefs: [{ evidenceId: e.id, version: 1 }], requestId: randomUUID() });
+    await map.selfAssess(a.id, { skillKey: 'comunicacion', level: 2, evidenceRefs: [{ evidenceId: e.id, version: 1 }], requestId: randomUUID() });
     const result = await http(''); assert.equal(result.status, 200); assert.equal(result.data.status, 'partial');
     assert.ok(result.data.routes.some(r => r.roleKey === 'formador_corporativo' && r.slot === 'continuity'));
     assert.ok(!JSON.stringify(result.data).includes('CANARY_PRIVATE')); assert.ok(!JSON.stringify(result.data).includes('Revisor'));
@@ -138,7 +138,7 @@ test('ES-32 PostgreSQL + HTTP: motor, propiedad, versiones y ciclo de vida', { t
     const container = await Evidence.create({ UserId: a.id, currentVersion: 1 });
     const direct = await EvidenceVersion.findOne({ where: { UserId: a.id, status: 'confirmed' } });
     await EvidenceVersion.create({ EvidenceId: container.id, UserId: a.id, version: 1, status: 'confirmed', authoring: 'person', payload: direct.payload, origins: [], hasChatOrigin: true, consentVersion: 1, requestId: randomUUID() });
-    await map.selfAssess(a.id, { skillKey: 'resolucion_problemas', level: 3, evidenceRefs: [{ evidenceId: container.id, version: 1 }], requestId: randomUUID() });
+    await map.selfAssess(a.id, { skillKey: 'resolucion_problemas', level: 2, evidenceRefs: [{ evidenceId: container.id, version: 1 }], requestId: randomUUID() });
     const before = await http(''); assert.ok(before.data.routes.some(r => r.slot === 'adjacency'));
     await consent.setConsent(a.id, 'professional_bridge', 'revoked');
     const after = await http(''); assert.ok(!after.data.routes.some(r => r.slot === 'adjacency')); assert.notEqual(before.data.basisHash, after.data.basisHash);

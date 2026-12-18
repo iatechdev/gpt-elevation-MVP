@@ -33,16 +33,17 @@ function demoSkills(now = new Date()) {
   }));
 }
 
+// ES-470: una sola evidencia llega, como mucho, al nivel 2 (techo por respaldos), así que los tres niveles de la demostración son ≤ 2.
 // Tres evidencias confirmadas (sin origen del chat: no dependen del consentimiento del puente) y las autoevaluaciones que se apoyan en ellas.
 // Las demás habilidades quedan sin evaluación a propósito: el mapa las muestra como «sin evidencia», nunca como cero.
 const DEMO_EVIDENCE = [
-  { requestId: 'demo-seed-evidence-001', skillKey: 'comunicacion', level: 3, title: '[SINTÉTICO] Presentación de resultados a un equipo',
+  { requestId: 'demo-seed-evidence-001', skillKey: 'comunicacion', level: 2, title: '[SINTÉTICO] Presentación de resultados a un equipo',
     situation: 'Ejemplo sintético: había que explicar un cambio de proceso a un equipo de ocho personas.', responsibility: 'Preparar y presentar el mensaje.',
     action: 'Armé un resumen de una página y lo presenté con ejemplos.', delivered: 'Una presentación de 15 minutos con preguntas y respuestas.' },
   { requestId: 'demo-seed-evidence-002', skillKey: 'planificacion_organizacion', level: 2, title: '[SINTÉTICO] Calendario de entregas de un proyecto pequeño',
     situation: 'Ejemplo sintético: un proyecto con tres entregas y dos personas de apoyo.', responsibility: 'Ordenar tareas y fechas.',
     action: 'Dividí el trabajo por semanas y revisé el avance cada viernes.', delivered: 'Un calendario compartido con responsables.' },
-  { requestId: 'demo-seed-evidence-003', skillKey: 'analisis_informacion', level: 3, title: '[SINTÉTICO] Revisión de un conjunto de datos de ventas',
+  { requestId: 'demo-seed-evidence-003', skillKey: 'analisis_informacion', level: 2, title: '[SINTÉTICO] Revisión de un conjunto de datos de ventas',
     situation: 'Ejemplo sintético: una hoja con un año de ventas por producto.', responsibility: 'Encontrar los tres productos con mayor variación.',
     action: 'Ordené, agrupé por trimestre y comparé contra el año anterior.', delivered: 'Un resumen con tres hallazgos y sus limitaciones.' },
 ];
