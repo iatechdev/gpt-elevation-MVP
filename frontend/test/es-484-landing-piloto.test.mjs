@@ -74,3 +74,20 @@ test('ES-484: borrado de datos — variable vacía: solo «Mis datos»; con valo
   }
   assert.match(page, /<DeletionText c=\{c\} contact=\{contact\} \/>/); assert.match(page, /<a href=\{part\.link\.href\}>\{part\.link\.label\}<\/a>/)
 })
+
+test('ES-484 (QA H1): la frase de la hoja de vida no promete más que la limpieza (mejor esfuerzo) y la de crisis no sugiere que el mensaje no queda guardado', () => {
+  for (const lang of ['es', 'en']) {
+    const who = PILOT_COPY[lang].priv[1].body, crisis = PILOT_COPY[lang].priv[2].body
+    assert.match(who, lang === 'es' ? /intentamos quitar los datos de contacto[\s\S]*puede fallar/ : /we try to remove contact details[\s\S]*can fail/)
+    assert.doesNotMatch(who, /\bsin datos de contacto\b|without contact details|nadie más|nobody|no one|nunca|never/i)
+    assert.doesNotMatch(crisis, /no se envía|no se guarda|not sent|not stored|isn.t stored|nunca|never/i); assert.match(crisis, lang === 'es' ? /No guardamos ninguna alerta de crisis/ : /do not store any crisis alert/)
+  }
+})
+
+test('ES-484 (QA H2/H4): la cabecera de «/» sigue a la sesión y Crear cuenta va primero en cabecera, héroe y cierre', () => {
+  const frames = read('../src/shell/frames.tsx'), copy = read('../src/shell/copy.ts')
+  assert.match(page, /<PublicFrame migrated mobileMenu entry=\{\{ person: signedIn \}\}/)
+  assert.match(frames, /entry\.person \? \[\{ to: '\/app\/camino', label: 'continuePath' \}\] : \[\{ to: '\/login\?mode=register', label: 'signUp' \}, \{ to: '\/login', label: 'signIn' \}\]/)
+  assert.equal((copy.match(/continuePath: '(Seguir en mi camino|Continue on my path)'/g) ?? []).length, 2)
+  assert.ok(page.indexOf('c.create') < page.indexOf('c.signIn'), 'héroe y cierre: crear cuenta antes de iniciar sesión')
+})

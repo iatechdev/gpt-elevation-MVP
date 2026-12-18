@@ -60,8 +60,8 @@ const es: PilotCopy = {
   privTag: 'Privacidad', privTitle: 'Privacidad, en palabras simples',
   priv: [
     { label: 'Lo que entra', body: 'Tu hoja de vida (PDF, hasta 5 MB), lo que cuentas en la conversación y, si quieres, tu país.' },
-    { label: 'Quién lo ve', body: 'Elevation no muestra tu conversación a otras personas. Para responderte, el chat envía a un proveedor de IA tu mensaje y los mensajes recientes de la conversación; y para leer tu hoja de vida le enviamos su texto, sin datos de contacto como teléfono o correo.' },
-    { label: 'Tu país y la crisis', body: 'Tu país solo sirve para mostrarte ayuda de tu país. No guardamos ninguna alerta de crisis sobre ti ni la compartimos con nadie. Si escribes algo que parezca una crisis grave, ese mensaje no se envía a la IA y recibes una respuesta con ayuda.' },
+    { label: 'Quién lo ve', body: 'Elevation no muestra tu conversación a otras personas. Para responderte, el chat envía a un proveedor de IA tu mensaje y los mensajes recientes de la conversación. Para leer tu hoja de vida le enviamos su texto; antes intentamos quitar los datos de contacto (teléfono, correo…), pero la limpieza es automática y puede fallar si están dentro de un párrafo.' },
+    { label: 'Tu país y la crisis', body: 'Tu país solo sirve para mostrarte ayuda de tu país. No guardamos ninguna alerta de crisis sobre ti ni la compartimos con nadie. Si escribes algo que parezca una crisis grave, la IA no responde: recibes un mensaje con ayuda.' },
     { label: 'Borrar tus datos', body: '' },
   ],
   deletionContact: 'Puedes pedir que se borren desde tu cuenta, en «Mis datos», o escribiendo al contacto del piloto: {contact}. El borrado es manual.',
@@ -112,8 +112,8 @@ const en: PilotCopy = {
   privTag: 'Privacy', privTitle: 'Privacy, in plain words',
   priv: [
     { label: 'What goes in', body: 'Your résumé (PDF, up to 5 MB), what you say in the conversation and, if you want, your country.' },
-    { label: 'Who sees it', body: 'Elevation does not show your conversation to other people. To answer you, the chat sends your message and the recent messages of the conversation to an AI provider; and to read your résumé we send its text, without contact details such as phone or email.' },
-    { label: 'Your country and crisis', body: 'Your country is only used to show you help from your country. We do not store any crisis alert about you or share it with anyone. If you write something that looks like a serious crisis, that message is not sent to the AI and you get a reply with help.' },
+    { label: 'Who sees it', body: 'Elevation does not show your conversation to other people. To answer you, the chat sends your message and the recent messages of the conversation to an AI provider. To read your résumé we send its text; before that we try to remove contact details (phone, email…), but the cleanup is automatic and can fail if they are inside a paragraph.' },
+    { label: 'Your country and crisis', body: 'Your country is only used to show you help from your country. We do not store any crisis alert about you or share it with anyone. If you write something that looks like a serious crisis, the AI does not reply: you get a message with help.' },
     { label: 'Deleting your data', body: '' },
   ],
   deletionContact: 'You can ask for them to be deleted from your account, under “My data”, or by writing to the pilot contact: {contact}. Deletion is manual.',

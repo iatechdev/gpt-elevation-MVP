@@ -57,7 +57,7 @@ export default function LandingPilot({ lang, values }: { lang: LandingLanguage; 
     event.preventDefault(); target.scrollIntoView({ block: 'start' }); target.focus({ preventScroll: true }); window.history.replaceState(null, '', '#como-funciona')
   }
   return (
-    <PublicFrame migrated mobileMenu footer={<FooterV7 text={text} label={legalUiCopy[lang].footerAria} />}>
+    <PublicFrame migrated mobileMenu entry={{ person: signedIn }} footer={<FooterV7 text={text} label={legalUiCopy[lang].footerAria} />}>
       <div className="v7 lp">
         <section className="v7-hero" data-slot="heroe" aria-labelledby="lp-title">
           <div className="v7-hero__text">
