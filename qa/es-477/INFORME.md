@@ -23,6 +23,9 @@ El error del proveedor se registra solo como `Error` (el backend no guarda el me
 ## Diagnóstico (1 llamada mínima autorizada, claude-haiku-5-5, max_tokens 16)
 HTTP 400, tipo invalid_request_error: «Your credit balance is too low to access the Anthropic API». Causa: la cuenta de la clave no tiene saldo. ANTHROPIC_BASE_URL existe en el shell y apunta a api.anthropic.com (no desvía). No se probó sonnet: el error es de saldo, no de modelo. Llamadas usadas: 2 de 20; gasto USD 0. Lo resuelve Mauricio (recargar créditos en Plans & Billing); luego se repite la ejecución completa.
 
+## Segundo intento (tras la recarga anunciada)
+Se repitió la ejecución completa: de nuevo falló en la llamada 1 (provider_unavailable) y una llamada de diagnóstico con claude-sonnet-5-5 devolvió el mismo HTTP 400 «credit balance is too low». Llamadas usadas en total: 4 (todas rechazadas); gasto USD 0. La cuenta de la clave sigue sin saldo utilizable (¿recarga en otra organización/clave, o aún sin acreditar?).
+
 ## Para repetir (requiere nueva autorización de Mauricio)
 1. Borrar `qa/es-477/resultados/.ejecutado` (el script se niega a repetir sin esa decisión).
 2. Idealmente, antes: un diagnóstico de 1 llamada mínima para ver el código HTTP (p. ej. 401 = clave; 404/400 = modelo o parámetros), o pedir a Mauricio confirmar en la consola de Anthropic que la clave está activa y con saldo.
