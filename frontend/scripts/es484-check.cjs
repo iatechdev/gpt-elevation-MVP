@@ -32,7 +32,7 @@ async function open(browser, { width, lang, scheme, session = false }) {
     ok(m.steps === 4, `${tag} pasos ${m.steps}`); ok(m.hrefs.every(h => ALLOWED.test(h)), `${tag} enlaces ${m.hrefs.filter(h => !ALLOWED.test(h))}`); ok(errors.length === 0, `${tag} errores ${errors}`)
     ok(lang === 'es' ? /Hoja de vida/.test(m.text) && !/Résumé/.test(m.text.split('Privacidad')[0]) : /Résumé/.test(m.text), `${tag} idioma del contenido`)
     ok(!/diario|journal|Brújula|compass|rutas de carrera|career routes/i.test(m.text.replace(/Mis datos|My data/g, '')), `${tag} menciona funciones fuera del piloto`)
-    const order = await page.evaluate(() => { const names = [...document.querySelectorAll('header a, .v7-final a, .v7-hero a')].map(a => a.textContent.trim()); const idx = (re) => names.findIndex(n => re.test(n)); return { header: [idx(/^(Crear cuenta|Create account)$/), idx(/^(Iniciar sesión|Sign in)$/)], all: names } })
+    const order = await page.evaluate(() => { const names = [...document.querySelectorAll('header a, .lp-final a, .lp-hero a')].map(a => a.textContent.trim()); const idx = (re) => names.findIndex(n => re.test(n)); return { header: [idx(/^(Crear cuenta|Create account)$/), idx(/^(Iniciar sesión|Sign in)$/)], all: names } })
     ok(order.header[0] >= 0 && order.header[0] < order.header[1], `${tag} orden: Crear cuenta antes de Iniciar sesión ${order.all}`)
     ok(/Crear cuenta|Create account/.test(m.text) && !/Seguir en mi camino|Continue on my path/.test(m.text), `${tag} sin sesión muestra crear cuenta`)
     if (SHOTS && lang === 'es') await page.screenshot({ path: `${SHOTS}/landing-${width}-${scheme}.png`, fullPage: true })
@@ -42,8 +42,8 @@ async function open(browser, { width, lang, scheme, session = false }) {
   { const { context, page } = await open(browser, { width: 1280, lang: 'es', scheme: 'light' })
     await page.click('a.v7-link'); await page.waitForTimeout(400)
     ok(await page.evaluate(() => location.hash === '#como-funciona' && document.activeElement?.id === 'como-funciona'), 'ancla de los cuatro pasos recibe el foco')
-    const del = await page.evaluate(() => [...document.querySelectorAll('.lp-priv > div')].pop().innerText)
-    if (process.env.EXPECT_CONTACT) { ok(del.includes(process.env.EXPECT_CONTACT) && (await page.$(`.lp-priv a[href="mailto:${process.env.EXPECT_CONTACT}"]`)) !== null, 'contacto configurado aparece como enlace') }
+    const del = await page.evaluate(() => [...document.querySelectorAll('.lp-privs > .lp-pv')].pop().innerText)
+    if (process.env.EXPECT_CONTACT) { ok(del.includes(process.env.EXPECT_CONTACT) && (await page.$(`.lp-privs a[href="mailto:${process.env.EXPECT_CONTACT}"]`)) !== null, 'contacto configurado aparece como enlace') }
     else ok(/Mis datos/.test(del) && !/@|contacto del piloto/.test(del), `sin contacto solo dice Mis datos: ${del}`)
     await context.close() }
   { const { context, page } = await open(browser, { width: 390, lang: 'en', scheme: 'light', session: true })

@@ -1,11 +1,12 @@
 // ES-484: textos de la landing del piloto (diseño aprobado, comentario 13270). ES/EN. Sujetos a la revisión de tono con la guía ética; el inglés es borrador.
+// ES-492 (landing v2): textos NUEVOS = `lede`, `calm` y `heading` de cada paso. BORRADOR para revisión de tono (guía Brújula); el inglés es borrador. El resto de los textos (privacidad, límites, pasos) NO cambia: lo fija es-492-landing-v2.test.mjs.
 // Las dos frases de privacidad marcadas «por confirmar» se contrastaron con lo que hace el sistema (ver el PR); si Infra pide otro texto se cambia aquí.
 export type PilotLang = 'es' | 'en'
 
-type Step = { n: number; title: string; does: string; gets: string; limit: string }
+type Step = { n: number; title: string; heading: string; does: string; gets: string; limit: string }
 export type PilotCopy = {
   pageTitle: string; skip: string
-  eyebrow: string; titleFirst: string; titleRest: string; lede: string
+  eyebrow: string; titleFirst: string; titleRest: string; lede: string; calm: string
   create: string; signIn: string; continue: string; signedIn: string; seeSteps: string
   chips: string[]
   pilotTitle: string; pilotBody: string
@@ -29,7 +30,8 @@ const es: PilotCopy = {
   skip: 'Saltar al contenido',
   eyebrow: 'Piloto cerrado · Solo mayores de 18 años',
   titleFirst: 'Reconoce', titleRest: 'tu camino',
-  lede: 'En cuatro pasos partes de tu hoja de vida y terminas con una hoja de vida nueva, hecha solo con lo que tú confirmaste.',
+  lede: 'Empiezas con la hoja de vida que ya tienes. Conversamos un rato, ves lo que ya sabes hacer y terminas con una hoja nueva, hecha solo con lo que tú confirmaste.',
+  calm: 'Sin prisa: puedes parar cuando quieras y seguir donde quedaste.',
   create: 'Crear cuenta', signIn: 'Iniciar sesión', continue: 'Seguir en mi camino', signedIn: 'Ya tienes la sesión abierta.', seeSteps: 'Ver los cuatro pasos',
   chips: ['No es terapia ni diagnóstico', 'No promete empleo', 'Solo para mayores de 18 años'],
   pilotTitle: 'Elevation está en piloto cerrado',
@@ -38,10 +40,10 @@ const es: PilotCopy = {
   stepsLede: 'Puedes parar cuando quieras y seguir donde quedaste. Cada paso se abre cuando terminas el anterior.',
   stepWord: 'Paso', stepsLabel: 'Los cuatro pasos', doesLabel: 'Qué haces', getsLabel: 'Qué obtienes',
   steps: [
-    { n: 1, title: 'Hoja de vida', does: 'Subes tu hoja de vida en PDF (hasta 5 MB), o nos cuentas escribiendo. Revisas lo que entendimos: confirmas, corriges o quitas cada dato.', gets: 'Un resumen de ti que tú validaste.', limit: 'Solo lo que confirmas pasa al siguiente paso.' },
-    { n: 2, title: 'Hablar', does: 'Conversas con una IA que parte de lo que confirmaste. Te pregunta por situaciones reales de tu trabajo.', gets: 'Tus propias palabras, convertidas en respaldos que revisas.', limit: 'La IA siempre aparece señalada como IA y puede equivocarse. Tú revisas.' },
-    { n: 3, title: 'Mapa', does: 'Confirmas los respaldos y miras tu mapa de habilidades: tus capacidades como un relieve.', gets: 'Una imagen de qué ya puedes respaldar con lo que viviste.', limit: 'Lo plano no es un déficit y el nivel no certifica nada.' },
-    { n: 4, title: 'Entrega', does: 'Revisas tu hoja de vida nueva y la descargas.', gets: 'Tu hoja de vida enriquecida, hecha solo con lo que confirmaste.', limit: 'No promete pasar filtros ni conseguir empleo.' },
+    { n: 1, title: 'Hoja de vida', heading: 'Cuéntanos de dónde vienes', does: 'Subes tu hoja de vida en PDF (hasta 5 MB), o nos cuentas escribiendo. Revisas lo que entendimos: confirmas, corriges o quitas cada dato.', gets: 'Un resumen de ti que tú validaste.', limit: 'Solo lo que confirmas pasa al siguiente paso.' },
+    { n: 2, title: 'Hablar', heading: 'Conversemos un rato', does: 'Conversas con una IA que parte de lo que confirmaste. Te pregunta por situaciones reales de tu trabajo.', gets: 'Tus propias palabras, convertidas en respaldos que revisas.', limit: 'La IA siempre aparece señalada como IA y puede equivocarse. Tú revisas.' },
+    { n: 3, title: 'Mapa', heading: 'Mira lo que ya sabes hacer', does: 'Confirmas los respaldos y miras tu mapa de habilidades: tus capacidades como un relieve.', gets: 'Una imagen de qué ya puedes respaldar con lo que viviste.', limit: 'Lo plano no es un déficit y el nivel no certifica nada.' },
+    { n: 4, title: 'Entrega', heading: 'Llévate tu hoja nueva', does: 'Revisas tu hoja de vida nueva y la descargas.', gets: 'Tu hoja de vida enriquecida, hecha solo con lo que confirmaste.', limit: 'No promete pasar filtros ni conseguir empleo.' },
   ],
   howTag: 'Cómo funciona', howTitle: 'Qué vas a ver al entrar',
   howLede: 'Entras a «Mi camino»: los cuatro pasos con su estado y un solo botón, «Continuar», que te lleva al siguiente.',
@@ -73,7 +75,7 @@ const es: PilotCopy = {
   notItems: ['No es terapia, diagnóstico ni atención de urgencias.', 'No certifica tus competencias.', 'No promete empleo ni resultados.', 'La IA puede equivocarse. Tú revisas lo que propone.'],
   finalTitle: 'Empieza con tu hoja de vida',
   finalBody: 'Crea tu cuenta o inicia sesión. El piloto es solo para mayores de 18 años.',
-  pause: 'Pausar animación', play: 'Reanudar animación', sceneAlt: 'Ilustración decorativa: un paisaje al amanecer con un sendero.',
+  pause: 'Pausar animación', play: 'Reanudar animación', sceneAlt: 'Ilustración decorativa: un sendero que sube por colinas, con cuatro faroles que marcan los pasos.',
 }
 
 const en: PilotCopy = {
@@ -81,7 +83,8 @@ const en: PilotCopy = {
   skip: 'Skip to content',
   eyebrow: 'Closed pilot · Only people 18 and over',
   titleFirst: 'Recognize', titleRest: 'your path',
-  lede: 'In four steps you start from your résumé and end with a new résumé, built only from what you confirmed.',
+  lede: 'You start with the résumé you already have. We chat for a while, you see what you can already do, and you end with a new résumé, built only from what you confirmed.',
+  calm: 'No rush: you can stop whenever you like and pick up where you left off.',
   create: 'Create account', signIn: 'Sign in', continue: 'Continue on my path', signedIn: 'You are already signed in.', seeSteps: 'See the four steps',
   chips: ['Not therapy or diagnosis', 'Does not promise a job', 'Only for people 18 and over'],
   pilotTitle: 'Elevation is in a closed pilot',
@@ -90,10 +93,10 @@ const en: PilotCopy = {
   stepsLede: 'You can stop whenever you like and pick up where you left off. Each step opens when you finish the previous one.',
   stepWord: 'Step', stepsLabel: 'The four steps', doesLabel: 'What you do', getsLabel: 'What you get',
   steps: [
-    { n: 1, title: 'Résumé', does: 'You upload your résumé as a PDF (up to 5 MB), or tell us by typing. You review what we understood: confirm, correct or remove each item.', gets: 'A summary of you that you validated.', limit: 'Only what you confirm moves on to the next step.' },
-    { n: 2, title: 'Talk', does: 'You talk with an AI that starts from what you confirmed. It asks about real situations from your work.', gets: 'Your own words, turned into backing that you review.', limit: 'The AI is always labelled as AI and can be wrong. You review.' },
-    { n: 3, title: 'Map', does: 'You confirm the backing and look at your skill map: your abilities as a relief.', gets: 'A picture of what you can already back up with what you lived.', limit: 'Flat is not a deficit and a level certifies nothing.' },
-    { n: 4, title: 'Delivery', does: 'You review your new résumé and download it.', gets: 'Your enriched résumé, built only from what you confirmed.', limit: 'It does not promise to pass filters or to get a job.' },
+    { n: 1, title: 'Résumé', heading: 'Tell us where you come from', does: 'You upload your résumé as a PDF (up to 5 MB), or tell us by typing. You review what we understood: confirm, correct or remove each item.', gets: 'A summary of you that you validated.', limit: 'Only what you confirm moves on to the next step.' },
+    { n: 2, title: 'Talk', heading: 'Let’s chat for a while', does: 'You talk with an AI that starts from what you confirmed. It asks about real situations from your work.', gets: 'Your own words, turned into backing that you review.', limit: 'The AI is always labelled as AI and can be wrong. You review.' },
+    { n: 3, title: 'Map', heading: 'See what you can already do', does: 'You confirm the backing and look at your skill map: your abilities as a relief.', gets: 'A picture of what you can already back up with what you lived.', limit: 'Flat is not a deficit and a level certifies nothing.' },
+    { n: 4, title: 'Delivery', heading: 'Take your new résumé with you', does: 'You review your new résumé and download it.', gets: 'Your enriched résumé, built only from what you confirmed.', limit: 'It does not promise to pass filters or to get a job.' },
   ],
   howTag: 'How it works', howTitle: 'What you will see when you sign in',
   howLede: 'You land on “My path”: the four steps with their status and a single button, “Continue”, that takes you to the next one.',
@@ -125,7 +128,7 @@ const en: PilotCopy = {
   notItems: ['It is not therapy, diagnosis or emergency care.', 'It does not certify your skills.', 'It does not promise a job or results.', 'The AI can be wrong. You review what it proposes.'],
   finalTitle: 'Start with your résumé',
   finalBody: 'Create your account or sign in. The pilot is only for people 18 and over.',
-  pause: 'Pause animation', play: 'Resume animation', sceneAlt: 'Decorative illustration: a landscape at sunrise with a path.',
+  pause: 'Pause animation', play: 'Resume animation', sceneAlt: 'Decorative illustration: a path climbing through hills, with four lanterns marking the steps.',
 }
 
 export const PILOT_COPY: Record<PilotLang, PilotCopy> = { es, en }
