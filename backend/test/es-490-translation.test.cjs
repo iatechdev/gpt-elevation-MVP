@@ -76,6 +76,12 @@ test('validación: cualquier desvío descarta TODA la respuesta', () => {
   assert.equal(mutate((r) => { r.items[0].text += ' UNTRUSTED_0123ABCD'; }), null, 'eco de la cerca');
 });
 
+test('un marcador de cerca que la persona escribió se conserva; uno que el original no tenía es eco y se rechaza', () => {
+  const items = [{ id: 'a', text: 'Documenté el código UNTRUSTED_0123ABCD en el manual' }];
+  assert.ok(T.validateTranslation({ items: [{ id: 'a', text: 'I documented the code UNTRUSTED_0123ABCD in the manual' }] }, items));
+  assert.equal(T.validateTranslation({ items: [{ id: 'a', text: 'I documented the code UNTRUSTED_99999999 in the manual' }] }, items), null);
+});
+
 test('un término que ya estaba en el original no es «nuevo» (hojas del sector salud)', () => {
   const items = [{ id: 'a', text: 'Apoyé terapia ocupacional en un hospital' }];
   assert.ok(T.validateTranslation({ items: [{ id: 'a', text: 'I supported occupational therapy in a hospital' }] }, items));

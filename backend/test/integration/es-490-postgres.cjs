@@ -125,7 +125,19 @@ test('ES-490 PostgreSQL + HTTP: traducción propuesta, revisada y aplicada al PD
     assert.equal((await propose(C)).status, 429);
     const D = await mkUser('user'); await add(D, 'achievement', { text: 'Otro logro' });
     assert.equal((await propose(D)).status, 200); // otra persona no se ve afectada
+    // QA2-536 (Bajo): lo que se rechaza antes de llegar a la IA no gasta el cupo (D tiene tope 2 y ya usó 1).
+    for (let i = 0; i < 4; i += 1) assert.equal((await propose(D, { approveAi: false })).status, 403);
+    assert.equal((await propose(D, { targetLang: 'fr' })).status, 400);
+    assert.equal((await propose(D)).status, 200); // el segundo cupo sigue disponible
+    assert.equal((await propose(D)).status, 429);
     process.env.DELIVERY_TRANSLATION_RATE_MAX = '1000';
+  });
+
+  await t.test('QA2-536 (Bajo): un logro con el marcador de cerca literal se traduce y conserva el marcador (antes daba siempre 502)', async () => {
+    const M = await mkUser('user'); await add(M, 'achievement', { text: 'Documenté el código UNTRUSTED_0123ABCD en el manual' });
+    const out = await propose(M);
+    assert.equal(out.status, 200, JSON.stringify(out.body));
+    assert.ok(out.body.items[0].translation.includes('UNTRUSTED_0123ABCD'));
   });
 
   await t.test('el PDF usa el texto REVISADO por la persona, sin llamar a la IA, y no guarda la traducción', async () => {
