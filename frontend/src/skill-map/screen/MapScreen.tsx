@@ -1,11 +1,12 @@
 // ES-495: «Tu mapa» (paso 3 del camino). Diseño aprobado en ES-470 (maqueta «Tu mapa, dibujado», pestaña A y C). Esta pantalla solo LEE el mapa del servidor
 // (GET /api/skill-map): no calcula niveles ni techos. Sin las secciones de fortalezas ni de mejora (decisión de diseño). El otro desarrollador aporta «Ver respaldos» y el aviso de pendientes.
 import '../register.ts'
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useLanguage } from '../../i18n/useLanguage'
 import { CaminoButton, CaminoScope, StateMessage } from '../../camino/components'
 import { readSkillMap, SkillMapError, type MapFailure } from '../api'
+import { needsLeadFrom, readBackings, readDraftCount, type LoadBackings } from './mapServerApi'
 import type { SkillMap } from '../model'
 import { DrawingKey, RadarDrawing, ReliefDrawing, ViewSwitch, type DrawingView } from './MapDrawing'
 import { mapCopy, type MapCopy } from './mapCopy'
@@ -78,10 +79,21 @@ function HowToRead({ c }: { c: MapCopy }) {
 }
 
 /** Cuerpo de la pantalla con el mapa ya leído. `extras` (pendientes y respaldos por capacidad) llega con el contrato del servidor de respaldos; sin él no se inventa nada. */
-export function MapBody({ map, extras = {}, c, lang, initialView = 'radar', example = false }: { map: SkillMap; extras?: MapExtras; c: MapCopy; lang: 'es' | 'en'; initialView?: DrawingView; example?: boolean }) {
+export function MapBody({ map, extras: given = {}, c, lang, initialView = 'radar', example = false, loadBackings }: { map: SkillMap; extras?: MapExtras; c: MapCopy; lang: 'es' | 'en'; initialView?: DrawingView; example?: boolean; loadBackings?: LoadBackings }) {
   const [view, setView] = useState<DrawingView>(initialView)
   const [selected, setSelected] = useState<string | null>(null)
   const detail = useRef<HTMLElement>(null)
+  // «Falta declarar» necesita las experiencias distintas: se pide al elegir una capacidad en nivel 3 con 3 o más respaldos y sin declaración.
+  const [lead, setLead] = useState<Record<string, { needsLead: boolean; distinct: number }>>({})
+  const extras: MapExtras = { ...given, perSkill: { ...lead, ...given.perSkill } }
+  const chosen = map.skills.find(skill => skill.skillKey === selected)
+  const wantsLead = Boolean(loadBackings && chosen && chosen.self?.level === 3 && chosen.leadsDeclared === false && (chosen.backingCount ?? 0) >= 3 && !(chosen.skillKey in lead))
+  useEffect(() => {
+    if (!wantsLead || !selected || !loadBackings) return
+    let live = true
+    loadBackings(selected).then(info => { if (live && info) setLead(prev => ({ ...prev, [selected]: { needsLead: needsLeadFrom(info), distinct: info.distinct } })) }, () => undefined)
+    return () => { live = false }
+  }, [wantsLead, selected, loadBackings])
   const rows = mapRows(map, lang, extras)
   const none = withoutLevel(rows), backed = withLevel(rows), pending = extras.pendingBackings ?? 0
   const pick = (key: string) => { setSelected(key); window.setTimeout(() => detail.current?.scrollIntoView({ block: 'nearest', behavior: 'auto' }), 0) }
@@ -137,6 +149,7 @@ export function SkillMapScreen({ extras }: { extras?: MapExtras }) {
   const { lang: appLang } = useLanguage(); const lang = appLang === 'en' ? 'en' : 'es'; const c = mapCopy[lang]
   const [read, setRead] = useState<Read>({ status: 'loading' })
   const [attempt, setAttempt] = useState(0)
+  const [pendingDraft, setPendingDraft] = useState(0)
   const errorRef = useRef<HTMLDivElement>(null)
   useEffect(() => {
     const controller = new AbortController(); const token = readToken()
@@ -146,6 +159,14 @@ export function SkillMapScreen({ extras }: { extras?: MapExtras }) {
     )
     return () => controller.abort()
   }, [attempt])
+  // Respaldos por confirmar (borrador de 7 días): no gasta IA; si falla no se muestra el aviso.
+  useEffect(() => {
+    if (read.status !== 'ready') return
+    const controller = new AbortController()
+    readDraftCount({ baseUrl: backend, token: readToken(), signal: controller.signal }).then(n => { if (!controller.signal.aborted && n !== null) setPendingDraft(n) }, () => undefined)
+    return () => controller.abort()
+  }, [read.status, attempt])
+  const loadBackings = useCallback((skillKey: string) => readBackings(skillKey, { baseUrl: backend, token: readToken() }), [])
   useEffect(() => { if (read.status === 'error') errorRef.current?.focus() }, [read.status])
   const retry = () => { setRead({ status: 'loading' }); setAttempt(n => n + 1) }
   let body
@@ -158,7 +179,7 @@ export function SkillMapScreen({ extras }: { extras?: MapExtras }) {
       : [c.errorTitle, c.errorBody, <CaminoButton key="r" onClick={retry}>{c.retry}</CaminoButton>]
     body = <div ref={errorRef} tabIndex={-1} className="ms-focus"><StateMessage kind="error" title={title as string} actions={action}>{text as string}</StateMessage></div>
   } else if (read.map.skills.length === 0) body = <StateMessage kind="empty" title={c.emptyTitle}>{c.emptyBody}</StateMessage>
-  else body = <MapBody map={read.map} extras={extras} c={c} lang={lang} />
+  else body = <MapBody map={read.map} extras={{ ...extras, pendingBackings: extras?.pendingBackings ?? pendingDraft }} c={c} lang={lang} loadBackings={loadBackings} />
   return (
     <CaminoScope>
       <div className="cm-page ms-page" data-state={read.status}>

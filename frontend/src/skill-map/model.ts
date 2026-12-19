@@ -22,6 +22,10 @@ export type Skill = {
   state: AssessmentState | 'no_evidence'
   /** Ids de territorio (ES-116). Opcional: un servidor anterior no lo envía; sin ninguno válido, la habilidad queda «sin territorio». */
   territories?: string[]
+  /** ES-470 (servidor de respaldos): respaldos vigentes, techo de nivel (0–4) y si la persona declaró que lidera o enseña. Opcionales: un servidor anterior no los envía. */
+  backingCount?: number
+  levelCeiling?: number
+  leadsDeclared?: boolean
 }
 export type SkillMap = { catalogVersion: number; skills: Skill[] }
 const object = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value)
@@ -59,7 +63,10 @@ export function parseSkillMap(value: unknown): SkillMap {
       || !assessment(skill.self) || !assessment(skill.review)
       || typeof skill.state !== 'string' || !['no_evidence', ...states].includes(skill.state)
       || (skill.territories !== undefined && (!Array.isArray(skill.territories) || skill.territories.length > 8
-        || skill.territories.some(id => typeof id !== 'string' || id.length === 0 || id.length > 16)))) throw new Error('Invalid skill map')
+        || skill.territories.some(id => typeof id !== 'string' || id.length === 0 || id.length > 16)))
+      || (skill.backingCount !== undefined && !(Number.isSafeInteger(skill.backingCount) && Number(skill.backingCount) >= 0))
+      || (skill.levelCeiling !== undefined && !(Number.isInteger(skill.levelCeiling) && Number(skill.levelCeiling) >= 0 && Number(skill.levelCeiling) <= 4))
+      || (skill.leadsDeclared !== undefined && typeof skill.leadsDeclared !== 'boolean')) throw new Error('Invalid skill map')
     keys.add(skill.skillKey)
   }
   return value as SkillMap
