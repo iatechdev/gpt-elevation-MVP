@@ -125,12 +125,13 @@ function buildDocument({ lang, name, facts, backing = null, options = {} }) {
     if (stories.length) { const section = sections.find((s) => s.key === 'achievement'); if (section) section.blocks.push(...stories); else add('achievement', stories); }
     if (keywords.length) {
       // ES-491: competencias por categoría = territorios del Mapa (nombres ES/EN del archivo compartido). Sin territorio conocido, un solo bloque sin encabezado (como en ES-489);
-      // si algunas sí lo tienen, las demás van en «Otras habilidades». Una habilidad en varios territorios sale en cada uno.
+      // si algunas sí lo tienen, las demás van en «Otras habilidades». Regla (ES-491): una habilidad sale UNA sola vez, en su territorio principal = el primero según el orden fijo de shared/skill-territories.json (no el orden en que la habilidad lista sus territorios).
       const names = backing.territoryLabels || {};
       const groups = new Map();
       for (const k of keywords) {
-        const ids = k.territories.filter((id) => names[id]);
-        for (const id of (ids.length ? ids : [null])) { if (!groups.has(id)) groups.set(id, []); groups.get(id).push(k); }
+        const id = Object.keys(names).find((t) => k.territories.includes(t)) ?? null;
+        if (!groups.has(id)) groups.set(id, []);
+        groups.get(id).push(k);
       }
       const known = Object.keys(names).filter((id) => groups.has(id));
       const order = known.length ? [...known, ...(groups.has(null) ? [null] : [])] : [null];

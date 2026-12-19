@@ -62,10 +62,10 @@ test('«Qué puedo aportar»: hasta 6 tarjetas, cada una con su capacidad y una 
 });
 
 test('competencias por categoría: un bloque por territorio con su nombre en el idioma pedido; las sin territorio van en «Otras»; sin territorios, un solo bloque como antes', () => {
-  const skills = [key('a', 'Comunicación', 'Communication', ['com']), key('b', 'Liderazgo', 'Leadership', ['dir', 'com']), key('c', 'Orden', 'Order', [])];
+  const skills = [key('a', 'Comunicación', 'Communication', ['com']), key('b', 'Liderazgo', 'Leadership', ['com', 'dir']), key('c', 'Orden', 'Order', [])];
   const m = buildDocument({ lang: 'es', name: 'Ana', facts: [F(2, 'skill', { name: 'Excel' })], backing: backing(skills) });
   const blocks = sec(m, 'skill');
-  assert.deepEqual(blocks.map((b) => [b.heading, b.text]), [[undefined, 'Excel'], ['Dirección & Liderazgo', 'Liderazgo'], ['Comunicación Ejecutiva', 'Comunicación · Liderazgo'], ['Otras habilidades', 'Orden']]);
+  assert.deepEqual(blocks.map((b) => [b.heading, b.text]), [[undefined, 'Excel'], ['Dirección & Liderazgo', 'Liderazgo'], ['Comunicación Ejecutiva', 'Comunicación'], ['Otras habilidades', 'Orden']]);
   assert.deepEqual(sec(buildDocument({ lang: 'en', name: 'Ana', facts: [F(2, 'skill', { name: 'Excel' })], backing: backing(skills) }), 'skill').map((b) => b.heading), [undefined, 'Leadership & Management', 'Executive Communication', 'Other skills']);
   const flat = buildDocument({ lang: 'es', name: 'Ana', facts: [F(2, 'skill', { name: 'Excel' })], backing: { ...backing(skills), territoryLabels: {} } });
   assert.deepEqual(sec(flat, 'skill').map((b) => [b.heading, b.text]), [[undefined, 'Excel'], [undefined, 'Comunicación · Liderazgo · Orden']]);
