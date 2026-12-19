@@ -136,7 +136,7 @@ test('ES-489 PostgreSQL + HTTP: logros y palabras clave solo con respaldo confir
     assert.deepEqual(achievements[0].lines, ['Situación de Ordené el archivo del área', 'Me encargué de Ordené el archivo del área', 'Acción de Ordené el archivo del área', 'Entregué Ordené el archivo del área']);
     assert.deepEqual(achievements[0].sources, [{ evidenceId: aMap.id, version: aMap.version, origin: 'map' }]);
     assert.deepEqual(sec(res, 'skill').map((b) => b.text), ['Excel', 'Comunicación · Organización']);
-    assert.deepEqual(res.body.document.counts, { confirmed: 2, achievements: 2, achievementsOmitted: 0, skills: 2 });
+    assert.deepEqual(res.body.document.counts, { confirmed: 2, achievements: 2, achievementsOmitted: 0, skills: 2, contributions: 2 });
     const raw = JSON.stringify(res.body);
     for (const no of ['CANARIO', 'level', 'rationale', 'confidence', 'quote', 'turn']) assert.ok(!raw.includes(no), no);
     const en = await preview2(A, 'en');
@@ -226,7 +226,31 @@ test('ES-489 PostgreSQL + HTTP: logros y palabras clave solo con respaldo confir
     const res = await preview2(G);
     assert.equal(sec(res, 'achievement').length, 20);
     assert.deepEqual(sec(res, 'skill').map((b) => b.text), ['Excel', 'Comunicación']);
-    assert.deepEqual(res.body.document.counts, { confirmed: 1, achievements: 20, achievementsOmitted: 2, skills: 1 });
+    assert.deepEqual(res.body.document.counts, { confirmed: 1, achievements: 20, achievementsOmitted: 2, skills: 1, contributions: 1 });
+  });
+
+  await t.test('ES-491: perfil y «Qué puedo aportar» por HTTP: frase fija, edición de la persona, opcionales, entrada inválida y PDF', async () => {
+    const res = await preview2(A);
+    const profile = sec(res, 'profile')[0];
+    assert.equal(profile.text, 'Auxiliar administrativa con experiencia en Logística Ñuñoa (2019 – Actual). Capacidades con respaldo: Comunicación, Organización.');
+    assert.deepEqual(res.body.document.profile, { proposed: profile.text, edited: false });
+    assert.deepEqual(sec(res, 'contribution').map((b) => [b.title, b.text]), [['Comunicación', 'Ordené el archivo del área'], ['Organización', 'Coordiné el pedido']]);
+    for (const b of sec(res, 'contribution')) assert.ok(b.sources.some((x) => x.evidenceId) && !JSON.stringify(b).includes('level'));
+    const off = await call(A, 'GET', '/api/user/delivery?lang=es&enriched=1&profile=0&contributions=0');
+    assert.deepEqual([sec(off, 'profile').length, sec(off, 'contribution').length], [0, 0]);
+    // Lo que NO es la hoja de B ni de nadie más: B tiene su propio perfil y tarjetas.
+    assert.ok(!JSON.stringify((await preview2(B)).body).includes('Ordené el archivo del área'));
+    // PDF con perfil editado por la persona
+    const got = await pdf(A, ENRICHED({ profile: { text: 'Mi propio perfil, con mis palabras.' } }));
+    assert.equal(got.status, 200);
+    const body = (await lines(got.buf)).join('\n');
+    assert.ok(body.includes('Perfil profesional') && body.includes('Mi propio perfil, con mis palabras.') && body.includes('Qué puedo aportar') && !body.includes('Capacidades con respaldo'));
+    const bare = (await lines((await pdf(A, ENRICHED({ profile: { include: false }, contributions: { include: false } }))).buf)).join('\n');
+    assert.ok(!bare.includes('Perfil profesional') && !bare.includes('Qué puedo aportar'));
+    for (const bad of [{ profile: 'x' }, { profile: { include: 'si' } }, { profile: { text: 5 } }, { profile: { extra: 1 } }, { contributions: { include: 1 } }, { contributions: [] }, { profile: { text: 'x'.repeat(2500) } }]) {
+      assert.equal((await pdf(A, ENRICHED(bad))).status, 400, JSON.stringify(bad).slice(0, 60));
+    }
+    assert.equal((await pdf(A, { lang: 'es', profile: { include: false } })).status, 400); // solo en modo enriquecido
   });
 
   await t.test('texto hostil en un logro sale como texto inerte en el PDF y no rompe nada', async () => {

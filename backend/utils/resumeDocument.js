@@ -18,12 +18,12 @@ const isLang = (value) => LANGS.includes(value);
 // Encabezados y palabras fijas: viven en código, no en datos.
 const LABELS = {
   es: {
-    title: 'Hoja de vida', present: 'Actual', until: 'hasta',
-    sections: { experience: 'Experiencia', education: 'Educación', certification: 'Certificaciones', skill: 'Habilidades', language: 'Idiomas', achievement: 'Logros' },
+    title: 'Hoja de vida', present: 'Actual', until: 'hasta', otherSkills: 'Otras habilidades',
+    sections: { profile: 'Perfil profesional', experience: 'Experiencia', education: 'Educación', certification: 'Certificaciones', skill: 'Habilidades', language: 'Idiomas', achievement: 'Logros', contribution: 'Qué puedo aportar' },
   },
   en: {
-    title: 'Résumé', present: 'Present', until: 'until',
-    sections: { experience: 'Experience', education: 'Education', certification: 'Certifications', skill: 'Skills', language: 'Languages', achievement: 'Key achievements' },
+    title: 'Résumé', present: 'Present', until: 'until', otherSkills: 'Other skills',
+    sections: { profile: 'Professional profile', experience: 'Experience', education: 'Education', certification: 'Certifications', skill: 'Skills', language: 'Languages', achievement: 'Key achievements', contribution: 'What I can contribute' },
   },
 };
 const SECTION_ORDER = ['experience', 'education', 'certification', 'skill', 'language', 'achievement'];
@@ -64,12 +64,22 @@ function compareEducation(a, b) {
 
 const source = (fact) => ({ factId: fact.id, origin: fact.origin });
 
+// ES-491 · «Perfil profesional»: frase FIJA (ninguna IA la escribe) con el cargo más reciente, su organización y hasta tres capacidades con respaldo.
+function profileSentence(lang, { role, organization, years, skills }) {
+  const where = organization ? (lang === 'es' ? ` con experiencia en ${organization}` : ` with experience at ${organization}`) : '';
+  const when = years ? ` (${years})` : '';
+  const backed = skills && skills.length ? (lang === 'es' ? ` Capacidades con respaldo: ${skills.join(', ')}.` : ` Skills with backing: ${skills.join(', ')}.`) : '';
+  return `${role}${where}${when}.${backed}`;
+}
+const MAX_CONTRIBUTIONS = 6;
+const MAX_PROFILE_SKILLS = 3;
+
 /**
  * facts: lo que devuelve getConfirmedFacts YA filtrado (confirmado/corregido, sin needsReview): [{ id, kind, origin, status, value }].
  * Devuelve { lang, header: { name, headline }, sections: [{ key, heading, blocks }], counts: { confirmed } }.
  * Cada bloque: { kind: 'entry' | 'inline' | 'bullet', ..., sources: [{ factId, origin }] }.
  */
-function buildDocument({ lang, name, facts, backing = null }) {
+function buildDocument({ lang, name, facts, backing = null, options = {} }) {
   if (!isLang(lang)) throw new DeliveryError(400, 'invalid_language', 'Idioma inválido.', 'Invalid language.');
   const l = LABELS[lang];
   // Lo que la fuente no dibuja se quita del texto y se cuenta (se avisa en la vista previa); un bloque que se queda sin texto se descarta.
@@ -110,23 +120,67 @@ function buildDocument({ lang, name, facts, backing = null }) {
     for (const k of backing.skills || []) {
       const label = clean(k.labels && k.labels[lang], 60);
       if (!label || own.has(label.toLowerCase())) continue;
-      keywords.push({ label, skillKey: k.skillKey });
+      keywords.push({ label, skillKey: k.skillKey, territories: Array.isArray(k.territories) ? k.territories : [], backers: Array.isArray(k.backers) ? k.backers : [] });
     }
     if (stories.length) { const section = sections.find((s) => s.key === 'achievement'); if (section) section.blocks.push(...stories); else add('achievement', stories); }
     if (keywords.length) {
-      const block = { kind: 'inline', text: keywords.map((k) => k.label).join(' · '), sources: keywords.map((k) => ({ skillKey: k.skillKey, origin: 'map' })) };
-      const section = sections.find((s) => s.key === 'skill'); if (section) section.blocks.push(block); else add('skill', [block]);
+      // ES-491: competencias por categoría = territorios del Mapa (nombres ES/EN del archivo compartido). Sin territorio conocido, un solo bloque sin encabezado (como en ES-489);
+      // si algunas sí lo tienen, las demás van en «Otras habilidades». Una habilidad en varios territorios sale en cada uno.
+      const names = backing.territoryLabels || {};
+      const groups = new Map();
+      for (const k of keywords) {
+        const ids = k.territories.filter((id) => names[id]);
+        for (const id of (ids.length ? ids : [null])) { if (!groups.has(id)) groups.set(id, []); groups.get(id).push(k); }
+      }
+      const known = Object.keys(names).filter((id) => groups.has(id));
+      const order = known.length ? [...known, ...(groups.has(null) ? [null] : [])] : [null];
+      const blocks = order.map((id) => {
+        const list = groups.get(id);
+        const block = { kind: 'inline', text: list.map((k) => k.label).join(' · '), sources: list.map((k) => ({ skillKey: k.skillKey, origin: 'map' })) };
+        if (known.length) block.heading = id === null ? l.otherSkills : clean(names[id][lang], 60);
+        return block;
+      });
+      const section = sections.find((s) => s.key === 'skill'); if (section) section.blocks.push(...blocks); else add('skill', blocks);
     }
+  }
+
+  // ES-491 · «Qué puedo aportar» (hasta 6 tarjetas): una capacidad con respaldo y una frase de la persona (el título de la evidencia que la respalda). Sin nivel.
+  const cards = [];
+  const allowedBackers = new Set();
+  const wantContributions = Boolean(backing) && !(options.contributions && options.contributions.include === false);
+  if (wantContributions) {
+    for (const k of keywords) {
+      if (cards.length >= MAX_CONTRIBUTIONS) break;
+      const backer = k.backers.find((x) => clean(x.title, 160));
+      if (!backer) continue;
+      cards.push({ kind: 'card', title: k.label, text: clean(backer.title, 160), sources: [{ skillKey: k.skillKey, origin: 'map' }, { evidenceId: backer.evidenceId, version: backer.version, origin: backer.origin === 'talk' ? 'talk' : 'map' }] });
+      allowedBackers.add(backer.evidenceId);
+    }
+    if (cards.length) sections.push({ key: 'contribution', heading: l.sections.contribution, blocks: cards });
+  }
+
+  // ES-491 · «Perfil profesional»: frase fija con el cargo más reciente y las primeras capacidades con respaldo; si la persona la edita, el texto es suyo.
+  let profile = null;
+  const wantProfile = Boolean(backing) && !(options.profile && options.profile.include === false);
+  const latest = experiences.find((f) => clean(f.value.role, 120));
+  if (wantProfile && latest) {
+    const parts = { role: clean(latest.value.role, 120), organization: clean(latest.value.organization, 120), years: yearsLabel(lang, latest.value), skills: keywords.slice(0, MAX_PROFILE_SKILLS).map((k) => k.label) };
+    const proposed = profileSentence(lang, parts);
+    const mine = options.profile && typeof options.profile.text === 'string' ? clean(options.profile.text, 600) : '';
+    const text = mine || proposed;
+    const usedSkills = mine ? [] : keywords.slice(0, MAX_PROFILE_SKILLS);
+    profile = { proposed, edited: Boolean(mine) };
+    sections.unshift({ key: 'profile', heading: l.sections.profile, blocks: [{ kind: 'inline', text, generated: !mine, parts, sources: [source(latest), ...usedSkills.map((k) => ({ skillKey: k.skillKey, origin: 'map' }))] }] });
   }
 
   // Trazabilidad por construcción: ningún bloque sin origen confirmado, ni con un origen que no esté en el conjunto usable.
   const allowed = new Set(usable.map((f) => f.id));
-  const allowedEvidence = new Set(stories.map((b) => b.sources[0].evidenceId));
+  const allowedEvidence = new Set([...stories.map((b) => b.sources[0].evidenceId), ...allowedBackers]);
   const allowedSkills = new Set(keywords.map((k) => k.skillKey));
   const traced = (s) => (s.factId !== undefined ? allowed.has(s.factId) : s.evidenceId !== undefined ? allowedEvidence.has(s.evidenceId) : allowedSkills.has(s.skillKey));
   for (const section of sections) {
     for (const block of section.blocks) {
-      const textOf = block.kind === 'entry' ? `${block.title}${block.detail}` : block.kind === 'story' ? block.title : block.text;
+      const textOf = block.kind === 'entry' ? `${block.title}${block.detail}` : block.kind === 'story' || block.kind === 'card' ? block.title : block.text;
       if (!textOf) { block.empty = true; continue; }
       if (!Array.isArray(block.sources) || block.sources.length === 0 || !block.sources.every(traced)) {
         throw new Error('El documento tiene un texto sin origen confirmado.');
@@ -138,7 +192,7 @@ function buildDocument({ lang, name, facts, backing = null }) {
 
   const current = experiences.find((f) => clean(f.value.role, 120));
   const headline = current ? { text: clean(current.value.role, 120), sources: [source(current)] } : null;
-  return { lang, header: { name: clean(name, 120), headline }, sections: kept, counts: backing ? { confirmed: usable.length, achievements: stories.length, achievementsOmitted: Math.max(0, Number(backing.achievementsDropped) || 0), skills: keywords.length } : { confirmed: usable.length }, omitted };
+  return { lang, header: { name: clean(name, 120), headline }, sections: kept, counts: backing ? { confirmed: usable.length, achievements: stories.length, achievementsOmitted: Math.max(0, Number(backing.achievementsDropped) || 0), skills: keywords.length, contributions: cards.length } : { confirmed: usable.length }, omitted, profile };
 }
 
 // ── Contacto (lo escribe la persona al generar; entrada NO confiable; no se guarda) ────────────────────────────────
@@ -172,4 +226,4 @@ function normalizeContact(input) {
 }
 const contactLine = (contact) => (contact ? [contact.city, contact.email, contact.phone, contact.link].filter(Boolean).join(' · ') : '');
 
-module.exports = { DeliveryError, LANGS, LABELS, SECTION_ORDER, isLang, yearsLabel, buildDocument, normalizeContact, contactLine, clean };
+module.exports = { DeliveryError, LANGS, LABELS, SECTION_ORDER, profileSentence, isLang, yearsLabel, buildDocument, normalizeContact, contactLine, clean };

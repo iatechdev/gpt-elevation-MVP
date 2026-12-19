@@ -24,7 +24,7 @@ test('logros: cada uno lleva su origen (Hablar o Mapa), sin cita; el título y l
   assert.equal(section.heading, 'Logros');
   assert.deepEqual(section.blocks.map((b) => [b.kind, b.title, b.sources[0].origin, b.sources[0].evidenceId]), [['story', 'Ordené el archivo', 'talk', 7], ['story', 'Coordiné un pedido', 'map', 9]]);
   assert.deepEqual(section.blocks[0].lines, ['Los papeles estaban sueltos', 'Los clasifiqué por proveedor']);
-  assert.deepEqual(m.counts, { confirmed: 0, achievements: 2, achievementsOmitted: 0, skills: 0 });
+  assert.deepEqual(m.counts, { confirmed: 0, achievements: 2, achievementsOmitted: 0, skills: 0, contributions: 0 });
   for (const b of section.blocks) assert.deepEqual(Object.keys(b.sources[0]).sort(), ['evidenceId', 'origin', 'version']); // ni turno ni cita
 });
 
