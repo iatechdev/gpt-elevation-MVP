@@ -5,7 +5,6 @@
 .v7.lp .lp-blob { position: absolute; z-index: 0; pointer-events: none; border-radius: 62% 38% 55% 45% / 48% 58% 42% 52%; }
 .v7.lp .lp-b1 { width: 22rem; height: 22rem; right: -6rem; top: -3rem; background: var(--v7-soft-gold); opacity: 0.7; }
 .v7.lp .lp-b2 { width: 15rem; height: 15rem; left: -5rem; top: 24rem; background: var(--v7-soft-coral); opacity: 0.55; }
-.v7.lp .lp-b3 { width: 26rem; height: 26rem; right: -8rem; top: -8rem; background: var(--v7-soft-teal); opacity: 0.7; }
 .v7.lp > [data-slot] { position: relative; z-index: 1; }
 .v7.lp .lp-ic { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; width: 1.4rem; height: 1.4rem; flex: none; }
 
@@ -99,12 +98,14 @@
 .v7.lp .lp-two2 { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; margin-top: 0.6rem; }
 .v7.lp .lp-help { border-radius: 1.4rem; background: var(--v7-soft-ind); }
 .v7.lp .lp-help p { margin: 0; }
-.v7.lp .lp-not { display: grid; gap: 0.3rem; margin: 0; padding-left: 1.1rem; }
+.v7.lp .lp-not { display: grid; gap: 0.3rem; margin: 0; padding-left: 1.1rem; list-style: disc; }
+.v7.lp .v7-tag { color: var(--v7-teal); font: 700 0.78rem var(--v7-font-body); letter-spacing: 0.09em; text-transform: uppercase; }
 
 /* cierre */
 .v7.lp .lp-final { position: relative; display: grid; gap: 0.8rem; justify-items: center; overflow: hidden; padding: 2.6rem 1.2rem 2.4rem; border: 1px solid var(--v7-line); border-radius: 2.4rem 3rem 2.4rem 3rem; background: var(--v7-soft-ind); text-align: center; }
 .v7.lp .lp-final > * { position: relative; z-index: 1; }
-.v7.lp .lp-final > .lp-blob { position: absolute; z-index: 0; }
+/* la mancha verde del cierre es un pseudo-elemento absoluto: nunca ocupa una fila de la banda (la banda es compacta; la maqueta tenía una regla que la dejaba en el flujo) */
+.v7.lp .lp-final::before { content: ""; position: absolute; z-index: 0; right: -4rem; top: -5rem; width: 16rem; height: 16rem; border-radius: 62% 38% 55% 45% / 48% 58% 42% 52%; background: var(--v7-soft-teal); opacity: 0.7; pointer-events: none; }
 .v7.lp .lp-final h2 { margin: 0; }
 .v7.lp .lp-final p { max-width: 34rem; margin: 0.2rem auto; }
 .v7.lp .lp-final .v7-actions { justify-content: center; }
@@ -145,7 +146,7 @@
 .v7.lp[data-motion='on'] .lp-lt .lp-halo { animation: lp-glow 8s ease-in-out infinite; transform-origin: center; transform-box: fill-box; }
 .v7.lp[data-motion='on'] .lp-lt2 .lp-halo { animation-delay: 2s; } .v7.lp[data-motion='on'] .lp-lt3 .lp-halo { animation-delay: 4s; } .v7.lp[data-motion='on'] .lp-lt4 .lp-halo { animation-delay: 6s; }
 .v7.lp[data-motion='on'] .lp-flag { animation: lp-wave 2.4s ease-in-out infinite alternate; transform-origin: 378px 64px; transform-box: view-box; }
-.v7.lp[data-motion='on'] .lp-blob { animation: lp-morph 18s ease-in-out infinite alternate; }
+.v7.lp[data-motion='on'] .lp-blob, .v7.lp[data-motion='on'] .lp-final::before { animation: lp-morph 18s ease-in-out infinite alternate; }
 .v7.lp[data-motion='on'] .lp-final__path path { stroke-dasharray: 1; animation: lp-squig 1.6s var(--elv-ease) both; }
 .v7.lp[data-motion='on'] .lp-final__path circle { animation: lp-pulse 2s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
 .v7.lp[data-motion='on'] .v7-btn { transition: transform var(--elv-dur-1) var(--elv-ease), box-shadow var(--elv-dur-1) var(--elv-ease); }

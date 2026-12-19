@@ -44,7 +44,9 @@ const CONTRAST = () => {
   for (const width of [360, 375, 390, 768, 1280]) {
     const { context, page, errors } = await open(browser, { width })
     const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
-    ok(over <= 0, `${width}: desborde horizontal ${over}`); ok(errors.length === 0, `${width}: errores ${errors}`)
+    ok(over <= 0, `${width}: desborde horizontal ${over}`)
+    const fin = await page.evaluate(() => { const f = document.querySelector('.lp-final'); return { h: Math.round(f.getBoundingClientRect().height), flow: [...f.children].filter(k => getComputedStyle(k).position === 'absolute').length, kids: f.children.length } })
+    ok(fin.h <= 460 && fin.flow === 0, `${width}: banda de cierre compacta (alto ${fin.h}px, hijos absolutos ${fin.flow})`); ok(errors.length === 0, `${width}: errores ${errors}`)
     if (SHOTS) { await page.evaluate(async () => { for (let y = 0; y < document.body.scrollHeight; y += 500) { window.scrollTo(0, y); await new Promise(r => setTimeout(r, 60)) } window.scrollTo(0, 0) }); await page.waitForTimeout(1500); await page.screenshot({ path: `${SHOTS}/v2-${width}.png`, fullPage: true }) }
     await context.close()
   }

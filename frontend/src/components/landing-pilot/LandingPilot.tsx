@@ -175,7 +175,6 @@ export default function LandingPilot({ lang, values }: { lang: LandingLanguage; 
         </section></div>
 
         <div data-slot="cierre"><section className="v7-sec lp-final lp-rv" aria-labelledby="lp-final">
-          <span className="lp-blob lp-b3" aria-hidden="true" />
           <svg className="lp-final__path" viewBox="0 0 120 40" aria-hidden="true" focusable="false"><path pathLength={1} d="M2 34C26 34 30 8 58 12S92 34 118 6" /><circle cx="118" cy="6" r="3" /></svg>
           <h2 id="lp-final">{c.finalTitle}</h2><p>{c.finalBody}</p>
           <EntryButtons c={c} signedIn={signedIn} />
