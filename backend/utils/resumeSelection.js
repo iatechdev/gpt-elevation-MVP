@@ -60,7 +60,9 @@ function buildSelection({ lang, usable, backing, exclude }) {
       backers: (k.backers || []).map((b) => ({ key: `e${b.evidenceId}`, title: clean(b.title, 160), origin: b.origin === 'talk' ? 'talk' : 'map' })).filter((b) => b.title),
       backerCount: (k.evidenceIds || []).length,
       level: k.level === undefined ? null : k.level, // 1..4 si hay evaluación vigente; null si no (no se infiere)
-      excluded: ex.has(`k${k.skillKey}`),
+      // excluded = la persona la quitó (k…) O ya no le queda ningún respaldo en la hoja (todos sus e… excluidos): en ambos casos NO sale del documento. withoutBacking dice cuál de las dos: la pantalla ofrece «volver a incluir» el respaldo.
+      excluded: ex.has(`k${k.skillKey}`) || (k.evidenceIds || []).every((id) => ex.has(`e${id}`)),
+      withoutBacking: (k.evidenceIds || []).every((id) => ex.has(`e${id}`)),
     };
   }).filter((k) => k.label);
   return { facts, stories, keywords, storiesOmitted: backing ? Math.max(0, Number(backing.achievementsDropped) || 0) : 0 };

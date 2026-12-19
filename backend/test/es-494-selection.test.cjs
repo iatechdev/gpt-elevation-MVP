@@ -36,6 +36,10 @@ test('applyExclusions: resta por origen sin tocar la entrada; sin exclusiones de
 test('QA2-542-02/04: sin ningún respaldo que quede, la palabra clave se retira (también del perfil y las tarjetas); y repetir claves no cambia nada', () => {
   const out = applyExclusions({ usable, backing }, new Set(['e5', 'e6']));
   assert.deepEqual(out.backing.skills, []);
+  const sel = buildSelection({ lang: 'es', usable, backing, exclude: new Set(['e5', 'e6']) }).keywords[0];
+  assert.deepEqual([sel.excluded, sel.withoutBacking], [true, true]);
+  const half = buildSelection({ lang: 'es', usable, backing, exclude: new Set(['e5']) }).keywords[0];
+  assert.deepEqual([half.excluded, half.withoutBacking], [false, false]);
   const doc = buildDocument({ lang: 'es', name: 'Ana', facts: out.usable, backing: out.backing });
   assert.ok(!JSON.stringify(doc).includes('Capacidades con respaldo') && !doc.sections.some((s) => s.key === 'contribution'));
   assert.deepEqual([...parseExclude(['f1', 'f1', 'f1'])], ['f1']);

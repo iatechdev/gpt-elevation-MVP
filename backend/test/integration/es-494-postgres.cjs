@@ -99,6 +99,13 @@ test('ES-494 PostgreSQL + HTTP: exclude por línea y selection', { timeout: 6000
     assert.ok(!pdfBody.includes('Comunicación') && !pdfBody.includes('Capacidades con respaldo') && pdfBody.includes('Excel'));
     // selection sigue mostrando todo (con lo excluido marcado) para que la persona pueda volver a incluirlo
     assert.equal(both.body.selection.keywords.length, 2);
+    // QA2-542-05: el servidor la marca; withoutBacking distingue «sin respaldo» de «la quitó la persona»
+    const kw = (res, key) => res.body.selection.keywords.find((k) => k.key === key);
+    assert.deepEqual([kw(res, 'kcomunicacion').excluded, kw(res, 'kcomunicacion').withoutBacking, kw(res, 'korganizacion').excluded, kw(res, 'korganizacion').withoutBacking], [true, true, false, false]);
+    assert.deepEqual([kw(both, 'korganizacion').excluded, kw(both, 'korganizacion').withoutBacking], [true, true]);
+    const byHand = await get(A, '&exclude=kcomunicacion');
+    assert.deepEqual([kw(byHand, 'kcomunicacion').excluded, kw(byHand, 'kcomunicacion').withoutBacking], [true, false]);
+    assert.deepEqual([kw(await get(A), 'kcomunicacion').excluded, kw(await get(A), 'kcomunicacion').withoutBacking], [false, false]);
   });
 
   await t.test('propietario: una clave ajena o vieja se ignora (no revela ni quita nada) y no abre datos de otra persona', async () => {
