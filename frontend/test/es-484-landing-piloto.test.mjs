@@ -57,8 +57,12 @@ test('ES-484: un solo h1, enlaces solo a login, registro, camino, privacidad y a
 })
 
 test('ES-484: la hoja nueva solo usa tokens --v7-* y --cg-*, no fija colores y se limita a la landing del piloto', () => {
-  const css = read('../src/components/landing-pilot/pilot.css').replace(/\/\*[\s\S]*?\*\//g, '')
-  assert.doesNotMatch(css, /#[0-9a-fA-F]{3,8}\b|rgba?\(|--[a-z]+-[a-z0-9-]+\s*:/)
+  // ES-492: se admiten los 4 tokens de movimiento aprobados (--elv-*) y variables locales --lp-* que solo apuntan a tokens --v7-*; los @keyframes no llevan selector de clase.
+  const css = read('../src/components/landing-pilot/pilot.css').replace(/\/\*[\s\S]*?\*\//g, '').replace(/@keyframes [\w-]+\s*\{(?:[^{}]*\{[^{}]*\})*\s*\}/g, '')
+  const declared = [...css.matchAll(/(--[a-z0-9-]+)\s*:\s*([^;}]+)/g)].filter(([, name]) => !/^--(elv-(ease|dur-[123])|lp-[a-z]+)$/.test(name))
+  assert.deepEqual(declared.map(([, name]) => name), [])
+  for (const [, name, value] of [...css.matchAll(/(--lp-[a-z]+)\s*:\s*([^;}]+)/g)]) assert.match(value, /^var\(--v7-[a-z-]+\)$/, name)
+  assert.doesNotMatch(css, /#[0-9a-fA-F]{3,8}\b|rgba?\(/)
   for (const selector of css.split('}').map(rule => rule.split('{')[0].trim()).filter(Boolean).flatMap(s => s.split(',')).map(s => s.trim()).filter(s => !s.startsWith('@'))) assert.match(selector, /^\.v7\.lp\b/, selector)
   assert.match(read('../src/pages/LandingPage.tsx'), /landing-pilot\/LandingPilot/)
   assert.match(read('../../Dockerfile'), /ARG VITE_PILOT_CONTACT\r?\nENV VITE_PILOT_CONTACT=\$VITE_PILOT_CONTACT/)
