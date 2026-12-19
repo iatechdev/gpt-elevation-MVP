@@ -1,28 +1,32 @@
 // ES-467: «Mi camino» (diseño aprobado en ES-466, pantalla 1). El estado de cada paso viene del servidor; esta pantalla solo lee y lleva al paso siguiente con un único botón.
 import { useLocation } from 'react-router-dom'
 import { CaminoButton, CaminoScope, StateMessage, StepCard, StepIndicator, StepList } from './components'
-import { REVIEW_ROUTE, STEP_ROUTES, type Camino } from './caminoApi'
+import { MAP_CONFIRM_ROUTE, REVIEW_ROUTE, STEP_ROUTES, type Camino } from './caminoApi'
 import { heading, stepBody, stepName, trackerSteps, variantOf } from './caminoView'
 import { useCamino } from './useCamino'
 import { useCaminoCopy } from './useCaminoCopy'
 import type { CaminoCopy } from './copy'
 
 function Ready({ c, camino }: { c: CaminoCopy; camino: Camino }) {
-  const { title, lede } = heading(c, camino); const variant = variantOf(camino)
+  const { title, lede, em } = heading(c, camino); const variant = variantOf(camino)
   return (
     <>
       <StepIndicator steps={trackerSteps(c, camino)} />
       <p className="cm-eyebrow">{c.trackerLabel}</p>
-      <h1 className="cm-h1">{title}</h1>
+      <h1 className="cm-h1">{em && title.includes(em) ? <>{title.slice(0, title.indexOf(em))}<em>{em}</em>{title.slice(title.indexOf(em) + em.length)}</> : title}</h1>
       <p className="cm-lede">{lede}</p>
       {variant === 'first' && <ul className="cm-chips">
         <li className="cm-chip">{c.chipNotTherapy}</li><li className="cm-chip">{c.chipNoJobPromise}</li><li className="cm-chip">{c.chipAdults}</li>
       </ul>}
+      <h2 className="cm-sr">{c.stepsLabel}</h2>
       <StepList label={c.stepsLabel}>
         {camino.steps.map((step, index) => {
           const state = ({ done: 'done', now: 'now', pending: 'next', blocked: 'locked' } as const)[step.state]
           const action = step.key === camino.next
-            ? <CaminoButton to={step.reason === 'nothing_confirmed' ? REVIEW_ROUTE : STEP_ROUTES[step.key]}>{step.reason === 'nothing_confirmed' ? c.reviewAgain : c.continue}</CaminoButton>
+            ? step.key === 'map'
+              ? <CaminoButton to={MAP_CONFIRM_ROUTE}>{c.confirmBackings}</CaminoButton>
+              : <CaminoButton to={step.reason === 'nothing_confirmed' ? REVIEW_ROUTE : STEP_ROUTES[step.key]}>{step.reason === 'nothing_confirmed' ? c.reviewAgain : c.continue}</CaminoButton>
+            : step.key === 'map' && step.state === 'done' ? <CaminoButton variant="quiet" to={STEP_ROUTES.map}>{c.backToMap}</CaminoButton>
             : variant === 'finished' && step.key === 'delivery' ? <CaminoButton to={STEP_ROUTES.delivery}>{c.seeResume}</CaminoButton> : undefined
           return <StepCard key={step.key} number={index + 1} state={state} title={stepName(c, step.key)} actions={action}>{stepBody(c, step)}</StepCard>
         })}
