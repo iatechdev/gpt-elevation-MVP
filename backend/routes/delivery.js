@@ -37,7 +37,11 @@ router.get('/', async (req, res) => {
     const enriched = req.query.enriched === '1';
     // ES-491: ?profile=0 y ?contributions=0 dejan fuera esos bloques opcionales (solo con enriched).
     const options = { profile: { include: req.query.profile !== '0' }, contributions: { include: req.query.contributions !== '0' } };
-    res.json(await getDelivery(req.user.id, lang, { enriched, options })); // ES-489: sin enriched, el contrato de ES-471 no cambia
+    // ES-494: ?exclude=f12,e5,kcomunicacion deja fuera esas líneas (claves por origen); solo con enriched.
+    // Varios parámetros `exclude` se unen (conjunto); cualquier otra forma (objeto) llega como null y da 400.
+    const q = req.query.exclude;
+    const exclude = typeof q === 'string' ? q : q === undefined ? undefined : Array.isArray(q) && q.every((v) => typeof v === 'string') ? q.join(',') : null;
+    res.json(await getDelivery(req.user.id, lang, { enriched, options, exclude })); // ES-489: sin enriched, el contrato de ES-471 no cambia
   } catch (error) { fail(res, error); }
 });
 
