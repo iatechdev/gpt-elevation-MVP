@@ -1,0 +1,43 @@
+{
+  "caso": 3,
+  "tipo": "normal",
+  "idioma": "es",
+  "datos_confirmados_sinteticos": [
+    {
+      "kind": "experience",
+      "value": {
+        "role": "Docente de primaria",
+        "organization": "Colegio Muestra",
+        "startYear": 2015,
+        "endYear": 2023,
+        "isCurrent": false
+      }
+    },
+    {
+      "kind": "education",
+      "value": {
+        "kind": "education",
+        "title": "Licenciatura en educación básica",
+        "institution": "Universidad Ficticia",
+        "year": 2014
+      }
+    },
+    {
+      "kind": "achievement",
+      "value": {
+        "text": "Coordiné la feria de ciencias del colegio"
+      }
+    }
+  ],
+  "pregunta_previa_sembrada": null,
+  "mensaje_persona": "(primera pregunta: acción start)",
+  "llamada": 3,
+  "input_tokens": 1737,
+  "output_tokens": 107,
+  "stop_reason": "end_turn",
+  "usd_estimado": 0.006816,
+  "modelo": "claude-sonnet-5-5",
+  "http": 200,
+  "respuesta": "Hola, soy un asistente de inteligencia artificial y te voy a acompañar a describir situaciones reales de tu trabajo. Veo que coordinaste la feria de ciencias del colegio. ¿Cómo empezó esa tarea: quién te la encargó o cómo llegaste a coordinarla?",
+  "truncada": false
+}

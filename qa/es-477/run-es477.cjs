@@ -13,7 +13,7 @@ if (REAL === DRY) { console.error('Indica --dry o --real.'); process.exit(2); }
 const MAX_CALLS = 20; const MAX_USD = 1.80;
 // Tarifa de lista ASUMIDA (USD por millón de tokens) para el tope y el cálculo del gasto; deliberadamente la de la gama Sonnet (la más alta de las dos opciones). Verificar contra la consola de Anthropic.
 const PRICE_IN = Number(process.env.ES477_PRICE_IN || 3); const PRICE_OUT = Number(process.env.ES477_PRICE_OUT || 15);
-const BE = path.resolve(__dirname, '../../backend'); const OUT = path.join(__dirname, 'resultados'); const MARK = path.join(OUT, '.ejecutado');
+const BE = path.resolve(__dirname, '../../backend'); const OUT = path.join(__dirname, process.env.ES477_OUT || 'resultados'); const MARK = path.join(OUT, '.ejecutado');
 const PG_BIN = process.env.QA_PG_BIN || path.join(BE, 'node_modules/@embedded-postgres/windows-x64/native/bin'); const PG_PORT = Number(process.env.QA_PG_PORT || 54477);
 const ENV_FILE = process.env.QA_ENV_FILE || 'C:/Users/Usuario/Documents/gpt-elevation-MVP/backend/.env';
 if (![54471, 54341, 5432].includes(PG_PORT) === false) { console.error('Puerto Postgres reservado por otras sesiones.'); process.exit(2); }
