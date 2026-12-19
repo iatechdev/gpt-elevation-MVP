@@ -32,6 +32,7 @@ test('ES-29 PostgreSQL: catálogo, índices únicos parciales, concurrencia de e
   require.cache[dbModule] = { id: dbModule, filename: dbModule, loaded: true, exports: { sequelize } };
 
   for (const name of ['Consent', 'ConsentEvent', 'ChatTurn', 'DerivedInvalidation', 'Evidence', 'EvidenceVersion', 'SkillCatalog', 'SkillDefinition', 'SkillAssessment', 'CareerContextVersion', 'BridgeTransfer', 'DeletionRequest', 'PricingPlan', 'User', 'AiJob', 'SkillCandidate']) require('../../' + name); // ES-88
+  require('../../SkillBacking'); require('../../SkillLeadership'); // ES-470: los modelos nuevos que usa el mapa
   await sequelize.sync();
   const catalog = require('../../utils/skillCatalog');
   const skillMap = require('../../utils/skillMap');

@@ -41,6 +41,7 @@ test('ES-389 PostgreSQL: diario crudo, turnos guardados y puente profesional con
   require.cache[anthropicPath] = { id: anthropicPath, filename: anthropicPath, loaded: true, exports: stub };
 
   for (const name of ['Consent', 'ConsentEvent', 'ChatTurn', 'DiaryEntry', 'DerivedInvalidation', 'SkillCatalog', 'SkillDefinition', 'SkillAssessment', 'AiBudgetCounter', 'AiUsage', 'CareerContextVersion', 'BridgeTransfer', 'Evidence', 'EvidenceVersion', 'DeletionRequest', 'ParticipantResume', 'PricingPlan', 'User', 'AiJob', 'SkillCandidate']) require(`../../${name}`);
+  require('../../SkillBacking'); require('../../SkillLeadership'); // ES-470
   await sequelize.sync();
   const consent = require('../../utils/consent');
   const bridge = require('../../utils/careerContext');

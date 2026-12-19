@@ -85,7 +85,7 @@ async function proposeAssessments(userId, rawBody) {
       const cap = maxAutonomy(cited);
       if (!cap) warnings.push({ skillKey: item.skillKey, code: 'no_declared_autonomy' });
       else if (level > cap) { level = cap; warnings.push({ skillKey: item.skillKey, code: 'level_capped' }); } // la IA no supera lo que la persona declaró
-      const ceiling = await skillMap.levelCeiling(userId, cited); // ES-470: ni lo que alcanzan a respaldar sus experiencias confirmadas
+      const ceiling = await skillMap.levelCeiling(userId, cited, item.skillKey); // ES-470: ni lo que alcanzan a respaldar sus experiencias confirmadas
       if (level > ceiling.max) { level = ceiling.max; warnings.push({ skillKey: item.skillKey, code: 'level_capped_by_backing' }); }
     }
     const { confidence, code } = skillMap.confidenceFor(cited);
@@ -152,7 +152,7 @@ async function confirmProposals(userId, rawBody) {
   });
 
   for (const r of rows) { // ES-470: el techo se vuelve a comprobar con las evidencias vigentes al confirmar
-    const ceiling = await skillMap.levelCeiling(userId, r.cited);
+    const ceiling = await skillMap.levelCeiling(userId, r.cited, r.proposal.skillKey);
     if (r.level > ceiling.max) throw new ProposalError(422, 'level_above_ceiling', `Con los respaldos confirmados, el nivel más alto posible es ${ceiling.max}.`, `With the confirmed backing, the highest possible level is ${ceiling.max}.`, { skillKey: r.skill.skillKey });
   }
 
