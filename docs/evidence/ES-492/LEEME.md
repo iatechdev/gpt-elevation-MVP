@@ -1,7 +1,6 @@
-# ES-492 · evidencia visual (maqueta vs implementación)
+# ES-492 · evidencia visual (maqueta corregida vs implementación)
 
-`lado-a-lado-{375,768,1280}.jpg`: cada sección (héroe, piloto, pasos, cómo funciona, privacidad, cierre), maqueta a la izquierda e implementación a la derecha.
+`lado-a-lado-{390,768,1060,1280}.jpg`: cada sección (héroe, piloto, pasos, cómo funciona, privacidad, cierre), maqueta a la izquierda e implementación a la derecha (ES, tema claro).
 
-- La «maqueta» es una réplica local (`maqueta-replica/`) hecha con el CSS y el HTML de la pestaña «Después (v2)» del artefacto aprobado, sin la barra de la maqueta; no es una captura del artefacto (no se pudo abrir sin sesión). Es una réplica: puede diferir en detalles.
-- Hallazgo: en el CSS de la maqueta, `.final>*{position:relative}` pisa a `.blob{position:absolute}`; la mancha verde del cierre queda en el flujo y la banda mide ~720–740 px con el título al fondo. En la implementación la mancha es un pseudo-elemento absoluto y la banda mide 343–432 px.
-- Las capturas de la implementación son de elementos con la cabecera fija de la app encima en algunos recortes.
+- La «maqueta» es una réplica local (`maqueta-replica/`) hecha con el CSS/HTML de la pestaña «Después (v2)» de la versión CORREGIDA del artefacto (cierre compacto ≈309 px, manchas absolutas, ancho máximo 74 rem, tarjetas con align-items:start). No es una captura del artefacto; puede diferir en detalles.
+- La app escala el `rem` con el ancho de pantalla (tema v7), por eso las alturas no coinciden al píxel (cierre: maqueta 309–327 px, app 317–407 px).

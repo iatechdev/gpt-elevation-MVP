@@ -1,7 +1,8 @@
 /* ES-484 + ES-492 (landing v2, maqueta aprobada el 19-dic-2026): solo lo propio de la landing del piloto. Todo dentro de .v7.lp y con tokens --v7-* (sin colores nuevos).
    Tokens nuevos: SOLO los cuatro de movimiento (--elv-ease, --elv-dur-1/2/3). Todo el movimiento va bajo [data-motion='on'] (sistema sin «reducir movimiento» y sin «Pausar animación»); sin eso, la versión quieta lleva el mismo contenido. */
 .v7.lp { --elv-ease: cubic-bezier(0.22, 0.8, 0.3, 1); --elv-dur-1: 0.18s; --elv-dur-2: 0.45s; --elv-dur-3: 0.9s; position: relative; overflow-x: clip; }
-.v7.lp > [data-slot="heroe"], .v7.lp > [data-slot="cierre"] { width: 100%; max-width: var(--cg-wrap); margin-inline: auto; }
+/* maqueta corregida (19-dic): contenido de ancho máximo 74 rem, centrado */
+.v7.lp > [data-slot] { width: 100%; max-width: min(var(--cg-wrap), 74rem); margin-inline: auto; }
 .v7.lp .lp-blob { position: absolute; z-index: 0; pointer-events: none; border-radius: 62% 38% 55% 45% / 48% 58% 42% 52%; }
 .v7.lp .lp-b1 { width: 22rem; height: 22rem; right: -6rem; top: -3rem; background: var(--v7-soft-gold); opacity: 0.7; }
 .v7.lp .lp-b2 { width: 15rem; height: 15rem; left: -5rem; top: 24rem; background: var(--v7-soft-coral); opacity: 0.55; }
@@ -89,13 +90,13 @@
 .v7.lp .lp-pc p { margin: 0; }
 
 /* privacidad y límites: las mismas palabras, en tarjetas con ícono */
-.v7.lp .lp-privs { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; margin-top: 0.6rem; }
+.v7.lp .lp-privs { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; margin-top: 0.6rem; align-items: start; }
 .v7.lp .lp-pv { padding: 1rem 1.2rem; border: 1px solid var(--v7-line); border-radius: 1.4rem; background: var(--v7-card); }
 .v7.lp .lp-pv h3, .v7.lp .lp-help h3 { display: flex; gap: 0.55rem; align-items: center; margin: 0 0 0.4rem; font: 700 1rem var(--v7-font-body); }
 .v7.lp .lp-pv h3 .lp-ic, .v7.lp .lp-help h3 .lp-ic { color: var(--v7-ind); }
 .v7.lp .lp-pv p { margin: 0.4rem 0 0; }
 .v7.lp .lp-link { margin: 0.4rem 0 1rem; }
-.v7.lp .lp-two2 { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; margin-top: 0.6rem; }
+.v7.lp .lp-two2 { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; margin-top: 0.6rem; align-items: start; }
 .v7.lp .lp-help { border-radius: 1.4rem; background: var(--v7-soft-ind); }
 .v7.lp .lp-help p { margin: 0; }
 .v7.lp .lp-not { display: grid; gap: 0.3rem; margin: 0; padding-left: 1.1rem; list-style: disc; }
@@ -105,10 +106,11 @@
 .v7.lp .lp-final { position: relative; display: grid; gap: 0.8rem; justify-items: center; overflow: hidden; padding: 2.6rem 1.2rem 2.4rem; border: 1px solid var(--v7-line); border-radius: 2.4rem 3rem 2.4rem 3rem; background: var(--v7-soft-ind); text-align: center; }
 .v7.lp .lp-final > * { position: relative; z-index: 1; }
 /* la mancha verde del cierre es un pseudo-elemento absoluto: nunca ocupa una fila de la banda (la banda es compacta; la maqueta tenía una regla que la dejaba en el flujo) */
-.v7.lp .lp-final::before { content: ""; position: absolute; z-index: 0; right: -4rem; top: -5rem; width: 16rem; height: 16rem; border-radius: 62% 38% 55% 45% / 48% 58% 42% 52%; background: var(--v7-soft-teal); opacity: 0.7; pointer-events: none; }
-.v7.lp .lp-final h2 { margin: 0; }
-.v7.lp .lp-final p { max-width: 34rem; margin: 0.2rem auto; }
-.v7.lp .lp-final .v7-actions { justify-content: center; }
+.v7.lp .lp-final::before { content: ""; position: absolute; z-index: 0; right: -4rem; top: -6rem; width: 16rem; height: 16rem; border-radius: 62% 38% 55% 45% / 48% 58% 42% 52%; background: var(--v7-soft-teal); opacity: 0.8; pointer-events: none; }
+.v7.lp .lp-final::after { content: ""; position: absolute; z-index: 0; left: -3.5rem; bottom: -5rem; width: 11rem; height: 11rem; border-radius: 62% 38% 55% 45% / 48% 58% 42% 52%; background: var(--v7-soft-gold); opacity: 0.8; pointer-events: none; }
+.v7.lp .lp-final h2 { margin: 0; text-wrap: balance; }
+.v7.lp .lp-final p { max-width: 30rem; margin: 0 auto; text-wrap: balance; }
+.v7.lp .lp-final .v7-actions { justify-content: center; margin-top: 0; }
 .v7.lp .lp-final__path { width: 7.5rem; height: 2.6rem; fill: none; stroke: var(--v7-gold); stroke-width: 3.2; stroke-linecap: round; }
 .v7.lp .lp-final__path circle { fill: var(--v7-coral); stroke: none; }
 
@@ -146,7 +148,7 @@
 .v7.lp[data-motion='on'] .lp-lt .lp-halo { animation: lp-glow 8s ease-in-out infinite; transform-origin: center; transform-box: fill-box; }
 .v7.lp[data-motion='on'] .lp-lt2 .lp-halo { animation-delay: 2s; } .v7.lp[data-motion='on'] .lp-lt3 .lp-halo { animation-delay: 4s; } .v7.lp[data-motion='on'] .lp-lt4 .lp-halo { animation-delay: 6s; }
 .v7.lp[data-motion='on'] .lp-flag { animation: lp-wave 2.4s ease-in-out infinite alternate; transform-origin: 378px 64px; transform-box: view-box; }
-.v7.lp[data-motion='on'] .lp-blob, .v7.lp[data-motion='on'] .lp-final::before { animation: lp-morph 18s ease-in-out infinite alternate; }
+.v7.lp[data-motion='on'] .lp-blob, .v7.lp[data-motion='on'] .lp-final::after, .v7.lp[data-motion='on'] .lp-final::before { animation: lp-morph 18s ease-in-out infinite alternate; }
 .v7.lp[data-motion='on'] .lp-final__path path { stroke-dasharray: 1; animation: lp-squig 1.6s var(--elv-ease) both; }
 .v7.lp[data-motion='on'] .lp-final__path circle { animation: lp-pulse 2s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
 .v7.lp[data-motion='on'] .v7-btn { transition: transform var(--elv-dur-1) var(--elv-ease), box-shadow var(--elv-dur-1) var(--elv-ease); }
