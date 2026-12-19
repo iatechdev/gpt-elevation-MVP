@@ -72,6 +72,7 @@ function profileSentence(lang, { role, organization, years, skills }) {
   return `${role}${where}${when}.${backed}`;
 }
 const MAX_CONTRIBUTIONS = 6;
+const PROFILE_TEXT_MAX = 600; // igual a PROFILE_MAX de resumeDelivery (que rechaza con 400 lo que pase de aquí)
 const MAX_PROFILE_SKILLS = 3;
 
 /**
@@ -167,7 +168,7 @@ function buildDocument({ lang, name, facts, backing = null, options = {} }) {
   if (wantProfile && latest) {
     const parts = { role: clean(latest.value.role, 120), organization: clean(latest.value.organization, 120), years: yearsLabel(lang, latest.value), skills: keywords.slice(0, MAX_PROFILE_SKILLS).map((k) => k.label) };
     const proposed = profileSentence(lang, parts);
-    const mine = options.profile && typeof options.profile.text === 'string' ? clean(options.profile.text, 600) : '';
+    const mine = options.profile && typeof options.profile.text === 'string' ? clean(options.profile.text, PROFILE_TEXT_MAX) : '';
     const text = mine || proposed;
     const usedSkills = mine ? [] : keywords.slice(0, MAX_PROFILE_SKILLS);
     profile = { proposed, edited: Boolean(mine) };

@@ -35,13 +35,15 @@ async function readSource(userId, enriched = false) {
 }
 
 // ES-491: bloques opcionales del modo enriquecido. profile: { include?: boolean, text?: string } (el texto editado es de la persona); contributions: { include?: boolean }.
+const PROFILE_MAX = 600; // el mismo tope con el que el documento limpia el texto del perfil
 const plain = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 function parseOptions(body) {
   const out = {};
   for (const [key, allowed] of [['profile', ['include', 'text']], ['contributions', ['include']]]) {
     const v = body[key];
     if (v === undefined) continue;
-    if (!plain(v) || Object.keys(v).some((k) => !allowed.includes(k)) || (v.include !== undefined && typeof v.include !== 'boolean') || (v.text !== undefined && (typeof v.text !== 'string' || v.text.length > 2000))) throw new DeliveryError(400, 'invalid_request', 'Solicitud inválida.', 'Invalid request.');
+    if (!plain(v) || Object.keys(v).some((k) => !allowed.includes(k)) || (v.include !== undefined && typeof v.include !== 'boolean') || (v.text !== undefined && typeof v.text !== 'string')) throw new DeliveryError(400, 'invalid_request', 'Solicitud inválida.', 'Invalid request.');
+    if (typeof v.text === 'string' && v.text.length > PROFILE_MAX) throw new DeliveryError(400, 'profile_too_long', `Tu perfil es demasiado largo: máximo ${PROFILE_MAX} caracteres.`, `Your profile is too long: ${PROFILE_MAX} characters at most.`); // se avisa, no se recorta en silencio
     if (body.enriched !== true) throw new DeliveryError(400, 'invalid_request', 'Solicitud inválida.', 'Invalid request.'); // los bloques opcionales son del modo enriquecido
     out[key] = v;
   }

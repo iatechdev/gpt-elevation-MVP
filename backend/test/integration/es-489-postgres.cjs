@@ -247,9 +247,11 @@ test('ES-489 PostgreSQL + HTTP: logros y palabras clave solo con respaldo confir
     assert.ok(body.includes('Perfil profesional') && body.includes('Mi propio perfil, con mis palabras.') && body.includes('Qué puedo aportar') && !body.includes('Capacidades con respaldo'));
     const bare = (await lines((await pdf(A, ENRICHED({ profile: { include: false }, contributions: { include: false } }))).buf)).join('\n');
     assert.ok(!bare.includes('Perfil profesional') && !bare.includes('Qué puedo aportar'));
-    for (const bad of [{ profile: 'x' }, { profile: { include: 'si' } }, { profile: { text: 5 } }, { profile: { extra: 1 } }, { contributions: { include: 1 } }, { contributions: [] }, { profile: { text: 'x'.repeat(2500) } }]) {
+    for (const bad of [{ profile: 'x' }, { profile: { include: 'si' } }, { profile: { text: 5 } }, { profile: { extra: 1 } }, { contributions: { include: 1 } }, { contributions: [] }, { profile: { text: 'x'.repeat(2500) } }, { profile: { text: 'x'.repeat(601) } }]) {
       assert.equal((await pdf(A, ENRICHED(bad))).status, 400, JSON.stringify(bad).slice(0, 60));
     }
+    assert.equal((await pdf(A, ENRICHED({ profile: { text: 'x'.repeat(601) } }))).body.code, 'profile_too_long'); // se avisa, no se recorta
+    assert.equal((await pdf(A, ENRICHED({ profile: { text: 'y'.repeat(600) } }))).status, 200); // justo en el tope: entra completo
     assert.equal((await pdf(A, { lang: 'es', profile: { include: false } })).status, 400); // solo en modo enriquecido
   });
 
