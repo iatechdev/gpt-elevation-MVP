@@ -1539,6 +1539,10 @@
     "denied": [],
     "session": true
   },
+  "POST /api/user/delivery/translation": {
+    "denied": [],
+    "session": true
+  },
   "PUT /api/admin/contact-entries/:id": {
     "denied": [
       "board",
