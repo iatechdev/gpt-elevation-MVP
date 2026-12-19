@@ -63,3 +63,34 @@ export function reviewedItems(proposal: Proposal, edits: Record<string, string>)
 }
 /** Largo máximo que acepta el servidor por ítem: min(1000, ceil(original*2.5)+40). */
 export const maxChars = (original: string) => Math.min(1000, Math.ceil(original.length * 2.5) + 40)
+
+// ── Vista previa con el texto traducido (misma regla que el servidor: ids por ORIGEN del bloque; el PDF lo arma el servidor) ──
+import type { Block, DeliveryDocument, ProfileParts } from './deliveryApi.ts'
+const blockId = (b: Block) => { const s = b.sources[0] as { factId?: number; evidenceId?: number }; return s.factId !== undefined ? `f${s.factId}` : s.evidenceId !== undefined ? `e${s.evidenceId}` : null }
+/** Frase fija del perfil (igual que el servidor, ES-491): ninguna IA la escribe. */
+export function profileSentence(lang: DeliveryLang, { role, organization, years, skills }: ProfileParts): string {
+  const where = organization ? (lang === 'es' ? ` con experiencia en ${organization}` : ` with experience at ${organization}`) : ''
+  const when = years ? ` (${years})` : ''
+  const backed = skills && skills.length ? (lang === 'es' ? ` Capacidades con respaldo: ${skills.join(', ')}.` : ` Skills with backing: ${skills.join(', ')}.`) : ''
+  return `${role}${where}${when}.${backed}`
+}
+/** Copia del documento con los textos (id → texto) aplicados. Lo que no esté en el mapa queda en su idioma original. */
+export function applyTexts(doc: DeliveryDocument, texts: Map<string, string>): DeliveryDocument {
+  const out = structuredClone(doc)
+  for (const section of out.sections) for (const block of section.blocks) {
+    const id = blockId(block); if (!id) continue
+    const t = texts.get(`${id}t`)
+    if (t !== undefined) { if (block.kind === 'bullet') block.text = t; else if (block.kind === 'entry' || block.kind === 'story') block.title = t }
+    if (block.kind === 'story') block.lines = block.lines.map((line, k) => texts.get(`${id}l${k}`) ?? line)
+  }
+  const head = out.header.headline; const hs = head?.sources[0] as { factId?: number } | undefined
+  if (head && hs) for (const section of out.sections) for (const block of section.blocks) if (block.kind === 'entry' && (block.sources[0] as { factId?: number }).factId === hs.factId) head.text = block.title
+  const titles = new Map<number, string>()
+  for (const section of out.sections) for (const block of section.blocks) if (block.kind === 'story') titles.set((block.sources[0] as { evidenceId: number }).evidenceId, block.title)
+  for (const section of out.sections) for (const block of section.blocks) {
+    if (block.kind === 'card') { const ev = block.sources.find((x): x is { evidenceId: number; version: number; origin: 'talk' | 'map' } => 'evidenceId' in x); if (ev && titles.has(ev.evidenceId)) block.text = titles.get(ev.evidenceId) as string }
+    if (section.key === 'profile' && block.kind === 'inline' && block.generated && block.parts) block.text = profileSentence(out.lang, { ...block.parts, role: out.header.headline ? out.header.headline.text : block.parts.role })
+  }
+  return out
+}
+export const textsOf = (proposal: Proposal, edits: Record<string, string>) => new Map(reviewedItems(proposal, edits).filter(i => i.text).map(i => [i.id, i.text]))

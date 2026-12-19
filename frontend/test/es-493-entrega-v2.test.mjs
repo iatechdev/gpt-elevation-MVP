@@ -10,6 +10,7 @@ const v1 = { state: 'ready', lang: 'es', counts, document: { omitted: 0, header:
   { key: 'experience', heading: 'Experiencia', blocks: [{ kind: 'entry', title: 'Auxiliar', detail: 'X', dates: '2022', emphasis: true, sources: fact }] }] } }
 const v2 = structuredClone(v1)
 v2.document.counts = { confirmed: 1, achievements: 1, achievementsOmitted: 0, skills: 1, contributions: 1 }
+v2.selection = { facts: [{ key: 'f1', section: 'experience', label: 'Auxiliar', excluded: false }], stories: [{ key: 'e7', title: 'Armé un calendario', origin: 'talk', excluded: false }], keywords: [], storiesOmitted: 0 }
 v2.document.sections.unshift({ key: 'profile', heading: 'Perfil profesional', blocks: [{ kind: 'inline', text: 'Auxiliar', generated: true, sources: [...fact, { skillKey: 'organizacion', origin: 'map' }] }] })
 v2.document.sections.push(
   { key: 'achievement', heading: 'Logros', blocks: [{ kind: 'story', title: 'Armé un calendario', lines: ['Todos lo usaron'], sources: [{ evidenceId: 7, version: 1, origin: 'talk' }] }] },
@@ -27,7 +28,8 @@ test('ES-493: los orígenes y bloques nuevos solo se aceptan con enriched', () =
   assert.equal(d.document.sections.map(s => s.key).join(), 'profile,experience,achievement,skill,contribution')
   assert.deepEqual(d.document.counts, { confirmed: 1, achievements: 1, achievementsOmitted: 0, skills: 1, contributions: 1 })
   // v1 también se lee con enriched (sin las secciones nuevas)
-  assert.equal(parseDelivery(v1, 'es', { enriched: true }).state, 'ready')
+  assert.equal(parseDelivery({ ...v1, selection: v2.selection }, 'es', { enriched: true }).state, 'ready')
+  assert.throws(() => parseDelivery(v1, 'es', { enriched: true }), { status: 502 }) // enriched siempre trae selection
 })
 
 test('ES-493: una forma rara es error aunque venga con enriched; nunca se inventa contenido', () => {
@@ -69,4 +71,32 @@ test('ES-493: lo revisado manda sobre la propuesta; vacío deja el original; el 
   assert.deepEqual(reviewedItems(proposal, { a: '  I made  ', b: '' }), [{ id: 'a', text: 'I made' }, { id: 'b', text: '' }])
   assert.deepEqual(reviewedItems(proposal, {}), [{ id: 'a', text: 'I built' }, { id: 'b', text: 'I did' }])
   assert.equal(maxChars('x'.repeat(10)), 65); assert.equal(maxChars('x'.repeat(2000)), 1000)
+})
+
+import { applyTexts, textsOf, profileSentence } from '../src/camino/delivery/deliveryTranslation.ts'
+import { parseSelection, pdfBody } from '../src/camino/delivery/deliveryApi.ts'
+test('ES-493: el texto traducido llega a títulos, líneas, titular, tarjetas y perfil generado; empresa y años no', () => {
+  const doc = parseDelivery(v2, 'es', { enriched: true }).document; doc.lang = 'en'
+  doc.header.headline = { text: 'Auxiliar', sources: [{ factId: 1, origin: 'resume' }] }
+  doc.sections[0].blocks[0].parts = { role: 'Auxiliar', organization: 'X', years: '2022', skills: [] }
+  const out = applyTexts(doc, new Map([['f1t', 'Assistant'], ['e7t', 'I built a calendar'], ['e7l0', 'Everyone used it']]))
+  const find = k => out.sections.find(s => s.key === k).blocks[0]
+  assert.equal(find('experience').title, 'Assistant'); assert.equal(find('experience').detail, 'X'); assert.equal(find('experience').dates, '2022')
+  assert.equal(out.header.headline.text, 'Assistant')
+  assert.equal(find('achievement').title, 'I built a calendar'); assert.deepEqual(find('achievement').lines, ['Everyone used it'])
+  assert.equal(find('contribution').text, 'I built a calendar')
+  assert.equal(find('profile').text, 'Assistant with experience at X (2022).')
+  assert.equal(doc.sections[1].blocks[0].title, 'Auxiliar') // el original no se toca
+  assert.equal(profileSentence('es', { role: 'A', organization: '', years: '', skills: ['B', 'C'] }), 'A. Capacidades con respaldo: B, C.')
+  assert.equal(textsOf(proposal, { a: 'I made', b: '' }).size, 1)
+})
+test('ES-493: la selección de ES-494 se lee estricta y el cuerpo del PDF solo suma lo de la v2 cuando es enriquecido', () => {
+  const sel = { facts: [{ key: 'f1', section: 'experience', label: 'Auxiliar', excluded: false }], stories: [{ key: 'e7', title: 'Calendario', origin: 'talk', excluded: true }],
+    keywords: [{ key: 'korganizacion', label: 'Organización', territory: { id: 't', label: 'Gestión' }, backers: [{ key: 'e7', title: 'Calendario', origin: 'talk' }], backerCount: 1, level: 3, excluded: true, withoutBacking: true }], storiesOmitted: 0 }
+  assert.equal(parseSelection(sel).keywords[0].withoutBacking, true)
+  for (const bad of [null, { ...sel, facts: [{ ...sel.facts[0], key: 'x1' }] }, { ...sel, stories: [{ ...sel.stories[0], key: 'f7' }] }, { ...sel, keywords: [{ ...sel.keywords[0], level: 9 }] },
+    { ...sel, keywords: [{ ...sel.keywords[0], key: 'k' }] }, { ...sel, facts: [sel.facts[0], sel.facts[0]] }, { ...sel, storiesOmitted: -1 }]) assert.throws(() => parseSelection(bad), { status: 502 })
+  assert.deepEqual(pdfBody('es', { city: '', email: '', phone: '', link: '' }), { lang: 'es', contact: {} })
+  const b = pdfBody('en', { city: 'Bogotá', email: '', phone: '', link: '' }, { enriched: true, exclude: ['f2', 'e1'], profile: { include: false }, contributions: { include: true } })
+  assert.deepEqual([b.enriched, b.exclude, b.profile, b.contributions, b.contact], [true, ['e1', 'f2'], { include: false }, { include: true }, { city: 'Bogotá' }])
 })

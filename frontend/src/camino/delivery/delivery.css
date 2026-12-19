@@ -18,3 +18,42 @@
 .dl-src { list-style: none; margin: .6rem 0 0; padding: 0; display: grid; gap: .35rem; }
 .dl-src li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .2rem .8rem; border-top: 1px solid var(--v7-line); padding-top: .35rem; font-size: .9rem; overflow-wrap: anywhere; }
 .dl-src span { color: var(--v7-muted); }
+
+/* ES-493 · Entrega v2: partes, opciones, barra de acciones, revisión. Solo tokens --v7-* y --elv-*. */
+.dl-parts { list-style: none; margin: .6rem 0 1rem; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem; }
+.dl-part { display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0 .9rem; border: 1px solid var(--v7-line); border-radius: var(--elv-r-pill, 999px); color: var(--v7-ink); text-decoration: none; background: var(--v7-card); font-size: .9rem; }
+.dl-part--now { border-color: var(--v7-ind); color: var(--v7-ind); font-weight: 700; }
+.dl-part:focus-visible { outline: 3px solid var(--v7-ind); outline-offset: 2px; }
+.dl-opts, .dl-status { display: grid; gap: .5rem; margin: .6rem 0 0; padding: 0; list-style: none; }
+.dl-opt { display: flex; align-items: flex-start; gap: .65rem; min-height: 2.75rem; padding: .5rem .7rem; border: 1px solid var(--v7-line); border-radius: .6rem; background: var(--v7-card); cursor: pointer; }
+.dl-opt input { width: 1.25rem; height: 1.25rem; margin-top: .15rem; flex: none; accent-color: var(--v7-ind); }
+.dl-opt--plain { border: 0; background: none; padding-left: 0; }
+.dl-opt__tag { display: block; font-size: .8rem; color: var(--v7-muted); }
+.dl-indent { margin-left: 1.9rem; }
+.dl-bar { position: sticky; bottom: 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem; padding: .7rem 0; margin-top: 1rem; background: var(--v7-bg, var(--v7-card)); border-top: 1px solid var(--v7-line); }
+.dl-bar__info { color: var(--v7-muted); font-size: .88rem; flex: 1 1 100%; }
+.dl-count { font-weight: 700; color: var(--v7-ind); }
+.dl-cards { display: grid; gap: .5rem; margin: .4rem 0; }
+@container cm-page (min-width: 46rem) { .dl-cards { grid-template-columns: 1fr 1fr; } }
+.dl-chips { display: flex; flex-wrap: wrap; gap: .35rem; padding: 0; margin: .3rem 0; list-style: none; }
+.dl-kw { border: 1px solid var(--v7-line); border-radius: .6rem; padding: .4rem .7rem; background: var(--v7-card); margin: .4rem 0; }
+.dl-kw summary { min-height: 2.75rem; display: flex; align-items: center; cursor: pointer; }
+.dl-quote { margin: .3rem 0; padding-left: .7rem; border-left: 3px solid var(--v7-line); color: var(--v7-muted); font-style: italic; }
+.dl-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.dl-mini { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin: .4rem 0 .8rem; }
+.dl-segs { display: inline-flex; border: 1px solid var(--v7-line); border-radius: var(--elv-r-pill, 999px); overflow: hidden; }
+.dl-seg { min-height: 2.75rem; min-width: 3.5rem; padding: 0 1rem; border: 0; background: var(--v7-card); color: var(--v7-ink); font: inherit; cursor: pointer; }
+.dl-seg[aria-pressed="true"] { background: var(--v7-ind); color: var(--v7-on-ind); }
+.dl-seg:focus-visible { outline: 3px solid var(--v7-ind); outline-offset: -3px; }
+.dl-chip--rev { background: var(--v7-card); border-color: var(--v7-ind); color: var(--v7-ind); }
+.dl-chip--no { background: var(--v7-card); border-color: currentColor; color: var(--v7-ink); }
+.dl-status li { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.dl-ai { display: grid; gap: .5rem; margin-top: .8rem; }
+.dl-table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+.dl-table th, .dl-table td { text-align: left; padding: .35rem .3rem; border-top: 1px solid var(--v7-line); vertical-align: top; }
+.dl-tr { list-style: none; margin: .8rem 0; padding: 0; display: grid; gap: .8rem; }
+.dl-tr__row { display: grid; gap: .6rem; padding: .8rem; border: 1px solid var(--v7-line); border-radius: .6rem; background: var(--v7-card); }
+@container cm-page (min-width: 46rem) { .dl-tr__row { grid-template-columns: 1fr 1fr; } }
+.dl-tr__k { font-size: .78rem; letter-spacing: .08em; text-transform: uppercase; color: var(--v7-muted); }
+.dl-tr__o { margin: .2rem 0 0; overflow-wrap: anywhere; }
+.dl-approve { margin-top: .6rem; }

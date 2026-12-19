@@ -158,7 +158,8 @@ export default function App() {
         <Route path="/app/evidence/:id/edit" element={<EvidenceEditPage />} />
         <Route path="/app/skill-map"    element={<SkillMapPage />} />
         <Route path="/app/camino" element={<CaminoPage />} /> {/* ES-467 — los 4 pasos con su estado y el botón «Continuar» */}
-        <Route path="/app/delivery" element={<DeliveryPage />} /> {/* ES-474 — «Entrega»: marcador hasta ES-471 */}
+        <Route path="/app/delivery" element={<DeliveryPage />} />
+        <Route path="/app/delivery/*" element={<DeliveryPage />} /> {/* ES-474 — «Entrega»: marcador hasta ES-471 */}
         <Route path="/app/my-therapist" element={<MyTherapist />} />
         </Route>
         {/* HU-067 — sala de videollamada para el paciente: fuera del layout, pantalla completa */}

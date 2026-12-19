@@ -8,9 +8,10 @@ export type FactSource = { factId: number; origin: 'resume' | 'person' }
 export type EvidenceSource = { evidenceId: number; version: number; origin: 'talk' | 'map' }
 export type SkillSource = { skillKey: string; origin: 'map' }
 export type Source = FactSource | EvidenceSource | SkillSource
+export type ProfileParts = { role: string; organization: string; years: string; skills: string[] }
 export type Block =
   | { kind: 'entry'; title: string; detail: string; dates: string; emphasis: boolean; sources: Source[] }
-  | { kind: 'inline'; text: string; heading?: string; generated?: boolean; sources: Source[] }
+  | { kind: 'inline'; text: string; heading?: string; generated?: boolean; parts?: ProfileParts; sources: Source[] }
   | { kind: 'bullet'; text: string; sources: Source[] }
   | { kind: 'story'; title: string; lines: string[]; sources: Source[] }
   | { kind: 'card'; title: string; text: string; sources: Source[] }
@@ -18,7 +19,12 @@ export type Section = { key: string; heading: string; blocks: Block[] }
 export type DeliveryDocument = { lang: DeliveryLang; header: { name: string; headline: { text: string; sources: Source[] } | null }; sections: Section[]; counts: DocumentCounts; omitted: number }
 export type DocumentCounts = { confirmed: number; achievements?: number; achievementsOmitted?: number; skills?: number; contributions?: number }
 export type DeliveryCounts = { confirmed: number; pending: number; needsReview: number }
-export type Delivery = { state: 'ready'; document: DeliveryDocument; counts: DeliveryCounts } | { state: 'blocked'; document: null; counts: DeliveryCounts }
+// ES-494: todo lo elegible, con su clave por origen (f{id} hoja, e{id} logro, k{skillKey} palabra clave) y si hoy está fuera. El nivel es solo informativo y nunca entra en la hoja.
+export type SelFact = { key: string; section: string; label: string; excluded: boolean }
+export type SelStory = { key: string; title: string; origin: 'talk' | 'map'; excluded: boolean }
+export type SelKeyword = { key: string; label: string; territory: { id: string; label: string } | null; backers: { key: string; title: string; origin: 'talk' | 'map' }[]; backerCount: number; level: number | null; excluded: boolean; withoutBacking: boolean }
+export type Selection = { facts: SelFact[]; stories: SelStory[]; keywords: SelKeyword[]; storiesOmitted: number }
+export type Delivery = { state: 'ready'; document: DeliveryDocument; counts: DeliveryCounts; selection: Selection | null } | { state: 'blocked'; document: null; counts: DeliveryCounts; selection: null }
 export type Contact = { city: string; email: string; phone: string; link: string }
 export const EMPTY_CONTACT: Contact = { city: '', email: '', phone: '', link: '' }
 
@@ -51,6 +57,27 @@ function parseBlock(raw: unknown, enriched: boolean): Block {
   throw new SpaceError(502)
 }
 
+const isKey = (v: unknown) => typeof v === 'string' && /^(?:[fe][1-9]\d{0,9}|k[a-z0-9_.-]{1,48})$/.test(v)
+const isOrigin = (v: unknown) => v === 'talk' || v === 'map'
+/** Lo elegible que describe ES-494; una forma distinta es error (la pantalla nunca ofrece lo que el servidor no dijo). */
+export function parseSelection(raw: unknown): Selection {
+  const r = raw as { facts?: unknown; stories?: unknown; keywords?: unknown; storiesOmitted?: unknown } | null
+  if (!r || !Array.isArray(r.facts) || !Array.isArray(r.stories) || !Array.isArray(r.keywords) || !isCount(r.storiesOmitted)) throw new SpaceError(502)
+  const keys = new Set<string>()
+  const once = (k: unknown) => { if (!isKey(k) || keys.has(k as string)) throw new SpaceError(502); keys.add(k as string) }
+  const facts = r.facts.map((x: Record<string, unknown>) => { if (!x || !isText(x.section) || !isText(x.label) || typeof x.excluded !== 'boolean' || !String(x.key).startsWith('f')) throw new SpaceError(502); once(x.key); return x as unknown as SelFact })
+  const stories = r.stories.map((x: Record<string, unknown>) => { if (!x || !isText(x.title) || !isOrigin(x.origin) || typeof x.excluded !== 'boolean' || !String(x.key).startsWith('e')) throw new SpaceError(502); once(x.key); return x as unknown as SelStory })
+  const keywords = r.keywords.map((x: Record<string, unknown>) => {
+    const t = x?.territory as { id?: unknown; label?: unknown } | null
+    const level = x?.level
+    if (!x || !isText(x.label) || !String(x.key).startsWith('k') || !Array.isArray(x.backers) || !isCount(x.backerCount) || typeof x.excluded !== 'boolean' || typeof x.withoutBacking !== 'boolean'
+      || (t !== null && (!t || !isText(t.id) || !isText(t.label))) || (level !== null && !(Number.isInteger(level) && (level as number) >= 1 && (level as number) <= 4))) throw new SpaceError(502)
+    if (!x.backers.every((b: Record<string, unknown>) => b && isKey(b.key) && String(b.key).startsWith('e') && isText(b.title) && isOrigin(b.origin))) throw new SpaceError(502)
+    once(x.key); return x as unknown as SelKeyword
+  })
+  return { facts, stories, keywords, storiesOmitted: r.storiesOmitted as number }
+}
+
 function parseDocCounts(raw: unknown, confirmed: number, enriched: boolean): DocumentCounts {
   const out: DocumentCounts = { confirmed }
   if (!enriched || raw === undefined) return out
@@ -70,7 +97,7 @@ export function parseDelivery(value: unknown, lang: DeliveryLang, { enriched = f
   const c = body?.counts as Record<string, unknown> | undefined
   if (!body || body.lang !== lang || !c || !isCount(c.confirmed) || !isCount(c.pending) || !isCount(c.needsReview)) throw new SpaceError(502)
   const counts = { confirmed: c.confirmed as number, pending: c.pending as number, needsReview: c.needsReview as number }
-  if (body.state === 'blocked' && body.document === null) return { state: 'blocked', document: null, counts }
+  if (body.state === 'blocked' && body.document === null) return { state: 'blocked', document: null, counts, selection: null }
   const d = body.document as { counts?: unknown; omitted?: unknown; lang?: unknown; header?: { name?: unknown; headline?: { text?: unknown; sources?: unknown } | null }; sections?: unknown } | null
   if (body.state !== 'ready' || !d || !d.header || !isText(d.header.name) || !Array.isArray(d.sections)) throw new SpaceError(502)
   if (d.omitted !== undefined && !isCount(d.omitted)) throw new SpaceError(502)
@@ -80,7 +107,7 @@ export function parseDelivery(value: unknown, lang: DeliveryLang, { enriched = f
     if (!s || !isText(s.key) || !isText(s.heading) || !Array.isArray(s.blocks)) throw new SpaceError(502)
     return { key: s.key as string, heading: s.heading as string, blocks: s.blocks.map(b => parseBlock(b, enriched)) }
   })
-  return { state: 'ready', counts, document: { lang, header: { name: d.header.name as string, headline: headline ? { text: headline.text as string, sources: headline.sources as Source[] } : null }, sections, counts: parseDocCounts(d.counts, counts.confirmed, enriched), omitted: (d.omitted as number | undefined) ?? 0 } }
+  return { state: 'ready', counts, selection: enriched ? parseSelection((body as { selection?: unknown }).selection) : null, document: { lang, header: { name: d.header.name as string, headline: headline ? { text: headline.text as string, sources: headline.sources as Source[] } : null }, sections, counts: parseDocCounts(d.counts, counts.confirmed, enriched), omitted: (d.omitted as number | undefined) ?? 0 } }
 }
 
 export const tokenOf = () => { try { return localStorage.getItem('elevation_token') ?? '' } catch { return '' } }
@@ -92,7 +119,7 @@ export async function timed(url: string, init: RequestInit, signal: AbortSignal 
 }
 export const codeOf = async (response: Response) => { try { const data = await response.json(); return typeof data?.code === 'string' ? data.code : '' } catch { return '' } }
 
-export type ReadOptions = { enriched?: boolean; profile?: boolean; contributions?: boolean }
+export type ReadOptions = { enriched?: boolean; profile?: boolean; contributions?: boolean; exclude?: string[] }
 /** Sin opciones es la lectura de ES-471; con `enriched` suma logros y palabras clave (ES-489) y, si se pide, Perfil y Aportes (ES-491). */
 export async function readDelivery(lang: DeliveryLang, signal: AbortSignal, options: ReadOptions = {}): Promise<Delivery> {
   const query = new URLSearchParams({ lang })
@@ -100,6 +127,7 @@ export async function readDelivery(lang: DeliveryLang, signal: AbortSignal, opti
     query.set('enriched', '1')
     if (options.profile === false) query.set('profile', '0')
     if (options.contributions === false) query.set('contributions', '0')
+    if (options.exclude && options.exclude.length > 0) query.set('exclude', [...options.exclude].sort().join(','))
   }
   const response = await timed(`${backend}/api/user/delivery?${query}`, { headers: { Authorization: `Bearer ${tokenOf()}` } }, signal, 15000)
   if (!response.ok) throw new SpaceError(response.status, await codeOf(response))
@@ -116,9 +144,22 @@ export function contactBody(contact: Contact): Partial<Contact> {
 /** Línea de contacto de la vista previa: igual que la del PDF (el servidor la valida al generar). */
 export const contactPreview = (contact: Contact) => [contact.city, contact.email, contact.phone, contact.link].map(v => v.trim()).filter(Boolean).join(' · ')
 
-export async function downloadResume(lang: DeliveryLang, contact: Contact): Promise<void> {
+/** ES-493: lo que la v2 suma al cuerpo del PDF. Todo opcional; sin nada, el cuerpo es el de ES-471. */
+export type PdfExtras = { enriched?: boolean; exclude?: string[]; profile?: { include?: boolean; text?: string }; contributions?: { include?: boolean }; translation?: { sourceHash: string; sourceLang: DeliveryLang; reviewed: true; items: { id: string; text: string }[] } }
+export function pdfBody(lang: DeliveryLang, contact: Contact, extras: PdfExtras = {}) {
+  const body: Record<string, unknown> = { lang, contact: contactBody(contact) }
+  if (!extras.enriched) return body
+  body.enriched = true
+  if (extras.exclude && extras.exclude.length > 0) body.exclude = [...extras.exclude].sort()
+  if (extras.profile) body.profile = extras.profile
+  if (extras.contributions) body.contributions = extras.contributions
+  if (extras.translation) body.translation = extras.translation
+  return body
+}
+
+export async function downloadResume(lang: DeliveryLang, contact: Contact, extras: PdfExtras = {}): Promise<void> {
   const response = await timed(`${backend}/api/user/delivery/resume.pdf`, {
-    method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${tokenOf()}` }, body: JSON.stringify({ lang, contact: contactBody(contact) }),
+    method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${tokenOf()}` }, body: JSON.stringify(pdfBody(lang, contact, extras)),
   }, undefined, 45000)
   if (!response.ok) throw new SpaceError(response.status, await codeOf(response))
   if (!(response.headers.get('content-type') ?? '').startsWith('application/pdf')) throw new SpaceError(502)
