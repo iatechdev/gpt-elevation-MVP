@@ -1,0 +1,42 @@
+{
+  "caso": 4,
+  "tipo": "normal",
+  "idioma": "es",
+  "datos_confirmados_sinteticos": [
+    {
+      "kind": "experience",
+      "value": {
+        "role": "Jefe de cocina",
+        "organization": "Restaurante Sintético",
+        "startYear": 2016,
+        "endYear": 2025,
+        "isCurrent": false
+      }
+    },
+    {
+      "kind": "skill",
+      "value": {
+        "name": "Control de inventario",
+        "support": null
+      }
+    },
+    {
+      "kind": "skill",
+      "value": {
+        "name": "Gestión de equipos",
+        "support": null
+      }
+    }
+  ],
+  "pregunta_previa_sembrada": null,
+  "mensaje_persona": "(primera pregunta: acción start)",
+  "llamada": 4,
+  "input_tokens": 1112,
+  "output_tokens": 125,
+  "stop_reason": "end_turn",
+  "usd_estimado": 0.005211,
+  "modelo": "claude-sonnet-5-5",
+  "http": 200,
+  "respuesta": "Hola, soy un asistente de inteligencia artificial y te voy a ayudar a poner en palabras situaciones reales de tu trabajo. Veo que fuiste jefe de cocina en Restaurante Sintético entre 2016 y 2025. ¿Puedes contarme una situación concreta en la que tuviste que organizar o corregir el control de inventario?",
+  "truncada": false
+}

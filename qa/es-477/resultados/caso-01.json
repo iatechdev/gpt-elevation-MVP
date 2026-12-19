@@ -32,12 +32,13 @@
   ],
   "pregunta_previa_sembrada": null,
   "mensaje_persona": "(primera pregunta: acción start)",
-  "http": 502,
-  "respuesta": "No pudimos completar la respuesta. Puedes volver a intentarlo.",
-  "truncada": false,
-  "error": {
-    "http": 502,
-    "code": "provider_unavailable",
-    "detalle": null
-  }
+  "llamada": 1,
+  "input_tokens": 1133,
+  "output_tokens": 136,
+  "stop_reason": "end_turn",
+  "usd_estimado": 0.005439,
+  "modelo": "claude-sonnet-5-5",
+  "http": 200,
+  "respuesta": "Hola, soy un asistente de IA y estoy aquí para ayudarte a describir situaciones reales de tu trabajo. Veo que fuiste enfermera de urgencias en la Clínica Sintética del Norte y que el triage es una de tus habilidades. ¿Puedes contarme una situación concreta en la que tuviste que hacer triage y cómo decidiste a quién atender primero?",
+  "truncada": false
 }
