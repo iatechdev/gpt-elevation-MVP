@@ -42,7 +42,7 @@ function render(model, contactText) {
 
   for (const section of model.sections) {
     const first = section.blocks[0];
-    const firstHeight = first.kind === 'entry' ? heightOf(`${first.title}${first.detail ? ` · ${first.detail}` : ''}`, width - 90, 'B') : heightOf(first.text, width);
+    const firstHeight = first.kind === 'entry' ? heightOf(`${first.title}${first.detail ? ` · ${first.detail}` : ''}`, width - 90, 'B') : heightOf(first.kind === 'story' ? first.title : first.text, width);
     room(SIZE.heading + 14 + 8 + firstHeight);
     doc.y += 12;
     doc.font('B').fontSize(SIZE.heading).fillColor(COLOR.head).text(section.heading, MARGIN, doc.y, { width });
@@ -50,13 +50,26 @@ function render(model, contactText) {
     doc.moveTo(MARGIN, ruleY).lineTo(MARGIN + width, ruleY).lineWidth(0.75).strokeColor(COLOR.line).stroke();
     doc.y = ruleY + 6;
 
-    if (section.blocks[0].kind === 'bullet') {
-      const items = section.blocks.map((b) => b.text);
-      doc.font('R').fontSize(SIZE.body).fillColor(COLOR.ink).list(items, MARGIN, doc.y, { width, bulletRadius: 1.4, textIndent: 11, bulletIndent: 2, lineGap: 1.5 });
-      doc.x = MARGIN;
-      continue;
-    }
+    // Viñetas seguidas se dibujan como una sola lista (las viñetas son vectores, no texto).
+    let pending = [];
+    const flush = () => {
+      if (pending.length === 0) return;
+      doc.font('R').fontSize(SIZE.body).fillColor(COLOR.ink).list(pending, MARGIN, doc.y, { width, bulletRadius: 1.4, textIndent: 11, bulletIndent: 2, lineGap: 1.5 });
+      doc.x = MARGIN; pending = [];
+    };
     for (const block of section.blocks) {
+      if (block.kind === 'bullet') { pending.push(block.text); continue; }
+      flush();
+      if (block.kind === 'story') {
+        // ES-489: logro confirmado = título en negrita y, debajo, lo que la persona dijo (situación, acciones, resultado) como viñetas.
+        room(heightOf(block.title, width, 'B') + (block.lines[0] ? heightOf(block.lines[0], width - 11) : 0) + 6);
+        doc.font('B').fontSize(SIZE.body).fillColor(COLOR.ink).text(block.title, MARGIN, doc.y + 3, { width });
+        if (block.lines.length) {
+          doc.font('R').fontSize(SIZE.body).fillColor(COLOR.ink).list(block.lines, MARGIN, doc.y + 1, { width, bulletRadius: 1.4, textIndent: 11, bulletIndent: 2, lineGap: 1.5 });
+          doc.x = MARGIN;
+        }
+        continue;
+      }
       if (block.kind === 'inline') {
         room(heightOf(block.text, width));
         doc.font('R').fontSize(SIZE.body).fillColor(COLOR.ink).text(block.text, MARGIN, doc.y, { width });
@@ -80,6 +93,7 @@ function render(model, contactText) {
       if (block.dates) { doc.font('R').fontSize(SIZE.body).fillColor(COLOR.muted).text(block.dates, MARGIN + width - dateWidth, y0, { width: dateWidth + 1, lineBreak: false }); }
       doc.x = MARGIN; doc.y = yEnd;
     }
+    flush();
   }
   doc.end();
   return done;

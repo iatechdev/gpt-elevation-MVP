@@ -1,6 +1,7 @@
 // backend/routes/delivery.js — ES-471 · «Entrega»: hoja de vida enriquecida (paso 4 del camino). Solo la persona dueña (rol user); verificarToken está montado en server.js.
 //   GET  /api/user/delivery?lang=es|en   → { state: 'ready' | 'blocked', lang, document, counts } (vista previa; el contacto no va aquí)
 //   POST /api/user/delivery/resume.pdf   { lang, contact?: { city, email, phone, link } } → application/pdf (POST para que el contacto no viaje en la URL)
+// ES-489: `?enriched=1` (GET) y `enriched: true` (POST) suman logros confirmados y palabras clave con respaldo; sin ellos el contrato de ES-471 no cambia.
 // El titular es siempre req.user.id (sin ids en la URL ni en el cuerpo). Nunca se guarda ni se registra el contacto ni el contenido.
 const router = require('express').Router();
 const rateLimit = require('express-rate-limit');
@@ -31,7 +32,7 @@ const pdfLimiter = rateLimit({
 router.get('/', async (req, res) => {
   try {
     const lang = typeof req.query.lang === 'string' ? req.query.lang : '';
-    res.json(await getDelivery(req.user.id, lang));
+    res.json(await getDelivery(req.user.id, lang, { enriched: req.query.enriched === '1' })); // ES-489: sin enriched, el contrato de ES-471 no cambia
   } catch (error) { fail(res, error); }
 });
 
