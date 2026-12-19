@@ -53,6 +53,9 @@ const translationLimiter = rateLimit({
   keyGenerator: (req) => `delivery-translation-${req.user.id}`,
   standardHeaders: true, legacyHeaders: false,
   validate: { keyGeneratorIpFallback: false },
+  // Solo cuentan las propuestas que llegan a la IA: lo que se rechaza antes (sin aprobar la IA 403, solicitud inválida 400, nada confirmado 409, demasiado largo 422, tope de IA 429) no gasta el cupo.
+  skipFailedRequests: true,
+  requestWasSuccessful: (req, res) => ![400, 403, 404, 409, 422, 429].includes(res.statusCode),
   message: { code: 'rate_limited', error: 'Demasiadas traducciones seguidas. Inténtalo más tarde. / Too many translations in a row. Please try later.' },
 });
 router.post('/translation', translationLimiter, async (req, res) => {

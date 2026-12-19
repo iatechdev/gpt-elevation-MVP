@@ -63,7 +63,8 @@ function validateTranslation(output, items) {
     const text = normalizeText(entry.text).replace(/\s+/g, ' ').trim();
     if (!text || text.length > MAX_ITEM_CHARS || text.length > original.length * 2.5 + 40) return null;
     if (original.length > 12 && text.length < original.length * 0.3) return null;
-    if (/UNTRUSTED_[0-9A-F]{8}/.test(text)) return null;
+    // Un marcador de cerca que el original NO traía es un eco del prompt; uno que la persona escribió literalmente se conserva (la cerca real es aleatoria por llamada).
+    if ((text.match(/UNTRUSTED_[0-9A-F]{8}/g) || []).some((m) => !original.includes(m))) return null;
     if (!sameSet(numbersOf(original), numbersOf(text))) return null; // ninguna cifra nueva ni perdida
     if ((text.match(URL_OR_EMAIL) || []).some((u) => !appearsIn(u, original))) return null; // ninguna URL ni correo que la persona no haya escrito
     if (hasForbiddenTerm(text) && !hasForbiddenTerm(original)) return null; // lenguaje clínico o de empleabilidad que el original no tenía
