@@ -101,3 +101,11 @@ test('ES-495 rutas: /app/skill-map es la pantalla nueva, /app/skill-map/avanzado
   assert.match(app, /path="\/app\/skill-map"\s+element=\{<SkillMapScreen \/>\}/); assert.match(app, /path="\/app\/skill-map\/avanzado" element=\{<SkillMapPage \/>\}/)
   assert.match(routes, /next: STEP_ROUTES\.delivery/); assert.match(routes, /tell: STEP_ROUTES\.talk/)
 })
+
+test('ES-495 QA F1/F6: carga reserva espacio (sin saltos) y el indicador reserva su alto; los botones envuelven', () => {
+  const screen = read('../src/skill-map/screen/MapScreen.tsx'), css = read('../src/skill-map/screen/mapScreen.css'), camino = read('../src/camino/camino.css'), layout = read('../src/shell/PersonLayout.tsx')
+  assert.match(screen, /ms-reserve" aria-hidden="true"/); assert.match(css, /\.ms-reserve__list \{ min-height: 58rem/)
+  assert.match(camino, /\.cm-trackbar \{[^}]*min-height: 7rem/); assert.match(camino, /@media \(min-width: 40rem\) \{ \.cm-trackbar \{ min-height: 5\.75rem/)
+  assert.match(layout, /<Suspense fallback=\{<div className="elv-v7 cm-trackbar" aria-hidden="true" \/>\}>/)
+  assert.match(css, /\.ms-seg \{ flex-wrap: wrap/); assert.match(css, /\.ms-page \.cm-btn \{ max-width: 100%; white-space: normal/)
+})

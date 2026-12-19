@@ -77,3 +77,14 @@
 /* nombres largos u hostiles: se parten, nunca desbordan */
 .ms-sk b, .ms-nm, .ms-rlc, .ms-page h3, .ms-page .cm-card p { overflow-wrap: anywhere; }
 .ms-split > div { min-width: 0; }
+
+/* ES-495 (QA F1): mientras carga se reserva el espacio del contenido para que el pie no salte (CLS). Sin animación propia. */
+.ms-reserve { display: grid; gap: 1rem; }
+.ms-reserve__draw { min-height: clamp(26rem, 118cqi, 46rem); }
+.ms-reserve__list { min-height: 58rem; }
+.ms-reserve__side { min-height: 30rem; }
+@container cm-page (min-width: 40rem) { .ms-reserve { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); } .ms-reserve__draw { grid-column: 1 / -1; } .ms-reserve__list { min-height: 44rem; } }
+/* ES-495 (QA F6): con texto al 200 % el conmutador y los botones envuelven en vez de salirse del ancho. */
+.ms-seg { flex-wrap: wrap; max-width: 100%; }
+.ms-seg button { min-width: 0; flex: 1 1 auto; }
+.ms-page .cm-btn { max-width: 100%; white-space: normal; text-align: center; }

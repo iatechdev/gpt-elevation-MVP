@@ -149,7 +149,7 @@ export function SkillMapScreen({ extras }: { extras?: MapExtras }) {
   useEffect(() => { if (read.status === 'error') errorRef.current?.focus() }, [read.status])
   const retry = () => { setRead({ status: 'loading' }); setAttempt(n => n + 1) }
   let body
-  if (read.status === 'loading') body = <StateMessage kind="loading" title={c.loading} />
+  if (read.status === 'loading') body = <><StateMessage kind="loading" title={c.loading} /><div className="ms-reserve" aria-hidden="true"><div className="cm-card ms-reserve__draw" /><div className="cm-card ms-reserve__list" /><div className="cm-card ms-reserve__side" /></div></>
   else if (read.status === 'error') {
     const reason = read.reason
     const [title, text, action] = reason === 'expired' ? [c.expiredTitle, c.expiredBody, <CaminoButton key="s" to="/login">{c.signin}</CaminoButton>]
