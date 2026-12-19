@@ -1,11 +1,13 @@
 // backend/routes/delivery.js — ES-471 · «Entrega»: hoja de vida enriquecida (paso 4 del camino). Solo la persona dueña (rol user); verificarToken está montado en server.js.
 //   GET  /api/user/delivery?lang=es|en   → { state: 'ready' | 'blocked', lang, document, counts } (vista previa; el contacto no va aquí)
 //   POST /api/user/delivery/resume.pdf   { lang, contact?: { city, email, phone, link } } → application/pdf (POST para que el contacto no viaje en la URL)
+//   POST /api/user/delivery/translation  { sourceLang, targetLang, approveAi: true, enriched? } → { sourceHash, items: [{ id, original, translation }] } (ES-490; nada se guarda)
 // ES-489: `?enriched=1` (GET) y `enriched: true` (POST) suman logros confirmados y palabras clave con respaldo; sin ellos el contrato de ES-471 no cambia.
 // El titular es siempre req.user.id (sin ids en la URL ni en el cuerpo). Nunca se guarda ni se registra el contacto ni el contenido.
 const router = require('express').Router();
 const rateLimit = require('express-rate-limit');
-const { DeliveryError, getDelivery, generateResume } = require('../utils/resumeDelivery');
+const { DeliveryError, getDelivery, generateResume, proposeTranslation } = require('../utils/resumeDelivery');
+const { respondError } = require('../utils/aiProposals');
 
 router.use((req, res, next) => {
   res.set('Cache-Control', 'no-store');
@@ -42,6 +44,19 @@ router.post('/resume.pdf', pdfLimiter, async (req, res) => {
     res.set({ 'Content-Type': 'application/pdf', 'Content-Disposition': `attachment; filename="${filename}"`, 'X-Content-Type-Options': 'nosniff', 'Content-Length': String(buffer.length) });
     res.end(buffer);
   } catch (error) { fail(res, error); }
+});
+
+// ES-490: propone la traducción con IA (la persona la revisa antes de descargar). Mismo tope de IA por persona que Hablar (callClaude); además, un tope de propuestas por hora.
+const translationLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000,
+  limit: () => Number(process.env.DELIVERY_TRANSLATION_RATE_MAX) || 6, // propuesta sin base empírica
+  keyGenerator: (req) => `delivery-translation-${req.user.id}`,
+  standardHeaders: true, legacyHeaders: false,
+  validate: { keyGeneratorIpFallback: false },
+  message: { code: 'rate_limited', error: 'Demasiadas traducciones seguidas. Inténtalo más tarde. / Too many translations in a row. Please try later.' },
+});
+router.post('/translation', translationLimiter, async (req, res) => {
+  try { res.json(await proposeTranslation(req.user.id, req.body)); } catch (error) { if (!respondError(res, error)) fail(res, error); }
 });
 
 router.use((req, res) => res.status(404).json({ code: 'not_found', error: 'No encontrado. / Not found.' }));
