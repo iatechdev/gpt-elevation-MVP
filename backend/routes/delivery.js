@@ -34,7 +34,10 @@ const pdfLimiter = rateLimit({
 router.get('/', async (req, res) => {
   try {
     const lang = typeof req.query.lang === 'string' ? req.query.lang : '';
-    res.json(await getDelivery(req.user.id, lang, { enriched: req.query.enriched === '1' })); // ES-489: sin enriched, el contrato de ES-471 no cambia
+    const enriched = req.query.enriched === '1';
+    // ES-491: ?profile=0 y ?contributions=0 dejan fuera esos bloques opcionales (solo con enriched).
+    const options = { profile: { include: req.query.profile !== '0' }, contributions: { include: req.query.contributions !== '0' } };
+    res.json(await getDelivery(req.user.id, lang, { enriched, options })); // ES-489: sin enriched, el contrato de ES-471 no cambia
   } catch (error) { fail(res, error); }
 });
 

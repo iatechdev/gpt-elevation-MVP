@@ -8,6 +8,7 @@
 const crypto = require('crypto');
 const { normalizeText, redactSecrets, fenceUntrusted } = require('./promptSafety');
 const { numbersOf, appearsIn, hasForbiddenTerm } = require('./aiProposals');
+const { profileSentence } = require('./resumeDocument');
 
 const LANG_NAME = { es: 'Spanish', en: 'English' };
 const MAX_TOTAL_CHARS = 30000; // tope de texto a traducir por solicitud (sin base empírica: ≈ 10.000 tokens de entrada)
@@ -17,16 +18,20 @@ const MAX_ITEM_CHARS = 1000;
 const isPlain = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 
 // Qué textos del documento se traducen, con un id estable derivado de su posición. El titular no se envía aparte: copia el cargo de su experiencia.
+// QA2-537-01: el id sale del ORIGEN del bloque (hecho f{factId} o evidencia e{evidenceId}), no de su posición: activar o quitar el perfil y las tarjetas no cambia los ids ni el hash.
+const blockId = (block) => { const src = block.sources && block.sources[0]; if (!src) return null; return src.factId !== undefined ? `f${src.factId}` : src.evidenceId !== undefined ? `e${src.evidenceId}` : null; };
+
 function collectItems(model) {
   const items = [];
   const push = (id, text) => { if (typeof text === 'string' && text.trim()) items.push({ id, text }); };
-  model.sections.forEach((section, i) => section.blocks.forEach((block, j) => {
-    const id = `s${i}b${j}`;
+  for (const section of model.sections) for (const block of section.blocks) {
+    const id = blockId(block);
+    if (!id || !['entry', 'story', 'bullet'].includes(block.kind)) continue; // perfil, tarjetas, palabras clave: no se traducen por su cuenta
     if (block.kind === 'entry' || block.kind === 'story') push(`${id}t`, block.title); // la organización/institución y los años (block.detail, block.dates) no viajan
     else if (block.kind === 'bullet') push(`${id}t`, block.text);
     if (block.kind === 'story') block.lines.forEach((line, k) => push(`${id}l${k}`, line));
     // `inline` (habilidades, idiomas, palabras clave del catálogo): no se traduce con IA; las del catálogo ya vienen en el idioma pedido.
-  }));
+  }
   return items;
 }
 
@@ -76,11 +81,12 @@ function validateTranslation(output, items) {
 /** Aplica los textos (id -> texto) a una COPIA del documento. Lo que no esté en el mapa queda en su idioma original. */
 function applyTexts(model, texts) {
   const out = structuredClone(model);
-  out.sections.forEach((section, i) => section.blocks.forEach((block, j) => {
-    const id = `s${i}b${j}`;
+  for (const section of out.sections) for (const block of section.blocks) {
+    const id = blockId(block);
+    if (!id) continue;
     if (texts.has(`${id}t`)) { if (block.kind === 'bullet') block.text = texts.get(`${id}t`); else if (block.kind === 'entry' || block.kind === 'story') block.title = texts.get(`${id}t`); }
     if (block.kind === 'story') block.lines = block.lines.map((line, k) => (texts.has(`${id}l${k}`) ? texts.get(`${id}l${k}`) : line));
-  }));
+  }
   // El titular copia el cargo traducido de la experiencia de la que sale.
   const head = out.header.headline;
   if (head && head.sources && head.sources[0]) {
@@ -88,7 +94,14 @@ function applyTexts(model, texts) {
       if (block.kind === 'entry' && block.sources[0].factId === head.sources[0].factId) { head.text = block.title; break outer; }
     }
   }
+  // ES-491: el perfil generado y las frases de «Qué puedo aportar» siguen al texto traducido (el perfil que la persona editó es suyo y no se toca).
+  const titles = new Map();
+  for (const section of out.sections) for (const block of section.blocks) if (block.kind === 'story') titles.set(block.sources[0].evidenceId, block.title);
+  for (const section of out.sections) for (const block of section.blocks) {
+    if (block.kind === 'card') { const ev = block.sources.find((x) => x.evidenceId !== undefined); if (ev && titles.has(ev.evidenceId)) block.text = titles.get(ev.evidenceId); }
+    if (section.key === 'profile' && block.generated) block.text = profileSentence(out.lang, { ...block.parts, role: out.header.headline ? out.header.headline.text : block.parts.role });
+  }
   return out;
 }
 
-module.exports = { collectItems, prepare, sourceHashOf, buildPrompt, validateTranslation, applyTexts, MAX_TOTAL_CHARS, MAX_ITEMS, MAX_ITEM_CHARS };
+module.exports = { collectItems, blockId, prepare, sourceHashOf, buildPrompt, validateTranslation, applyTexts, MAX_TOTAL_CHARS, MAX_ITEMS, MAX_ITEM_CHARS };

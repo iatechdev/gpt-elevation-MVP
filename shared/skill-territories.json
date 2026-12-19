@@ -1,25 +1,45 @@
 {
-  "_nota": "Territorios laborales del mapa (ES-188/E217-1). Es DATO, no código: para añadir uno (p. ej. los 3 nuevos de ES-270) se agrega aquí con status «in_definition» (aún sin definir: sin niveles ni roles inventados) y pasa a «defined» cuando se defina. Los nombres ES/EN siguen en frontend/src/skill-map/territories.ts hasta ES-270.",
+  "_nota": "Territorios laborales del mapa (ES-188/E217-1). Es DATO, no código: para añadir uno (p. ej. los 3 nuevos de ES-270) se agrega aquí con status «in_definition» (aún sin definir: sin niveles ni roles inventados) y pasa a «defined» cuando se defina. Los nombres ES/EN siguen en frontend/src/skill-map/territories.ts hasta ES-270. ES-491: cada territorio lleva sus nombres ES/EN (labels) para encabezar las competencias de la hoja en PDF; copia de frontend/src/skill-map/territories.ts hasta ES-270: si cambian, se cambian en los dos sitios.",
   "territories": [
     {
       "id": "dir",
-      "status": "defined"
+      "status": "defined",
+      "labels": {
+        "es": "Dirección & Liderazgo",
+        "en": "Leadership & Management"
+      }
     },
     {
       "id": "con",
-      "status": "defined"
+      "status": "defined",
+      "labels": {
+        "es": "Consultoría Estratégica",
+        "en": "Strategy Consulting"
+      }
     },
     {
       "id": "com",
-      "status": "defined"
+      "status": "defined",
+      "labels": {
+        "es": "Comunicación Ejecutiva",
+        "en": "Executive Communication"
+      }
     },
     {
       "id": "ing",
-      "status": "defined"
+      "status": "defined",
+      "labels": {
+        "es": "Ingeniería & Sistemas",
+        "en": "Engineering & Systems"
+      }
     },
     {
       "id": "inn",
-      "status": "defined"
+      "status": "defined",
+      "labels": {
+        "es": "Innovación & Producto",
+        "en": "Innovation & Product"
+      }
     }
   ]
 }

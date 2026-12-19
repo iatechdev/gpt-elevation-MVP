@@ -8,6 +8,7 @@
 const SkillAssessment = require('../SkillAssessment');
 const EvidenceVersion = require('../EvidenceVersion');
 const skillCatalog = require('./skillCatalog');
+const { territoryLabels } = require('./skillTerritories');
 const { getConfirmedEvidence } = require('./evidence');
 
 const MAX_ACHIEVEMENTS = 20; // tope de logros por documento (las páginas máximas del PDF son el límite duro)
@@ -33,14 +34,16 @@ function storyOf(payload) {
 async function readBackedSource(userId) {
   // Los respaldos vigentes se calculan con TODAS las evidencias confirmadas; el tope de logros se aplica después y lo que queda fuera se cuenta (no se pierde en silencio).
   const confirmed = await getConfirmedEvidence(userId, 'resume-delivery');
-  if (confirmed.length === 0) return { achievements: [], achievementsDropped: 0, skills: [] };
+  if (confirmed.length === 0) return { achievements: [], achievementsDropped: 0, skills: [], territoryLabels: {} };
   const ids = confirmed.map((e) => e.evidenceId);
   const chatRows = await EvidenceVersion.findAll({ where: { UserId: userId, EvidenceId: ids, hasChatOrigin: true }, attributes: ['EvidenceId', 'version'] });
   const fromTalk = new Set(chatRows.map((r) => `${r.EvidenceId}:${r.version}`));
+  const info = new Map(); // evidencia vigente -> { version, origin, title } (para la frase que respalda cada capacidad)
   const achievements = []; let achievementsDropped = 0;
   for (const e of confirmed) {
     const story = storyOf(e.payload);
     if (!story.title) continue; // sin título no hay logro que mostrar
+    info.set(e.evidenceId, { evidenceId: e.evidenceId, version: e.version, origin: fromTalk.has(`${e.evidenceId}:${e.version}`) ? 'talk' : 'map', title: story.title });
     if (achievements.length >= MAX_ACHIEVEMENTS) { achievementsDropped += 1; continue; }
     achievements.push({ evidenceId: e.evidenceId, version: e.version, origin: fromTalk.has(`${e.evidenceId}:${e.version}`) ? 'talk' : 'map', ...story });
   }
@@ -48,6 +51,7 @@ async function readBackedSource(userId) {
   const valid = new Set(confirmed.map((e) => `${e.evidenceId}:${e.version}`));
   const catalog = await skillCatalog.getPublished();
   const skills = [];
+  const labels = territoryLabels();
   if (catalog) {
     const rows = await SkillAssessment.findAll({ where: { UserId: userId, status: 'current' }, attributes: ['skillKey', 'evidenceRefs'] });
     const byKey = new Map();
@@ -56,13 +60,14 @@ async function readBackedSource(userId) {
       if (!def || !def.labels || !def.labels.es || !def.labels.en) continue;
       const backing = (Array.isArray(row.evidenceRefs) ? row.evidenceRefs : []).filter((ref) => ref && valid.has(`${ref.evidenceId}:${ref.version}`)).map((ref) => ref.evidenceId);
       if (backing.length === 0) continue; // sin ningún respaldo confirmado y vigente no hay palabra clave
-      const known = byKey.get(row.skillKey) || { skillKey: row.skillKey, labels: { es: def.labels.es, en: def.labels.en }, evidenceIds: [] };
+      const known = byKey.get(row.skillKey) || { skillKey: row.skillKey, labels: { es: def.labels.es, en: def.labels.en }, evidenceIds: [], territories: (Array.isArray(def.territories) ? def.territories : []).filter((id) => labels.has(id)) };
       known.evidenceIds = [...new Set([...known.evidenceIds, ...backing])].sort((a, b) => a - b);
+      known.backers = known.evidenceIds.map((id) => info.get(id)).filter(Boolean); // quién respalda, en orden de id: de ahí sale la frase de «Qué puedo aportar»
       byKey.set(row.skillKey, known);
     }
     skills.push(...[...byKey.values()].sort((a, b) => a.skillKey.localeCompare(b.skillKey))); // acotadas por el catálogo: sin tope aparte
   }
-  return { achievements, achievementsDropped, skills };
+  return { achievements, achievementsDropped, skills, territoryLabels: Object.fromEntries(labels) };
 }
 
 module.exports = { readBackedSource, storyOf, MAX_ACHIEVEMENTS };
