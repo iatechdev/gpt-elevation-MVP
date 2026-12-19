@@ -140,6 +140,20 @@ test('ES-490 PostgreSQL + HTTP: traducción propuesta, revisada y aplicada al PD
     assert.ok(out.body.items[0].translation.includes('UNTRUSTED_0123ABCD'));
   });
 
+  await t.test('QA2-537-01: traducir y descargar con el perfil y las tarjetas apagados, editados o encendidos no cambia el hash (ids por origen)', async () => {
+    const out = await propose(A, { enriched: true }); assert.equal(out.status, 200);
+    assert.ok(out.body.items.every((i) => /^[fe]\d+(t|l\d+)$/.test(i.id)), out.body.items.map((i) => i.id).join());
+    const id = (needle) => out.body.items.find((i) => i.original.includes(needle)).id;
+    const review = { sourceHash: out.body.sourceHash, sourceLang: 'es', reviewed: true, items: [{ id: id('Auxiliar'), text: 'Administrative assistant' }] };
+    for (const extra of [{}, { profile: { include: false } }, { contributions: { include: false } }, { profile: { include: false }, contributions: { include: false } }, { profile: { text: 'My own profile.' } }]) {
+      const got = await pdf(A, { lang: 'en', enriched: true, translation: review, ...extra });
+      assert.equal(got.status, 200, JSON.stringify(extra) + JSON.stringify(got.body));
+      assert.ok((await text(got.buf)).includes('Administrative assistant'));
+    }
+    const calls = provider.calls; await pdf(A, { lang: 'en', enriched: true, translation: review, profile: { include: false } });
+    assert.equal(provider.calls, calls); // descargar no llama a la IA
+  });
+
   await t.test('el PDF usa el texto REVISADO por la persona, sin llamar a la IA, y no guarda la traducción', async () => {
     const out = await propose(A, { enriched: true }); assert.equal(out.status, 200);
     const calls = provider.calls;

@@ -42,7 +42,7 @@ function render(model, contactText) {
 
   for (const section of model.sections) {
     const first = section.blocks[0];
-    const firstHeight = first.kind === 'entry' ? heightOf(`${first.title}${first.detail ? ` · ${first.detail}` : ''}`, width - 90, 'B') : heightOf(first.kind === 'story' ? first.title : first.text, width);
+    const firstHeight = first.kind === 'entry' ? heightOf(`${first.title}${first.detail ? ` · ${first.detail}` : ''}`, width - 90, 'B') : heightOf(first.kind === 'story' || first.kind === 'card' ? first.title : `${first.heading ? `${first.heading} ` : ''}${first.text}`, width);
     room(SIZE.heading + 14 + 8 + firstHeight);
     doc.y += 12;
     doc.font('B').fontSize(SIZE.heading).fillColor(COLOR.head).text(section.heading, MARGIN, doc.y, { width });
@@ -70,7 +70,22 @@ function render(model, contactText) {
         }
         continue;
       }
+      if (block.kind === 'card') {
+        // ES-491: «Qué puedo aportar»: la capacidad en negrita y, debajo, la frase de la persona que la respalda.
+        room(heightOf(block.title, width, 'B') + heightOf(block.text, width) + 6);
+        doc.font('B').fontSize(SIZE.body).fillColor(COLOR.ink).text(block.title, MARGIN, doc.y + 3, { width });
+        doc.font('R').fontSize(SIZE.body).fillColor(COLOR.muted).text(block.text, MARGIN, doc.y, { width });
+        continue;
+      }
       if (block.kind === 'inline') {
+        // ES-491: con encabezado de categoría, «Categoría: A · B» en un solo párrafo (la categoría en negrita).
+        if (block.heading) {
+          room(heightOf(`${block.heading}: ${block.text}`, width) + 2);
+          doc.font('B').fontSize(SIZE.body).fillColor(COLOR.ink).text(`${block.heading}: `, MARGIN, doc.y + 2, { width, continued: true });
+          doc.font('R').text(block.text, { width });
+          doc.x = MARGIN;
+          continue;
+        }
         room(heightOf(block.text, width));
         doc.font('R').fontSize(SIZE.body).fillColor(COLOR.ink).text(block.text, MARGIN, doc.y, { width });
         continue;

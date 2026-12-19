@@ -34,13 +34,29 @@ async function readSource(userId, enriched = false) {
   });
 }
 
+// ES-491: bloques opcionales del modo enriquecido. profile: { include?: boolean, text?: string } (el texto editado es de la persona); contributions: { include?: boolean }.
+const PROFILE_MAX = 600; // el mismo tope con el que el documento limpia el texto del perfil
+const plain = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
+function parseOptions(body) {
+  const out = {};
+  for (const [key, allowed] of [['profile', ['include', 'text']], ['contributions', ['include']]]) {
+    const v = body[key];
+    if (v === undefined) continue;
+    if (!plain(v) || Object.keys(v).some((k) => !allowed.includes(k)) || (v.include !== undefined && typeof v.include !== 'boolean') || (v.text !== undefined && typeof v.text !== 'string')) throw new DeliveryError(400, 'invalid_request', 'Solicitud inválida.', 'Invalid request.');
+    if (typeof v.text === 'string' && v.text.length > PROFILE_MAX) throw new DeliveryError(400, 'profile_too_long', `Tu perfil es demasiado largo: máximo ${PROFILE_MAX} caracteres.`, `Your profile is too long: ${PROFILE_MAX} characters at most.`); // se avisa, no se recorta en silencio
+    if (body.enriched !== true) throw new DeliveryError(400, 'invalid_request', 'Solicitud inválida.', 'Invalid request.'); // los bloques opcionales son del modo enriquecido
+    out[key] = v;
+  }
+  return out;
+}
+
 /** Vista previa: { state: 'ready' | 'blocked', lang, document, counts }. `blocked` = ningún dato confirmado utilizable (no hay documento). */
-async function getDelivery(userId, lang, { enriched = false } = {}) {
+async function getDelivery(userId, lang, { enriched = false, options = {} } = {}) {
   if (!isLang(lang)) throw new DeliveryError(400, 'invalid_language', 'Idioma inválido.', 'Invalid language.');
   const { name, usable, counts, backing } = await readSource(userId, enriched);
   // D4 (Infra, 2026-12): también en modo enriquecido se exige hoja de vida confirmada; logros o palabras clave solos no hacen «listo» el documento.
   if (usable.length === 0) return { state: 'blocked', lang, document: null, counts };
-  return { state: 'ready', lang, document: buildDocument({ lang, name, facts: usable, backing }), counts };
+  return { state: 'ready', lang, document: buildDocument({ lang, name, facts: usable, backing, options }), counts };
 }
 
 // Una fila por persona: la primera vez se crea; después suma. Atómico (ON CONFLICT): dos descargas a la vez no pierden la cuenta.
@@ -56,13 +72,14 @@ async function recordDelivery(userId, lang, factCount) {
 
 /** PDF: { buffer, filename }. `body` = { lang, contact? } ya recibido del cliente (se valida aquí). 409 `nothing_confirmed` si no hay datos confirmados utilizables. */
 async function generateResume(userId, body) {
-  if (!body || typeof body !== 'object' || Array.isArray(body) || Object.keys(body).some((k) => !['lang', 'contact', 'enriched', 'translation'].includes(k))) throw new DeliveryError(400, 'invalid_request', 'Solicitud inválida.', 'Invalid request.');
+  if (!body || typeof body !== 'object' || Array.isArray(body) || Object.keys(body).some((k) => !['lang', 'contact', 'enriched', 'translation', 'profile', 'contributions'].includes(k))) throw new DeliveryError(400, 'invalid_request', 'Solicitud inválida.', 'Invalid request.');
   if (!isLang(body.lang)) throw new DeliveryError(400, 'invalid_language', 'Idioma inválido.', 'Invalid language.');
   if (body.enriched !== undefined && typeof body.enriched !== 'boolean') throw new DeliveryError(400, 'invalid_request', 'Solicitud inválida.', 'Invalid request.');
   const contact = normalizeContact(body.contact);
   const { name, usable, backing } = await readSource(userId, body.enriched === true);
   if (usable.length === 0) throw new DeliveryError(409, 'nothing_confirmed', 'Primero confirma algo de tu hoja de vida.', 'First confirm something from your résumé.');
-  let model = buildDocument({ lang: body.lang, name, facts: usable, backing });
+  const options = parseOptions(body);
+  let model = buildDocument({ lang: body.lang, name, facts: usable, backing, options });
   if (body.translation !== undefined) model = applyReviewedTranslation(model, body);
   let buffer;
   try { buffer = await renderResumePdf(model, contactLine(contact)); } catch (error) {
