@@ -5,6 +5,7 @@ const { talkProgress } = require('./guidedTalk');
 const SkillAssessment = require('../SkillAssessment');
 const ResumeDelivery = require('../ResumeDelivery');
 const { getConfirmedFacts } = require('./resumeFacts');
+const { Op } = require('sequelize');
 
 const exists = async (Model, where) => (await Model.findOne({ where, attributes: ['id'] })) !== null;
 
@@ -20,9 +21,13 @@ async function talkStepSignal(userId) {
   return (await talkProgress(userId)).ready ? 'done' : 'none';
 }
 
-// Paso 3 · Mapa: hay al menos una capacidad vigente en el mapa de la persona.
+// Paso 3 · Mapa. ES-470: listo con al menos una capacidad CON NIVEL cuyos respaldos siguen vigentes (si borró o dejó «para revisión» el respaldo, el nivel ya no se muestra y el paso tampoco cuenta).
 async function mapStepSignal(userId) {
-  return (await exists(SkillAssessment, { UserId: userId, status: 'current' })) ? 'done' : 'none';
+  const rows = await SkillAssessment.findAll({ where: { UserId: userId, status: 'current', level: { [Op.ne]: null } }, attributes: ['evidenceRefs'] });
+  if (rows.length === 0) return 'none';
+  const { getConfirmedEvidence } = require('./evidence'); // aquí y no arriba: este módulo se importa en pruebas puras sin secretos
+  const confirmed = new Map((await getConfirmedEvidence(userId, 'camino')).map((e) => [e.evidenceId, e.version]));
+  return rows.some((row) => row.evidenceRefs.length > 0 && row.evidenceRefs.every((ref) => confirmed.get(ref.evidenceId) === ref.version)) ? 'done' : 'none';
 }
 
 // Paso 4 · Entrega (ES-471): listo con al menos un PDF generado sin error (ResumeDelivery, solo fecha y número de veces; no se sabe si la persona lo abrió).

@@ -9,6 +9,8 @@ const router = express.Router();
 const skillMap = require('../utils/skillMap');
 const aiProposals = require('../utils/aiProposals');
 const { proposeAssessments, confirmProposals } = require('../utils/skillProposal');
+const backing = require('../utils/backing');
+const { EvidenceError } = require('../utils/evidence');
 
 router.use((req, res, next) => {
   res.set('Cache-Control', 'no-store');
@@ -20,9 +22,15 @@ const handle = (fn) => async (req, res) => {
     await fn(req, res);
   } catch (error) {
     if (aiProposals.respondError(res, error)) return;
+    if (error instanceof EvidenceError) { // al confirmar un respaldo se guarda una evidencia: sus errores (permiso, cita, versión) llegan tal cual
+      const body = { code: error.code, error: error.message };
+      if (error.missing) body.missing = error.missing;
+      return res.status(error.status).json(body);
+    }
     if (error instanceof skillMap.SkillMapError) {
       const body = { code: error.code, error: error.message };
       if (error.index !== undefined) body.index = error.index;
+      if (error.ceiling !== undefined) body.ceiling = error.ceiling;
       return res.status(error.status).json(body);
     }
     console.error('Error en el Skill Map:', error && error.name);
@@ -42,6 +50,17 @@ router.post('/self', handle(async (req, res) => {
 router.post('/proposals', handle(async (req, res) => { res.json(await proposeAssessments(req.user.id, req.body)); }));
 router.post('/proposals/confirm', handle(async (req, res) => {
   const result = await confirmProposals(req.user.id, req.body);
+  res.status(result.created ? 201 : 200).json(result);
+}));
+
+// ES-470 · Paso 3: respaldos que la persona confirma (nada se guarda hasta confirmar) y el mapa armado con ellos.
+router.post('/backing/proposals', handle(async (req, res) => { res.json(await backing.proposeBacking(req.user.id, req.body)); }));
+router.post('/backing/confirm', handle(async (req, res) => {
+  const result = await backing.confirmBacking(req.user.id, req.body);
+  res.status(result.created ? 201 : 200).json(result);
+}));
+router.post('/build', handle(async (req, res) => {
+  const result = await backing.buildMap(req.user.id, req.body);
   res.status(result.created ? 201 : 200).json(result);
 }));
 

@@ -11,6 +11,7 @@ const DerivedInvalidation = require('../DerivedInvalidation');
 const { encriptarV2, desencriptar } = require('./crypto');
 const { normalizeText, redactSecrets } = require('./promptSafety');
 const { getConfirmedEvidence } = require('./evidence');
+const EvidenceVersion = require('../EvidenceVersion');
 const skillCatalog = require('./skillCatalog');
 const CareerContextVersion = require('../CareerContextVersion');
 
@@ -45,6 +46,45 @@ function confidenceFor(evidences) {
   if (evidences.length >= 2) return { confidence: 'medium', code: 'multiple_evidence' };
   return { confidence: 'low', code: 'single_evidence' };
 }
+
+// ES-470: qué evidencias son «la misma experiencia»: comparten algún turno de origen del chat. Solo ids propios, nunca contenido ni citas.
+// Devuelve Map evidenceId -> id del grupo. Dos respaldos de la misma respuesta de la persona cuentan como una sola experiencia.
+async function experienceGroups(userId, refs) {
+  const ids = refs.map((ref) => ref.evidenceId);
+  const rows = ids.length ? await EvidenceVersion.findAll({ where: { UserId: userId, EvidenceId: ids }, attributes: ['EvidenceId', 'version', 'origins'] }) : [];
+  const versionOf = new Map(refs.map((ref) => [ref.evidenceId, ref.version]));
+  const parent = new Map(ids.map((id) => [id, id]));
+  const find = (id) => { let root = id; while (parent.get(root) !== root) root = parent.get(root); parent.set(id, root); return root; };
+  const firstWithTurn = new Map();
+  for (const row of rows) {
+    if (versionOf.get(row.EvidenceId) !== row.version) continue;
+    for (const origin of Array.isArray(row.origins) ? row.origins : []) {
+      if (!origin || origin.type !== 'chat_turn') continue;
+      if (firstWithTurn.has(origin.id)) parent.set(find(row.EvidenceId), find(firstWithTurn.get(origin.id)));
+      else firstWithTurn.set(origin.id, row.EvidenceId);
+    }
+  }
+  return new Map(ids.map((id) => [id, find(id)]));
+}
+
+// ES-470 · Techo de nivel por respaldos. Un RESPALDO es una experiencia distinta (dos evidencias de la misma respuesta cuentan una) que la persona confirmó y sigue vigente.
+// VALORES DEL PILOTO, SIN VALIDAR CON DATOS: se fijaron por propuesta y aprobación del tech lead (ES-470, 17-dic-2026), no con evidencia observada.
+//   0 respaldos → null · 1 → nivel 1 · 1 donde cuenta lo que hizo ella → 2 · 2 distintos → 3 · 3 distintos + declara que lidera o enseña (autonomy 'leads') → 4. Sin esa declaración el tope es 3.
+const LEVEL_RULES = Object.freeze({ distinctForLevel3: 2, distinctForLevel4: 3 });
+const ownActions = (payload) => Boolean(payload.responsibility && Array.isArray(payload.actions) && payload.actions.length > 0);
+
+// Función pura: `cited` = evidencias confirmadas ({ evidenceId, payload }); `groups` = Map evidenceId -> experiencia.
+function ceilingFrom(cited, groups) {
+  const distinct = new Set(cited.map((e) => groups.get(e.evidenceId) ?? e.evidenceId));
+  const own = new Set(cited.filter((e) => ownActions(e.payload)).map((e) => groups.get(e.evidenceId) ?? e.evidenceId));
+  let max = 0;
+  if (distinct.size >= 1) max = 1;
+  if (own.size >= 1) max = 2;
+  if (own.size >= LEVEL_RULES.distinctForLevel3) max = 3;
+  if (own.size >= LEVEL_RULES.distinctForLevel4 && cited.some((e) => e.payload.autonomy === 'leads')) max = 4;
+  return { max, distinct: distinct.size };
+}
+async function levelCeiling(userId, cited) { return ceilingFrom(cited, await experienceGroups(userId, cited)); }
 
 const isoNow = () => new Date();
 // ES-295 (como QA-25-01 en el Puente): las autoevaluaciones de una MISMA persona se atienden de una en una dentro de este proceso. Antes, con N simultáneas de la misma habilidad solo una
@@ -131,6 +171,10 @@ async function selfAssess(userId, body) {
     }
     return found;
   });
+  const ceiling = await levelCeiling(userId, cited);
+  if (input.level > ceiling.max) {
+    throw new SkillMapError(422, 'level_above_ceiling', `Con los respaldos confirmados, el nivel más alto posible es ${ceiling.max}.`, `With the confirmed backing, the highest possible level is ${ceiling.max}.`, { ceiling: ceiling.max });
+  }
   const { confidence, code } = confidenceFor(cited);
   const autonomies = cited.map((e) => AUTONOMY_LEVEL[e.payload.autonomy]).filter(Boolean);
   // Discrepancia entre el nivel de la persona y lo que declaran sus propias evidencias: requiere revisión humana, no se resuelve sola.
@@ -241,7 +285,7 @@ function validateAssessmentOutput(output, { skillKeys, evidence }) {
 }
 
 module.exports = {
-  SkillMapError, selfAssess, getMap, validateAssessmentOutput, confidenceFor, CONFIDENCE_RULE_VERSION,
+  SkillMapError, selfAssess, getMap, validateAssessmentOutput, confidenceFor, CONFIDENCE_RULE_VERSION, LEVEL_RULES, ceilingFrom, levelCeiling,
   // Internos que reutiliza la confirmación de las propuestas de la IA (ES-28).
   shared: { summarize, AUTONOMY_LEVEL, CONFIDENCE_REASONS, ownTransaction, requireCatalog, MAX_ATTEMPTS, queueSize: () => ownerQueues.size }, // queueSize: solo para pruebas (ES-295/E256-1: la cola debe vaciarse)
 };

@@ -49,17 +49,19 @@ test('ES-161 PostgreSQL: una propuesta nueva no pisa decisiones ya tomadas', { t
   const levels = Object.fromEntries([1, 2, 3, 4].map((n) => [n, { es: `nivel ${n}`, en: `level ${n}` }]));
   const def = (name) => ({ type: 'transversal', labels: { es: name, en: name }, rubric: { levels, source: 'Fuente sintética', verifiedBy: 'Revisor sintético', verifiedAt: '2026-10-01' } });
   let seq = 0; const rid = () => `pg161-req-${String(++seq).padStart(6, '0')}`;
-  const evBody = () => ({ payload: { title: 't', situation: 's', responsibility: { text: 'r' }, actions: [{ text: 'a' }], delivered: { text: 'd' }, observedEffect: { known: false }, autonomy: 'autonomous' }, status: 'confirmed', requestId: rid() });
+  const evBody = () => ({ payload: { title: 't', situation: 's', responsibility: { text: 'r' }, actions: [{ text: 'a' }], delivered: { text: 'd' }, observedEffect: { known: false }, autonomy: 'leads' }, status: 'confirmed', requestId: rid() });
+  // ES-470: el techo de nivel pide experiencias distintas; cada persona de la prueba tiene tres, y la propuesta las cita todas.
+  const mk = async (userId) => { const list = []; for (let i = 0; i < 3; i += 1) list.push(await evidence.create(userId, evBody())); list[0].refs = list.map((x) => ({ evidenceId: x.id, version: 1 })); return list[0]; };
   const draft = await catalog.createDraft();
   for (const key of ['comunicacion', 'planificacion', 'liderazgo']) await catalog.upsertSkill(draft.id, key, def(key));
   await catalog.publish(draft.id, 1);
   const rows = async (userId) => (await Assessment.findAll({ where: { UserId: userId }, order: [['id', 'ASC']] })).map((r) => [r.skillKey, r.level, r.status, r.authoring]);
-  const proposal = (key, level, e) => ({ skillKey: key, level, evidenceRefs: [{ evidenceId: e.id, version: 1 }], rationale: `Razón sintética de ${key}.` });
+  const proposal = (key, level, e) => ({ skillKey: key, level, evidenceRefs: e.refs, rationale: `Razón sintética de ${key}.` });
   const propose = async (userId, out) => { provider.out = out; return proposeAssessments(userId, {}); };
   const confirm = (userId, p, accept, extra = {}) => confirmProposals(userId, { token: p.token, proposals: p.proposals, requestId: rid(), accept, ...extra });
 
   await t.test('guardar A, pedir una propuesta nueva para A y descartarla: A sigue igual (una sola fila vigente)', async () => {
-    const e = await evidence.create(1, evBody());
+    const e = await mk(1);
     const first = await propose(1, [proposal('comunicacion', 3, e)]);
     await confirm(1, first, ['comunicacion']);
     assert.deepEqual(await rows(1), [['comunicacion', 3, 'current', 'ai_proposed']]);
@@ -71,7 +73,7 @@ test('ES-161 PostgreSQL: una propuesta nueva no pisa decisiones ya tomadas', { t
   });
 
   await t.test('una propuesta nueva con varias habilidades: solo lo aceptado cambia; lo demás no se toca', async () => {
-    const e = await evidence.create(2, evBody());
+    const e = await mk(2);
     const first = await propose(2, [proposal('comunicacion', 3, e), proposal('planificacion', 2, e)]);
     await confirm(2, first, ['comunicacion', 'planificacion']);
     const second = await propose(2, [proposal('comunicacion', 4, e), proposal('planificacion', 3, e), proposal('liderazgo', 2, e)]);
@@ -84,7 +86,7 @@ test('ES-161 PostgreSQL: una propuesta nueva no pisa decisiones ya tomadas', { t
   });
 
   await t.test('bajar o dejar sin evaluar solo afecta a esa habilidad; subir por encima de lo propuesto se rechaza y no cambia nada', async () => {
-    const e = await evidence.create(3, evBody());
+    const e = await mk(3);
     const first = await propose(3, [proposal('comunicacion', 3, e), proposal('planificacion', 3, e)]);
     await confirm(3, first, ['comunicacion', 'planificacion']);
     const second = await propose(3, [proposal('comunicacion', 3, e), proposal('planificacion', 3, e)]);
@@ -96,7 +98,7 @@ test('ES-161 PostgreSQL: una propuesta nueva no pisa decisiones ya tomadas', { t
   });
 
   await t.test('el mismo requestId no duplica y una propuesta de otra persona no se puede confirmar', async () => {
-    const e = await evidence.create(4, evBody()); const f = await evidence.create(5, evBody());
+    const e = await mk(4); const f = await mk(5);
     const mine = await propose(4, [proposal('comunicacion', 3, e)]);
     const body = { token: mine.token, proposals: mine.proposals, requestId: 'pg161-same-00001', accept: ['comunicacion'] };
     await confirmProposals(4, body); await confirmProposals(4, body);

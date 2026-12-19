@@ -107,8 +107,11 @@ test('ES-29 mapa: sin evidencia el nivel es null; con evidencia vigente se guard
   const empty = (await request('GET', '/api/skill-map', U)).body;
   assert.ok(empty.skills.every((s) => s.state === 'no_evidence' && s.self === null && s.review === null));
   const e1 = await addEvidence(101);
-  const r1 = await self(request, U, { skillKey: 'comunicacion', level: 3, evidenceRefs: [{ evidenceId: e1.id, version: 1 }], rationale: 'Coordiné al equipo' });
-  assert.deepEqual([r1.status, r1.body.assessment.level, r1.body.assessment.confidence, r1.body.assessment.state], [201, 3, 'low', 'initial']);
+  const r1 = await self(request, U, { skillKey: 'comunicacion', level: 2, evidenceRefs: [{ evidenceId: e1.id, version: 1 }], rationale: 'Coordiné al equipo' });
+  assert.deepEqual([r1.status, r1.body.assessment.level, r1.body.assessment.confidence, r1.body.assessment.state], [201, 2, 'low', 'initial']);
+  // ES-470: una sola experiencia no alcanza el nivel 3 (techo por respaldos)
+  const above = await self(request, U, { skillKey: 'comunicacion', level: 3, evidenceRefs: [{ evidenceId: e1.id, version: 1 }] });
+  assert.deepEqual([above.status, above.body.code, above.body.ceiling], [422, 'level_above_ceiling', 2]);
   assert.ok(r1.body.assessment.confidenceReason.es && r1.body.assessment.confidenceReason.en);
   const e2 = await addEvidence(101, { title: 'Otra' });
   const r2 = await self(request, U, { skillKey: 'comunicacion', level: 3, evidenceRefs: [{ evidenceId: e1.id, version: 1 }, { evidenceId: e2.id, version: 1 }] });
@@ -181,8 +184,8 @@ test('ES-29 si una evidencia citada cambia, se borra o deja de estar vigente, el
   const request = await startApp(t);
   await publishCatalog(request);
   const e = await addEvidence(101);
-  await self(request, U, { skillKey: 'comunicacion', level: 3, evidenceRefs: [{ evidenceId: e.id, version: 1 }] });
-  assert.equal((await request('GET', '/api/skill-map', U)).body.skills[0].self.level, 3);
+  await self(request, U, { skillKey: 'comunicacion', level: 2, evidenceRefs: [{ evidenceId: e.id, version: 1 }] });
+  assert.equal((await request('GET', '/api/skill-map', U)).body.skills[0].self.level, 2);
   // editar la evidencia: la versión citada ya no es la vigente
   const edit = await evidence.update(101, e.id, { ...evBody({ learning: 'cambio' }), baseVersion: 1 });
   assert.equal(edit.version, 2);
@@ -190,11 +193,11 @@ test('ES-29 si una evidencia citada cambia, se borra o deja de estar vigente, el
   const stale = (await request('GET', '/api/skill-map', U)).body.skills[0];
   assert.deepEqual([stale.self.level, stale.self.stale, stale.self.state, stale.state], [null, true, 'stale', 'stale']); // no se muestra un nivel sin sustento
   assert.ok(state.tables.DerivedInvalidation.every((r) => r.handledAt)); // el evento se procesó
-  assert.equal(state.tables.SkillAssessment[0].level, 3); // la fila histórica no se reescribe
+  assert.equal(state.tables.SkillAssessment[0].level, 2); // la fila histórica no se reescribe
   // recalcular con la versión nueva
-  const again = await self(request, U, { skillKey: 'comunicacion', level: 3, evidenceRefs: [{ evidenceId: e.id, version: 2 }] });
+  const again = await self(request, U, { skillKey: 'comunicacion', level: 2, evidenceRefs: [{ evidenceId: e.id, version: 2 }] });
   assert.equal(again.status, 201);
-  assert.equal((await request('GET', '/api/skill-map', U)).body.skills[0].self.level, 3);
+  assert.equal((await request('GET', '/api/skill-map', U)).body.skills[0].self.level, 2);
   // borrar la evidencia
   await evidence.remove(101, e.id);
   assert.deepEqual([(await request('GET', '/api/skill-map', U)).body.skills[0].self.level, (await request('GET', '/api/skill-map', U)).body.skills[0].self.stale], [null, true]);
@@ -208,8 +211,8 @@ test('ES-29 revocar el puente invalida la evaluación que dependía de evidencia
   await request('PUT', '/api/consents/insights_chat', { ...U, body: { status: 'granted' } }); // ES-233: la evidencia con origen del chat exige su permiso de análisis
   await request('PUT', '/api/consents/professional_bridge', { ...U, body: { status: 'granted' } });
   const fromChat = await evidence.create(101, { ...evBody(), origins: [{ type: 'chat_turn', id: turn.id }] });
-  await self(request, U, { skillKey: 'comunicacion', level: 3, evidenceRefs: [{ evidenceId: fromChat.id, version: 1 }] });
-  assert.equal((await request('GET', '/api/skill-map', U)).body.skills[0].self.level, 3);
+  await self(request, U, { skillKey: 'comunicacion', level: 2, evidenceRefs: [{ evidenceId: fromChat.id, version: 1 }] });
+  assert.equal((await request('GET', '/api/skill-map', U)).body.skills[0].self.level, 2);
   await request('PUT', '/api/consents/professional_bridge', { ...U, body: { status: 'revoked' } });
   const after = (await request('GET', '/api/skill-map', U)).body.skills[0];
   assert.deepEqual([after.self.level, after.self.stale], [null, true]);
@@ -221,11 +224,12 @@ test('ES-29 discrepancia con la autonomía declarada en la evidencia: queda cont
   const request = await startApp(t);
   await publishCatalog(request);
   const low = await addEvidence(101, { autonomy: 'conceptual' });
-  const r = await self(request, U, { skillKey: 'comunicacion', level: 4, evidenceRefs: [{ evidenceId: low.id, version: 1 }] });
+  const low2 = await addEvidence(101, { title: 'Otra experiencia', autonomy: 'conceptual' });
+  const r = await self(request, U, { skillKey: 'comunicacion', level: 3, evidenceRefs: [{ evidenceId: low.id, version: 1 }, { evidenceId: low2.id, version: 1 }] }); // ES-470: dos experiencias distintas alcanzan el nivel 3
   assert.equal(r.status, 201); // se guarda, pero marcada
   assert.equal(r.body.assessment.state, 'contradictory');
   const entry = (await request('GET', '/api/skill-map', U)).body.skills[0];
-  assert.deepEqual([entry.self.level, entry.self.needsReview, entry.state], [4, true, 'contradictory']);
+  assert.deepEqual([entry.self.level, entry.self.needsReview, entry.state], [3, true, 'contradictory']);
   const ok = await self(request, U, { skillKey: 'planificacion', level: 2, evidenceRefs: [{ evidenceId: low.id, version: 1 }] });
   assert.equal(ok.body.assessment.state, 'initial'); // 1 vs 2: sin discrepancia
 });
@@ -235,13 +239,13 @@ test('ES-29 la nueva versión de una rúbrica marca catalogOutdated pero no reca
   const request = await startApp(t);
   await publishCatalog(request);
   const e = await addEvidence(101);
-  await self(request, U, { skillKey: 'comunicacion', level: 3, evidenceRefs: [{ evidenceId: e.id, version: 1 }] });
+  await self(request, U, { skillKey: 'comunicacion', level: 2, evidenceRefs: [{ evidenceId: e.id, version: 1 }] });
   assert.equal((await request('GET', '/api/skill-map', U)).body.skills[0].self.catalogOutdated, false);
   const v2 = (await request('POST', '/api/admin/skill-catalog', ADMIN)).body;
   await request('PUT', `/api/admin/skill-catalog/${v2.id}/skills/comunicacion`, { ...ADMIN, body: skillBody('comunicacion', { labels: { es: 'Comunicación revisada', en: 'Revised communication' } }) });
   await request('POST', `/api/admin/skill-catalog/${v2.id}/publish`, ADMIN);
   const entry = (await request('GET', '/api/skill-map', U)).body.skills.find((s) => s.skillKey === 'comunicacion');
-  assert.deepEqual([entry.self.level, entry.self.catalogOutdated, entry.labels.es], [3, true, 'Comunicación revisada']);
+  assert.deepEqual([entry.self.level, entry.self.catalogOutdated, entry.labels.es], [2, true, 'Comunicación revisada']);
 });
 
 test('ES-29 aislamiento: cada persona ve solo su mapa y las evidencias ajenas no sirven', async (t) => {

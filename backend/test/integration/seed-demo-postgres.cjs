@@ -87,9 +87,9 @@ test('Semilla de demostración en PostgreSQL: carga completa, idempotencia y rec
     assert.equal(await EvidenceVersion.count({ where: { UserId: user.id, status: 'confirmed' } }), 3);
     const map = await skillMap.getMap(user.id);
     const levels = Object.fromEntries(map.skills.map((s) => [s.skillKey, s.self ? [s.self.level, s.self.stale] : null]));
-    assert.deepEqual(levels.comunicacion, [3, false]);
+    assert.deepEqual(levels.comunicacion, [2, false]);
     assert.deepEqual(levels.planificacion_organizacion, [2, false]);
-    assert.deepEqual(levels.analisis_informacion, [3, false]);
+    assert.deepEqual(levels.analisis_informacion, [2, false]);
     for (const key of ['trabajo_en_equipo', 'resolucion_problemas', 'adaptabilidad', 'aprendizaje_autonomo', 'influencia_liderazgo']) assert.equal(levels[key], null, key); // sin evidencia, nunca cero
   });
 

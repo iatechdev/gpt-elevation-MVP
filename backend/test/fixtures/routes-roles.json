@@ -1383,6 +1383,18 @@
     "denied": [],
     "session": true
   },
+  "POST /api/skill-map/backing/confirm": {
+    "denied": [],
+    "session": true
+  },
+  "POST /api/skill-map/backing/proposals": {
+    "denied": [],
+    "session": true
+  },
+  "POST /api/skill-map/build": {
+    "denied": [],
+    "session": true
+  },
   "POST /api/skill-map/proposals": {
     "denied": [],
     "session": true

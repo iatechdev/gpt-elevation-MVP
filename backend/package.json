@@ -113,6 +113,7 @@
     "test:pro-applications:pg": "node --test test/integration/es-95-postgres.cjs",
     "test:guided-talk:pg": "node --test test/integration/es-469-postgres.cjs",
     "test:delivery:pg": "node --test test/integration/es-471-postgres.cjs",
+    "test:backing:pg": "node --test test/integration/es-470-postgres.cjs",
     "test:resume-facts:pg": "node --test test/integration/es-468-postgres.cjs",
     "test:resume:pg": "node --test test/integration/es-109-postgres.cjs",
     "test:resume-skills:pg": "node --test test/integration/es-110-postgres.cjs",

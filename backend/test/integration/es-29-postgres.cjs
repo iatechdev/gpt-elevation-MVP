@@ -83,7 +83,7 @@ test('ES-29 PostgreSQL: catálogo, índices únicos parciales, concurrencia de e
     const e = await evidence.create(1, evBody());
     const refs = [{ evidenceId: e.id, version: 1 }];
     const results = await Promise.allSettled(Array.from({ length: 8 }, (_, i) =>
-      skillMap.selfAssess(1, { skillKey: 'comunicacion', level: (i % 4) + 1, evidenceRefs: refs, requestId: rid(), rationale: `nota ${i}` })));
+      skillMap.selfAssess(1, { skillKey: 'comunicacion', level: (i % 2) + 1, evidenceRefs: refs, requestId: rid(), rationale: `nota ${i}` })));
     assert.deepEqual(results.filter((r) => r.status === 'rejected').map((r) => r.reason.message), []);
     assert.equal(await Assessment.count({ where: { UserId: 1, skillKey: 'comunicacion', track: 'self', status: 'current' } }), 1);
     assert.equal(await Assessment.count({ where: { UserId: 1, skillKey: 'comunicacion' } }), 8);
@@ -98,7 +98,7 @@ test('ES-29 PostgreSQL: catálogo, índices únicos parciales, concurrencia de e
     const refs = [{ evidenceId: e.id, version: 1 }];
     for (let round = 0; round < 4; round += 1) {
       const results = await Promise.allSettled(Array.from({ length: 30 }, (_, i) =>
-        skillMap.selfAssess(4, { skillKey: 'comunicacion', level: (i % 4) + 1, evidenceRefs: refs, requestId: rid(), rationale: `ronda ${round} nota ${i}` })));
+        skillMap.selfAssess(4, { skillKey: 'comunicacion', level: (i % 2) + 1, evidenceRefs: refs, requestId: rid(), rationale: `ronda ${round} nota ${i}` })));
       assert.deepEqual(results.filter((r) => r.status === 'rejected').map((r) => r.reason.message), [], 'ronda ' + round);
       assert.equal(await Assessment.count({ where: { UserId: 4, skillKey: 'comunicacion', track: 'self', status: 'current' } }), 1, 'una sola vigente, ronda ' + round);
     }
@@ -110,7 +110,7 @@ test('ES-29 PostgreSQL: catálogo, índices únicos parciales, concurrencia de e
   await t.test('E256-1: la cola por persona se vacía al terminar (también tras un rechazo) y sigue atendiendo', async () => {
     assert.equal(skillMap.shared.queueSize(), 0, 'al empezar no hay colas pendientes');
     const e = await evidence.create(5, evBody()); const refs = [{ evidenceId: e.id, version: 1 }];
-    await Promise.all(Array.from({ length: 6 }, (_, i) => skillMap.selfAssess(5, { skillKey: 'comunicacion', level: (i % 4) + 1, evidenceRefs: refs, requestId: rid() })));
+    await Promise.all(Array.from({ length: 6 }, (_, i) => skillMap.selfAssess(5, { skillKey: 'comunicacion', level: (i % 2) + 1, evidenceRefs: refs, requestId: rid() })));
     await new Promise((resolve) => setImmediate(resolve));
     assert.equal(skillMap.shared.queueSize(), 0, 'la cola de la persona se vació tras terminar');
     await assert.rejects(skillMap.selfAssess(5, { skillKey: 'comunicacion', level: 9, evidenceRefs: refs, requestId: rid() })); // entrada inválida: rechazo
@@ -142,7 +142,7 @@ test('ES-29 PostgreSQL: catálogo, índices únicos parciales, concurrencia de e
     Assessment.create = async function slow(...args) { inFlight += 1; maxInFlight = Math.max(maxInFlight, inFlight); try { await new Promise((resolve) => setTimeout(resolve, DELAY)); return await original.apply(this, args); } finally { inFlight -= 1; } };
     try {
       const same = await refsOf(7); const t0 = Date.now();
-      await Promise.all([1, 2, 3].map((level) => skillMap.selfAssess(7, { skillKey: 'comunicacion', level, evidenceRefs: same, requestId: rid() })));
+      await Promise.all([1, 2, 2].map((level) => skillMap.selfAssess(7, { skillKey: 'comunicacion', level, evidenceRefs: same, requestId: rid() })));
       const sameMs = Date.now() - t0;
       assert.equal(maxInFlight, 1, 'la misma persona se atiende de una en una: nunca hay dos altas en vuelo');
       assert.ok(sameMs >= DELAY * 2.5, `3 altas en serie tardaron ${sameMs} ms (≥ ${DELAY * 2.5}; una cota inferior no se rompe con la carga)`);
@@ -165,15 +165,15 @@ test('ES-29 PostgreSQL: catálogo, índices únicos parciales, concurrencia de e
 
   await t.test('editar la evidencia deja el nivel en null (stale) y el evento de invalidación se procesa', async () => {
     const e = await evidence.create(3, evBody());
-    await skillMap.selfAssess(3, { skillKey: 'comunicacion', level: 3, evidenceRefs: [{ evidenceId: e.id, version: 1 }], requestId: rid() });
+    await skillMap.selfAssess(3, { skillKey: 'comunicacion', level: 2, evidenceRefs: [{ evidenceId: e.id, version: 1 }], requestId: rid() });
     const before = (await skillMap.getMap(3)).skills.find((s) => s.skillKey === 'comunicacion');
-    assert.equal(before.self.level, 3);
+    assert.equal(before.self.level, 2);
     await evidence.update(3, e.id, { ...evBody({ learning: 'cambio' }), baseVersion: 1 });
     assert.equal(await Invalidation.count({ where: { UserId: 3, sourceType: 'evidence', handledAt: null } }), 1);
     const after = (await skillMap.getMap(3)).skills.find((s) => s.skillKey === 'comunicacion');
     assert.deepEqual([after.self.level, after.self.stale], [null, true]);
     assert.equal(await Invalidation.count({ where: { UserId: 3, sourceType: 'evidence', handledAt: null } }), 0);
-    assert.equal((await Assessment.findOne({ where: { UserId: 3 } })).level, 3); // la fila histórica no se reescribe
+    assert.equal((await Assessment.findOne({ where: { UserId: 3 } })).level, 2); // la fila histórica no se reescribe
   });
   await t.test('coexistencia con los ganchos de consentimiento: revocar el puente deja stale solo lo que se apoya en evidencia del chat; lo demás del mapa sigue', async () => {
     const userId = 4;
@@ -182,10 +182,10 @@ test('ES-29 PostgreSQL: catálogo, índices únicos parciales, concurrencia de e
     const turn = await ChatTurn.create({ UserId: userId, requestId: 'turn-skill-0001', status: 'completed', userContent: encriptarV2('Lideré la planificación sintética del equipo'), replyContent: encriptarV2('r') });
     const fromChat = await evidence.create(userId, { ...evBody(), origins: [{ type: 'chat_turn', id: turn.id, quote: 'lideré la planificación' }] });
     const direct = await evidence.create(userId, evBody());
-    await skillMap.selfAssess(userId, { skillKey: 'comunicacion', level: 3, evidenceRefs: [{ evidenceId: fromChat.id, version: 1 }], requestId: rid() });
+    await skillMap.selfAssess(userId, { skillKey: 'comunicacion', level: 2, evidenceRefs: [{ evidenceId: fromChat.id, version: 1 }], requestId: rid() });
     await skillMap.selfAssess(userId, { skillKey: 'planificacion', level: 2, evidenceRefs: [{ evidenceId: direct.id, version: 1 }], requestId: rid() });
     const level = async (key) => { const s = (await skillMap.getMap(userId)).skills.find((x) => x.skillKey === key).self; return [s.level, s.stale]; };
-    assert.deepEqual([await level('comunicacion'), await level('planificacion')], [[3, false], [2, false]]);
+    assert.deepEqual([await level('comunicacion'), await level('planificacion')], [[2, false], [2, false]]);
     await consent.setConsent(userId, 'professional_bridge', 'revoked');
     assert.deepEqual(await level('comunicacion'), [null, true]); // la evidencia del chat dejó de estar vigente
     assert.deepEqual(await level('planificacion'), [2, false]); // la evidencia directa no depende del puente
