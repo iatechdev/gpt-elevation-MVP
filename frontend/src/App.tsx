@@ -54,6 +54,7 @@ const CaminoKitPage = lazy(() => import('./camino/CaminoKitPage.tsx').then(m => 
 const BackingsPage = lazy(() => import('./skill-map/backings/BackingsPage.tsx').then(m => ({ default: m.BackingsPage }))) // ES-470 — «Ver respaldos» de una capacidad
 const ConfirmBackingsPage = lazy(() => import('./skill-map/backings/ConfirmPage.tsx').then(m => ({ default: m.ConfirmPage }))) // ES-470 — «Confirmar respaldos» (borrador de 7 días)
 const SkillMapPage = lazy(() => import('./pages/SkillMapPage.tsx').then(m => ({ default: m.SkillMapPage })))
+const SkillMapScreen = lazy(() => import('./skill-map/screen/MapScreen.tsx').then(m => ({ default: m.SkillMapScreen }))) // ES-495 — paso 3 «Tu mapa» (radar y relieve)
 const ManifestoPage = lazy(() => import('./pages/ManifestoPage.tsx').then(m => ({ default: m.ManifestoPage }))) // ES-207 — manifiesto ético público
 const PrivacyPage = lazy(() => import('./legal/LegalPage.tsx').then(m => ({ default: () => <m.LegalPage doc="privacy" /> }))) // ES-301 — aviso de privacidad público
 const TermsPage = lazy(() => import('./legal/LegalPage.tsx').then(m => ({ default: () => <m.LegalPage doc="terms" /> }))) // ES-301 — términos de uso públicos
@@ -81,7 +82,7 @@ const PersonLayout = lazy(loadPersonLayout)
 const PERSON_PRELOAD: Partial<Record<string, () => unknown>> = {
   '/app/evidence': () => import('./pages/EvidencePages.tsx'), '/app/exercises': () => import('./exercises/ExercisePage'), '/app/diary': () => import('./space/JournalPage'),
   '/app/space/tools': () => import('./space/SpaceToolsPage'), '/app/chat': () => import('./pages/ChatPage.tsx'), '/app/progress': () => import('./pages/UserProgress.tsx'),
-  '/app/dashboard': () => import('./pages/UserDashboard.tsx'), '/app/skill-map': () => import('./pages/SkillMapPage.tsx'),
+  '/app/dashboard': () => import('./pages/UserDashboard.tsx'), '/app/skill-map': () => import('./skill-map/screen/MapScreen.tsx'),
 }
 // ES-316: also the gate screens and the session request start at once (they were sequential: chunk -> React commit -> /api/session).
 if (typeof window !== 'undefined' && window.location.pathname.startsWith('/app/')) { void loadPersonLayout(); void PERSON_PRELOAD[window.location.pathname]?.(); void import('./shell/GateScreens'); startEarlySession(); void loadCatalog(resolveInitialLang(readSavedLang(), navigator.language)) }
@@ -158,7 +159,8 @@ export default function App() {
         <Route path="/app/evidence/resume-skills" element={<ResumeSkillsPage />} /> {/* ES-110 — habilidades de la hoja de vida */}
         <Route path="/app/evidence/:id" element={<EvidenceDetailPage />} />
         <Route path="/app/evidence/:id/edit" element={<EvidenceEditPage />} />
-        <Route path="/app/skill-map"    element={<SkillMapPage />} />
+        <Route path="/app/skill-map"    element={<SkillMapScreen />} /> {/* ES-495 — «Tu mapa»: radar, relieve y lista */}
+        <Route path="/app/skill-map/avanzado" element={<SkillMapPage />} /> {/* vista detallada anterior: autoevaluación, análisis con IA y permisos */}
         <Route path="/app/skill-map/respaldos/:skillKey" element={<BackingsPage />} /> {/* ES-470 — respaldos de una capacidad: quitar y declarar liderazgo */}
         <Route path="/app/skill-map/confirmar" element={<ConfirmBackingsPage />} /> {/* ES-470 — confirmar los respaldos propuestos */}
         <Route path="/app/camino" element={<CaminoPage />} /> {/* ES-467 — los 4 pasos con su estado y el botón «Continuar» */}

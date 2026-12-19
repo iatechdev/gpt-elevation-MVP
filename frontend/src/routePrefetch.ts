@@ -8,7 +8,7 @@ export type Connection = { saveData?: boolean; effectiveType?: string } | undefi
 
 export const ROUTE_LOADERS: Record<string, Loader[]> = {
   '/login': [() => import('./pages/LoginPage.tsx')],
-  '/app/skill-map': [() => import('./pages/SkillMapPage.tsx')],
+  '/app/skill-map': [() => import('./skill-map/screen/MapScreen.tsx')],
   '/app/chat': [() => import('./pages/ChatPage.tsx')],
   '/app/evidence': [() => import('./pages/EvidencePages.tsx')],
   '/app/diary': [() => import('./space/JournalPage')],
