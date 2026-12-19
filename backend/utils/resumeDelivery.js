@@ -6,7 +6,10 @@
 const { sequelize } = require('../database');
 const User = require('../User');
 const { getConfirmedFacts, getFactCounts } = require('./resumeFacts');
-const { DeliveryError, buildDocument, normalizeContact, contactLine, isLang } = require('./resumeDocument');
+const { DeliveryError, buildDocument, normalizeContact, contactLine, isLang, clean } = require('./resumeDocument');
+const { stripUnsupported } = require('./resumeGlyphs');
+const { askForJson, ProposalError, invalidOutput } = require('./aiProposals');
+const translation = require('./resumeTranslation');
 const { renderResumePdf } = require('./resumeDeliveryPdf');
 const { readBackedSource } = require('./resumeBacking');
 
@@ -53,13 +56,14 @@ async function recordDelivery(userId, lang, factCount) {
 
 /** PDF: { buffer, filename }. `body` = { lang, contact? } ya recibido del cliente (se valida aquí). 409 `nothing_confirmed` si no hay datos confirmados utilizables. */
 async function generateResume(userId, body) {
-  if (!body || typeof body !== 'object' || Array.isArray(body) || Object.keys(body).some((k) => !['lang', 'contact', 'enriched'].includes(k))) throw new DeliveryError(400, 'invalid_request', 'Solicitud inválida.', 'Invalid request.');
+  if (!body || typeof body !== 'object' || Array.isArray(body) || Object.keys(body).some((k) => !['lang', 'contact', 'enriched', 'translation'].includes(k))) throw new DeliveryError(400, 'invalid_request', 'Solicitud inválida.', 'Invalid request.');
   if (!isLang(body.lang)) throw new DeliveryError(400, 'invalid_language', 'Idioma inválido.', 'Invalid language.');
   if (body.enriched !== undefined && typeof body.enriched !== 'boolean') throw new DeliveryError(400, 'invalid_request', 'Solicitud inválida.', 'Invalid request.');
   const contact = normalizeContact(body.contact);
   const { name, usable, backing } = await readSource(userId, body.enriched === true);
   if (usable.length === 0) throw new DeliveryError(409, 'nothing_confirmed', 'Primero confirma algo de tu hoja de vida.', 'First confirm something from your résumé.');
-  const model = buildDocument({ lang: body.lang, name, facts: usable, backing });
+  let model = buildDocument({ lang: body.lang, name, facts: usable, backing });
+  if (body.translation !== undefined) model = applyReviewedTranslation(model, body);
   let buffer;
   try { buffer = await renderResumePdf(model, contactLine(contact)); } catch (error) {
     if (error && error.message === 'too_many_pages') throw new DeliveryError(422, 'document_too_long', 'Tu hoja tiene demasiado contenido para un solo documento. Quita algo que no necesites y vuelve a intentar.', 'Your résumé has too much content for one document. Remove something you do not need and try again.');
@@ -69,4 +73,51 @@ async function generateResume(userId, body) {
   return { buffer, filename: FILENAME[body.lang] };
 }
 
-module.exports = { DeliveryError, getDelivery, generateResume, FILENAME };
+// ── ES-490 · Traducción con IA, revisada por la persona ─────────────────────────────────────────────────────────────────
+const badRequest = () => new DeliveryError(400, 'invalid_request', 'Solicitud inválida.', 'Invalid request.');
+const MAX_EDITS = translation.MAX_ITEMS;
+
+/** Propone la traducción de los textos confirmados (nada se guarda). body = { sourceLang, targetLang, approveAi: true, enriched? }. */
+async function proposeTranslation(userId, body) {
+  if (!body || typeof body !== 'object' || Array.isArray(body) || Object.keys(body).some((k) => !['sourceLang', 'targetLang', 'approveAi', 'enriched'].includes(k))) throw badRequest();
+  if (!isLang(body.sourceLang) || !isLang(body.targetLang) || body.sourceLang === body.targetLang) throw new DeliveryError(400, 'invalid_language', 'Idioma inválido.', 'Invalid language.');
+  if (body.enriched !== undefined && typeof body.enriched !== 'boolean') throw badRequest();
+  // Aprobación explícita de la persona (la casilla) en CADA envío: sin ella no se llama a la IA ni se gasta presupuesto.
+  if (body.approveAi !== true) throw new ProposalError(403, 'ai_approval_required', 'Aprueba el envío de tu texto a la IA para traducirlo.', 'Approve sending your text to the AI to translate it.');
+  const { name, usable, backing } = await readSource(userId, body.enriched === true);
+  if (usable.length === 0) throw new DeliveryError(409, 'nothing_confirmed', 'Primero confirma algo de tu hoja de vida.', 'First confirm something from your résumé.');
+  const items = translation.collectItems(buildDocument({ lang: body.targetLang, name, facts: usable, backing }));
+  if (items.length === 0) throw new DeliveryError(422, 'nothing_to_translate', 'No hay textos para traducir.', 'There is no text to translate.');
+  const chars = items.reduce((n, i) => n + i.text.length, 0);
+  if (items.length > translation.MAX_ITEMS || chars > translation.MAX_TOTAL_CHARS) throw new DeliveryError(422, 'translation_too_long', 'Hay demasiado texto para traducir de una vez. Deja fuera algo que no necesites.', 'There is too much text to translate at once. Leave out something you do not need.');
+  const sent = translation.prepare(items);
+  const raw = await askForJson({ userId, kind: 'resume_translation', prompt: translation.buildPrompt(body.sourceLang, body.targetLang, sent), maxTokens: Math.min(8000, Math.max(1000, Math.ceil(chars / 2) + 400)) });
+  const translated = translation.validateTranslation(raw, sent);
+  if (!translated) throw invalidOutput(); // se descarta toda la respuesta: nunca se arregla ni se inventa
+  return {
+    sourceHash: translation.sourceHashOf(body.sourceLang, body.targetLang, items), sourceLang: body.sourceLang, targetLang: body.targetLang,
+    items: items.map((i) => ({ id: i.id, original: i.text, translation: translated.get(i.id) })),
+  };
+}
+
+// Aplica el texto que la persona revisó (sin volver a llamar a la IA). Los datos deben ser los mismos con que se tradujo.
+function applyReviewedTranslation(model, body) {
+  const t = body.translation;
+  if (!t || typeof t !== 'object' || Array.isArray(t) || Object.keys(t).some((k) => !['sourceHash', 'sourceLang', 'reviewed', 'items'].includes(k))) throw badRequest();
+  if (t.reviewed !== true) throw new DeliveryError(400, 'review_required', 'Revisa la traducción y apruébala antes de descargar.', 'Review the translation and approve it before downloading.');
+  if (!isLang(t.sourceLang) || t.sourceLang === body.lang || typeof t.sourceHash !== 'string' || !Array.isArray(t.items) || t.items.length > MAX_EDITS) throw badRequest();
+  const items = translation.collectItems(model);
+  if (translation.sourceHashOf(t.sourceLang, body.lang, items) !== t.sourceHash) throw new DeliveryError(409, 'source_changed', 'Tus datos cambiaron. Vuelve a traducir.', 'Your data changed. Translate again.');
+  const original = new Map(items.map((i) => [i.id, i.text]));
+  const texts = new Map();
+  for (const entry of t.items) {
+    if (!entry || typeof entry !== 'object' || Array.isArray(entry) || Object.keys(entry).some((k) => !['id', 'text'].includes(k)) || typeof entry.id !== 'string' || typeof entry.text !== 'string' || !original.has(entry.id) || texts.has(entry.id)) throw badRequest();
+    const max = Math.min(translation.MAX_ITEM_CHARS, Math.ceil(original.get(entry.id).length * 2.5) + 40);
+    if (entry.text.length > max * 2) throw badRequest();
+    const text = stripUnsupported(clean(entry.text, max)).text; // es texto de la persona: se limpia como cualquier otro y se quita lo que la fuente no dibuja
+    if (text) texts.set(entry.id, text); // vacío = dejó el original
+  }
+  return translation.applyTexts(model, texts);
+}
+
+module.exports = { DeliveryError, getDelivery, generateResume, proposeTranslation, FILENAME };
