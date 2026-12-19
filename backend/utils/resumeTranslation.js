@@ -8,6 +8,7 @@
 const crypto = require('crypto');
 const { normalizeText, redactSecrets, fenceUntrusted } = require('./promptSafety');
 const { numbersOf, appearsIn, hasForbiddenTerm } = require('./aiProposals');
+const { profileSentence } = require('./resumeDocument');
 
 const LANG_NAME = { es: 'Spanish', en: 'English' };
 const MAX_TOTAL_CHARS = 30000; // tope de texto a traducir por solicitud (sin base empírica: ≈ 10.000 tokens de entrada)
@@ -87,6 +88,13 @@ function applyTexts(model, texts) {
     outer: for (const section of out.sections) for (const block of section.blocks) {
       if (block.kind === 'entry' && block.sources[0].factId === head.sources[0].factId) { head.text = block.title; break outer; }
     }
+  }
+  // ES-491: el perfil generado y las frases de «Qué puedo aportar» siguen al texto traducido (el perfil que la persona editó es suyo y no se toca).
+  const titles = new Map();
+  for (const section of out.sections) for (const block of section.blocks) if (block.kind === 'story') titles.set(block.sources[0].evidenceId, block.title);
+  for (const section of out.sections) for (const block of section.blocks) {
+    if (block.kind === 'card') { const ev = block.sources.find((x) => x.evidenceId !== undefined); if (ev && titles.has(ev.evidenceId)) block.text = titles.get(ev.evidenceId); }
+    if (section.key === 'profile' && block.generated) block.text = profileSentence(out.lang, { ...block.parts, role: out.header.headline ? out.header.headline.text : block.parts.role });
   }
   return out;
 }

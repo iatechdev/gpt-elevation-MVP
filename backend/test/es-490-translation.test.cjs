@@ -95,7 +95,7 @@ test('aplicar: reemplaza solo lo que la persona dejó, copia el documento y mant
   const out = T.applyTexts(m, new Map([[id('Auxiliar'), 'Administrative assistant'], [id('calendario'), 'I built a calendar'], [id('Nadie'), 'Nobody forgot deliveries']]));
   assert.equal(JSON.stringify(m), before, 'no toca el original');
   const exp = out.sections.find((s) => s.key === 'experience').blocks[0];
-  assert.deepEqual([exp.title, exp.detail, exp.dates, exp.sources], ['Administrative assistant', 'Logística Andina S.A.S.', '2022 – Present', m.sections[0].blocks[0].sources]);
+  assert.deepEqual([exp.title, exp.detail, exp.dates, exp.sources], ['Administrative assistant', 'Logística Andina S.A.S.', '2022 – Present', m.sections.find((s) => s.key === 'experience').blocks[0].sources]);
   assert.equal(out.header.headline.text, 'Administrative assistant');
   const s = out.sections.find((x) => x.key === 'achievement').blocks.find((b) => b.kind === 'story');
   assert.deepEqual([s.title, s.lines[0], s.lines[1]], ['I built a calendar', 'Nobody forgot deliveries', 'Bajaron los retrasos 30 %']);

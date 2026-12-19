@@ -32,4 +32,16 @@ function territories() {
 
 const territoryIds = () => territories().map((t) => t.id);
 
-module.exports = { territories, territoryIds, STATUSES };
+// ES-491: nombres ES/EN de los territorios (opcionales en el archivo). Mapa id -> { es, en } en el orden del archivo; sin nombres, vacío (la hoja no agrupa).
+function territoryLabels() {
+  try {
+    const raw = JSON.parse(fs.readFileSync(fileOf(), 'utf8'));
+    const out = new Map();
+    for (const t of Array.isArray(raw && raw.territories) ? raw.territories : []) {
+      if (t && typeof t.id === 'string' && t.labels && typeof t.labels.es === 'string' && typeof t.labels.en === 'string' && t.labels.es.trim() && t.labels.en.trim()) out.set(t.id, { es: t.labels.es, en: t.labels.en });
+    }
+    return out;
+  } catch { return new Map(); }
+}
+
+module.exports = { territories, territoryIds, territoryLabels, STATUSES };
