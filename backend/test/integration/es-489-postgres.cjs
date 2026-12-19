@@ -138,7 +138,8 @@ test('ES-489 PostgreSQL + HTTP: logros y palabras clave solo con respaldo confir
     assert.deepEqual(sec(res, 'skill').map((b) => b.text), ['Excel', 'Comunicación · Organización']);
     assert.deepEqual(res.body.document.counts, { confirmed: 2, achievements: 2, achievementsOmitted: 0, skills: 2, contributions: 2 });
     const raw = JSON.stringify(res.body);
-    for (const no of ['CANARIO', 'level', 'rationale', 'confidence', 'quote', 'turn']) assert.ok(!raw.includes(no), no);
+    for (const no of ['CANARIO', 'rationale', 'confidence', 'quote', 'turn']) assert.ok(!raw.includes(no), no);
+    assert.ok(!JSON.stringify(res.body.document).includes('level'), 'level'); // ES-494: el nivel solo puede viajar en selection (informativo), nunca en el documento
     const en = await preview2(A, 'en');
     assert.deepEqual(sec(en, 'skill').map((b) => b.text), ['Excel', 'Communication · Organization']);
     assert.equal(en.body.document.sections.find((s) => s.key === 'achievement').heading, 'Key achievements');

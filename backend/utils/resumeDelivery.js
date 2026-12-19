@@ -12,6 +12,7 @@ const { askForJson, ProposalError, invalidOutput } = require('./aiProposals');
 const translation = require('./resumeTranslation');
 const { renderResumePdf } = require('./resumeDeliveryPdf');
 const { readBackedSource } = require('./resumeBacking');
+const { parseExclude, applyExclusions, buildSelection } = require('./resumeSelection');
 
 const forbidden = () => new DeliveryError(403, 'delivery_forbidden', 'Acceso no permitido.', 'Access not allowed.');
 const FILENAME = { es: 'hoja-de-vida.pdf', en: 'resume.pdf' };
@@ -51,12 +52,18 @@ function parseOptions(body) {
 }
 
 /** Vista previa: { state: 'ready' | 'blocked', lang, document, counts }. `blocked` = ningún dato confirmado utilizable (no hay documento). */
-async function getDelivery(userId, lang, { enriched = false, options = {} } = {}) {
+async function getDelivery(userId, lang, { enriched = false, options = {}, exclude } = {}) {
   if (!isLang(lang)) throw new DeliveryError(400, 'invalid_language', 'Idioma inválido.', 'Invalid language.');
-  const { name, usable, counts, backing } = await readSource(userId, enriched);
+  const ex = parseExclude(exclude, { csv: true });
+  if (ex.size > 0 && !enriched) throw new DeliveryError(400, 'invalid_request', 'Solicitud inválida.', 'Invalid request.'); // la exclusión por línea es del modo enriquecido
+  const source = await readSource(userId, enriched);
+  const { name, counts } = source;
+  const { usable, backing } = applyExclusions(source, ex);
   // D4 (Infra, 2026-12): también en modo enriquecido se exige hoja de vida confirmada; logros o palabras clave solos no hacen «listo» el documento.
   if (usable.length === 0) return { state: 'blocked', lang, document: null, counts };
-  return { state: 'ready', lang, document: buildDocument({ lang, name, facts: usable, backing, options }), counts };
+  const result = { state: 'ready', lang, document: buildDocument({ lang, name, facts: usable, backing, options }), counts };
+  if (enriched) result.selection = buildSelection({ lang, usable: source.usable, backing: source.backing, exclude: ex }); // ES-494: todo lo elegible, con lo que hoy está fuera
+  return result;
 }
 
 // Una fila por persona: la primera vez se crea; después suma. Atómico (ON CONFLICT): dos descargas a la vez no pierden la cuenta.
@@ -72,11 +79,15 @@ async function recordDelivery(userId, lang, factCount) {
 
 /** PDF: { buffer, filename }. `body` = { lang, contact? } ya recibido del cliente (se valida aquí). 409 `nothing_confirmed` si no hay datos confirmados utilizables. */
 async function generateResume(userId, body) {
-  if (!body || typeof body !== 'object' || Array.isArray(body) || Object.keys(body).some((k) => !['lang', 'contact', 'enriched', 'translation', 'profile', 'contributions'].includes(k))) throw new DeliveryError(400, 'invalid_request', 'Solicitud inválida.', 'Invalid request.');
+  if (!body || typeof body !== 'object' || Array.isArray(body) || Object.keys(body).some((k) => !['lang', 'contact', 'enriched', 'translation', 'profile', 'contributions', 'exclude'].includes(k))) throw new DeliveryError(400, 'invalid_request', 'Solicitud inválida.', 'Invalid request.');
   if (!isLang(body.lang)) throw new DeliveryError(400, 'invalid_language', 'Idioma inválido.', 'Invalid language.');
   if (body.enriched !== undefined && typeof body.enriched !== 'boolean') throw new DeliveryError(400, 'invalid_request', 'Solicitud inválida.', 'Invalid request.');
   const contact = normalizeContact(body.contact);
-  const { name, usable, backing } = await readSource(userId, body.enriched === true);
+  const ex = parseExclude(body.exclude);
+  if (ex.size > 0 && body.enriched !== true) throw badRequest();
+  const source = await readSource(userId, body.enriched === true);
+  const { name } = source;
+  const { usable, backing } = applyExclusions(source, ex);
   if (usable.length === 0) throw new DeliveryError(409, 'nothing_confirmed', 'Primero confirma algo de tu hoja de vida.', 'First confirm something from your résumé.');
   const options = parseOptions(body);
   let model = buildDocument({ lang: body.lang, name, facts: usable, backing, options });
@@ -96,12 +107,16 @@ const MAX_EDITS = translation.MAX_ITEMS;
 
 /** Propone la traducción de los textos confirmados (nada se guarda). body = { sourceLang, targetLang, approveAi: true, enriched? }. */
 async function proposeTranslation(userId, body) {
-  if (!body || typeof body !== 'object' || Array.isArray(body) || Object.keys(body).some((k) => !['sourceLang', 'targetLang', 'approveAi', 'enriched'].includes(k))) throw badRequest();
+  if (!body || typeof body !== 'object' || Array.isArray(body) || Object.keys(body).some((k) => !['sourceLang', 'targetLang', 'approveAi', 'enriched', 'exclude'].includes(k))) throw badRequest();
   if (!isLang(body.sourceLang) || !isLang(body.targetLang) || body.sourceLang === body.targetLang) throw new DeliveryError(400, 'invalid_language', 'Idioma inválido.', 'Invalid language.');
   if (body.enriched !== undefined && typeof body.enriched !== 'boolean') throw badRequest();
   // Aprobación explícita de la persona (la casilla) en CADA envío: sin ella no se llama a la IA ni se gasta presupuesto.
   if (body.approveAi !== true) throw new ProposalError(403, 'ai_approval_required', 'Aprueba el envío de tu texto a la IA para traducirlo.', 'Approve sending your text to the AI to translate it.');
-  const { name, usable, backing } = await readSource(userId, body.enriched === true);
+  const ex = parseExclude(body.exclude);
+  if (ex.size > 0 && body.enriched !== true) throw badRequest();
+  const source = await readSource(userId, body.enriched === true);
+  const { name } = source;
+  const { usable, backing } = applyExclusions(source, ex); // lo excluido no entra en los textos que viajan a la IA
   if (usable.length === 0) throw new DeliveryError(409, 'nothing_confirmed', 'Primero confirma algo de tu hoja de vida.', 'First confirm something from your résumé.');
   const items = translation.collectItems(buildDocument({ lang: body.targetLang, name, facts: usable, backing }));
   if (items.length === 0) throw new DeliveryError(422, 'nothing_to_translate', 'No hay textos para traducir.', 'There is no text to translate.');

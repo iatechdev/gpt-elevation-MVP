@@ -53,7 +53,7 @@ async function readBackedSource(userId) {
   const skills = [];
   const labels = territoryLabels();
   if (catalog) {
-    const rows = await SkillAssessment.findAll({ where: { UserId: userId, status: 'current' }, attributes: ['skillKey', 'evidenceRefs'] });
+    const rows = await SkillAssessment.findAll({ where: { UserId: userId, status: 'current' }, attributes: ['skillKey', 'evidenceRefs', 'level', 'track'] });
     const byKey = new Map();
     for (const row of rows) {
       const def = catalog.skills.get(row.skillKey);
@@ -63,6 +63,11 @@ async function readBackedSource(userId) {
       const known = byKey.get(row.skillKey) || { skillKey: row.skillKey, labels: { es: def.labels.es, en: def.labels.en }, evidenceIds: [], territories: (Array.isArray(def.territories) ? def.territories : []).filter((id) => labels.has(id)) };
       known.evidenceIds = [...new Set([...known.evidenceIds, ...backing])].sort((a, b) => a - b);
       known.backers = known.evidenceIds.map((id) => info.get(id)).filter(Boolean); // quién respalda, en orden de id: de ahí sale la frase de «Qué puedo aportar»
+      // ES-494: nivel SOLO para la pantalla de selección (nunca entra al documento): el de la revisión si existe; si no, el que la persona se puso.
+      const tracks = { ...(known.levelByTrack || {}), [row.track]: Number(row.level) };
+      known.levelByTrack = tracks;
+      const lv = tracks.review !== undefined ? tracks.review : tracks.self;
+      if (Number.isInteger(lv) && lv >= 1 && lv <= 4) known.level = lv;
       byKey.set(row.skillKey, known);
     }
     skills.push(...[...byKey.values()].sort((a, b) => a.skillKey.localeCompare(b.skillKey))); // acotadas por el catálogo: sin tope aparte

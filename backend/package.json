@@ -115,6 +115,7 @@
     "test:delivery:pg": "node --test test/integration/es-471-postgres.cjs",
     "test:delivery-v2:pg": "node --test test/integration/es-489-postgres.cjs",
     "test:delivery-translation:pg": "node --test test/integration/es-490-postgres.cjs",
+    "test:delivery-exclude:pg": "node --test test/integration/es-494-postgres.cjs",
     "test:backing:pg": "node --test test/integration/es-470-postgres.cjs",
     "test:resume-facts:pg": "node --test test/integration/es-468-postgres.cjs",
     "test:resume:pg": "node --test test/integration/es-109-postgres.cjs",
