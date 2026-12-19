@@ -5,14 +5,14 @@ import { useLanguage } from '../i18n/useLanguage'
 import { SpaceError } from '../space/api'
 import { CaminoButton, CaminoScope, StateMessage } from './components'
 import { REVIEW_ROUTE } from './caminoApi'
-import { contactPreview, downloadResume, EMPTY_CONTACT, readDelivery, type Block, type Contact, type Delivery, type DeliveryDocument } from './delivery/deliveryApi'
+import { contactPreview, downloadResume, EMPTY_CONTACT, readDelivery, type Block, type Contact, type FactSource, type Delivery, type DeliveryDocument } from './delivery/deliveryApi'
 import { deliveryCopy, type DeliveryCopy } from './delivery/deliveryCopy'
 import './delivery/delivery.css'
 
 type Read = { status: 'loading' } | { status: 'error' } | { status: 'off' } | { status: 'ready'; delivery: Delivery }
 type Download = { status: 'idle' } | { status: 'busy' } | { status: 'done' } | { status: 'error'; code: string }
 
-const blockText = (block: Block) => (block.kind === 'entry' ? block.title : block.text)
+const blockText = (block: Block) => (block.kind === 'entry' || block.kind === 'story' || block.kind === 'card' ? block.title : block.text)
 
 function Preview({ doc, contact, l }: { doc: DeliveryDocument; contact: Contact; l: DeliveryCopy }) {
   const line = contactPreview(contact)
@@ -37,8 +37,9 @@ function Preview({ doc, contact, l }: { doc: DeliveryDocument; contact: Contact;
 
 function Sources({ doc, l }: { doc: DeliveryDocument; l: DeliveryCopy }) {
   const rows = doc.sections.flatMap(section => section.blocks.map(block => {
-    const origins = [...new Set(block.sources.map(s => s.origin))].map(o => (o === 'resume' ? l.fromResume : l.fromYou)).join(' / ')
-    return { label: block.kind === 'inline' ? section.heading : blockText(block), origins, ids: block.sources.map(s => `#${s.factId}`).join(', ') }
+    const facts = block.sources.filter((s): s is FactSource => 'factId' in s) // v1 solo lee orígenes de hechos
+    const origins = [...new Set(facts.map(s => s.origin))].map(o => (o === 'resume' ? l.fromResume : l.fromYou)).join(' / ')
+    return { label: block.kind === 'inline' ? section.heading : blockText(block), origins, ids: facts.map(s => `#${s.factId}`).join(', ') }
   }))
   return (
     <details className="cm-why">
