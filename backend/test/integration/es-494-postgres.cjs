@@ -78,7 +78,27 @@ test('ES-494 PostgreSQL + HTTP: exclude por línea y selection', { timeout: 6000
     assert.deepEqual([s.facts.find((f) => f.key === `f${fAch}`).excluded, s.stories.find((x) => x.key === `e${e2.id}`).excluded, s.keywords.find((k) => k.key === 'kcomunicacion').excluded, s.stories.find((x) => x.key === `e${e1.id}`).excluded], [true, true, true, false]);
     for (const bad of ['x1', 'f0', 'f-1', 'e', 'kA', 'f1;drop', `f${fAch},`, 'f1,'.repeat(501)]) assert.equal((await get(A, `&exclude=${encodeURIComponent(bad)}`)).status, 400, bad);
     assert.equal((await http(A, 'GET', `/api/user/delivery?lang=es&exclude=f${fAch}`)).status, 400); // sin enriched
-    assert.equal((await http(A, 'GET', `/api/user/delivery?lang=es&enriched=1&exclude=f1&exclude=f2`)).status, 400); // repetido
+    // Criterio único (QA2-542-01): la exclusión es un conjunto; repetir no cambia nada, ni en la lista ni en varios parámetros.
+    const once = await get(A, `&exclude=f${fAch}`);
+    for (const qs of [`&exclude=f${fAch},f${fAch}`, `&exclude=f${fAch}&exclude=f${fAch}`, `&exclude=f${fAch}&exclude=${fAch === 0 ? 'f0' : 'f' + fAch}`]) assert.deepEqual((await get(A, qs)).body.document, once.body.document, qs);
+    assert.equal((await get(A, `&exclude=f${fAch}&exclude=${encodeURIComponent('x')}`)).status, 400);
+    assert.equal((await pdf(A, { lang: 'es', enriched: true, exclude: [`f${fAch}`, `f${fAch}`] })).status, 200);
+  });
+
+  await t.test('QA2-542-02/04: excluir TODOS los logros que respaldan una palabra clave la retira del documento, de las tarjetas, del perfil y del PDF', async () => {
+    const res = await get(A, `&exclude=e${e1.id}`);
+    const doc = all(res);
+    assert.ok(!doc.includes('Comunicación') && !doc.includes('Ordené el archivo del área'), 'la palabra clave sin respaldo no puede quedar');
+    assert.ok(doc.includes('Organización'));
+    assert.ok(!res.body.document.sections.find((s) => s.key === 'profile').blocks[0].text.includes('Comunicación'));
+    const both = await get(A, `&exclude=e${e1.id},e${e2.id}`);
+    const text0 = all(both);
+    assert.ok(!text0.includes('Comunicación') && !text0.includes('Organización') && !text0.includes('Capacidades con respaldo'), 'sin ningún respaldo no hay frase de capacidades');
+    assert.equal(both.body.document.sections.some((s) => s.key === 'contribution'), false);
+    const pdfBody = await text((await pdf(A, { lang: 'es', enriched: true, exclude: [`e${e1.id}`, `e${e2.id}`] })).buf);
+    assert.ok(!pdfBody.includes('Comunicación') && !pdfBody.includes('Capacidades con respaldo') && pdfBody.includes('Excel'));
+    // selection sigue mostrando todo (con lo excluido marcado) para que la persona pueda volver a incluirlo
+    assert.equal(both.body.selection.keywords.length, 2);
   });
 
   await t.test('propietario: una clave ajena o vieja se ignora (no revela ni quita nada) y no abre datos de otra persona', async () => {

@@ -33,11 +33,21 @@ test('applyExclusions: resta por origen sin tocar la entrada; sin exclusiones de
   assert.equal(JSON.stringify({ usable, backing }), snapshot);
 });
 
+test('QA2-542-02/04: sin ningún respaldo que quede, la palabra clave se retira (también del perfil y las tarjetas); y repetir claves no cambia nada', () => {
+  const out = applyExclusions({ usable, backing }, new Set(['e5', 'e6']));
+  assert.deepEqual(out.backing.skills, []);
+  const doc = buildDocument({ lang: 'es', name: 'Ana', facts: out.usable, backing: out.backing });
+  assert.ok(!JSON.stringify(doc).includes('Capacidades con respaldo') && !doc.sections.some((s) => s.key === 'contribution'));
+  assert.deepEqual([...parseExclude(['f1', 'f1', 'f1'])], ['f1']);
+  assert.equal(parseExclude(Array.from({ length: 600 }, () => 'f1')).size, 1);
+  assert.throws(() => parseExclude(Array.from({ length: 501 }, (_, i) => `f${i + 1}`)), (e) => e.status === 400);
+});
+
 test('el documento sin lo excluido no contiene su texto ni en el perfil ni en las tarjetas', () => {
   const { usable: u, backing: b } = applyExclusions({ usable, backing }, new Set(['f9', 'e5', 'e6']));
   const doc = JSON.stringify(buildDocument({ lang: 'es', name: 'Ana', facts: u, backing: b }));
   assert.ok(!doc.includes('Reduje el cierre') && !doc.includes('Armé un calendario') && !doc.includes('Ordené el archivo'));
-  assert.ok(doc.includes('Comunicación') && doc.includes('Curso X'));
+  assert.ok(!doc.includes('Comunicación') && doc.includes('Curso X')); // sin respaldo restante la palabra clave también sale
 });
 
 test('buildSelection: todo lo elegible con claves, categoría principal, respaldo y nivel solo informativo; marca lo excluido', () => {

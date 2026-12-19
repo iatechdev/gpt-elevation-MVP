@@ -9,15 +9,17 @@ const KEY_RE = /^(?:[fe][1-9]\d{0,9}|k[a-z0-9_.-]{1,48})$/;
 const MAX_EXCLUDE = 500;
 const bad = () => new DeliveryError(400, 'invalid_request', 'Solicitud inválida.', 'Invalid request.');
 
+// Criterio único (QA2-542-01): la exclusión es un CONJUNTO. Repetir una clave, en la misma lista o en varios parámetros `exclude` del GET, no cambia nada (200); solo una clave mal formada o más de MAX_EXCLUDE distintas dan 400.
 /** value: arreglo de claves (POST) o texto separado por comas (GET). -> Set de claves. Lanza 400 ante cualquier forma inválida (sin recortar en silencio). */
 function parseExclude(value, { csv = false } = {}) {
   if (value === undefined || value === '') return new Set();
   const list = typeof value === 'string' && csv ? value.split(',') : value; // el texto con comas es solo del GET
-  if (!Array.isArray(list) || list.length > MAX_EXCLUDE) throw bad();
+  if (!Array.isArray(list) || list.length > MAX_EXCLUDE * 2) throw bad(); // el tope real es sobre claves DISTINTAS (abajo); este solo acota el trabajo
   const out = new Set();
   for (const key of list) {
     if (typeof key !== 'string' || !KEY_RE.test(key)) throw bad();
     out.add(key);
+    if (out.size > MAX_EXCLUDE) throw bad();
   }
   return out;
 }
@@ -31,11 +33,12 @@ function applyExclusions({ usable, backing }, exclude) {
     backing: backing && {
       ...backing,
       achievements: backing.achievements.filter((a) => keepEvidence(a.evidenceId)),
+      // Una palabra clave sin ningún respaldo que quede en la hoja se retira (QA2-542-02): no puede aparecer ni en el documento, ni en las tarjetas, ni en la frase del perfil.
       skills: backing.skills.filter((k) => !exclude.has(`k${k.skillKey}`)).map((k) => ({
         ...k,
         evidenceIds: k.evidenceIds.filter(keepEvidence),
         backers: Array.isArray(k.backers) ? k.backers.filter((b) => keepEvidence(b.evidenceId)) : k.backers,
-      })),
+      })).filter((k) => k.evidenceIds.length > 0),
     },
   };
 }
