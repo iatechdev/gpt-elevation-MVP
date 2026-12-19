@@ -40,6 +40,7 @@ test('ES-161 PostgreSQL: una propuesta nueva no pisa decisiones ya tomadas', { t
   for (const name of ['Consent', 'ConsentEvent', 'ChatTurn', 'DerivedInvalidation', 'Evidence', 'EvidenceVersion', 'SkillCatalog', 'SkillDefinition', 'SkillAssessment', 'PricingPlan', 'User', 'SkillCandidate', 'AiBudgetCounter', 'AiUsage']) {
     try { require('../../' + name); } catch { /* el modelo puede no existir con ese nombre */ }
   }
+  require('../../SkillBacking'); require('../../SkillLeadership'); // ES-470: los modelos nuevos que usa el mapa
   await sequelize.sync();
   const evidence = require('../../utils/evidence');
   const catalog = require('../../utils/skillCatalog');

@@ -10,6 +10,7 @@ const skillMap = require('../utils/skillMap');
 const aiProposals = require('../utils/aiProposals');
 const { proposeAssessments, confirmProposals } = require('../utils/skillProposal');
 const backing = require('../utils/backing');
+const skillBackings = require('../utils/skillBackings');
 const { EvidenceError } = require('../utils/evidence');
 
 router.use((req, res, next) => {
@@ -59,6 +60,13 @@ router.post('/backing/confirm', handle(async (req, res) => {
   const result = await backing.confirmBacking(req.user.id, req.body);
   res.status(result.created ? 201 : 200).json(result);
 }));
+// ES-470 · Pantalla «Mapa»: respaldos de una habilidad, declaración de liderazgo, recálculo y borrador de respaldos por confirmar. Nada de esto llama a la IA.
+router.get('/skills/:skillKey/backings', handle(async (req, res) => { res.json(await skillBackings.listBackings(req.user.id, req.params.skillKey)); }));
+router.delete('/skills/:skillKey/backings/:evidenceId', handle(async (req, res) => { res.json(await skillBackings.removeBacking(req.user.id, req.params.skillKey, req.params.evidenceId)); }));
+router.post('/skills/:skillKey/leadership', handle(async (req, res) => { res.json(await skillBackings.setLeadership(req.user.id, req.params.skillKey, req.body)); }));
+router.post('/skills/:skillKey/recalculate', handle(async (req, res) => { res.json(await skillBackings.recalculateRoute(req.user.id, req.params.skillKey, req.body)); }));
+router.get('/backing/draft', handle(async (req, res) => { res.json(await skillBackings.readDraft(req.user.id)); }));
+router.delete('/backing/draft', handle(async (req, res) => { res.json(await skillBackings.deleteDraft(req.user.id)); }));
 router.post('/build', handle(async (req, res) => {
   const result = await backing.buildMap(req.user.id, req.body);
   res.status(result.created ? 201 : 200).json(result);

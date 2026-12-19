@@ -7,6 +7,8 @@
 const { Transaction } = require('sequelize');
 const { sequelize } = require('../database');
 const SkillAssessment = require('../SkillAssessment');
+const SkillBacking = require('../SkillBacking');
+const SkillLeadership = require('../SkillLeadership');
 const DerivedInvalidation = require('../DerivedInvalidation');
 const { encriptarV2, desencriptar } = require('./crypto');
 const { normalizeText, redactSecrets } = require('./promptSafety');
@@ -74,17 +76,23 @@ const LEVEL_RULES = Object.freeze({ distinctForLevel3: 2, distinctForLevel4: 3 }
 const ownActions = (payload) => Boolean(payload.responsibility && Array.isArray(payload.actions) && payload.actions.length > 0);
 
 // Función pura: `cited` = evidencias confirmadas ({ evidenceId, payload }); `groups` = Map evidenceId -> experiencia.
-function ceilingFrom(cited, groups) {
+function ceilingFrom(cited, groups, leads = false) {
   const distinct = new Set(cited.map((e) => groups.get(e.evidenceId) ?? e.evidenceId));
   const own = new Set(cited.filter((e) => ownActions(e.payload)).map((e) => groups.get(e.evidenceId) ?? e.evidenceId));
   let max = 0;
   if (distinct.size >= 1) max = 1;
   if (own.size >= 1) max = 2;
   if (own.size >= LEVEL_RULES.distinctForLevel3) max = 3;
-  if (own.size >= LEVEL_RULES.distinctForLevel4 && cited.some((e) => e.payload.autonomy === 'leads')) max = 4;
+  if (own.size >= LEVEL_RULES.distinctForLevel4 && (leads || cited.some((e) => e.payload.autonomy === 'leads'))) max = 4;
   return { max, distinct: distinct.size };
 }
-async function levelCeiling(userId, cited) { return ceilingFrom(cited, await experienceGroups(userId, cited)); }
+// ES-470: `leads` = la persona declaró «lidero o enseño esto» para esa habilidad (SkillLeadership). Sin skillKey solo cuenta lo que dicen las evidencias.
+async function leadsDeclared(userId, skillKey) {
+  if (!skillKey) return false;
+  const row = await SkillLeadership.findOne({ where: { UserId: userId, skillKey } });
+  return Boolean(row && row.declared);
+}
+async function levelCeiling(userId, cited, skillKey) { return ceilingFrom(cited, await experienceGroups(userId, cited), await leadsDeclared(userId, skillKey)); }
 
 const isoNow = () => new Date();
 // ES-295 (como QA-25-01 en el Puente): las autoevaluaciones de una MISMA persona se atienden de una en una dentro de este proceso. Antes, con N simultáneas de la misma habilidad solo una
@@ -171,7 +179,7 @@ async function selfAssess(userId, body) {
     }
     return found;
   });
-  const ceiling = await levelCeiling(userId, cited);
+  const ceiling = await levelCeiling(userId, cited, input.skillKey);
   if (input.level > ceiling.max) {
     throw new SkillMapError(422, 'level_above_ceiling', `Con los respaldos confirmados, el nivel más alto posible es ${ceiling.max}.`, `With the confirmed backing, the highest possible level is ${ceiling.max}.`, { ceiling: ceiling.max });
   }
@@ -209,11 +217,26 @@ async function skillsInConversation(userId) {
   return new Set(((row && row.origins) || []).map((o) => o.skillKey).filter(Boolean));
 }
 
+// ES-470: ids de las evidencias confirmadas y vigentes que respaldan una habilidad: las ligadas a ella al confirmar un respaldo y las que cita su evaluación propia vigente.
+function backingIdsOf(links, rows, confirmed, skillKey) {
+  const ids = new Set(links.filter((l) => l.skillKey === skillKey).map((l) => l.EvidenceId));
+  const own = rows.find((r) => r.skillKey === skillKey && r.track === 'self');
+  if (own) for (const ref of own.evidenceRefs) ids.add(ref.evidenceId);
+  return [...ids].filter((id) => confirmed.has(id)).sort((a, b) => a - b);
+}
+
 async function getMap(userId) {
   const catalog = await requireCatalog();
   const confirmed = new Map((await getConfirmedEvidence(userId, 'skill-map')).map((e) => [e.evidenceId, e]));
   const rows = await SkillAssessment.findAll({ where: { UserId: userId, status: 'current' } });
   const conversation = await skillsInConversation(userId);
+  // ES-470: respaldos vigentes por habilidad (los ligados a ella más los que cita su evaluación vigente) y techo de nivel. Un solo cálculo de experiencias para todo el mapa.
+  const links = await SkillBacking.findAll({ where: { UserId: userId } });
+  const leads = new Set((await SkillLeadership.findAll({ where: { UserId: userId } })).filter((l) => l.declared).map((l) => l.skillKey));
+  const backingIds = (skillKey) => backingIdsOf(links, rows, confirmed, skillKey);
+  const allRefs = new Map();
+  for (const skill of catalog.skills.values()) for (const id of backingIds(skill.skillKey)) allRefs.set(id, { evidenceId: id, version: confirmed.get(id).version });
+  const groups = allRefs.size ? await experienceGroups(userId, [...allRefs.values()]) : new Map();
   const skills = [];
   for (const skill of catalog.skills.values()) {
     const entry = { skillKey: skill.skillKey, type: skill.type, labels: skill.labels, territories: skill.territories ?? [], rubric: { levels: skill.rubric.levels, source: skill.rubric.source, verifiedAt: skill.rubric.verifiedAt }, self: null, review: null };
@@ -228,6 +251,10 @@ async function getMap(userId) {
         rationale: row.rationale ? desencriptar(row.rationale) : null, needsReview: !stale && row.state === 'contradictory',
       };
     }
+    const ids = backingIds(skill.skillKey);
+    entry.backingCount = ids.length;
+    entry.leadsDeclared = leads.has(skill.skillKey);
+    entry.levelCeiling = ceilingFrom(ids.map((id) => confirmed.get(id)), groups, entry.leadsDeclared).max;
     entry.state = entry.self || entry.review ? (entry.review || entry.self).state : 'no_evidence';
     entry.inConversation = conversation.has(skill.skillKey) && !['self', 'review'].some((track) => entry[track] && entry[track].level !== null);
     skills.push(entry);
@@ -285,7 +312,7 @@ function validateAssessmentOutput(output, { skillKeys, evidence }) {
 }
 
 module.exports = {
-  SkillMapError, selfAssess, getMap, validateAssessmentOutput, confidenceFor, CONFIDENCE_RULE_VERSION, LEVEL_RULES, ceilingFrom, levelCeiling,
+  SkillMapError, selfAssess, getMap, validateAssessmentOutput, confidenceFor, CONFIDENCE_RULE_VERSION, LEVEL_RULES, ceilingFrom, levelCeiling, leadsDeclared,
   // Internos que reutiliza la confirmación de las propuestas de la IA (ES-28).
-  shared: { summarize, AUTONOMY_LEVEL, CONFIDENCE_REASONS, ownTransaction, requireCatalog, MAX_ATTEMPTS, queueSize: () => ownerQueues.size }, // queueSize: solo para pruebas (ES-295/E256-1: la cola debe vaciarse)
+  shared: { backingIdsOf, experienceGroups, summarize, AUTONOMY_LEVEL, CONFIDENCE_REASONS, ownTransaction, requireCatalog, MAX_ATTEMPTS, queueSize: () => ownerQueues.size }, // queueSize: solo para pruebas (ES-295/E256-1: la cola debe vaciarse)
 };

@@ -40,6 +40,7 @@ test('ES-28 PostgreSQL: propuestas con cifrado y presupuesto reales, confirmaci√
   require.cache[anthropicPath] = { id: anthropicPath, filename: anthropicPath, loaded: true, exports: stub };
 
   for (const name of ['Consent', 'ConsentEvent', 'ChatTurn', 'DerivedInvalidation', 'Evidence', 'EvidenceVersion', 'SkillCatalog', 'SkillDefinition', 'SkillAssessment', 'PricingPlan', 'User', 'SkillCandidate', 'AiBudgetCounter', 'AiUsage', 'CareerContextVersion', 'BridgeTransfer', 'DeletionRequest']) require('../../' + name);
+  require('../../SkillBacking'); require('../../SkillLeadership'); // ES-470: los modelos nuevos que usa el mapa
   await sequelize.sync();
   const consent = require('../../utils/consent');
   const evidence = require('../../utils/evidence');

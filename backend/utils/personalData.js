@@ -34,6 +34,10 @@ const CORE = [
   // ES-468: «Lo que entendimos» (datos de la hoja con su estado). `payload` y `original` van cifrados v2: se entregan descifrados y como objeto al dueño. No se exportan `fingerprint` ni `requestId` (referencias técnicas).
   ['resumeFacts', 'ResumeFact', 'UserId', ['id', 'kind', 'origin', 'status', 'payload', 'original', 'resumeVersion', 'sourceRevokedAt', 'version', 'createdAt', 'updatedAt'], ['payload', 'original'], ['payload', 'original']],
   // ES-471: «Entrega» (hoja de vida enriquecida): solo cuándo y cuántas veces se generó (sin contenido, contacto ni nombre de archivo). Se exporta y se purga con la cuenta.
+  // ES-470 · «Mapa»: qué evidencia respalda qué habilidad (solo ids), la declaración de liderazgo de la persona y el borrador de respaldos (7 días; `payload` cifrado v2, se entrega descifrado y como objeto al dueño).
+  ['skillBackings', 'SkillBacking', 'UserId', ['id', 'skillKey', 'EvidenceId', 'createdAt']],
+  ['skillLeaderships', 'SkillLeadership', 'UserId', ['id', 'skillKey', 'declared', 'createdAt', 'updatedAt']],
+  ['backingDrafts', 'BackingDraft', 'UserId', ['id', 'payload', 'expiresAt', 'createdAt'], ['payload'], ['payload']],
   ['resumeDelivery', 'ResumeDelivery', 'UserId', ['id', 'lang', 'factCount', 'count', 'generatedAt', 'createdAt', 'updatedAt']],
   ['participantResumes', 'ParticipantResume', 'UserId', ['id', 'version', 'size', 'sha256', 'createdAt']],
   // ES-29: evaluaciones de habilidad del Skill Map. `rationale` (la justificación de la persona) va cifrado v2 y se entrega descifrado. No se exportan

@@ -1776,5 +1776,29 @@
   "PUT /api/user/onboarding-complete": {
     "denied": [],
     "session": true
+  },
+  "GET /api/skill-map/backing/draft": {
+    "denied": [],
+    "session": true
+  },
+  "DELETE /api/skill-map/backing/draft": {
+    "denied": [],
+    "session": true
+  },
+  "GET /api/skill-map/skills/:skillKey/backings": {
+    "denied": [],
+    "session": true
+  },
+  "DELETE /api/skill-map/skills/:skillKey/backings/:evidenceId": {
+    "denied": [],
+    "session": true
+  },
+  "POST /api/skill-map/skills/:skillKey/leadership": {
+    "denied": [],
+    "session": true
+  },
+  "POST /api/skill-map/skills/:skillKey/recalculate": {
+    "denied": [],
+    "session": true
   }
 }

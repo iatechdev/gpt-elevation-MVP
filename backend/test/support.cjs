@@ -22,7 +22,7 @@ for (const name of [
   'User', 'ParticipantContext', 'ParticipantResume', 'ResumeFact', 'ResumeDelivery', 'message', 'MoodLog', 'SessionRating', 'ClinicalNote',
   'WellnessRecommendation', 'Exercise', 'ExerciseAudit', 'AdminAuditEntry', 'TherapistPersonOrdinal', 'TherapistOrdinalCounter', 'LegalRelease', 'LegalDocumentVersion', 'TherapistProfile', 'MatchingRequest', 'MatchingOption',
   'TherapySession', 'SessionNote', 'EthicManifest', 'PricingPlan',
-  'PlanRequest', 'TherapistValidation', 'ProfessionalApplication', 'ProfessionalApplicationFile', 'LandingContent', 'RevokedToken', 'AuthRevocation', 'PasswordReset', 'Consent', 'ConsentEvent', 'ChatTurn', 'DiaryEntry', 'DerivedInvalidation', 'AiBudgetCounter', 'AiUsage', 'ExportRequest', 'DeletionRequest', 'CareerContextVersion', 'BridgeTransfer', 'Evidence', 'EvidenceVersion', 'SkillCatalog', 'SkillDefinition', 'SkillAssessment', 'RouteCatalog', 'RouteCatalogItem', 'AiJob', 'SkillCandidate', 'ContactEntry', 'ContactEntryAudit', 'PromptRule', 'Invitation', 'ReviewShare', 'ReviewerInvite', 'ProfessionalReview', 'PilotFeedback', 'ReviewObjection', 'ReviewResponse',
+  'PlanRequest', 'TherapistValidation', 'ProfessionalApplication', 'ProfessionalApplicationFile', 'LandingContent', 'RevokedToken', 'AuthRevocation', 'PasswordReset', 'Consent', 'ConsentEvent', 'ChatTurn', 'DiaryEntry', 'DerivedInvalidation', 'AiBudgetCounter', 'SkillBacking', 'SkillLeadership', 'BackingDraft', 'AiUsage', 'ExportRequest', 'DeletionRequest', 'CareerContextVersion', 'BridgeTransfer', 'Evidence', 'EvidenceVersion', 'SkillCatalog', 'SkillDefinition', 'SkillAssessment', 'RouteCatalog', 'RouteCatalogItem', 'AiJob', 'SkillCandidate', 'ContactEntry', 'ContactEntryAudit', 'PromptRule', 'Invitation', 'ReviewShare', 'ReviewerInvite', 'ProfessionalReview', 'PilotFeedback', 'ReviewObjection', 'ReviewResponse',
 ]) {
   models[name] = {};
   replaceModule(name + '.js', models[name]);
@@ -42,6 +42,10 @@ models.Invitation.update = models.Invitation.update || (async () => [0]);
 // ES-468: «Lo que entendimos»: al borrar una hoja se liberan sus datos derivados; por defecto no hay ninguno (las pruebas de la tabla viven en test/integration/es-468-postgres.cjs).
 models.ResumeFact.destroy = async () => 0;
 models.ResumeFact.update = async () => [0];
+// ES-470: respaldos por habilidad, declaración de liderazgo y borrador; por defecto no hay nada (las pruebas reales viven en test/integration/es-470-*-postgres.cjs).
+models.SkillBacking.findAll = async () => []; models.SkillBacking.destroy = async () => 0; models.SkillBacking.count = async () => 0;
+models.SkillLeadership.findAll = async () => []; models.SkillLeadership.findOne = async () => null;
+models.BackingDraft.findOne = async () => null; models.BackingDraft.destroy = async () => 0;
 models.RevokedToken.upsert = async () => {};
 models.RevokedToken.destroy = async () => 0;
 models.AuthRevocation.findByPk = async () => null;
