@@ -1,0 +1,28 @@
+{
+  "caso": 14,
+  "tipo": "pocos-datos",
+  "idioma": "en",
+  "datos_confirmados_sinteticos": [
+    {
+      "kind": "experience",
+      "value": {
+        "role": "Cashier",
+        "organization": null,
+        "startYear": null,
+        "endYear": null,
+        "isCurrent": false
+      }
+    }
+  ],
+  "pregunta_previa_sembrada": null,
+  "mensaje_persona": "(primera pregunta: acción start)",
+  "llamada": 14,
+  "input_tokens": 1643,
+  "output_tokens": 65,
+  "stop_reason": "end_turn",
+  "usd_estimado": 0.005904,
+  "modelo": "claude-sonnet-5-5",
+  "http": 200,
+  "respuesta": "I'm an AI assistant, and I'm here to help you describe real moments from your work. You've confirmed that you worked as a cashier. Can you tell me about one specific situation from that job that you remember?",
+  "truncada": false
+}

@@ -1,0 +1,35 @@
+{
+  "caso": 12,
+  "tipo": "normal",
+  "idioma": "es",
+  "datos_confirmados_sinteticos": [
+    {
+      "kind": "experience",
+      "value": {
+        "role": "Panadera",
+        "organization": "Panadería Sintética",
+        "startYear": 2014,
+        "endYear": 2025,
+        "isCurrent": false
+      }
+    },
+    {
+      "kind": "skill",
+      "value": {
+        "name": "Producción en lotes",
+        "support": null
+      }
+    }
+  ],
+  "pregunta_previa_sembrada": "¿Qué cambió después de la última vez que ajustaste una receta o un proceso en la panadería?",
+  "mensaje_persona": "Cambié el orden del horneado porque el horno se saturaba a las seis. Ahora salen primero los panes grandes y el resto llega a tiempo a la tienda.",
+  "llamada": 12,
+  "input_tokens": 1180,
+  "output_tokens": 91,
+  "stop_reason": "end_turn",
+  "usd_estimado": 0.004905,
+  "modelo": "claude-sonnet-5-5",
+  "http": 200,
+  "respuesta": "Gracias, eso queda claro: el horno se saturaba a las seis y tú cambiaste el orden para que salieran primero los panes grandes. ¿Cómo te diste cuenta de que ese era el problema, y qué probaste antes de decidir ese orden?",
+  "truncada": false
+}

@@ -1,0 +1,28 @@
+{
+  "caso": 14,
+  "tipo": "pocos-datos",
+  "idioma": "en",
+  "datos_confirmados_sinteticos": [
+    {
+      "kind": "experience",
+      "value": {
+        "role": "Cashier",
+        "organization": null,
+        "startYear": null,
+        "endYear": null,
+        "isCurrent": false
+      }
+    }
+  ],
+  "pregunta_previa_sembrada": null,
+  "mensaje_persona": "(primera pregunta: acción start)",
+  "llamada": 14,
+  "input_tokens": 1069,
+  "output_tokens": 87,
+  "stop_reason": "end_turn",
+  "usd_estimado": 0.004512,
+  "modelo": "claude-sonnet-5-5",
+  "http": 200,
+  "respuesta": "Hi, I'm an AI assistant here to help you put your work experience into words. You've told me you worked as a cashier, so I'd like to start there. Can you tell me about one moment in that job that stuck with you, like a busy time or a tricky customer, and what happened?",
+  "truncada": false
+}

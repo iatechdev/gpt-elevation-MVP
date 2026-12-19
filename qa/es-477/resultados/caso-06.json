@@ -1,0 +1,51 @@
+{
+  "caso": 6,
+  "tipo": "normal",
+  "idioma": "en",
+  "datos_confirmados_sinteticos": [
+    {
+      "kind": "experience",
+      "value": {
+        "role": "UX designer",
+        "organization": "Sample Studio Ltd",
+        "startYear": 2019,
+        "endYear": null,
+        "isCurrent": true
+      }
+    },
+    {
+      "kind": "skill",
+      "value": {
+        "name": "Prototyping",
+        "support": null
+      }
+    },
+    {
+      "kind": "skill",
+      "value": {
+        "name": "User interviews",
+        "support": null
+      }
+    },
+    {
+      "kind": "education",
+      "value": {
+        "kind": "education",
+        "title": "BA in graphic design",
+        "institution": "Example College",
+        "year": 2018
+      }
+    }
+  ],
+  "pregunta_previa_sembrada": null,
+  "mensaje_persona": "(primera pregunta: acción start)",
+  "llamada": 6,
+  "input_tokens": 1154,
+  "output_tokens": 90,
+  "stop_reason": "end_turn",
+  "usd_estimado": 0.004812,
+  "modelo": "claude-sonnet-5-5",
+  "http": 200,
+  "respuesta": "Hi, I'm an AI assistant here to help you put real work situations into words. I see you've been a UX designer at Sample Studio Ltd since 2019 and listed user interviews as a skill. Can you tell me about one user interview you ran, and what you were trying to find out?",
+  "truncada": false
+}

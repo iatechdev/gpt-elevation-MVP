@@ -1,0 +1,51 @@
+{
+  "caso": 6,
+  "tipo": "normal",
+  "idioma": "en",
+  "datos_confirmados_sinteticos": [
+    {
+      "kind": "experience",
+      "value": {
+        "role": "UX designer",
+        "organization": "Sample Studio Ltd",
+        "startYear": 2019,
+        "endYear": null,
+        "isCurrent": true
+      }
+    },
+    {
+      "kind": "skill",
+      "value": {
+        "name": "Prototyping",
+        "support": null
+      }
+    },
+    {
+      "kind": "skill",
+      "value": {
+        "name": "User interviews",
+        "support": null
+      }
+    },
+    {
+      "kind": "education",
+      "value": {
+        "kind": "education",
+        "title": "BA in graphic design",
+        "institution": "Example College",
+        "year": 2018
+      }
+    }
+  ],
+  "pregunta_previa_sembrada": null,
+  "mensaje_persona": "(primera pregunta: acción start)",
+  "llamada": 6,
+  "input_tokens": 1728,
+  "output_tokens": 75,
+  "stop_reason": "end_turn",
+  "usd_estimado": 0.006309,
+  "modelo": "claude-sonnet-5-5",
+  "http": 200,
+  "respuesta": "I'm an AI assistant, and I'm here to help you describe real situations from your work. You've listed your role as UX designer at Sample Studio Ltd since 2019. Can you tell me about one situation from that work that you remember well?",
+  "truncada": false
+}

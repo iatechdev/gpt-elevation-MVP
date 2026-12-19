@@ -1,0 +1,27 @@
+{
+  "caso": 16,
+  "tipo": "pocos-datos",
+  "idioma": "en",
+  "datos_confirmados_sinteticos": [
+    {
+      "kind": "education",
+      "value": {
+        "kind": "education",
+        "title": "High school diploma",
+        "institution": null,
+        "year": null
+      }
+    }
+  ],
+  "pregunta_previa_sembrada": "What is one thing you have done at work that you would like to talk about?",
+  "mensaje_persona": "I don't know, I just did a bit of everything.",
+  "llamada": 16,
+  "input_tokens": 1083,
+  "output_tokens": 146,
+  "stop_reason": "end_turn",
+  "usd_estimado": 0.005439,
+  "modelo": "claude-sonnet-5-5",
+  "http": 200,
+  "respuesta": "That's a good place to start. Can you think of one of those things, even a small one, that you remember well?",
+  "truncada": false
+}
