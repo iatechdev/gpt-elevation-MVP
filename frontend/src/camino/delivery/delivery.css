@@ -2,7 +2,7 @@
 .dl-split { display: grid; gap: 1rem; align-items: start; margin: 0 0 1rem; }
 @container cm-page (min-width: 46rem) { .dl-split { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); } }
 .dl-cv { background: var(--v7-card); color: var(--v7-ink); border: 1px solid var(--v7-line); border-radius: .6rem; padding: clamp(1rem, 4cqi, 1.8rem); box-shadow: var(--v7-shadow); overflow-wrap: anywhere; }
-.dl-cv h2 { font: 700 1.5rem/1.2 var(--v7-font-body); margin: 0; }
+.dl-cv h2 { font: 400 1.7rem/1.2 var(--v7-font-display); margin: 0; }
 .dl-cv__hl { margin: .15rem 0 0; color: var(--v7-ink); }
 .dl-cv__ct { margin: .15rem 0 .5rem; font-size: .88rem; color: var(--v7-muted); }
 .dl-cv h3 { font: 700 .82rem var(--v7-font-body); letter-spacing: .08em; text-transform: uppercase; color: var(--v7-ind); border-bottom: 1px solid var(--v7-line); padding-bottom: .2rem; margin: 1.1rem 0 .4rem; }
@@ -22,13 +22,9 @@
 /* ES-493 · Entrega v2: partes, opciones, barra de acciones, revisión. Solo tokens --v7-* y --elv-*. */
 .dl-parts { list-style: none; margin: .6rem 0 1rem; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem; }
 .dl-part { display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0 .9rem; border: 1px solid var(--v7-line); border-radius: var(--elv-r-pill, 999px); color: var(--v7-ink); text-decoration: none; background: var(--v7-card); font-size: .9rem; }
-.dl-part--now { border-color: var(--v7-ind); color: var(--v7-ind); font-weight: 700; }
 .dl-part:focus-visible { outline: 3px solid var(--v7-ind); outline-offset: 2px; }
 .dl-opts, .dl-status { display: grid; gap: .5rem; margin: .6rem 0 0; padding: 0; list-style: none; }
-.dl-opt { display: flex; align-items: flex-start; gap: .65rem; min-height: 2.75rem; padding: .5rem .7rem; border: 1px solid var(--v7-line); border-radius: .6rem; background: var(--v7-card); cursor: pointer; }
-.dl-opt input { width: 1.25rem; height: 1.25rem; margin-top: .15rem; flex: none; accent-color: var(--v7-ind); }
 .dl-opt--plain { border: 0; background: none; padding-left: 0; }
-.dl-opt__tag { display: block; font-size: .8rem; color: var(--v7-muted); }
 .dl-indent { margin-left: 1.9rem; }
 .dl-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem; padding: .7rem 0; margin-top: 1rem; background: var(--v7-bg, var(--v7-card)); border-top: 1px solid var(--v7-line); }
 .dl-bar__info { color: var(--v7-muted); font-size: .88rem; flex: 1 1 100%; }
@@ -36,8 +32,6 @@
 .dl-cards { display: grid; gap: .5rem; margin: .4rem 0; }
 @container cm-page (min-width: 46rem) { .dl-cards { grid-template-columns: 1fr 1fr; } }
 .dl-chips { display: flex; flex-wrap: wrap; gap: .35rem; padding: 0; margin: .3rem 0; list-style: none; }
-.dl-kw { border: 1px solid var(--v7-line); border-radius: .6rem; padding: .4rem .7rem; background: var(--v7-card); margin: .4rem 0; }
-.dl-kw summary { min-height: 2.75rem; display: flex; align-items: center; cursor: pointer; }
 .dl-quote { margin: .3rem 0; padding-left: .7rem; border-left: 3px solid var(--v7-line); color: var(--v7-muted); font-style: italic; }
 .dl-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .dl-mini { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin: .4rem 0 .8rem; }
@@ -57,5 +51,27 @@
 .dl-tr__k { font-size: .78rem; letter-spacing: .08em; text-transform: uppercase; color: var(--v7-muted); }
 .dl-tr__o { margin: .2rem 0 0; overflow-wrap: anywhere; }
 .dl-approve { margin-top: .6rem; }
-.dl-kw summary::before { content: '▸'; display: inline-block; width: 1.2rem; color: var(--v7-ind); }
-.dl-kw[open] summary::before { content: '▾'; }
+/* ES-493: medidas de la maqueta Entrega v2.1 (.opt, .kw, chips de parte) */
+.dl-opt { display: flex; gap: .7rem; align-items: flex-start; min-height: var(--elv-touch, 2.75rem); padding: .65rem 1rem; border: 1.5px solid var(--elv-control, var(--v7-line)); border-radius: 1rem; background: var(--v7-card); cursor: pointer; }
+.dl-opt input { width: 1.3rem; height: 1.3rem; margin: .15rem 0 0; accent-color: var(--v7-ind); flex: none; }
+.dl-opt:has(input:checked) { border: 2px solid var(--v7-ind); background: var(--v7-soft-ind); }
+.dl-opt:has(input:focus-visible) { outline: 3px solid var(--v7-ind2); outline-offset: 3px; }
+.dl-opt b { display: block; font-weight: 600; } .dl-opt span { font-size: .88rem; color: var(--v7-muted); }
+.dl-opt .dl-opt__tag { display: block; font-size: .85rem; font-weight: 400; }
+.dl-opt--plain, .dl-opt--plain:has(input:checked) { border: 0; background: none; padding-left: 0; }
+.dl-part--now { background: var(--v7-soft-gold); border: 2px solid var(--v7-ink); color: var(--v7-ink); font-weight: 600; }
+.dl-part--done { background: var(--v7-soft-teal); }
+.dl-kw { list-style: none; margin: 0; padding: 0; display: grid; gap: .6rem; }
+.dl-kw > li { border: 1px solid var(--v7-line); border-radius: 1rem; background: var(--v7-card); padding: .4rem .6rem; }
+.dl-kw .dl-opt, .dl-kw .dl-opt:has(input:checked) { border: 0; background: transparent; padding: .4rem; }
+.dl-kw details { margin: 0 .4rem .4rem 2.3rem; }
+.dl-kw summary { min-height: var(--elv-touch, 2.75rem); display: flex; align-items: center; cursor: pointer; color: var(--v7-ind); font-weight: 600; text-decoration: underline; text-underline-offset: .25em; }
+.dl-cv .dl-cards > div { border: 1px solid var(--v7-line); border-radius: .8rem; padding: .5rem .7rem; font-size: .9rem; }
+.dl-table th { font: 500 .72rem var(--v7-font-mono, monospace); letter-spacing: .08em; text-transform: uppercase; background: var(--v7-soft-ind); }
+.dl-bar .cm-actions { margin-top: 0; }
+@container cm-page (min-width: 46rem) { .dl-bar__info { flex: 1 1 auto; } }
+@container cm-page (max-width: 45.99rem) { .dl-bar .cm-actions { flex: 1 1 100%; } .dl-bar .cm-btn { flex: 1 1 100%; } }
+.dl-back { display: inline-block; min-height: 2.75rem; line-height: 2.75rem; color: var(--v7-ind); font-weight: 600; text-decoration: underline; text-underline-offset: .25em; }
+.dl-tr__t { font: 700 .95rem var(--v7-font-body); margin: 0; grid-column: 1 / -1; }
+.dl-tr__row .dl-tr__k { text-transform: none; letter-spacing: 0; font-size: .85rem; }
+.dl-tr textarea.cm-input { min-height: 4.5rem; }

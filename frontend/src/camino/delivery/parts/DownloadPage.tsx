@@ -47,13 +47,13 @@ export function DownloadPage() {
         {s.download.status === 'done' && <StateMessage kind="saved" title={l.savedTitle}>{l.savedBody}</StateMessage>}
       </div>
       {s.outLang === 'en' && <TrMessage l={l} />}
-      <section className="cm-card"><h2 className="dl-h2">{l.statusTitle}</h2>
+      {s.outLang === 'en' && <section className="cm-card"><h2 className="dl-h2">{l.statusTitle}</h2>
         <ul className="dl-status"><li><b>{l.nameEs}</b> <span className="dl-note">{l.original}</span> {chip('cm-chip--ok', l.stReady)}</li><li><b>{l.nameEn}</b> {enChip}</li></ul>
         {s.outLang === 'en' && s.trState !== 'approved' && <div className="dl-ai">
           <label className="dl-opt dl-opt--plain"><input type="checkbox" checked={s.approveAi} disabled={tBusy} onChange={e => s.setApproveAi(e.target.checked)} /><span>{l.approveAi}</span></label>
           <CaminoButton busy={tBusy} disabled={!s.approveAi || tBusy} onClick={s.translate}>{tBusy ? l.translatingBtn : s.trState === 'stale' ? l.translateAgain : l.translateBtn}</CaminoButton></div>}
-      </section>
-      <section className="cm-card"><h2 className="dl-h2">{l.aboutTitle}</h2><ul className="dl-list">{l.about.map(x => <li key={x}>{x}</li>)}</ul></section>
+      </section>}
+      {s.outLang === 'en' && <section className="cm-card"><h2 className="dl-h2">{l.aboutTitle}</h2><ul className="dl-list">{l.about.map(x => <li key={x}>{x}</li>)}</ul></section>}
       <ContactFields contact={s.contact} onChange={c => { s.setContact(c); if (code === 'invalid_contact') s.setDownload({ status: 'idle' }) }} disabled={busy} invalid={code === 'invalid_contact'} describedBy={`${id}-m`} l={l} />
       <Bar info={!s.canDownload ? l.needReview : undefined}>
         <CaminoButton to={`${BASE}/vista-previa`} variant="secondary">{l.back}</CaminoButton>

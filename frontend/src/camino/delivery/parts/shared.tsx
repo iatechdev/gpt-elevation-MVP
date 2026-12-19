@@ -23,7 +23,7 @@ export function PartHeader({ part, title, l }: { part: number | null; title: Tit
       <h1 className="cm-h1">{a}<em>{b}</em>{c}</h1>
       <ol className="dl-parts" aria-label={l.partsLabel}>
         {l.parts.map((name, i) => (
-          <li key={name}><Link className={`cm-chip dl-part${part === i + 1 ? ' dl-part--now' : ''}`} to={`${BASE}/${PART_PATHS[i]}`} aria-current={part === i + 1 ? 'step' : undefined}>{i + 1} · {name}</Link></li>
+          <li key={name}><Link className={`cm-chip dl-part${part === i + 1 ? ' dl-part--now' : part !== null && i + 1 < part ? ' dl-part--done' : ''}`} to={`${BASE}/${PART_PATHS[i]}`} aria-current={part === i + 1 ? 'step' : undefined}>{i + 1} · {name}</Link></li>
         ))}
       </ol>
     </>
@@ -63,7 +63,7 @@ export function Preview({ doc, contact, l, profileText }: { doc: DeliveryDocumen
     <article className="dl-cv" aria-label={l.previewLabel} lang={doc.lang}>
       <h2>{doc.header.name}</h2>
       {doc.header.headline && <p className="dl-cv__hl">{doc.header.headline.text}</p>}
-      {line && <p className="dl-cv__ct">{line}</p>}
+      <p className="dl-cv__ct">{line || l.contactPlaceholder}</p>
       {doc.sections.map(section => (
         <section key={section.key}>
           <h3>{section.heading}</h3>

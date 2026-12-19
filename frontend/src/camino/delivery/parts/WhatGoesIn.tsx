@@ -11,12 +11,12 @@ export function WhatGoesIn() {
       if (!sel) return null
       const out = new Set(s.exclude); const off = (k: string) => out.has(k)
       const facts = sel.facts
-      const total = facts.length + sel.stories.length + sel.keywords.length
-      const inCount = facts.filter(f => !off(f.key)).length + sel.stories.filter(x => !off(x.key)).length + sel.keywords.filter(k => !off(k.key) && !k.withoutBacking).length
+      const backed = sel.keywords.some(k => !k.withoutBacking)
+      const total = facts.length + sel.stories.length + sel.keywords.length + 1 + (backed ? 1 : 0)
+      const inCount = facts.filter(f => !off(f.key)).length + sel.stories.filter(x => !off(x.key)).length + sel.keywords.filter(k => !off(k.key) && !k.withoutBacking).length + (s.profileOn ? 1 : 0) + (backed && s.contribOn ? 1 : 0)
       const hasCards = doc.sections.some(x => x.key === 'contribution')
       const profile = doc.sections.find(x => x.key === 'profile')?.blocks[0]
       const generated = profile && profile.kind === 'inline' ? profile.text : ''
-      const backed = sel.keywords.some(k => !k.withoutBacking)
       return <>
         <p className="cm-lede">{l.ledes.in}</p>
         <p className="dl-count" role="status" aria-live="polite"><span className="cm-chip cm-chip--ok">{l.entran} <b>{inCount}</b> {l.of} <b>{total}</b></span><span className="dl-note">{l.countHint}</span></p>
