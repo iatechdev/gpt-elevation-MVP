@@ -11,7 +11,6 @@ const skillCatalog = require('./skillCatalog');
 const { getConfirmedEvidence } = require('./evidence');
 
 const MAX_ACHIEVEMENTS = 20; // tope de logros por documento (las páginas máximas del PDF son el límite duro)
-const MAX_SKILLS = 40;
 
 const textOf = (value) => (typeof value === 'string' ? value : value && typeof value === 'object' && typeof value.text === 'string' ? value.text : '');
 
@@ -28,19 +27,21 @@ function storyOf(payload) {
 }
 
 /**
- * -> { achievements: [{ evidenceId, version, origin: 'talk' | 'map', title, lines: string[] }], skills: [{ skillKey, labels: { es, en }, evidenceIds: number[] }] }
+ * -> { achievements: [...], achievementsDropped: number, skills: [{ skillKey, labels: { es, en }, evidenceIds: number[] }] }
  * No lanza por falta de catálogo: sin catálogo publicado simplemente no hay palabras clave.
  */
 async function readBackedSource(userId) {
-  const confirmed = (await getConfirmedEvidence(userId, 'resume-delivery')).slice(0, MAX_ACHIEVEMENTS * 2);
-  if (confirmed.length === 0) return { achievements: [], skills: [] };
+  // Los respaldos vigentes se calculan con TODAS las evidencias confirmadas; el tope de logros se aplica después y lo que queda fuera se cuenta (no se pierde en silencio).
+  const confirmed = await getConfirmedEvidence(userId, 'resume-delivery');
+  if (confirmed.length === 0) return { achievements: [], achievementsDropped: 0, skills: [] };
   const ids = confirmed.map((e) => e.evidenceId);
   const chatRows = await EvidenceVersion.findAll({ where: { UserId: userId, EvidenceId: ids, hasChatOrigin: true }, attributes: ['EvidenceId', 'version'] });
   const fromTalk = new Set(chatRows.map((r) => `${r.EvidenceId}:${r.version}`));
-  const achievements = [];
+  const achievements = []; let achievementsDropped = 0;
   for (const e of confirmed) {
     const story = storyOf(e.payload);
-    if (!story.title || achievements.length >= MAX_ACHIEVEMENTS) continue; // sin título no hay logro que mostrar
+    if (!story.title) continue; // sin título no hay logro que mostrar
+    if (achievements.length >= MAX_ACHIEVEMENTS) { achievementsDropped += 1; continue; }
     achievements.push({ evidenceId: e.evidenceId, version: e.version, origin: fromTalk.has(`${e.evidenceId}:${e.version}`) ? 'talk' : 'map', ...story });
   }
 
@@ -59,9 +60,9 @@ async function readBackedSource(userId) {
       known.evidenceIds = [...new Set([...known.evidenceIds, ...backing])].sort((a, b) => a - b);
       byKey.set(row.skillKey, known);
     }
-    skills.push(...[...byKey.values()].sort((a, b) => a.skillKey.localeCompare(b.skillKey)).slice(0, MAX_SKILLS));
+    skills.push(...[...byKey.values()].sort((a, b) => a.skillKey.localeCompare(b.skillKey))); // acotadas por el catálogo: sin tope aparte
   }
-  return { achievements, skills };
+  return { achievements, achievementsDropped, skills };
 }
 
-module.exports = { readBackedSource, storyOf, MAX_ACHIEVEMENTS, MAX_SKILLS };
+module.exports = { readBackedSource, storyOf, MAX_ACHIEVEMENTS };

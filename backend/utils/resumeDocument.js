@@ -138,7 +138,7 @@ function buildDocument({ lang, name, facts, backing = null }) {
 
   const current = experiences.find((f) => clean(f.value.role, 120));
   const headline = current ? { text: clean(current.value.role, 120), sources: [source(current)] } : null;
-  return { lang, header: { name: clean(name, 120), headline }, sections: kept, counts: backing ? { confirmed: usable.length, achievements: stories.length, skills: keywords.length } : { confirmed: usable.length }, omitted };
+  return { lang, header: { name: clean(name, 120), headline }, sections: kept, counts: backing ? { confirmed: usable.length, achievements: stories.length, achievementsOmitted: Math.max(0, Number(backing.achievementsDropped) || 0), skills: keywords.length } : { confirmed: usable.length }, omitted };
 }
 
 // ── Contacto (lo escribe la persona al generar; entrada NO confiable; no se guarda) ────────────────────────────────

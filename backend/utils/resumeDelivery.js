@@ -35,7 +35,8 @@ async function readSource(userId, enriched = false) {
 async function getDelivery(userId, lang, { enriched = false } = {}) {
   if (!isLang(lang)) throw new DeliveryError(400, 'invalid_language', 'Idioma inválido.', 'Invalid language.');
   const { name, usable, counts, backing } = await readSource(userId, enriched);
-  if (usable.length === 0 && !(backing && backing.achievements.length > 0)) return { state: 'blocked', lang, document: null, counts };
+  // D4 (Infra, 2026-12): también en modo enriquecido se exige hoja de vida confirmada; logros o palabras clave solos no hacen «listo» el documento.
+  if (usable.length === 0) return { state: 'blocked', lang, document: null, counts };
   return { state: 'ready', lang, document: buildDocument({ lang, name, facts: usable, backing }), counts };
 }
 
@@ -57,7 +58,7 @@ async function generateResume(userId, body) {
   if (body.enriched !== undefined && typeof body.enriched !== 'boolean') throw new DeliveryError(400, 'invalid_request', 'Solicitud inválida.', 'Invalid request.');
   const contact = normalizeContact(body.contact);
   const { name, usable, backing } = await readSource(userId, body.enriched === true);
-  if (usable.length === 0 && !(backing && backing.achievements.length > 0)) throw new DeliveryError(409, 'nothing_confirmed', 'Primero confirma algo de tu hoja de vida.', 'First confirm something from your résumé.');
+  if (usable.length === 0) throw new DeliveryError(409, 'nothing_confirmed', 'Primero confirma algo de tu hoja de vida.', 'First confirm something from your résumé.');
   const model = buildDocument({ lang: body.lang, name, facts: usable, backing });
   let buffer;
   try { buffer = await renderResumePdf(model, contactLine(contact)); } catch (error) {
