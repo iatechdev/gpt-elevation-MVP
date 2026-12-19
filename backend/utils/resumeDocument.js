@@ -69,7 +69,7 @@ const source = (fact) => ({ factId: fact.id, origin: fact.origin });
  * Devuelve { lang, header: { name, headline }, sections: [{ key, heading, blocks }], counts: { confirmed } }.
  * Cada bloque: { kind: 'entry' | 'inline' | 'bullet', ..., sources: [{ factId, origin }] }.
  */
-function buildDocument({ lang, name, facts }) {
+function buildDocument({ lang, name, facts, backing = null }) {
   if (!isLang(lang)) throw new DeliveryError(400, 'invalid_language', 'Idioma inválido.', 'Invalid language.');
   const l = LABELS[lang];
   // Lo que la fuente no dibuja se quita del texto y se cuenta (se avisa en la vista previa); un bloque que se queda sin texto se descarta.
@@ -97,13 +97,38 @@ function buildDocument({ lang, name, facts }) {
   add('language', languages.length ? [{ kind: 'inline', text: languages.map((f) => { const name = clean(f.value.name, 40); const level = clean(f.value.level, 40); return name && level ? `${name} (${level})` : name; }).filter(Boolean).join(' · '), sources: languages.map(source) }] : []);
   add('achievement', of('achievement').sort(byId).map((f) => ({ kind: 'bullet', text: clean(f.value.text, 500), sources: [source(f)] })));
 
+  // ES-489 (solo si quien llama pasa `backing`, ya leído con utils/resumeBacking): logros confirmados con su origen y palabras clave con respaldo.
+  // Los orígenes son `{ evidenceId, version, origin: 'talk' | 'map' }` y `{ skillKey, origin: 'map' }`: nunca la cita del chat.
+  const stories = []; const keywords = [];
+  if (backing) {
+    for (const a of backing.achievements || []) {
+      const title = clean(a.title, 160);
+      if (!title) continue;
+      stories.push({ kind: 'story', title, lines: (a.lines || []).map((line) => clean(line, 400)).filter(Boolean).slice(0, 8), sources: [{ evidenceId: a.evidenceId, version: a.version, origin: a.origin === 'talk' ? 'talk' : 'map' }] });
+    }
+    const own = new Set(skills.map((f) => clean(f.value.name, 60).toLowerCase()));
+    for (const k of backing.skills || []) {
+      const label = clean(k.labels && k.labels[lang], 60);
+      if (!label || own.has(label.toLowerCase())) continue;
+      keywords.push({ label, skillKey: k.skillKey });
+    }
+    if (stories.length) { const section = sections.find((s) => s.key === 'achievement'); if (section) section.blocks.push(...stories); else add('achievement', stories); }
+    if (keywords.length) {
+      const block = { kind: 'inline', text: keywords.map((k) => k.label).join(' · '), sources: keywords.map((k) => ({ skillKey: k.skillKey, origin: 'map' })) };
+      const section = sections.find((s) => s.key === 'skill'); if (section) section.blocks.push(block); else add('skill', [block]);
+    }
+  }
+
   // Trazabilidad por construcción: ningún bloque sin origen confirmado, ni con un origen que no esté en el conjunto usable.
   const allowed = new Set(usable.map((f) => f.id));
+  const allowedEvidence = new Set(stories.map((b) => b.sources[0].evidenceId));
+  const allowedSkills = new Set(keywords.map((k) => k.skillKey));
+  const traced = (s) => (s.factId !== undefined ? allowed.has(s.factId) : s.evidenceId !== undefined ? allowedEvidence.has(s.evidenceId) : allowedSkills.has(s.skillKey));
   for (const section of sections) {
     for (const block of section.blocks) {
-      const textOf = block.kind === 'entry' ? `${block.title}${block.detail}` : block.text;
+      const textOf = block.kind === 'entry' ? `${block.title}${block.detail}` : block.kind === 'story' ? block.title : block.text;
       if (!textOf) { block.empty = true; continue; }
-      if (!Array.isArray(block.sources) || block.sources.length === 0 || !block.sources.every((s) => allowed.has(s.factId))) {
+      if (!Array.isArray(block.sources) || block.sources.length === 0 || !block.sources.every(traced)) {
         throw new Error('El documento tiene un texto sin origen confirmado.');
       }
     }
@@ -113,7 +138,7 @@ function buildDocument({ lang, name, facts }) {
 
   const current = experiences.find((f) => clean(f.value.role, 120));
   const headline = current ? { text: clean(current.value.role, 120), sources: [source(current)] } : null;
-  return { lang, header: { name: clean(name, 120), headline }, sections: kept, counts: { confirmed: usable.length }, omitted };
+  return { lang, header: { name: clean(name, 120), headline }, sections: kept, counts: backing ? { confirmed: usable.length, achievements: stories.length, skills: keywords.length } : { confirmed: usable.length }, omitted };
 }
 
 // ── Contacto (lo escribe la persona al generar; entrada NO confiable; no se guarda) ────────────────────────────────
