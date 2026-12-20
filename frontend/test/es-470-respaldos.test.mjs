@@ -73,7 +73,7 @@ test('ES-470: las pantallas solo usan rutas sin IA, no calculan niveles y están
   const api = read('../src/skill-map/backings/backingsApi.ts')
   const pages = read('../src/skill-map/backings/BackingsPage.tsx') + read('../src/skill-map/backings/ConfirmPage.tsx')
   assert.doesNotMatch(api, /backing\/proposals|\/build|proposals\/confirm|\/self['"`]/, 'ninguna ruta que llame a la IA ni escriba una autoevaluación')
-  assert.match(api, /backing\/draft/); assert.match(api, /fromDraft: true/); assert.match(api, /\/recalculate/)
+  assert.match(api, /backing\/draft/); assert.match(api, /fromDraft: true/); assert.doesNotMatch(api.split('confirmDraft')[1] ?? '', /recalculate/, 'el servidor recalcula al confirmar; la pantalla no encadena nada')
   assert.doesNotMatch(pages, /ceilingFrom|Math\.(min|max)\(.*level|dangerouslySetInnerHTML|innerHTML/, 'el nivel lo calcula el servidor; nada de HTML crudo')
   const app = read('../src/App.tsx')
   assert.match(app, /path="\/app\/skill-map\/respaldos\/:skillKey"/); assert.match(app, /path="\/app\/skill-map\/confirmar"/)

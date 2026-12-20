@@ -24,7 +24,7 @@ export function ConfirmPage() {
   const [busy, setBusy] = useState(false)
   const [asking, setAsking] = useState(false)
   const [notice, setNotice] = useState<Notice | null>(null)
-  const requestId = useRef<string | null>(null) // el mismo al reintentar tras un corte: el servidor no duplica
+  const requestId = useRef<string | null>(null) // el mismo siempre (también si cambia la selección): el servidor deriva cada respaldo de requestId + capacidad, así reintentar nunca duplica
   const noticeRef = useRef<HTMLDivElement>(null)
   useEffect(() => { if (notice) noticeRef.current?.focus() }, [notice])
 
@@ -39,7 +39,6 @@ export function ConfirmPage() {
   const retry = () => { setRead({ status: 'loading' }); setAttempt(value => value + 1) }
 
   const toggle = useCallback((key: string) => {
-    requestId.current = null
     setChosen(current => { const next = new Set(current); if (next.has(key)) next.delete(key); else next.add(key); return next })
   }, [])
 
@@ -70,7 +69,7 @@ export function ConfirmPage() {
     catch (error) {
       if (error instanceof SpaceError && error.status === 410) { setRead({ status: 'ready', draft: { proposals: [], expiresAt: null }, catalog }); setNotice({ kind: 'off', title: c.draftEmptyTitle, body: c.draftGone }) }
       else if (error instanceof SpaceError && error.status === 403) setNotice({ kind: 'error', title: c.consentTitle, body: c.consentBody, consent: true })
-      else setNotice({ kind: 'error', title: c.errorTitle, body: c.actionError })
+      else setNotice({ kind: 'error', title: c.errorTitle, body: c.confirmPartial })
     } finally { setBusy(false) }
   }
   const discard = async () => {
@@ -97,8 +96,8 @@ export function ConfirmPage() {
               <p className="cm-lede">{c.confirmLede}</p>
               <p className="cm-muted">{c.confirmHint}{expires && ` ${fill(c.expires, { date: expires })}`}</p>
               <div className="cm-actions bk-pick">
-                <CaminoButton variant="secondary" disabled={busy} onClick={() => { requestId.current = null; setChosen(new Set(keys)) }}>{c.pickAll}</CaminoButton>
-                <CaminoButton variant="quiet" disabled={busy || selected.length === 0} onClick={() => { requestId.current = null; setChosen(new Set()) }}>{c.pickNone}</CaminoButton>
+                <CaminoButton variant="secondary" disabled={busy} onClick={() => { setChosen(new Set(keys)) }}>{c.pickAll}</CaminoButton>
+                <CaminoButton variant="quiet" disabled={busy || selected.length === 0} onClick={() => { setChosen(new Set()) }}>{c.pickNone}</CaminoButton>
                 <span className="cm-muted" aria-live="polite">{fill(c.selectedCount, { n: selected.length, total: keys.length })}</span>
               </div>
               <fieldset className="bk-opts" disabled={busy}>

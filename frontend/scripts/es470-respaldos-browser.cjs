@@ -82,7 +82,7 @@ async function setup(browser, { w, lang, theme, state }) {
     await p.goto(process.env.BASE + '/app/skill-map/confirmar'); await p.waitForSelector('.bk-opt')
     if (!(await p.getByRole('button', { name: /^Confirmar \d/ }).isDisabled())) fail('confirmar sin elegir debería estar desactivado')
     await p.getByLabel(/Expliqué el inventario/).check(); await p.getByRole('button', { name: 'Confirmar 1 respaldo' }).click()
-    await p.waitForURL('**/app/skill-map'); console.log('confirmar ->', JSON.stringify(calls)); if (calls.length !== 2 || calls[0][1] !== '["comunicacion"]' || calls[0][2] !== true || calls[1][0] !== 'recalculate') fail('confirmar llamadas'); await p.close()
+    await p.waitForURL('**/app/skill-map'); console.log('confirmar ->', JSON.stringify(calls)); if (calls.length !== 1 || calls[0][1] !== '["comunicacion"]' || calls[0][2] !== true) fail('confirmar llamadas'); await p.close()
   }
   { // vencido (410) y sin autorización (403)
     for (const status of [410, 403]) {

@@ -10,7 +10,7 @@ export type BackingsCopy = {
   removedTitle: string; removedBody: string; backToNone: string; noneTitle: string; noneBody: string; tellGo: string; tellAnother: string
   leadTitle: string; leadLabel: string; leadHint: string; leadOn: string; leadOff: string
   whyQ: string; whyBody: string
-  loading: string; errorTitle: string; errorBody: string; actionError: string; tryAgain: string; unknownSkill: string
+  loading: string; errorTitle: string; errorBody: string; actionError: string; confirmPartial: string; tryAgain: string; unknownSkill: string
   confirmEyebrow: string; confirmTitle1: string; confirmTitle2: string; confirmLede: string; confirmHint: string
   pickAll: string; pickNone: string; confirmN1: string; confirmNMany: string; confirmBusy: string; discard: string; discardAsk: string; discardBody: string; discardYes: string; discardNo: string
   expires: string; draftEmptyTitle: string; draftEmptyBody: string; draftGone: string; discarded: string
@@ -42,7 +42,7 @@ const es: BackingsCopy = {
   whyQ: '¿Qué pasa si quito un respaldo?',
   whyBody: 'Quitar hace que deje de contar en tu mapa; tu hoja de vida y tus conversaciones no se borran. El nivel se vuelve a calcular.',
   loading: 'Abriendo tus respaldos…', errorTitle: 'No pudimos abrir los respaldos', errorBody: 'No cambiamos nada. Tus respaldos siguen como estaban. Puedes intentarlo otra vez.',
-  actionError: 'No pudimos guardar el cambio. No cambiamos nada; puedes intentarlo otra vez.', tryAgain: 'Intentar de nuevo', unknownSkill: 'No encontramos esa capacidad en tu mapa.',
+  actionError: 'No pudimos guardar el cambio. Revisa cómo quedó y, si hace falta, vuelve a intentarlo.', confirmPartial: 'No pudimos terminar de guardar. Puede que algo ya esté guardado, pero tu borrador sigue aquí: toca Confirmar otra vez para completarlo. No se duplica nada.', tryAgain: 'Intentar de nuevo', unknownSkill: 'No encontramos esa capacidad en tu mapa.',
   confirmEyebrow: 'Paso 3 de 4 · Mapa · Confirmar respaldos', confirmTitle1: 'Confirmar', confirmTitle2: 'respaldos',
   confirmLede: 'Esto salió de lo que contaste en «Hablar». Solo cuenta lo que confirmes: nada se guarda hasta entonces.',
   confirmHint: 'Marca los respaldos que sí quieres guardar. Puedes dejar fuera los que no te representen.',
@@ -79,7 +79,7 @@ const en: BackingsCopy = {
   whyQ: 'What happens if I remove a backing?',
   whyBody: 'Remove makes it stop counting on your map; your résumé and conversations are not deleted. The level is recalculated.',
   loading: 'Opening your backings…', errorTitle: 'We couldn’t open the backings', errorBody: 'We changed nothing. Your backings are as they were. You can try again.',
-  actionError: 'We couldn’t save the change. Nothing changed; you can try again.', tryAgain: 'Try again', unknownSkill: 'We could not find that ability on your map.',
+  actionError: 'We couldn’t save the change. Check how it turned out and, if needed, try again.', confirmPartial: 'We couldn’t finish saving. Something may already be saved, but your draft is still here: tap Confirm again to complete it. Nothing is duplicated.', tryAgain: 'Try again', unknownSkill: 'We could not find that ability on your map.',
   confirmEyebrow: 'Step 3 of 4 · Map · Confirm backings', confirmTitle1: 'Confirm', confirmTitle2: 'backings',
   confirmLede: 'These came from what you told in “Talk”. Only what you confirm counts: nothing is saved until then.',
   confirmHint: 'Check the backings you do want to keep. You can leave out any that do not represent you.',

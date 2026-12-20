@@ -54,11 +54,7 @@ export const setLeadership = async (token: string, skillKey: string, declared: b
 export const readDraft = async (token: string) => parseDraft(await request(token, '/api/skill-map/backing/draft'))
 export const discardDraft = async (token: string) => { await request(token, '/api/skill-map/backing/draft', { method: 'DELETE' }) }
 
-/** Confirma desde el borrador (sin IA) y deja el nivel de cada capacidad confirmada en el techo de sus respaldos (también sin IA). `requestId` se reutiliza al reintentar. */
+/** Confirma desde el borrador (sin IA). El servidor guarda, recalcula el nivel de cada capacidad y solo entonces consume el borrador (todo idempotente por `requestId`, que se reutiliza al reintentar). */
 export async function confirmDraft(token: string, accept: readonly string[], requestId: string): Promise<void> {
-  const result = await request(token, '/api/skill-map/backing/confirm', { method: 'POST', body: json({ fromDraft: true, accept, requestId }) })
-  const saved = object(result) && Array.isArray(result.saved) ? result.saved : []
-  for (const item of saved) {
-    if (object(item) && text(item.skillKey)) await request(token, `${path(item.skillKey)}/recalculate`, { method: 'POST', body: json({ requestId: newRequestId() }) })
-  }
+  await request(token, '/api/skill-map/backing/confirm', { method: 'POST', body: json({ fromDraft: true, accept, requestId }) })
 }
