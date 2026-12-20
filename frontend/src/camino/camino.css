@@ -112,3 +112,6 @@ textarea.cm-input { min-height: 8.5rem; resize: vertical; }
 .cm-trackbar__note { margin: 0; padding: .7rem .9rem 0; font-size: .9rem; color: var(--v7-ink); }
 /* ES-495 (QA F1): el indicador reserva su alto desde la carga (compacto 7 rem; en ancho 5,75 rem) para no empujar la pantalla al llegar el estado. */
 @media (min-width: 40rem) { .cm-trackbar { min-height: 5.75rem; } }
+
+/* ES-503: recuento de respaldos por confirmar en el paso 3 (texto del propio paso, sin tarjeta nueva). */
+.cm-pending { margin: .5rem 0 0; font-weight: 600; color: var(--v7-ink, inherit); }
