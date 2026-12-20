@@ -14,8 +14,8 @@ const assert = require('node:assert/strict')
       if (p === '/api/user/resumes') return route.fulfill({ json: { resumes: [], maxVersions: 3 } }); return route.fulfill({ json: [] }) })
     const tag = `${w}px ${lang}`
     try {
-      await page.goto(base + '/app/context/resumes/update', { waitUntil: 'networkidle' }); await page.locator('.cv-update .participant-context-scope.cg-onboarding').waitFor(); await page.waitForTimeout(500)
-      const update = await page.evaluate(() => { const box = document.querySelector('.participant-context-scope.cg-onboarding'); const inner = box.firstElementChild.getBoundingClientRect(); return { min: getComputedStyle(box).minHeight, box: Math.round(box.getBoundingClientRect().height), content: Math.round(inner.height) } })
+      await page.goto(base + '/app/context/resumes/update', { waitUntil: 'networkidle' }); await page.locator('.cv-update .participant-context-scope.ob7').waitFor(); await page.waitForTimeout(500)
+      const update = await page.evaluate(() => { const box = document.querySelector('.participant-context-scope.ob7'); const inner = box.firstElementChild.getBoundingClientRect(); return { min: getComputedStyle(box).minHeight, box: Math.round(box.getBoundingClientRect().height), content: Math.round(inner.height) } })
       assert.ok(update.box <= update.content + 80, `sin hueco: caja ${update.box} px frente a contenido ${update.content} px (min-height ${update.min})`)
       await page.goto(base + '/app/onboarding', { waitUntil: 'networkidle' }); await page.locator('.ob7--start').waitFor(); await page.waitForTimeout(500)
       const start = await page.evaluate(() => ({ box: Math.round(document.querySelector('.participant-context-scope.ob7').getBoundingClientRect().height), vh: innerHeight }))

@@ -1,5 +1,5 @@
 /* ES-512: «Tu punto de partida» (/app/onboarding) en v7. Todo cuelga de .participant-context-scope.ob7 (esta pantalla): las clases rs-* y elv-* las comparten
-   «Actualizar mi hoja de vida» (ResumeUpdatePage) y el historial, que siguen con su estilo (onboardingCartografia.css / resume.css, sin tocar).
+   «Actualizar mi hoja de vida» (ResumeUpdatePage, ES-515; ya no existe onboardingCartografia.css). resume.css sigue siendo el estilo base de rs-*.
    Solo tokens --v7-* / --elv-* (claro y oscuro los pone CaminoScope vía PersonV7Screen). El prefijo (0,3,0) gana a los colores fijos de resume.css sin depender del orden de carga. */
 .participant-context-scope.ob7 {
   --color-base-100: var(--v7-card); --color-base-200: var(--v7-bg); --color-base-300: var(--v7-line); --color-base-content: var(--v7-ink);
@@ -21,7 +21,7 @@
 .ob7 .context-entry:has(input:checked) { border-color: var(--v7-ind); background: var(--v7-soft-ind); }
 .ob7 .context-entry small, .ob7 .context-field small { color: var(--v7-muted); }
 .ob7 .elv-radio, .ob7 .elv-checkbox { accent-color: var(--v7-ind); }
-.ob7 .context-form .elv-select, .ob7 .context-form .elv-input, .ob7 .context-form .elv-textarea, .ob7 .rs-extras .elv-input, .ob7 .rs-extras .elv-select,
+.ob7 .context-form .elv-select, .ob7 .context-form .elv-input, .ob7 .context-form .elv-textarea, .participant-context-scope.ob7 .rs-extras .elv-input, .participant-context-scope.ob7 .rs-extras .elv-select,
 .participant-context-scope.ob7 .elv-select, .participant-context-scope.ob7 .elv-input, .participant-context-scope.ob7 .elv-textarea { background: var(--v7-bg); color: var(--v7-ink); border: 1.5px solid var(--elv-control); border-radius: 1rem; }
 .ob7 .context-form details { border: 1px solid var(--v7-line); border-radius: 1.1rem; background: var(--v7-card); padding: 0 1rem; }
 .ob7 .context-form details > summary { font-weight: 700; display: flex; align-items: center; }
