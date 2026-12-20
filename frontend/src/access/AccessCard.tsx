@@ -3,21 +3,30 @@ import { useId, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { useLanguage } from '../i18n/useLanguage'
 import { PublicFrame } from '../shell/frames'
+import { LegalFooter } from '../legal/LegalFooter'
+import { AccessArt } from './AccessArt'
+import '../components/portada-v7/landing-v7.css' // ES-504: tokens --v7-* y cabecera en píldora de la portada (los comparte el marco con .acv7)
 import './accessCartografia.css'
 
-/** Marco público de Cartografía (marca, idioma, pie) + una tarjeta centrada con el título. Lo usan entrar, crear cuenta y recuperar acceso. */
+/** ES-504: marco público v7 (cabecera en píldora con cajón en ≤ 900 px, idioma, pie de la portada) + una tarjeta con el título y, desde 901 px, la ilustración decorativa. Lo usan entrar, crear cuenta, recuperar, restablecer y aceptar invitación. */
 export function AccessCard({ title, intro, children }: { title: string; intro?: string; children: ReactNode }) {
   const titleId = useId()
   return (
-    <PublicFrame migrated>
-      <div className="ac-wrap">
-        <section className="ac-card" aria-labelledby={titleId}>
-          <header className="ac-heading">
-            <h1 id={titleId}>{title}</h1>
-            {intro && <p>{intro}</p>}
-          </header>
-          {children}
-        </section>
+    <PublicFrame migrated mobileMenu footer={<LegalFooter />}>
+      <div className="acv7">
+        <span className="ac-blob ac-blob--a" aria-hidden="true" /><span className="ac-blob ac-blob--b" aria-hidden="true" />
+        <div className="ac-wrap">
+          <AccessArt />
+          <div className="ac-cw">
+            <section className="ac-card" aria-labelledby={titleId}>
+              <header className="ac-heading">
+                <h1 id={titleId}>{title}</h1>
+                {intro && <p>{intro}</p>}
+              </header>
+              {children}
+            </section>
+          </div>
+        </div>
       </div>
     </PublicFrame>
   )

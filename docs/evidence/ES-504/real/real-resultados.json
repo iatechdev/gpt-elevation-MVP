@@ -1,0 +1,47 @@
+[
+ {
+  "n": "registro sin 18+ ni términos: errores por campo",
+  "ok": true,
+  "d": "2 errores"
+ },
+ {
+  "n": "registro creado (aviso de éxito)",
+  "ok": true,
+  "d": "Registro exitoso. Ahora inicia sesión."
+ },
+ {
+  "n": "credenciales erróneas: aviso de error con role=alert",
+  "ok": true,
+  "d": "Credenciales incorrectas."
+ },
+ {
+  "n": "entrar con credenciales correctas sale de /login",
+  "ok": true,
+  "d": "/app/onboarding"
+ },
+ {
+  "n": "recuperar: aviso genérico de envío",
+  "ok": true,
+  "d": "Si existe una cuenta con ese correo, te enviaremos un enlace. Caduca en 30 minutos."
+ },
+ {
+  "n": "restablecer: contraseña corta marca requisitos que faltan",
+  "ok": true,
+  "d": ""
+ },
+ {
+  "n": "restablecer: contraseña actualizada",
+  "ok": true,
+  "d": "Listo. Por seguridad cerramos tus otras sesiones. Inicia sesión con tu contraseñ"
+ },
+ {
+  "n": "enlace ya usado muestra «enlace no sirve»",
+  "ok": true,
+  "d": ""
+ },
+ {
+  "n": "entrar con la contraseña nueva",
+  "ok": true,
+  "d": ""
+ }
+]

@@ -1,0 +1,1232 @@
+[
+ {
+  "name": "login-vacio_es-light_360",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "login-vacio_es-light_390",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "login-vacio_es-light_768",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "login-vacio_es-light_1280",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "login-vacio_es-dark_360",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "login-vacio_es-dark_390",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "login-vacio_es-dark_768",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "login-vacio_es-dark_1280",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "login-vacio_en-light_360",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "login-vacio_en-light_390",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "login-vacio_en-light_768",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "login-vacio_en-light_1280",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "login-vacio_en-dark_360",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "login-vacio_en-dark_390",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "login-vacio_en-dark_768",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "login-vacio_en-dark_1280",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "login-error-campo_es-light_390",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "login-error-campo_es-light_1280",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "login-error-campo_es-dark_390",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "login-error-campo_en-light_390",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "login-error-campo_en-dark_390",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "login-cargando_es-light_390",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "login-cargando_es-light_1280",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "login-cargando_es-dark_390",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "login-cargando_en-light_390",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "login-cargando_en-dark_390",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "login-credenciales_es-light_390",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "login-credenciales_es-light_1280",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "login-credenciales_es-dark_390",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "login-credenciales_en-light_390",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "login-credenciales_en-dark_390",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "login-bloqueo_es-light_390",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "login-bloqueo_es-light_1280",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "login-bloqueo_es-dark_390",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "login-bloqueo_en-light_390",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "login-bloqueo_en-dark_390",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "login-intentos_es-light_390",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "login-intentos_es-light_1280",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "login-intentos_es-dark_390",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "login-intentos_en-light_390",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "login-intentos_en-dark_390",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "login-fallo_es-light_390",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "login-fallo_es-light_1280",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "login-fallo_es-dark_390",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "login-fallo_en-light_390",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "login-fallo_en-dark_390",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "login-verificando_es-light_390",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "login-verificando_es-light_1280",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "login-verificando_es-dark_390",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "login-verificando_en-light_390",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "login-verificando_en-dark_390",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "login-vencida_es-light_390",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "login-vencida_es-light_1280",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "login-vencida_es-dark_390",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "login-vencida_en-light_390",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "login-vencida_en-dark_390",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "login-no-verificable_es-light_390",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "login-no-verificable_es-light_1280",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "login-no-verificable_es-dark_390",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "login-no-verificable_en-light_390",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "login-no-verificable_en-dark_390",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "login-pw-visible_es-light_390",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "login-pw-visible_es-light_1280",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "login-pw-visible_es-dark_390",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "login-pw-visible_en-light_390",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "login-pw-visible_en-dark_390",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "registro-vacio_es-light_360",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "registro-vacio_es-light_390",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "registro-vacio_es-light_768",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "registro-vacio_es-light_1280",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "registro-vacio_es-dark_360",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "registro-vacio_es-dark_390",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "registro-vacio_es-dark_768",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "registro-vacio_es-dark_1280",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "registro-vacio_en-light_360",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "registro-vacio_en-light_390",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "registro-vacio_en-light_768",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "registro-vacio_en-light_1280",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "registro-vacio_en-dark_360",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "registro-vacio_en-dark_390",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "registro-vacio_en-dark_768",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "registro-vacio_en-dark_1280",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "registro-escribiendo_es-light_390",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "registro-escribiendo_es-light_1280",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "registro-escribiendo_es-dark_390",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "registro-escribiendo_en-light_390",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "registro-escribiendo_en-dark_390",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "registro-error-campo_es-light_390",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "registro-error-campo_es-light_1280",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "registro-error-campo_es-dark_390",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "registro-error-campo_en-light_390",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "registro-error-campo_en-dark_390",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "registro-pw-rechazada_es-light_390",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "registro-pw-rechazada_es-light_1280",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "registro-pw-rechazada_es-dark_390",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "registro-pw-rechazada_en-light_390",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "registro-pw-rechazada_en-dark_390",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "registro-cargando_es-light_390",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "registro-cargando_es-light_1280",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "registro-cargando_es-dark_390",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "registro-cargando_en-light_390",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "registro-cargando_en-dark_390",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "registro-creada_es-light_390",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "registro-creada_es-light_1280",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "registro-creada_es-dark_390",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "registro-creada_en-light_390",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "registro-creada_en-dark_390",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "registro-correo-repetido_es-light_390",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "registro-correo-repetido_es-light_1280",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "registro-correo-repetido_es-dark_390",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "registro-correo-repetido_en-light_390",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "registro-correo-repetido_en-dark_390",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "registro-aviso-cambio_es-light_390",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "registro-aviso-cambio_es-light_1280",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "registro-aviso-cambio_es-dark_390",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "registro-aviso-cambio_en-light_390",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "registro-aviso-cambio_en-dark_390",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "recuperar-vacio_es-light_360",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "recuperar-vacio_es-light_390",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "recuperar-vacio_es-light_768",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "recuperar-vacio_es-light_1280",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "recuperar-vacio_es-dark_360",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "recuperar-vacio_es-dark_390",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "recuperar-vacio_es-dark_768",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "recuperar-vacio_es-dark_1280",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "recuperar-vacio_en-light_360",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "recuperar-vacio_en-light_390",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "recuperar-vacio_en-light_768",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "recuperar-vacio_en-light_1280",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "recuperar-vacio_en-dark_360",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "recuperar-vacio_en-dark_390",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "recuperar-vacio_en-dark_768",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "recuperar-vacio_en-dark_1280",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "recuperar-error_es-light_390",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "recuperar-error_es-light_1280",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "recuperar-error_es-dark_390",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "recuperar-error_en-light_390",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "recuperar-error_en-dark_390",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "recuperar-cargando_es-light_390",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "recuperar-cargando_es-light_1280",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "recuperar-cargando_es-dark_390",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "recuperar-cargando_en-light_390",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "recuperar-cargando_en-dark_390",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "recuperar-enviado_es-light_390",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "recuperar-enviado_es-light_1280",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "recuperar-enviado_es-dark_390",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "recuperar-enviado_en-light_390",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "recuperar-enviado_en-dark_390",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "recuperar-intentos_es-light_390",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "recuperar-intentos_es-light_1280",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "recuperar-intentos_es-dark_390",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "recuperar-intentos_en-light_390",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "recuperar-intentos_en-dark_390",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "recuperar-fallo_es-light_390",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "recuperar-fallo_es-light_1280",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "recuperar-fallo_es-dark_390",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "recuperar-fallo_en-light_390",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "recuperar-fallo_en-dark_390",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "restablecer-vacio_es-light_360",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "restablecer-vacio_es-light_390",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "restablecer-vacio_es-light_768",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "restablecer-vacio_es-light_1280",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "restablecer-vacio_es-dark_360",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "restablecer-vacio_es-dark_390",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "restablecer-vacio_es-dark_768",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "restablecer-vacio_es-dark_1280",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "restablecer-vacio_en-light_360",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "restablecer-vacio_en-light_390",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "restablecer-vacio_en-light_768",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "restablecer-vacio_en-light_1280",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "restablecer-vacio_en-dark_360",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "restablecer-vacio_en-dark_390",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "restablecer-vacio_en-dark_768",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "restablecer-vacio_en-dark_1280",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "restablecer-faltan_es-light_390",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "restablecer-faltan_es-light_1280",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "restablecer-faltan_es-dark_390",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "restablecer-faltan_en-light_390",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "restablecer-faltan_en-dark_390",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "restablecer-cargando_es-light_390",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "restablecer-cargando_es-light_1280",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "restablecer-cargando_es-dark_390",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "restablecer-cargando_en-light_390",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "restablecer-cargando_en-dark_390",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "restablecer-listo_es-light_390",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "restablecer-listo_es-light_1280",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "restablecer-listo_es-dark_390",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "restablecer-listo_en-light_390",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "restablecer-listo_en-dark_390",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "restablecer-invalido_es-light_360",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "restablecer-invalido_es-light_390",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "restablecer-invalido_es-light_768",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "restablecer-invalido_es-light_1280",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "restablecer-invalido_es-dark_360",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "restablecer-invalido_es-dark_390",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "restablecer-invalido_es-dark_768",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "restablecer-invalido_es-dark_1280",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "restablecer-invalido_en-light_360",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "restablecer-invalido_en-light_390",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "restablecer-invalido_en-light_768",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "restablecer-invalido_en-light_1280",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "restablecer-invalido_en-dark_360",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "restablecer-invalido_en-dark_390",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "restablecer-invalido_en-dark_768",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ },
+ {
+  "name": "restablecer-invalido_en-dark_1280",
+  "over": 0,
+  "axe": [],
+  "errs": []
+ }
+]

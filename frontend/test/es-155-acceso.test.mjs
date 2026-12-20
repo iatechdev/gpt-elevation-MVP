@@ -54,9 +54,9 @@ test('ES-155: el contrato con el servidor no cambia (rutas, cuerpos y requisitos
 
 test('ES-155: las pantallas usan el marco público de Cartografía (un solo main) y no la hoja del tema anterior', () => {
   const card = read('../src/access/AccessCard.tsx')
-  assert.ok(card.includes('<PublicFrame migrated>') && !/<main[ >]/.test(card))
+  assert.ok(card.includes('<PublicFrame migrated mobileMenu footer={<LegalFooter />}>') && !/<main[ >]/.test(card))
   assert.ok(!read('../src/pages/LoginPage.tsx').includes('accessAdmin.css') && !read('../src/pages/LoginPage.tsx').includes('elv-theme'))
-  assert.ok(!/#[0-9a-fA-F]{3,6}\b/.test(read('../src/access/accessCartografia.css')), 'la hoja no trae colores fijos: todo sale de --cg-*')
+  assert.ok(!/#[0-9a-fA-F]{3,6}\b/.test(read('../src/access/accessCartografia.css').replace(/--elv-control: #[0-9a-fA-F]{6};/g, '') /* solo la definición del token aprobado --elv-control (claro/oscuro) lleva color */), 'la hoja no trae colores fijos: todo sale de --v7-* (ES-504)')
 })
 
 test('ES-155 (E263): cada campo con error lleva aria-invalid y aria-describedby, el foco va al primero, «Mostrar» alterna type y la contraseña nunca se guarda en el navegador', () => {

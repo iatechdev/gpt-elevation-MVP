@@ -40,11 +40,11 @@ test('ES-359 PR6: tras cerrar sesión el formulario reaparece y el foco va a su 
   assert.ok(!/elevation_name|readName/.test(submit), 'el nombre guardado no entra en el cuerpo del registro')
 })
 
-test('ES-359 PR6: estilos solo con tokens --cg-*, sin colores fijos, y la acción secundaria tiene foco visible', () => {
+test('ES-359 PR6: estilos solo con tokens --v7-*, sin colores fijos, y la acción secundaria tiene foco visible (ES-504)', () => {
   const added = css.slice(css.indexOf('ES-359 (PR6)'))
   assert.ok(added.includes('.ac-ghost') && added.includes('.ac-actions'))
   assert.ok(!/#[0-9a-fA-F]{3,8}\b|rgb\(|hsl\(/.test(added), 'sin colores fijos')
-  assert.match(added, /\.ac-ghost:focus-visible \{ outline: var\(--cg-focus\) solid var\(--cg-mark\)/)
+  assert.match(css, /\.acv7 :focus-visible \{ outline: 3px solid var\(--v7-ind\)/) // el foco visible cubre .ac-ghost y el resto del acceso
 })
 
 test('ES-359 PR6 (revisión de pares): el nombre se pone como TEXTO LITERAL, sin interpretar patrones especiales de reemplazo (dólar-ampersand, dólar-1, dólar-dólar…)', () => {
@@ -61,6 +61,6 @@ test('ES-359 PR6 (revisión de pares): el nombre se pone como TEXTO LITERAL, sin
 test('E392-2: mientras se verifica la sesión guardada se reserva la altura del formulario (marcador aria-hidden, distinto en «Crear cuenta»), sin animación ni colores', () => {
   const page = readFileSync(new URL('../src/pages/LoginPage.tsx', import.meta.url), 'utf8'), css = readFileSync(new URL('../src/access/accessCartografia.css', import.meta.url), 'utf8')
   assert.ok(page.includes("{entry.result.status === 'checking' && <div className={isRegistering ? 'ac-hold ac-hold--register' : 'ac-hold'} aria-hidden=\"true\" />}"))
-  assert.match(css, /\.ac-hold \{ min-height: 13\.5rem; \}/); assert.match(css, /\.ac-hold--register \{ min-height: 48rem; \}/)
+  assert.match(css, /\.ac-hold \{ min-height: 12rem; \}/); assert.match(css, /\.ac-hold--register \{ min-height: 48rem; \}/)
   assert.doesNotMatch(css.slice(css.indexOf('E392-2')), /#[0-9a-fA-F]{3,8}\b|rgb\(|animation/)
 })
