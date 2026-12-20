@@ -171,8 +171,10 @@ export function LoginPage() {
       {entry.result.status === 'checking' && <div className={isRegistering ? 'ac-hold ac-hold--register' : 'ac-hold'} aria-hidden="true" />}{/* E392-2: reserva la altura del formulario mientras se verifica la sesión; el pie no salta al aparecer */}
       {entry.result.status === 'invalid' && <p role="status" className="ac-notice">{text('landing.access.expired')}</p>}
       {entry.result.status === 'unavailable' && <div role="alert" className="ac-notice ac-notice--error">
-        <p>{text('landing.access.unavailable')}</p>
-        <button type="button" className="ac-submit" onClick={entry.retry}>{text('landing.access.retry')}</button>
+        <div>
+          <p>{text('landing.access.unavailable')}</p>
+          <button type="button" className="ac-submit" onClick={entry.retry}>{text('landing.access.retry')}</button>
+        </div>
       </div>}
       {entry.result.status !== 'checking' && <>
         <form onSubmit={handleAuth} className="ac-form" aria-busy={submitting} noValidate>

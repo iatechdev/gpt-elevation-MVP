@@ -1,0 +1,52 @@
+// ES-504: recorrido contra servidor y Postgres reales (locales, datos sintéticos): registro 18+ y términos, entrar, credenciales erróneas, recuperar, restablecer.
+const { chromium } = require('playwright'); const { execFileSync } = require('child_process'); const crypto = require('crypto'); const fs = require('fs'); const path = require('path')
+const WEB = 'http://localhost:5205', OUT = process.env.OUT; fs.mkdirSync(OUT, { recursive: true })
+const PSQL = 'C:/Users/Usuario/tools/pgclient/x/pgsql/bin/psql.exe'
+const sql = q => execFileSync(PSQL, ['-h', '127.0.0.1', '-p', '54364', '-U', 'elevation', '-d', 'elevation_dev', '-At', '-c', q], { env: { ...process.env, PGPASSWORD: 'elevation_local' } }).toString().trim()
+const email = `ana.${Date.now()}@ejemplo.com`, pw1 = 'Ejemplo#2026a', pw2 = 'Nueva#2026bc'
+const log = []; const ok = (n, c, d = '') => { log.push({ n, ok: !!c, d }); console.log(c ? 'OK  ' : 'FALLA', n, d) }
+;(async () => {
+  const b = await chromium.launch(); const ctx = await b.newContext({ viewport: { width: 1280, height: 900 }, reducedMotion: 'reduce' }); const p = await ctx.newPage()
+  await p.addInitScript(() => localStorage.setItem('elv_lang', 'es'))
+  // 1. registro
+  await p.goto(WEB + '/login?mode=register', { waitUntil: 'networkidle' }); await p.waitForSelector('#access-name')
+  await p.fill('#access-name', 'Ana Ejemplo'); await p.fill('#access-email', email); await p.fill('#access-password', pw1)
+  await p.click('form button[type=submit]'); await p.waitForTimeout(500)
+  ok('registro sin 18+ ni términos: errores por campo', await p.locator('.ac-error').count() >= 2, `${await p.locator('.ac-error').count()} errores`)
+  await p.check('#access-adult'); await p.check('#access-terms'); await p.click('form button[type=submit]')
+  await p.waitForSelector('.ac-notice', { timeout: 20000 }); await p.waitForTimeout(400)
+  const regTxt = await p.locator('.ac-notice').first().innerText(); ok('registro creado (aviso de éxito)', await p.locator('.ac-notice--success').count() > 0, regTxt.replace(/\n/g, ' ').slice(0, 120))
+  await p.screenshot({ path: path.join(OUT, 'real-registro-creada_1280.png') })
+  console.log('fila:', sql(`select id, "adultDeclaredAt" is not null as adulto, "termsVersion" from "Users" where email='${email}'`))
+  // 2. entrar con credenciales erróneas y luego correctas
+  await p.goto(WEB + '/login', { waitUntil: 'networkidle' }); await p.waitForSelector('#access-email')
+  await p.fill('#access-email', email); await p.fill('#access-password', 'Equivocada#2026'); await p.click('form button[type=submit]'); await p.waitForSelector('.ac-notice--error', { timeout: 20000 })
+  ok('credenciales erróneas: aviso de error con role=alert', await p.locator('.ac-notice--error[role=alert]').count() > 0, (await p.locator('.ac-notice--error').innerText()).slice(0, 80))
+  await p.screenshot({ path: path.join(OUT, 'real-credenciales_1280.png') })
+  await p.fill('#access-password', pw1); await p.click('form button[type=submit]'); await p.waitForURL(u => !u.pathname.startsWith('/login'), { timeout: 20000 })
+  ok('entrar con credenciales correctas sale de /login', true, new URL(p.url()).pathname)
+  await ctx.clearCookies(); await p.evaluate(() => { try { localStorage.removeItem('elevation_token'); sessionStorage.clear() } catch {} })
+  // 3. recuperar
+  await p.goto(WEB + '/forgot-password', { waitUntil: 'networkidle' }); await p.waitForSelector('input[type=email]')
+  await p.fill('input[type=email]', email); await p.click('form button[type=submit]'); await p.waitForSelector('.ac-notice', { timeout: 20000 })
+  ok('recuperar: aviso genérico de envío', await p.locator('.ac-notice--success').count() > 0, (await p.locator('.ac-notice').innerText()).slice(0, 100))
+  await p.screenshot({ path: path.join(OUT, 'real-recuperar-enviado_1280.png') })
+  // 4. restablecer (el enlace se siembra en la base local porque no hay proveedor de correo)
+  const token = crypto.randomBytes(32).toString('base64url'); const hash = crypto.createHash('sha256').update(token).digest('hex')
+  const uid = sql(`select id from "Users" where email='${email}'`)
+  sql(`insert into "PasswordResets" ("UserId","tokenHash","expiresAt","createdAt","updatedAt") values (${uid},'${hash}', now() + interval '30 minutes', now(), now())`)
+  await p.goto(WEB + '/reset-password#token=' + token, { waitUntil: 'networkidle' }); await p.waitForSelector('#reset-password')
+  await p.fill('#reset-password', 'corta'); await p.click('form button[type=submit]'); await p.waitForTimeout(400)
+  ok('restablecer: contraseña corta marca requisitos que faltan', await p.locator('.ac-req .is-bad').count() > 0)
+  await p.screenshot({ path: path.join(OUT, 'real-restablecer-faltan_1280.png') })
+  await p.fill('#reset-password', pw2); await p.click('form button[type=submit]'); await p.waitForSelector('.ac-notice--success', { timeout: 20000 })
+  ok('restablecer: contraseña actualizada', true, (await p.locator('.ac-notice--success').innerText()).slice(0, 80))
+  await p.screenshot({ path: path.join(OUT, 'real-restablecer-listo_1280.png') })
+  await p.goto(WEB + '/reset-password#token=' + token, { waitUntil: 'networkidle' }); await p.waitForTimeout(500)
+  ok('enlace ya usado muestra «enlace no sirve»', await p.locator('#reset-password').count() === 0)
+  // 5. entrar con la contraseña nueva
+  await p.goto(WEB + '/login', { waitUntil: 'networkidle' }); await p.waitForSelector('#access-email')
+  await p.fill('#access-email', email); await p.fill('#access-password', pw2); await p.click('form button[type=submit]'); await p.waitForURL(u => !u.pathname.startsWith('/login'), { timeout: 20000 })
+  ok('entrar con la contraseña nueva', true)
+  fs.writeFileSync(path.join(OUT, 'real-resultados.json'), JSON.stringify(log, null, 1)); await b.close()
+})().catch(e => { console.log('ERROR', String(e).slice(0, 600)); process.exit(1) })

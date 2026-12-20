@@ -1,62 +1,96 @@
-/* ES-155 (tramo B): entrar, crear cuenta y recuperar acceso con Cartografía dentro del marco público (tokens --cg-*). Reemplaza el estilo «access-page elv-theme» de estas pantallas. */
-.ac-wrap { width: 100%; display: grid; place-items: start center; padding: 2rem 0 3rem; }
-.ac-card { width: 100%; max-width: 30rem; background: var(--cg-panel); border: 1.5px solid var(--cg-ink); padding: 1.8rem; display: grid; gap: 1.2rem; min-width: 0; }
-.ac-heading h1 { margin: 0 0 0.5rem; font: 700 clamp(1.9rem, 5vw, 2.4rem)/1.05 var(--cg-font-cond); letter-spacing: 0.02em; text-transform: uppercase; color: var(--cg-ink); }
-.ac-heading p { margin: 0; color: var(--cg-muted); }
-.ac-form { display: grid; gap: 1.1rem; }
-.ac-field { display: grid; gap: 0.35rem; min-width: 0; }
-.ac-field label { font: 600 0.85rem var(--cg-font-cond); letter-spacing: 0.1em; text-transform: uppercase; color: var(--cg-ink); }
+/* ES-504: acceso (entrar, crear cuenta, recuperar, restablecer, aceptar invitación) con el sistema v7 de la portada, dentro del marco público.
+   Alcance .acv7: los tokens --v7-* y la cabecera en píldora vienen de landing-v7.css (el marco que contiene .acv7). Solo tokens --v7-* y --elv-control; sin colores fijos. */
+.cg.cg-frame:has(.acv7) { --elv-control: #6d729c; }
+.cg.cg-frame:has(.acv7)[data-theme='dark'] { --elv-control: #8d93cf; }
+@media (prefers-color-scheme: dark) { .cg.cg-frame:has(.acv7):not([data-theme='light']) { --elv-control: #8d93cf; } }
+.cg.cg-frame:has(.acv7) > .cg-body { max-width: none; padding-inline: 0; }
+.acv7 { position: relative; isolation: isolate; overflow-x: clip; color: var(--v7-ink); font: 400 1rem/1.6 var(--v7-font-body); min-width: 0; }
+.acv7 :focus-visible { outline: 3px solid var(--v7-ind); outline-offset: 3px; border-radius: 0.4rem; }
+/* manchas decorativas del fondo */
+.ac-blob { position: absolute; z-index: -1; border-radius: 62% 38% 55% 45% / 48% 58% 42% 52%; pointer-events: none; }
+.ac-blob--a { width: 16rem; height: 16rem; background: var(--v7-soft-gold); right: -5rem; top: -4rem; opacity: 0.7; }
+.ac-blob--b { width: 12rem; height: 12rem; background: var(--v7-soft-coral); left: -4rem; bottom: 3rem; opacity: 0.5; }
+.ac-wrap { position: relative; z-index: 1; display: grid; gap: 1.2rem; padding: 1rem 0 1.6rem; justify-items: center; align-content: start; min-height: 30rem; }
+.ac-art { display: none; }
+.ac-cw { width: 100%; max-width: 30rem; min-width: 0; }
+/* ilustración decorativa solo desde 901 px */
+@media (min-width: 901px) {
+  .ac-wrap { grid-template-columns: minmax(0, 1fr) minmax(0, 30rem); padding: 2rem 3rem 2.4rem; gap: 3rem; align-items: start; justify-items: stretch; max-width: 76rem; margin-inline: auto; width: 100%; }
+  .ac-art { display: block; position: sticky; top: 1.5rem; }
+  .ac-art__frame { border-radius: 30% 24% 32% 26% / 26% 30% 24% 32%; overflow: hidden; border: 3px solid var(--v7-card); box-shadow: var(--v7-shadow); aspect-ratio: 1 / 1; max-width: 26rem; margin-inline: auto; }
+  .ac-cw { justify-self: start; }
+}
+.ac-art__svg { display: block; width: 100%; height: 100%; }
+.ac-art .g0 { stop-color: var(--v7-soft-ind); } .ac-art .g1 { stop-color: var(--v7-soft-coral); } .ac-art .g2 { stop-color: var(--v7-soft-gold); }
+.ac-art .sun { fill: var(--v7-gold); } .ac-art .sunh { fill: var(--v7-gold); opacity: 0.28; } .ac-art .cl ellipse { fill: var(--v7-card); opacity: 0.8; }
+.ac-art .h3 { fill: var(--v7-ind); opacity: 0.35; } .ac-art .h2 { fill: var(--v7-teal); opacity: 0.55; } .ac-art .h1 { fill: var(--v7-teal); opacity: 0.9; }
+.cg.cg-frame[data-theme='dark'] .ac-art .h1 { opacity: 0.55; } .cg.cg-frame[data-theme='dark'] .ac-art .h2 { opacity: 0.35; }
+@media (prefers-color-scheme: dark) { .cg.cg-frame:not([data-theme='light']) .ac-art .h1 { opacity: 0.55; } .cg.cg-frame:not([data-theme='light']) .ac-art .h2 { opacity: 0.35; } }
+.ac-art .rd { fill: none; stroke: var(--v7-card); stroke-width: 12; stroke-linecap: round; opacity: 0.85; } .ac-art .tr { fill: none; stroke: var(--v7-gold); stroke-width: 4; stroke-linecap: round; stroke-dasharray: 5 8; }
+.ac-art .hl { fill: var(--v7-gold); opacity: 0.35; } .ac-art .lp { fill: var(--v7-card); stroke: var(--v7-ind); stroke-width: 2.5; } .ac-art .fp { stroke: var(--v7-ink); stroke-width: 2; } .ac-art .fg { fill: var(--v7-coral); }
+/* tarjeta */
+.ac-card { width: 100%; background: var(--v7-card); border: 1px solid var(--v7-line); border-top: 5px solid var(--v7-gold); border-radius: 1.6rem 2rem 1.6rem 2rem; box-shadow: var(--v7-shadow); padding: 1.2rem 1.1rem 1.1rem; display: grid; gap: 0.9rem; min-width: 0; }
+@media (min-width: 30rem) { .ac-card { padding: 1.6rem 1.6rem 1.4rem; } }
+.ac-heading h1 { margin: 0 0 0.35rem; font: 400 clamp(1.9rem, 6vw, 2.5rem)/1.05 var(--v7-font-display); letter-spacing: 0; text-transform: none; color: var(--v7-ink); }
+.ac-heading p { margin: 0; color: var(--v7-muted); font: italic 400 1.02rem/1.45 var(--v7-font-voice); }
+.ac-form { display: grid; gap: 0.9rem; }
+.ac-field { display: grid; gap: 0.3rem; min-width: 0; }
+.ac-field label { font: 700 0.88rem var(--v7-font-body); letter-spacing: 0; text-transform: none; color: var(--v7-ink); }
 .ac-input-row { position: relative; display: block; }
-.ac-input { width: 100%; box-sizing: border-box; min-height: var(--cg-touch); padding: 0.6rem 0.8rem; background: var(--cg-ground); color: var(--cg-ink); border: 1.5px solid var(--cg-muted); border-radius: 0; font: 1rem var(--cg-font-sans); }
-.ac-input[aria-invalid='true'] { border-color: var(--cg-err); border-width: 2px; }
-.ac-input:focus-visible, .ac-toggle:focus-visible, .ac-secondary a:focus-visible, .ac-secondary button:focus-visible { outline: var(--cg-focus) solid var(--cg-mark); outline-offset: 2px; }
-.has-adornment .ac-input { padding-inline-end: 6.5rem; }
-.ac-toggle { position: absolute; inset-block: 4px; inset-inline-end: 4px; min-width: var(--cg-touch); padding: 0 0.8rem; background: transparent; color: var(--cg-mark); border: 0; font: 700 0.85rem var(--cg-font-cond); letter-spacing: 0.08em; text-transform: uppercase; cursor: pointer; }
-.ac-hint { margin: 0; font-size: 0.9rem; color: var(--cg-muted); }
-.ac-error { margin: 0; font-weight: 600; color: var(--cg-err); }
-.ac-notice { margin: 0; padding: 0.8rem 1rem; border: 1.5px solid var(--cg-ink); overflow-wrap: anywhere; }
-.ac-notice:focus { outline: var(--cg-focus) solid var(--cg-mark); outline-offset: 2px; }
-.ac-notice--error { border-color: var(--cg-err); color: var(--cg-err); font-weight: 600; }
-.ac-notice--success { border-color: var(--cg-good); }
-.ac-submit { min-height: var(--cg-touch); padding: 0.7rem 1.2rem; background: var(--cg-mark); color: var(--cg-ground); border: 1.5px solid var(--cg-mark); border-radius: 0; font: 700 1rem var(--cg-font-cond); letter-spacing: 0.08em; text-transform: uppercase; cursor: pointer; text-align: center; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; }
-.ac-submit:disabled { opacity: 0.6; cursor: not-allowed; }
-.ac-submit:focus-visible { outline: var(--cg-focus) solid var(--cg-ink); outline-offset: 2px; }
-.ac-secondary { display: grid; gap: 0.4rem; padding-top: 1rem; border-top: 1px solid var(--cg-line); text-align: center; color: var(--cg-muted); }
+.ac-input { width: 100%; box-sizing: border-box; min-height: 3rem; padding: 0.55rem 0.9rem; background: var(--v7-bg); color: var(--v7-ink); border: 1.5px solid var(--elv-control); border-radius: 1rem; font: 400 1rem var(--v7-font-body); }
+.ac-input:focus { outline: 3px solid var(--v7-ind); outline-offset: 2px; border-color: var(--v7-ind); }
+.ac-input[aria-invalid='true'] { border: 2px solid var(--v7-coral); }
+.ac-input:disabled { opacity: 0.65; }
+.has-adornment .ac-input { padding-inline-end: 5.6rem; }
+.ac-toggle { position: absolute; inset-block: 2px; inset-inline-end: 2px; min-width: var(--elv-touch, 2.75rem); padding: 0 0.9rem; border: 0; border-radius: 0.8rem; background: transparent; color: var(--v7-ind); font: 700 0.85rem var(--v7-font-body); letter-spacing: 0; text-transform: none; cursor: pointer; }
+.ac-hint { margin: 0; font-size: 0.92rem; color: var(--v7-muted); }
+/* avisos y errores con icono (no solo color) */
+.ac-error { display: flex; gap: 0.4rem; align-items: flex-start; margin: 0; font-weight: 600; font-size: 0.92rem; color: var(--v7-coral); }
+.ac-error::before, .ac-notice::before { content: ''; flex: none; width: 1.15rem; height: 1.15rem; margin-top: 0.12rem; background: currentColor; -webkit-mask: var(--ac-ic) center / contain no-repeat; mask: var(--ac-ic) center / contain no-repeat; }
+.ac-error::before { --ac-ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7.5v5.5M12 16.5h.01'/%3E%3C/svg%3E"); }
+.ac-notice { display: flex; gap: 0.6rem; align-items: flex-start; margin: 0; padding: 0.75rem 0.9rem; border-radius: 1rem; border: 1.5px solid var(--v7-line); color: var(--v7-ink); overflow-wrap: anywhere; background: var(--v7-soft-ind); border-color: var(--v7-ind); --ac-tone: var(--v7-ind); --ac-ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 11v5M12 8h.01'/%3E%3C/svg%3E"); }
+.ac-notice::before { width: 1.3rem; height: 1.3rem; margin-top: 0.15rem; color: var(--ac-tone); }
+.ac-notice p { margin: 0; }
+.ac-notice:focus { outline: 3px solid var(--v7-ind); outline-offset: 2px; }
+.ac-notice--error { background: var(--v7-soft-coral); border-color: var(--v7-coral); --ac-tone: var(--v7-coral); --ac-ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7.5v5.5M12 16.5h.01'/%3E%3C/svg%3E"); }
+.ac-notice--success { background: var(--v7-soft-teal); border-color: var(--v7-teal); --ac-tone: var(--v7-teal); --ac-ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M8 12.5l3 3 5-6'/%3E%3C/svg%3E"); }
+/* botones: píldora */
+.ac-submit { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; width: 100%; min-height: 3rem; padding: 0.5rem 1.2rem; border-radius: var(--elv-r-pill, 999px); border: 2px solid var(--v7-ind); background: var(--v7-ind); color: var(--v7-on-ind); font: 700 1rem/1.2 var(--v7-font-body); letter-spacing: 0; text-transform: none; cursor: pointer; text-align: center; text-decoration: none; transition: box-shadow 0.18s; }
+.ac-submit:hover:not(:disabled) { box-shadow: 0 8px 20px rgba(58, 55, 150, 0.22); }
+.ac-submit:disabled { opacity: 0.62; cursor: not-allowed; }
+.ac-notice .ac-submit { width: auto; margin-top: 0.5rem; }
+.ac-secondary { display: grid; gap: 0.2rem; justify-items: center; padding-top: 0.8rem; border-top: 1px solid var(--v7-line); text-align: center; color: var(--v7-muted); }
 .ac-secondary p { margin: 0; }
-.ac-secondary a, .ac-secondary button { display: inline-flex; align-items: center; justify-content: center; min-height: var(--cg-touch); padding: 0 0.8rem; background: none; border: 0; color: var(--cg-mark); font: 600 1rem var(--cg-font-sans); text-decoration: underline; cursor: pointer; }
+.ac-secondary a, .ac-secondary button { display: inline-flex; align-items: center; justify-content: center; min-height: var(--elv-touch, 2.75rem); padding: 0 0.8rem; background: none; border: 0; color: var(--v7-ind); font: 700 1rem var(--v7-font-body); text-decoration: underline; text-underline-offset: 0.2em; cursor: pointer; }
 .ac-secondary button:disabled { cursor: default; opacity: 0.7; }
-.ac-note { margin: 0; font-size: 0.95rem; color: var(--cg-muted); }
-.ac-note a { color: var(--cg-mark); font-weight: 600; text-decoration: underline; }
+.ac-note { margin: 0; font-size: 0.92rem; color: var(--v7-muted); }
+.ac-note a { color: var(--v7-ind); font-weight: 700; }
 @media (prefers-reduced-motion: reduce) { .ac-card * { transition: none; animation: none; } }
-/* requisitos de la contraseña (ES-128/156): sin colores fijos, siguen el tema del marco */
-.ac-req { font-size: 0.9rem; color: var(--cg-muted); width: 100%; min-width: 0; }
-.ac-req p { margin: 0.25rem 0 0; overflow-wrap: anywhere; }
+/* requisitos de la contraseña (ES-128/156) */
+.ac-req { font-size: 0.9rem; color: var(--v7-muted); width: 100%; min-width: 0; }
+.ac-req p { margin: 0.2rem 0; overflow-wrap: anywhere; }
 .ac-req ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
-.ac-req li { display: flex; gap: 0.4rem; overflow-wrap: anywhere; }
-.ac-req li.is-met { color: var(--cg-good); }
-.ac-req li.is-bad, .ac-req p.is-bad { color: var(--cg-err); font-weight: 600; }
+.ac-req li { display: flex; gap: 0.45rem; overflow-wrap: anywhere; }
+.ac-req li.is-met { color: var(--v7-teal); }
+.ac-req li.is-bad, .ac-req p.is-bad { color: var(--v7-coral); font-weight: 600; }
 .ac-req__icon { width: 1em; flex: none; }
 .ac-sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
-/* ES-301: casilla del aviso de privacidad y términos. Casilla nativa de 24 px; los enlaces del texto se subrayan; error por campo. */
+/* ES-301 / ES-409: casillas de 18+ y de términos */
+.ac-check { gap: 0.3rem; }
 .ac-check__row { display: flex; gap: 0.7rem; align-items: flex-start; }
-.ac-check input[type='checkbox'] { flex: none; inline-size: 1.5rem; block-size: 1.5rem; margin: 0.1rem 0 0; accent-color: var(--cg-mark); }
-.ac-check input[type='checkbox']:focus-visible { outline: var(--cg-focus) solid var(--cg-mark); outline-offset: 2px; }
-.ac-check input[aria-invalid='true'] { outline: 2px solid var(--cg-err); outline-offset: 1px; }
-.ac-field.ac-check label { font: 400 1rem/1.5 var(--cg-font-sans); letter-spacing: 0; text-transform: none; overflow-wrap: anywhere; }
-.ac-check label a { color: var(--cg-mark); font-weight: 600; text-decoration: underline; display: inline-block; padding-block: 0.15rem; }
-.ac-check label a:focus-visible { outline: var(--cg-focus) solid var(--cg-mark); outline-offset: 2px; }
-
-/* ES-359 (PR6): aviso de sesión abierta en «Crear cuenta»: dos acciones apiladas (seguir / cerrar sesión para crear otra cuenta). Solo tokens --cg-*. */
-.ac-session { display: grid; gap: 0.9rem; }
-.ac-session p { margin: 0; overflow-wrap: anywhere; }
-.ac-actions { display: grid; gap: 0.7rem; justify-items: start; }
-.ac-actions .ac-submit, .ac-actions .ac-ghost { width: auto; max-width: 100%; white-space: normal; text-align: center; }
-.ac-ghost { display: inline-flex; align-items: center; justify-content: center; min-height: var(--cg-touch); padding: 0.7rem 1.2rem; background: none; color: var(--cg-ink); border: 1.5px solid var(--cg-ink); border-radius: 0; font: 700 1rem var(--cg-font-cond); letter-spacing: 0.08em; text-transform: uppercase; text-decoration: none; cursor: pointer; }
-.ac-ghost:hover { color: var(--cg-mark); border-color: var(--cg-mark); }
-.ac-ghost:focus-visible { outline: var(--cg-focus) solid var(--cg-mark); outline-offset: 2px; }
-
-/* E392-2: marcador de altura del formulario mientras se verifica la sesión guardada (≈ formulario de «Entrar» y de «Crear cuenta» a 390 px; sin animación). */
-.ac-hold { min-height: 13.5rem; }
-.ac-hold--register { min-height: 48rem; }
-/* ES-409: ayuda de la declaración de edad, alineada con el texto de la casilla (ancho de la casilla + separación). */
+.ac-check input[type='checkbox'] { flex: none; inline-size: 1.5rem; block-size: 1.5rem; margin: 0.1rem 0 0; accent-color: var(--v7-ind); }
+.ac-check input[aria-invalid='true'] { outline: 2px solid var(--v7-coral); outline-offset: 1px; }
+.ac-field.ac-check label { font: 400 1rem/1.5 var(--v7-font-body); overflow-wrap: anywhere; }
+.ac-check label a { color: var(--v7-ind); font-weight: 700; text-decoration: underline; display: inline-block; padding-block: 0.15rem; }
 .ac-check__help { padding-inline-start: 2.2rem; overflow-wrap: anywhere; }
+.ac-check .ac-error { margin-inline-start: 2.2rem; }
+/* ES-359 (PR6): aviso de sesión abierta en «Crear cuenta» */
+.ac-session { display: block; }
+.ac-session::before { display: none; }
+.ac-session p { margin: 0 0 0.7rem; overflow-wrap: anywhere; }
+.ac-actions { display: grid; gap: 0.6rem; }
+.ac-actions .ac-submit, .ac-actions .ac-ghost { width: 100%; white-space: normal; }
+.ac-ghost { display: inline-flex; align-items: center; justify-content: center; min-height: 3rem; padding: 0.5rem 1.2rem; border-radius: var(--elv-r-pill, 999px); border: 2px solid var(--v7-ind); background: none; color: var(--v7-ind); font: 700 1rem var(--v7-font-body); letter-spacing: 0; text-transform: none; text-decoration: none; cursor: pointer; }
+/* E392-2: marcador de altura mientras se verifica la sesión guardada */
+.ac-hold { min-height: 12rem; }
+.ac-hold--register { min-height: 48rem; }
