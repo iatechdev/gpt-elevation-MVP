@@ -12,7 +12,7 @@ function TrMessage({ l }: { l: DeliveryV2Copy }) {
   if (s.trState === 'busy') return <div role="status"><StateMessage kind="loading" title={l.busyTitle}>{l.busyBody}</StateMessage></div>
   if (s.trState === 'pending') return <StateMessage kind="info" title={l.pendingTitle} actions={<CaminoButton to={`${BASE}/traduccion`}>{l.reviewIt}</CaminoButton>}>{l.pendingBody}</StateMessage>
   if (s.trState === 'stale') return <StateMessage kind="info" title={l.staleTitle}>{l.staleBody}</StateMessage>
-  if (s.trState === 'approved') return <StateMessage kind="saved" title={l.reviewedTitle}>{l.reviewedBody}</StateMessage>
+  if (s.trState === 'approved') return <StateMessage kind="saved" title={l.okTitle}>{l.okBody}</StateMessage>
   if (s.trState === 'none' && s.needsEn) return <StateMessage kind="info" title={l.notTranslatedTitle}>{l.notTranslatedBody}</StateMessage>
   if (!f) return null
   const when = s.tr.resetsAt ? hour(s.tr.resetsAt) : ''
