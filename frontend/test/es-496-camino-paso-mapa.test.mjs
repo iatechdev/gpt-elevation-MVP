@@ -37,6 +37,6 @@ test('ES-496: ES y EN con las mismas claves, sin porcentajes ni promesas', () =>
 
 test('ES-496: botones del paso 3 y rutas', () => {
   assert.equal(MAP_CONFIRM_ROUTE, '/app/skill-map/confirmar'); assert.equal(STEP_ROUTES.map, '/app/skill-map')
-  assert.match(page, /step\.key === 'map'\s*\?\s*<CaminoButton to=\{MAP_CONFIRM_ROUTE\}>\{c\.confirmBackings\}/)
+  assert.match(page, /step\.key === 'map'\s*\?\s*\(pending !== null && pending > 0 \? <CaminoButton to=\{MAP_CONFIRM_ROUTE\}>\{c\.confirmBackings\}<\/CaminoButton> : <CaminoButton to=\{MAP_BUILD_ROUTE\}>\{c\.continue\}/) // ES-509
   assert.match(page, /step\.key === 'map' && step\.state === 'done' \? <CaminoButton variant="quiet" to=\{STEP_ROUTES\.map\}>\{c\.backToMap\}/)
 })

@@ -7,6 +7,8 @@ export type Camino = { steps: CaminoStep[]; next: StepKey | null }
 
 export const STEP_KEYS: readonly StepKey[] = ['resume', 'talk', 'map', 'delivery']
 export const STEP_ROUTES: Record<StepKey, string> = { resume: '/app/context/resumes', talk: '/app/talk', map: '/app/skill-map', delivery: '/app/delivery' }
+/** ES-509: arma los respaldos con lo hablado (pide el permiso, llama a la IA y lleva a confirmar). */
+export const MAP_BUILD_ROUTE = '/app/skill-map/armar'
 /** ES-496: adonde lleva el paso 3 mientras faltan respaldos por confirmar (la pantalla la registra el PR de respaldos). */
 export const MAP_CONFIRM_ROUTE = '/app/skill-map/confirmar'
 /** ES-468: adonde lleva el paso 1 cuando ya hay hoja pero ningún dato confirmado. */

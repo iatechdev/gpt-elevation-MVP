@@ -53,6 +53,7 @@ const DeliveryPage = lazy(() => import('./camino/DeliveryPage.tsx').then(m => ({
 const CaminoKitPage = lazy(() => import('./camino/CaminoKitPage.tsx').then(m => ({ default: m.CaminoKitPage }))) // ES-474 — piezas del camino, sin datos
 const BackingsPage = lazy(() => import('./skill-map/backings/BackingsPage.tsx').then(m => ({ default: m.BackingsPage }))) // ES-470 — «Ver respaldos» de una capacidad
 const ConfirmBackingsPage = lazy(() => import('./skill-map/backings/ConfirmPage.tsx').then(m => ({ default: m.ConfirmPage }))) // ES-470 — «Confirmar respaldos» (borrador de 7 días)
+const BuildMapPage = lazy(() => import('./skill-map/armar/ArmarPage.tsx').then(m => ({ default: m.ArmarPage }))) // ES-509 — «Armar tu mapa»: permiso + propuestas de respaldos
 const SkillMapPage = lazy(() => import('./pages/SkillMapPage.tsx').then(m => ({ default: m.SkillMapPage })))
 const SkillMapScreen = lazy(() => import('./skill-map/screen/MapScreen.tsx').then(m => ({ default: m.SkillMapScreen }))) // ES-495 — paso 3 «Tu mapa» (radar y relieve)
 const ManifestoPage = lazy(() => import('./pages/ManifestoPage.tsx').then(m => ({ default: m.ManifestoPage }))) // ES-207 — manifiesto ético público
@@ -163,6 +164,7 @@ export default function App() {
         <Route path="/app/skill-map/avanzado" element={<SkillMapPage />} /> {/* vista detallada anterior: autoevaluación, análisis con IA y permisos */}
         <Route path="/app/skill-map/respaldos/:skillKey" element={<BackingsPage />} /> {/* ES-470 — respaldos de una capacidad: quitar y declarar liderazgo */}
         <Route path="/app/skill-map/confirmar" element={<ConfirmBackingsPage />} /> {/* ES-470 — confirmar los respaldos propuestos */}
+        <Route path="/app/skill-map/armar" element={<BuildMapPage />} /> {/* ES-509 — pide el permiso y las propuestas, y lleva a confirmar */}
         <Route path="/app/camino" element={<CaminoPage />} /> {/* ES-467 — los 4 pasos con su estado y el botón «Continuar» */}
         <Route path="/app/delivery" element={<DeliveryPage />} />
         <Route path="/app/delivery/*" element={<DeliveryPage />} /> {/* ES-474 — «Entrega»: marcador hasta ES-471 */}
