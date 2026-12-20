@@ -22,7 +22,7 @@ export function PersonLayout() {
   return (
     <PersonLayoutContext.Provider value>
       <Chrome migrated={isMigratedPersonPath(pathname)} footer={!personFooterHidden(pathname)}>
-        {showCaminoTracker(pathname, storedRole()) && <Suspense fallback={null}><CaminoTracker /></Suspense>}
+        {showCaminoTracker(pathname, storedRole()) && <Suspense fallback={<div className="elv-v7 cm-trackbar" aria-hidden="true" />}><CaminoTracker /></Suspense>}
         <RouteErrorBoundary resetKey={pathname}><Suspense fallback={<ScreenLoading />}><Outlet /></Suspense></RouteErrorBoundary>
       </Chrome>
     </PersonLayoutContext.Provider>

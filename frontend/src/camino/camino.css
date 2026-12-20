@@ -107,6 +107,8 @@ textarea.cm-input { min-height: 8.5rem; resize: vertical; }
 .cm-why summary::before { content: '?'; width: 1.5rem; height: 1.5rem; border-radius: 50%; background: var(--v7-soft-ind); color: var(--v7-ind); display: grid; place-items: center; font-weight: 700; flex: none; }
 .cm-why[open] summary::before { content: '–'; }
 .cm-why div { padding: 0 1rem 1rem; } .cm-why p { margin: 0; }
-.cm-trackbar { display: grid; justify-items: start; gap: 0; max-width: 62rem; width: 100%; margin: .6rem auto .8rem; min-height: 3rem; background: var(--v7-bg); border-radius: 1rem; }
+.cm-trackbar { display: grid; justify-items: start; gap: 0; max-width: 62rem; width: 100%; margin: .6rem auto .8rem; min-height: 7rem; background: var(--v7-bg); border-radius: 1rem; }
 .cm-trackbar .cm-tracker { justify-self: stretch; margin: 0; }
 .cm-trackbar__note { margin: 0; padding: .7rem .9rem 0; font-size: .9rem; color: var(--v7-ink); }
+/* ES-495 (QA F1): el indicador reserva su alto desde la carga (compacto 7 rem; en ancho 5,75 rem) para no empujar la pantalla al llegar el estado. */
+@media (min-width: 40rem) { .cm-trackbar { min-height: 5.75rem; } }
