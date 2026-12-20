@@ -5,7 +5,7 @@ import { Link } from 'react-router-dom'
 import { bridgeCopy } from './copy'
 import { analyze, listResumeVersions, readPermissions, setPermission, SourcesError } from './insightsApi'
 import { PermissionSwitch } from './PermissionSwitch'
-import { Button, Chip, Dialog, LinkButton } from '../cartografia'
+import { Button, Chip, Dialog, LinkButton } from './v7bits'
 import { retryable, sourceIds } from './sources'
 import type { Failure, ResumeVersion } from './sources'
 import type { Insight, SourceId } from './logic'
@@ -102,7 +102,7 @@ export function SourcesPanel({ baseUrl, token, lang, onResult, onExpired, onPerm
   }
   const save = async (source: SourceId, granted: boolean) => {
     // E190-1: el botón se desactiva mientras se guarda y el foco caería a body: pasa al diálogo (si está abierto) o a la sección, y al terminar vuelve al interruptor.
-    ;(asking ? document.querySelector<HTMLElement>('dialog.cg-dialog[open]') : section.current)?.focus()
+    ;(asking ? document.querySelector<HTMLElement>('dialog.pv-dialog[open]') : section.current)?.focus()
     setSaving(source); setNotice(null); setUnsure(null)
     try {
       await setPermission(opts, source, granted)
@@ -139,37 +139,37 @@ export function SourcesPanel({ baseUrl, token, lang, onResult, onExpired, onPerm
   const busy = saving !== null || analyzing !== null
   const live = analyzing ? c[`src_reading_${analyzing}` as keyof Copy] : saving ? c.saving : notice?.kind === 'ok' ? notice.text : ''
 
-  return <section ref={section} tabIndex={-1} className="cg-card br-sources" aria-labelledby="bridge-src-title">
+  return <section ref={section} tabIndex={-1} className="pv-card br-sources" aria-labelledby="bridge-src-title">
     <h2 id="bridge-src-title" className="br-h">🔒 {c.src_title}</h2>
-    <p className="cg-hint">{c.src_intro}</p>
+    <p className="pv-hint">{c.src_intro}</p>
     <p className="br-live" role="status" aria-live="polite">{live}</p>
-    {notice && notice.kind !== 'ok' && <p className={notice.kind === 'error' ? 'cg-banner cg-banner--error' : 'cg-banner'} role={notice.kind === 'error' ? 'alert' : 'status'}><span className="cg-banner__title">{notice.text}
+    {notice && notice.kind !== 'ok' && <p className={notice.kind === 'error' ? 'pv-nt pv-nt--err' : 'pv-nt pv-nt--ok'} role={notice.kind === 'error' ? 'alert' : 'status'}><span className="br-nt">{notice.text}
       {notice.retry && notice.source && <> <LinkButton className="br-inline" disabled={busy} onClick={() => void run(notice.source as SourceId)}>{c.retry}</LinkButton></>}
       {notice.upload && <> <Link to="/app/context">{c.src_upload_resume}</Link></>}</span></p>}
-    {!perms && !loadError && <div className="br-src-ph"><p role="status" aria-busy="true" className="cg-hint">{c.src_loading}</p></div>} {/* ES-331: reserva el alto de la lista de fuentes mientras carga, para que al llegar no empuje lo de abajo (CLS) */}
-    {loadError && <p className="cg-banner cg-banner--error" role="alert"><LinkButton onClick={() => void load()}>{c.src_perm_load_error}</LinkButton></p>}
+    {!perms && !loadError && <div className="br-src-ph"><p role="status" aria-busy="true" className="pv-hint">{c.src_loading}</p></div>} {/* ES-331: reserva el alto de la lista de fuentes mientras carga, para que al llegar no empuje lo de abajo (CLS) */}
+    {loadError && <p className="pv-nt pv-nt--err" role="alert"><LinkButton onClick={() => void load()}>{c.src_perm_load_error}</LinkButton></p>}
     {perms && <ul className="br-src-list">{sourceIds.map(source => {
       const doubt = unsure?.source === source; const on = perms[source] && !doubt; const rowBusy = saving === source
       return <li key={source} className="br-src">
         <div className="br-src-text">
           <h3 id={`src-h-${source}`} className="br-h3">{c[`src_name_${source}` as keyof Copy]} <Chip tone={doubt ? 'wait' : on ? 'ok' : 'neutral'} symbol={on ? '✓' : undefined}>{doubt ? c.src_unsure : on ? c.src_on : c.src_off}</Chip></h3>
-          <p className="cg-hint" id={`src-d-${source}`}>{c[`src_what_${source}` as keyof Copy]}</p>
+          <p className="pv-hint" id={`src-d-${source}`}>{c[`src_what_${source}` as keyof Copy]}</p>
         </div>
         {doubt && unsure
-          ? <button type="button" className="cg-btn cg-btn--ghost" data-source={source} disabled={busy} aria-describedby={`src-d-${source}`} onClick={() => void check(source, unsure.granted)}>{c.src_check}</button>
+          ? <button type="button" className="pv-b pv-b--ghost" data-source={source} disabled={busy} aria-describedby={`src-d-${source}`} onClick={() => void check(source, unsure.granted)}>{c.src_check}</button>
           : <PermissionSwitch checked={on} busy={rowBusy || analyzing !== null} label={c[`src_switch_${source}` as keyof Copy]} describedBy={`src-d-${source}`} dataSource={source} onToggle={() => toggle(source)} />}
         <div className="br-src-actions">
-          {source === 'resume' && on && versions.length > 0 && <label className="cg-hint">{c.src_version}{' '}
-            <select className="cg-select br-select" value={versionId ?? ''} disabled={busy} onChange={event => setVersionId(event.target.value ? Number(event.target.value) : null)}>
+          {source === 'resume' && on && versions.length > 0 && <label className="pv-hint">{c.src_version}{' '}
+            <select className="pv-sel br-select" value={versionId ?? ''} disabled={busy} onChange={event => setVersionId(event.target.value ? Number(event.target.value) : null)}>
               {versions.map((row, index) => <option key={row.id} value={index === 0 ? '' : row.id}>{fill(index === 0 ? c.src_version_latest : c.src_version_other, { v: row.version, date: dateOf(row.createdAt, lang) })}</option>)}
             </select></label>}
           <Button variant="ghost" className="br-src-run" disabled={!on || busy} aria-describedby={on ? undefined : `src-need-${source}`} onClick={() => void run(source)}>
             {analyzing === source ? c.src_analyzing : c[`src_analyze_${source}` as keyof Copy]}</Button>
-          {!on && <span className="cg-hint" id={`src-need-${source}`}>{c.src_need}</span>}
+          {!on && <span className="pv-hint" id={`src-need-${source}`}>{c.src_need}</span>}
         </div>
       </li>
     })}</ul>}
-    <p className="cg-hint" role="note">{c.src_note}</p>
+    <p className="pv-hint" role="note">{c.src_note}</p>
     <Dialog open={!!asking} onClose={() => { if (asking) close(asking) }} title={asking ? fill(c.dlg_title, { source: c[`src_of_${asking}` as keyof Copy] }) : ''}
       actions={<><Button variant="ghost" disabled={saving !== null} onClick={() => { if (asking) close(asking) }}>{c.cancel}</Button><Button disabled={saving !== null} onClick={() => { if (asking) void save(asking, true) }}>{saving ? c.saving : c.dlg_yes}</Button></>}>
       {asking && <ul className="br-dlg">

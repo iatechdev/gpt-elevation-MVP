@@ -89,13 +89,13 @@ const assert = require('node:assert/strict');
   reset(); ({ context, page } = await open(withExamples));
   state.versions.push({ version: 1, status: 'active', approvedAt: '2026-10-29T15:00:00.000Z', revokedAt: null, fields: [{ key: 'values', text: 'Autorizado desde otra pestaña' }] });
   let stale = page.locator('.br-card').first(); await stale.getByRole('button', { name: /Autorizar cruce/ }).click(); await stale.getByRole('button', { name: 'Confirmar' }).click();
-  await page.locator('.br > .cg-banner--error').waitFor(); assert.match(await page.locator('.br > .cg-banner--error').innerText(), /cambió desde otra pestaña/); assert.equal(state.confirms.length, 0); assert.equal(state.previews.length, 0); check('con la lista desactualizada no se compone nada: se avisa y no se confirma ni se pide vista previa');
+  await page.locator('.br > .pv-nt--err').waitFor(); assert.match(await page.locator('.br > .pv-nt--err').innerText(), /cambió desde otra pestaña/); assert.equal(state.confirms.length, 0); assert.equal(state.previews.length, 0); check('con la lista desactualizada no se compone nada: se avisa y no se confirma ni se pide vista previa');
   assert.match(await page.locator('.br-col').nth(1).innerText(), /Autorizado desde otra pestaña/); assert.equal(await page.evaluate(() => document.activeElement?.id), 'bridge-pro'); check('la pantalla se actualiza con lo que hay en el servidor y el foco va a «Tu perfil profesional»');
   stale = page.locator('.br-card').first(); await stale.getByRole('button', { name: /Autorizar cruce/ }).click(); await stale.getByRole('button', { name: 'Confirmar' }).click(); await page.waitForFunction(() => document.querySelectorAll('.br-done').length === 2);
   assert.equal(state.confirms.length, 1); assert.equal(state.confirms[0].fields.length, 2); assert.equal(state.confirms[0].fields[0].text, 'Autorizado desde otra pestaña'); check('al reintentar se compone sobre lo vigente: no se pierde lo autorizado en la otra pestaña');
   state.versions.at(-1).fields = state.versions.at(-1).fields.filter((f) => f.text !== 'Autorizado desde otra pestaña');
   stale = page.locator('.br-card').first(); await stale.getByRole('button', { name: /Autorizar cruce/ }).click(); await stale.getByRole('button', { name: 'Confirmar' }).click();
-  await page.locator('.br > .cg-banner--error').waitFor(); assert.equal(state.confirms.length, 1); check('si otra pestaña retiró un texto, tampoco vuelve a cruzar desde esta');
+  await page.locator('.br > .pv-nt--err').waitFor(); assert.equal(state.confirms.length, 1); check('si otra pestaña retiró un texto, tampoco vuelve a cruzar desde esta');
   await context.close();
 
   // 5c Foco al cancelar y reintento con el mismo requestId (ES111-QA-03/04)
@@ -104,7 +104,7 @@ const assert = require('node:assert/strict');
   await cardOne.getByRole('button', { name: /Autorizar cruce/ }).click(); await cardOne.getByRole('button', { name: 'Cancelar' }).click();
   assert.equal(await page.evaluate((i) => document.activeElement?.getAttribute('data-authorize') === i, id), true); check('al cancelar el foco vuelve al botón «Autorizar cruce» de la misma tarjeta');
   state.failConfirm = { status: 500, code: 'x' };
-  await page.locator('.br-card').first().getByRole('button', { name: /Autorizar cruce/ }).click(); await page.locator('.br-card').first().getByRole('button', { name: 'Confirmar' }).click(); await page.locator('.br > .cg-banner--error').waitFor();
+  await page.locator('.br-card').first().getByRole('button', { name: /Autorizar cruce/ }).click(); await page.locator('.br-card').first().getByRole('button', { name: 'Confirmar' }).click(); await page.locator('.br > .pv-nt--err').waitFor();
   await page.locator('.br-card').first().getByRole('button', { name: 'Confirmar' }).click(); await page.waitForSelector('.br-done'); // tras el error la pregunta sigue abierta: se reintenta con Confirmar
   assert.equal(state.confirms.length, 2); assert.equal(state.confirms[0].requestId, state.confirms[1].requestId); check('reintentar el mismo cruce tras un fallo usa el mismo requestId');
   assert.ok(await page.evaluate(() => document.activeElement?.id === 'bridge-pro')); check('tras autorizar el foco va a «Tu perfil profesional» (la tarjeta ya no existe)');
@@ -114,7 +114,7 @@ const assert = require('node:assert/strict');
   for (const [status, code, expected] of [[422, 'field_not_shareable', /no se puede compartir/], [403, 'consent_required', /Necesitas autorizar el puente/], [409, 'conflict', /Otro cambio ocurrió/], [500, 'x', /No pudimos guardar/]]) {
     reset(); ({ context, page } = await open(withExamples)); state.failConfirm = { status, code };
     const card = page.locator('.br-card').first(); await card.getByRole('button', { name: /Autorizar cruce/ }).click(); await card.getByRole('button', { name: 'Confirmar' }).click();
-    await page.locator('.br > .cg-banner--error').waitFor(); assert.match(await page.locator('.br > .cg-banner--error').innerText(), expected); assert.equal(await page.locator('.br-done').count(), 0); assert.equal(await page.locator('.br-card').count(), 3);
+    await page.locator('.br > .pv-nt--err').waitFor(); assert.match(await page.locator('.br > .pv-nt--err').innerText(), expected); assert.equal(await page.locator('.br-done').count(), 0); assert.equal(await page.locator('.br-card').count(), 3);
     await context.close();
   }
   check('422, 403, 409 y 500: se explica sin culpar, no cruza nada y el insight sigue en el diario');

@@ -7,7 +7,7 @@ const read = path => readFileSync(new URL(path, import.meta.url), 'utf8')
 
 test('ES-331: el estado de carga de las fuentes va dentro de un contenedor que reserva el alto de la lista, con el mismo texto y role=status', () => {
   const panel = read('../src/bridge/SourcesPanel.tsx')
-  assert.match(panel, /<div className="br-src-ph"><p role="status" aria-busy="true" className="cg-hint">\{c\.src_loading\}<\/p><\/div>/)
+  assert.match(panel, /<div className="br-src-ph"><p role="status" aria-busy="true" className="pv-hint">\{c\.src_loading\}<\/p><\/div>/)
   assert.ok(panel.indexOf('br-src-ph') < panel.indexOf('{perms && <ul className="br-src-list">'), 'el contenedor va antes de la lista')
 })
 

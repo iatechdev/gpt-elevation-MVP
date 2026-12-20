@@ -129,6 +129,6 @@ test('ES-121 estructura accesible: interruptor con role=switch, diálogo modal c
   assert.match(panel, /aria-live="polite"/); assert.match(panel, /role=\{notice\.kind === 'error' \? 'alert' : 'status'\}/)
   assert.match(panel, /if \(!granted\) onResult\(source, \[\]\)/) // retirar un permiso quita lo propuesto con él
   assert.match(page, /<SourcesPanel /); assert.match(page, /\.\.\.Object\.values\(proposals\)\.flat\(\)/)
-  assert.match(css, /prefers-reduced-motion/); assert.match(css, /min-height: var\(--cg-touch\)/); assert.match(css, /max-width: 639px/)
+  assert.match(css, /prefers-reduced-motion/); assert.match(css, /min-height: var\(--elv-touch\)/); assert.match(css, /max-width: 639px/)
   assert.doesNotMatch(panel + sw, /localStorage|sessionStorage|console\.(log|info|debug)/) // las propuestas y los permisos no se guardan en el navegador
 })

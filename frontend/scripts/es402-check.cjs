@@ -12,7 +12,7 @@ const assert = require('node:assert/strict'); const fs = require('node:fs')
       if (p === '/api/session') return route.fulfill({ json: { role: 'user', onboardingCompleted: false } }); return route.fulfill({ json: [] }) })
     const tag = `${w}px ${lang} ${scheme}`
     try {
-      await page.goto(base + '/app/onboarding', { waitUntil: 'networkidle' }); await page.locator('.cg-onboarding .elv-btn, .cg-onboarding button').first().waitFor(); await page.waitForTimeout(1500)
+      await page.goto(base + '/app/onboarding', { waitUntil: 'networkidle' }); await page.locator('.ob7 .elv-btn, .ob7 button').first().waitFor(); await page.waitForTimeout(1500)
       const cls = await page.evaluate(() => window.__c); assert.ok(cls <= 0.1, `CLS ${cls.toFixed(3)} > 0,1`)
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'sin desborde horizontal')
       await page.addScriptTag({ content: axeSource }); const v = await page.evaluate(async () => (await window.axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'] }, rules: { 'target-size': { enabled: true } } })).violations.map(x => x.id + ' ' + x.nodes.length)); assert.deepEqual(v, [], 'axe 0')

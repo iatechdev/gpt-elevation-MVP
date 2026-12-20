@@ -7,8 +7,9 @@ import { useLanguage } from '../i18n/useLanguage'
 import { ContextError, contextRequest, emptyContext, type ContextSnapshot, type ParticipantContext } from './participantContext'
 import countries from '../../../shared/participantCountries.json'
 import './participantContext.css'
-import './onboardingCartografia.css' // ES-159: tema de Cartografía (claro/oscuro) para esta pantalla
+import './onboarding.css' // ES-512: «Tu punto de partida» en v7 (antes el tema de Cartografía, ES-159); acotado a .ob7
 import { PersonFrame } from '../shell/frames'
+import { PersonV7Screen } from '../space/personV7'
 import { registerContextNavigationGuard } from './contextNavigationGuard'
 import './resume/resume.css'
 import { ResumeStarter } from './resume/ResumeStarter'
@@ -151,9 +152,9 @@ function OnboardingContent() {
     </div>
   )
   // ES-159: el marco de persona pone el encabezado, «saltar al contenido», el idioma y el main; aquí solo va el contenido (con el tema de Cartografía).
-  return <div className="participant-context-scope cg-onboarding cg-onboarding--start">
-    <div>
-      <h1>{t('context_title')}</h1><p>{t('context_intro')}</p>
+  // ES-512: título y frase de apoyo en v7 (PersonV7Screen); el resto del contenido, sin cambios de lógica ni de textos.
+  return <PersonV7Screen title={t('context_title')} lead={t('context_intro')}>
+    <div className="participant-context-scope ob7 ob7--start">
       {phase === 'loading' ? <p role="status">{t('context_loading')}</p>
         : phase === 'loadError' ? <div role="alert"><p>{t('context_load_error')}</p><button className="elv-btn" onClick={reload}>{t('context_retry')}</button></div>
           : phase === 'expired' ? <div role="alert"><p>{t('context_expired')}{lostDraft ? ` ${t('context_expired_lost')}` : ''}</p><button className="elv-btn" onClick={() => leave('/login')}>{t('context_signin')}</button></div>
@@ -214,7 +215,7 @@ function OnboardingContent() {
               </div>
             </form></>}
     </div>
-  </div>
+  </PersonV7Screen>
 }
 
 /** ES-159: «Tu punto de partida» dentro del marco de persona (Cartografía). La lógica de arriba no cambió. */
