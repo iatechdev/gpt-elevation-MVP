@@ -35,7 +35,7 @@ test('ES-359 PR2: textos ES/EN de grupos y de las 4 entradas, con las mismas cla
 })
 
 test('ES-506: el menú de usuario lleva Mis datos, Tu opinión y el Manifiesto; el cajón móvil lleva los MISMOS 4 pasos más ese menú', () => {
-  assert.deepEqual(PERSON_MENU.map(i => i.to), ['/app/data', '/app/feedback', '/manifiesto'])
+  assert.deepEqual(PERSON_MENU.map(i => i.to), ['/app/data', '/app/permisos', '/app/feedback', '/manifiesto'] /* ES-510 */)
   const frames = read('../src/shell/frames.tsx')
   assert.ok(frames.includes("const role = readRole('user'); const groups = groupsFor(role)")); assert.ok(frames.includes('groups.map(g => ({ title: g.title ? c[g.title] : null, items: g.items }))')) // dentro de `drawerGroups` (PR5)
 })

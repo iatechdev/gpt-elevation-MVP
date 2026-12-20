@@ -5,6 +5,7 @@ export const dataCopy = {
     title: 'Mis datos',
     menu: 'Mis datos',
     intro: 'Aquí puedes llevarte una copia de tus datos o pedir que cerremos tu cuenta.',
+    permisosLead: 'Lo que la IA puede leer lo cambias en', permisosLink: 'Tus permisos', // ES-510 (texto nuevo, a revisión del PO)
     exportTitle: 'Descargar mis datos',
     exportBody: 'Un archivo JSON con lo que guardamos de ti. Prepara el archivo y luego descárgalo; queda disponible unos minutos.',
     prepare: 'Preparar mi archivo',
@@ -44,6 +45,7 @@ export const dataCopy = {
     title: 'My data',
     menu: 'My data',
     intro: 'Here you can take a copy of your data or ask us to close your account.',
+    permisosLead: 'You change what the AI can read in', permisosLink: 'Your permissions', // ES-510 (new text, for PO review)
     exportTitle: 'Download my data',
     exportBody: 'A JSON file with what we keep about you. Prepare the file, then download it; it stays available for a few minutes.',
     prepare: 'Prepare my file',

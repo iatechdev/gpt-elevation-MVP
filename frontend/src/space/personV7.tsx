@@ -12,10 +12,10 @@ const ICON = {
 } as const
 
 /** Pantalla de persona en v7: ámbito de tokens + título serif + frase de apoyo. El marco (cabecero, menú, pie) lo pone PersonLayout (ES-506). */
-export function PersonV7Screen({ title, lead, titleRef, children }: { title: string; lead?: string; titleRef?: Ref<HTMLHeadingElement>; children: ReactNode }) {
+export function PersonV7Screen({ eyebrow, title, lead, titleRef, children }: { eyebrow?: string; title: string; lead?: string; titleRef?: Ref<HTMLHeadingElement>; children: ReactNode }) {
   return <CaminoScope className="pv">
     <div className="pv-page">
-      <header className="pv-head"><h1 ref={titleRef} tabIndex={titleRef ? -1 : undefined}>{title}</h1>{lead && <p className="pv-lead">{lead}</p>}</header>
+      <header className="pv-head">{eyebrow && <p className="cm-eyebrow">{eyebrow}</p>}<h1 ref={titleRef} tabIndex={titleRef ? -1 : undefined}>{title}</h1>{lead && <p className="pv-lead">{lead}</p>}</header>
       <div className="pv-stack">{children}</div>
     </div>
   </CaminoScope>

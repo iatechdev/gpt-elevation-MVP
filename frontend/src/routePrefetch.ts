@@ -15,6 +15,7 @@ export const ROUTE_LOADERS: Record<string, Loader[]> = {
   '/app/next-step': [() => import('./career/CareerShell'), () => import('./career/CareerPages')],
   '/app/checkin': [() => import('./pages/CheckinPage.tsx')],
   '/app/bridge': [() => import('./bridge/BridgePage')],
+  '/app/permisos': [() => import('./permisos/PermisosPage')],
   '/app/my-therapist': [() => import('./pages/MyTherapist.tsx')],
   '/app/space/tools': [() => import('./space/SpaceToolsPage')],
   '/app/progress': [() => import('./pages/UserProgress.tsx')],

@@ -1,0 +1,706 @@
+[
+ {
+  "n": "ninguno es light 390: axe 0",
+  "ok": true
+ },
+ {
+  "n": "ninguno es light 390: sin desborde ni errores de JS/5xx",
+  "ok": true
+ },
+ {
+  "n": "ninguno es light 390: objetivos ≥ 44 px",
+  "ok": true
+ },
+ {
+  "n": "ninguno es light 390: textos del idioma",
+  "ok": true
+ },
+ {
+  "n": "ninguno es light 768: axe 0",
+  "ok": true
+ },
+ {
+  "n": "ninguno es light 768: sin desborde ni errores de JS/5xx",
+  "ok": true
+ },
+ {
+  "n": "ninguno es light 768: objetivos ≥ 44 px",
+  "ok": true
+ },
+ {
+  "n": "ninguno es light 768: textos del idioma",
+  "ok": true
+ },
+ {
+  "n": "ninguno es light 1280: axe 0",
+  "ok": true
+ },
+ {
+  "n": "ninguno es light 1280: sin desborde ni errores de JS/5xx",
+  "ok": true
+ },
+ {
+  "n": "ninguno es light 1280: objetivos ≥ 44 px",
+  "ok": true
+ },
+ {
+  "n": "ninguno es light 1280: textos del idioma",
+  "ok": true
+ },
+ {
+  "n": "ninguno es dark 390: axe 0",
+  "ok": true
+ },
+ {
+  "n": "ninguno es dark 390: sin desborde ni errores de JS/5xx",
+  "ok": true
+ },
+ {
+  "n": "ninguno es dark 390: objetivos ≥ 44 px",
+  "ok": true
+ },
+ {
+  "n": "ninguno es dark 390: textos del idioma",
+  "ok": true
+ },
+ {
+  "n": "ninguno es dark 768: axe 0",
+  "ok": true
+ },
+ {
+  "n": "ninguno es dark 768: sin desborde ni errores de JS/5xx",
+  "ok": true
+ },
+ {
+  "n": "ninguno es dark 768: objetivos ≥ 44 px",
+  "ok": true
+ },
+ {
+  "n": "ninguno es dark 768: textos del idioma",
+  "ok": true
+ },
+ {
+  "n": "ninguno es dark 1280: axe 0",
+  "ok": true
+ },
+ {
+  "n": "ninguno es dark 1280: sin desborde ni errores de JS/5xx",
+  "ok": true
+ },
+ {
+  "n": "ninguno es dark 1280: objetivos ≥ 44 px",
+  "ok": true
+ },
+ {
+  "n": "ninguno es dark 1280: textos del idioma",
+  "ok": true
+ },
+ {
+  "n": "ninguno en light 390: axe 0",
+  "ok": true
+ },
+ {
+  "n": "ninguno en light 390: sin desborde ni errores de JS/5xx",
+  "ok": true
+ },
+ {
+  "n": "ninguno en light 390: objetivos ≥ 44 px",
+  "ok": true
+ },
+ {
+  "n": "ninguno en light 390: textos del idioma",
+  "ok": true
+ },
+ {
+  "n": "ninguno en light 768: axe 0",
+  "ok": true
+ },
+ {
+  "n": "ninguno en light 768: sin desborde ni errores de JS/5xx",
+  "ok": true
+ },
+ {
+  "n": "ninguno en light 768: objetivos ≥ 44 px",
+  "ok": true
+ },
+ {
+  "n": "ninguno en light 768: textos del idioma",
+  "ok": true
+ },
+ {
+  "n": "ninguno en light 1280: axe 0",
+  "ok": true
+ },
+ {
+  "n": "ninguno en light 1280: sin desborde ni errores de JS/5xx",
+  "ok": true
+ },
+ {
+  "n": "ninguno en light 1280: objetivos ≥ 44 px",
+  "ok": true
+ },
+ {
+  "n": "ninguno en light 1280: textos del idioma",
+  "ok": true
+ },
+ {
+  "n": "ninguno en dark 390: axe 0",
+  "ok": true
+ },
+ {
+  "n": "ninguno en dark 390: sin desborde ni errores de JS/5xx",
+  "ok": true
+ },
+ {
+  "n": "ninguno en dark 390: objetivos ≥ 44 px",
+  "ok": true
+ },
+ {
+  "n": "ninguno en dark 390: textos del idioma",
+  "ok": true
+ },
+ {
+  "n": "ninguno en dark 768: axe 0",
+  "ok": true
+ },
+ {
+  "n": "ninguno en dark 768: sin desborde ni errores de JS/5xx",
+  "ok": true
+ },
+ {
+  "n": "ninguno en dark 768: objetivos ≥ 44 px",
+  "ok": true
+ },
+ {
+  "n": "ninguno en dark 768: textos del idioma",
+  "ok": true
+ },
+ {
+  "n": "ninguno en dark 1280: axe 0",
+  "ok": true
+ },
+ {
+  "n": "ninguno en dark 1280: sin desborde ni errores de JS/5xx",
+  "ok": true
+ },
+ {
+  "n": "ninguno en dark 1280: objetivos ≥ 44 px",
+  "ok": true
+ },
+ {
+  "n": "ninguno en dark 1280: textos del idioma",
+  "ok": true
+ },
+ {
+  "n": "hablar es light 390: axe 0",
+  "ok": true
+ },
+ {
+  "n": "hablar es light 390: sin desborde ni errores de JS/5xx",
+  "ok": true
+ },
+ {
+  "n": "hablar es light 390: objetivos ≥ 44 px",
+  "ok": true
+ },
+ {
+  "n": "hablar es light 390: textos del idioma",
+  "ok": true
+ },
+ {
+  "n": "hablar es light 768: axe 0",
+  "ok": true
+ },
+ {
+  "n": "hablar es light 768: sin desborde ni errores de JS/5xx",
+  "ok": true
+ },
+ {
+  "n": "hablar es light 768: objetivos ≥ 44 px",
+  "ok": true
+ },
+ {
+  "n": "hablar es light 768: textos del idioma",
+  "ok": true
+ },
+ {
+  "n": "hablar es light 1280: axe 0",
+  "ok": true
+ },
+ {
+  "n": "hablar es light 1280: sin desborde ni errores de JS/5xx",
+  "ok": true
+ },
+ {
+  "n": "hablar es light 1280: objetivos ≥ 44 px",
+  "ok": true
+ },
+ {
+  "n": "hablar es light 1280: textos del idioma",
+  "ok": true
+ },
+ {
+  "n": "hablar es dark 390: axe 0",
+  "ok": true
+ },
+ {
+  "n": "hablar es dark 390: sin desborde ni errores de JS/5xx",
+  "ok": true
+ },
+ {
+  "n": "hablar es dark 390: objetivos ≥ 44 px",
+  "ok": true
+ },
+ {
+  "n": "hablar es dark 390: textos del idioma",
+  "ok": true
+ },
+ {
+  "n": "hablar es dark 768: axe 0",
+  "ok": true
+ },
+ {
+  "n": "hablar es dark 768: sin desborde ni errores de JS/5xx",
+  "ok": true
+ },
+ {
+  "n": "hablar es dark 768: objetivos ≥ 44 px",
+  "ok": true
+ },
+ {
+  "n": "hablar es dark 768: textos del idioma",
+  "ok": true
+ },
+ {
+  "n": "hablar es dark 1280: axe 0",
+  "ok": true
+ },
+ {
+  "n": "hablar es dark 1280: sin desborde ni errores de JS/5xx",
+  "ok": true
+ },
+ {
+  "n": "hablar es dark 1280: objetivos ≥ 44 px",
+  "ok": true
+ },
+ {
+  "n": "hablar es dark 1280: textos del idioma",
+  "ok": true
+ },
+ {
+  "n": "hablar en light 390: axe 0",
+  "ok": true
+ },
+ {
+  "n": "hablar en light 390: sin desborde ni errores de JS/5xx",
+  "ok": true
+ },
+ {
+  "n": "hablar en light 390: objetivos ≥ 44 px",
+  "ok": true
+ },
+ {
+  "n": "hablar en light 390: textos del idioma",
+  "ok": true
+ },
+ {
+  "n": "hablar en light 768: axe 0",
+  "ok": true
+ },
+ {
+  "n": "hablar en light 768: sin desborde ni errores de JS/5xx",
+  "ok": true
+ },
+ {
+  "n": "hablar en light 768: objetivos ≥ 44 px",
+  "ok": true
+ },
+ {
+  "n": "hablar en light 768: textos del idioma",
+  "ok": true
+ },
+ {
+  "n": "hablar en light 1280: axe 0",
+  "ok": true
+ },
+ {
+  "n": "hablar en light 1280: sin desborde ni errores de JS/5xx",
+  "ok": true
+ },
+ {
+  "n": "hablar en light 1280: objetivos ≥ 44 px",
+  "ok": true
+ },
+ {
+  "n": "hablar en light 1280: textos del idioma",
+  "ok": true
+ },
+ {
+  "n": "hablar en dark 390: axe 0",
+  "ok": true
+ },
+ {
+  "n": "hablar en dark 390: sin desborde ni errores de JS/5xx",
+  "ok": true
+ },
+ {
+  "n": "hablar en dark 390: objetivos ≥ 44 px",
+  "ok": true
+ },
+ {
+  "n": "hablar en dark 390: textos del idioma",
+  "ok": true
+ },
+ {
+  "n": "hablar en dark 768: axe 0",
+  "ok": true
+ },
+ {
+  "n": "hablar en dark 768: sin desborde ni errores de JS/5xx",
+  "ok": true
+ },
+ {
+  "n": "hablar en dark 768: objetivos ≥ 44 px",
+  "ok": true
+ },
+ {
+  "n": "hablar en dark 768: textos del idioma",
+  "ok": true
+ },
+ {
+  "n": "hablar en dark 1280: axe 0",
+  "ok": true
+ },
+ {
+  "n": "hablar en dark 1280: sin desborde ni errores de JS/5xx",
+  "ok": true
+ },
+ {
+  "n": "hablar en dark 1280: objetivos ≥ 44 px",
+  "ok": true
+ },
+ {
+  "n": "hablar en dark 1280: textos del idioma",
+  "ok": true
+ },
+ {
+  "n": "ambos es light 390: axe 0",
+  "ok": true
+ },
+ {
+  "n": "ambos es light 390: sin desborde ni errores de JS/5xx",
+  "ok": true
+ },
+ {
+  "n": "ambos es light 390: objetivos ≥ 44 px",
+  "ok": true
+ },
+ {
+  "n": "ambos es light 390: textos del idioma",
+  "ok": true
+ },
+ {
+  "n": "ambos es light 768: axe 0",
+  "ok": true
+ },
+ {
+  "n": "ambos es light 768: sin desborde ni errores de JS/5xx",
+  "ok": true
+ },
+ {
+  "n": "ambos es light 768: objetivos ≥ 44 px",
+  "ok": true
+ },
+ {
+  "n": "ambos es light 768: textos del idioma",
+  "ok": true
+ },
+ {
+  "n": "ambos es light 1280: axe 0",
+  "ok": true
+ },
+ {
+  "n": "ambos es light 1280: sin desborde ni errores de JS/5xx",
+  "ok": true
+ },
+ {
+  "n": "ambos es light 1280: objetivos ≥ 44 px",
+  "ok": true
+ },
+ {
+  "n": "ambos es light 1280: textos del idioma",
+  "ok": true
+ },
+ {
+  "n": "ambos es dark 390: axe 0",
+  "ok": true
+ },
+ {
+  "n": "ambos es dark 390: sin desborde ni errores de JS/5xx",
+  "ok": true
+ },
+ {
+  "n": "ambos es dark 390: objetivos ≥ 44 px",
+  "ok": true
+ },
+ {
+  "n": "ambos es dark 390: textos del idioma",
+  "ok": true
+ },
+ {
+  "n": "ambos es dark 768: axe 0",
+  "ok": true
+ },
+ {
+  "n": "ambos es dark 768: sin desborde ni errores de JS/5xx",
+  "ok": true
+ },
+ {
+  "n": "ambos es dark 768: objetivos ≥ 44 px",
+  "ok": true
+ },
+ {
+  "n": "ambos es dark 768: textos del idioma",
+  "ok": true
+ },
+ {
+  "n": "ambos es dark 1280: axe 0",
+  "ok": true
+ },
+ {
+  "n": "ambos es dark 1280: sin desborde ni errores de JS/5xx",
+  "ok": true
+ },
+ {
+  "n": "ambos es dark 1280: objetivos ≥ 44 px",
+  "ok": true
+ },
+ {
+  "n": "ambos es dark 1280: textos del idioma",
+  "ok": true
+ },
+ {
+  "n": "ambos en light 390: axe 0",
+  "ok": true
+ },
+ {
+  "n": "ambos en light 390: sin desborde ni errores de JS/5xx",
+  "ok": true
+ },
+ {
+  "n": "ambos en light 390: objetivos ≥ 44 px",
+  "ok": true
+ },
+ {
+  "n": "ambos en light 390: textos del idioma",
+  "ok": true
+ },
+ {
+  "n": "ambos en light 768: axe 0",
+  "ok": true
+ },
+ {
+  "n": "ambos en light 768: sin desborde ni errores de JS/5xx",
+  "ok": true
+ },
+ {
+  "n": "ambos en light 768: objetivos ≥ 44 px",
+  "ok": true
+ },
+ {
+  "n": "ambos en light 768: textos del idioma",
+  "ok": true
+ },
+ {
+  "n": "ambos en light 1280: axe 0",
+  "ok": true
+ },
+ {
+  "n": "ambos en light 1280: sin desborde ni errores de JS/5xx",
+  "ok": true
+ },
+ {
+  "n": "ambos en light 1280: objetivos ≥ 44 px",
+  "ok": true
+ },
+ {
+  "n": "ambos en light 1280: textos del idioma",
+  "ok": true
+ },
+ {
+  "n": "ambos en dark 390: axe 0",
+  "ok": true
+ },
+ {
+  "n": "ambos en dark 390: sin desborde ni errores de JS/5xx",
+  "ok": true
+ },
+ {
+  "n": "ambos en dark 390: objetivos ≥ 44 px",
+  "ok": true
+ },
+ {
+  "n": "ambos en dark 390: textos del idioma",
+  "ok": true
+ },
+ {
+  "n": "ambos en dark 768: axe 0",
+  "ok": true
+ },
+ {
+  "n": "ambos en dark 768: sin desborde ni errores de JS/5xx",
+  "ok": true
+ },
+ {
+  "n": "ambos en dark 768: objetivos ≥ 44 px",
+  "ok": true
+ },
+ {
+  "n": "ambos en dark 768: textos del idioma",
+  "ok": true
+ },
+ {
+  "n": "ambos en dark 1280: axe 0",
+  "ok": true
+ },
+ {
+  "n": "ambos en dark 1280: sin desborde ni errores de JS/5xx",
+  "ok": true
+ },
+ {
+  "n": "ambos en dark 1280: objetivos ≥ 44 px",
+  "ok": true
+ },
+ {
+  "n": "ambos en dark 1280: textos del idioma",
+  "ok": true
+ },
+ {
+  "n": "sin permisos: «Autorizar» y «Subir mi hoja de vida»",
+  "ok": true
+ },
+ {
+  "n": "autorizar «Hablar»: el servidor lo guardó",
+  "ok": true
+ },
+ {
+  "n": "autorizar: aviso role=status con foco en el aviso y chip «Autorizado»",
+  "ok": true
+ },
+ {
+  "n": "autorizar: un solo PUT 200 a insights_chat",
+  "ok": true
+ },
+ {
+  "n": "A/B: B no cambió al autorizar A (B sigue con «Hablar» autorizado)",
+  "ok": true
+ },
+ {
+  "n": "retirar «Hablar»: el servidor lo retiró",
+  "ok": true
+ },
+ {
+  "n": "retirar «Hablar»: vuelve «Autorizar» y chip «No autorizado»",
+  "ok": true
+ },
+ {
+  "n": "flujo sin 5xx ni errores de JS",
+  "ok": true
+ },
+ {
+  "n": "hoja: hay 2 hojas antes de retirar",
+  "ok": true
+ },
+ {
+  "n": "hoja: diálogo «¿Retirar tu autorización?» con «Sí, retirar y borrar»",
+  "ok": true
+ },
+ {
+  "n": "hoja: el foco queda dentro del diálogo",
+  "ok": true
+ },
+ {
+  "n": "hoja: Esc cierra sin retirar",
+  "ok": true
+ },
+ {
+  "n": "hoja: el servidor retiró el permiso y borró las 2 hojas",
+  "ok": true
+ },
+ {
+  "n": "hoja: B no se afectó",
+  "ok": true
+ },
+ {
+  "n": "A/B: la pantalla de B muestra «Hablar» autorizado y la hoja sin permiso",
+  "ok": true
+ },
+ {
+  "n": "A/B: PUT sin id de persona en el cuerpo",
+  "ok": true
+ },
+ {
+  "n": "A/B: retirar como B no cambia a A ni lo contrario",
+  "ok": true
+ },
+ {
+  "n": "A/B: autorizar A no toca a B",
+  "ok": true
+ },
+ {
+  "n": "no cargó: «No pudimos cargar tus permisos.» + Reintentar",
+  "ok": true
+ },
+ {
+  "n": "no cargó: axe 0",
+  "ok": true
+ },
+ {
+  "n": "reintentar: carga las tarjetas",
+  "ok": true
+ },
+ {
+  "n": "error al guardar: aviso role=alert y el permiso sigue autorizado",
+  "ok": true
+ },
+ {
+  "n": "retiro sin confirmar: «Sin confirmar» + texto + «Comprobar»",
+  "ok": true
+ },
+ {
+  "n": "Comprobar: lee el estado real y no afirma un retiro que no ocurrió",
+  "ok": true
+ },
+ {
+  "n": "respuesta perdida con retiro aplicado: se relee y se confirma",
+  "ok": true
+ },
+ {
+  "n": "cargando: «Cargando tus permisos…» con role=status y skeleton",
+  "ok": true
+ },
+ {
+  "n": "guardando: «Guardando…» deshabilitado con aria-busy",
+  "ok": true
+ },
+ {
+  "n": "pestaña: arranca con «Hablar» autorizado",
+  "ok": true
+ },
+ {
+  "n": "pestaña: al volver relee y muestra «Autorizar»",
+  "ok": true
+ },
+ {
+  "n": "«Mis datos»: línea con enlace «Tus permisos»",
+  "ok": true
+ },
+ {
+  "n": "menú Cuenta: «Mis datos» → «Tus permisos» → «Tu opinión»",
+  "ok": true
+ },
+ {
+  "n": "«Armar tu mapa»: el texto «dónde retirar» dice «Tus permisos» y lleva a /app/permisos",
+  "ok": true
+ }
+]

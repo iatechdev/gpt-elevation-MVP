@@ -23,6 +23,7 @@ export const PERSON_NAV: NavItem[] = [
 
 export const PERSON_MENU: NavItem[] = [
   { to: '/app/data', label: 'data' },
+  { to: '/app/permisos', label: 'permisos' }, // ES-510
   { to: '/app/feedback', label: 'feedback' },
   { to: '/manifiesto', label: 'adManifest' }, // ES-207
 ]

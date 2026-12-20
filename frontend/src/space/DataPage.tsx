@@ -80,6 +80,7 @@ export function DataPage() {
     {status?.k === 'session' && <> <TextLink to="/login">{c.login}</TextLink></>}
   </Notice>
   return <PersonV7Screen title={c.title} lead={c.intro}>
+    <p className="pv-hint">{c.permisosLead} <TextLink to="/app/permisos">{c.permisosLink}</TextLink>.</p>
     {!open && statusNode()}
     <Card title={c.exportTitle} titleId="data-export"><p>{c.exportBody}</p>
       {expired && !preview && <p className="pv-hint" role="status">{c.expiredNote}</p>}
