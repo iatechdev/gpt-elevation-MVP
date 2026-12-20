@@ -1,0 +1,1 @@
+const L = require('./lib.cjs'); ;(async () => { const C = L.creds(); for (const k of Object.keys(C)) { const r = await L.api('POST', '/api/login', { body: { email: C[k].email, password: C[k].password } }); console.log(k, r.status, (r.json && r.json.error || '').slice(0, 50)) } })()
