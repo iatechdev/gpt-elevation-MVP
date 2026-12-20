@@ -7,7 +7,7 @@ import { ADMIN_GROUPS, BOARD_GROUPS, PERSON_GROUPS, PROFESSIONAL_GROUPS, groupsF
 import { ADMIN_MENU, BOARD_MENU, PERSON_MENU, PROFESSIONAL_MENU } from '../src/shell/nav.ts'
 import { canEnter, zoneForPath } from '../src/shell/access.ts'
 import { shellCopy } from '../src/shell/copy.ts'
-import { ROLE_FRAME_PATHS, isRoleFramePath } from '../src/shell/personLayoutState.ts'
+import { ROLE_FRAME_PATHS, isRoleFramePath, usesRoleFrame } from '../src/shell/personLayoutState.ts'
 
 const read = file => fs.readFileSync(new URL(file, import.meta.url), 'utf8')
 const frames = read('../src/shell/frames.tsx'), app = read('../src/App.tsx'), css = read('../src/shell/shell.css'), layout = read('../src/shell/PersonLayout.tsx'), dash = read('../src/pages/therapist/TherapistDashboard.tsx')
@@ -61,7 +61,9 @@ test('ES-359 PR5: «Mis datos» y «Revisiones profesionales» se dibujan en el 
   assert.deepEqual([...ROLE_FRAME_PATHS], ['/app/data', '/app/professional-reviews'])
   for (const path of ROLE_FRAME_PATHS) assert.ok(app.includes(`path="${path}"`), path)
   assert.equal(isRoleFramePath('/app/data'), true); assert.equal(isRoleFramePath('/app/professional-reviews'), true); assert.equal(isRoleFramePath('/app/dashboard'), false); assert.equal(isRoleFramePath('/app/data-x'), false)
-  assert.match(layout, /const Chrome = isRoleFramePath\(pathname\) \? MemberChrome : PersonChrome/)
+  assert.match(layout, /const Chrome = usesRoleFrame\(pathname, storedRole\(\)\) \? MemberChrome : PersonChrome/)
+  // ES-507: la persona ve «Mis datos» en su marco; los otros roles, en el del rol; «Revisiones» no cambia
+  assert.equal(usesRoleFrame('/app/data', 'user'), false); assert.equal(usesRoleFrame('/app/data', 'professional'), true); assert.equal(usesRoleFrame('/app/data', 'admin'), true); assert.equal(usesRoleFrame('/app/professional-reviews', 'user'), true)
   assert.match(frames, /if \(role === 'therapist'\) return <ProfessionalFrame migrated=\{migrated\}>/); assert.match(frames, /if \(role === 'admin'\) return <AdminFrame migrated=\{migrated\}>/); assert.match(frames, /if \(role === 'board'\) return <BoardFrame migrated=\{migrated\}>/)
   assert.match(frames, /return <PersonChrome migrated=\{migrated\} footer=\{footer\}>\{children\}<\/PersonChrome>/) // persona y superadministración
   assert.match(frames, /export function BoardFrame\(\{ children, migrated = false \}/); assert.ok(frames.includes("legacyTheme={!migrated} />}\n      sidebar={<SideNav groups={groups} label={c.boardRole} />} sidebarWide")) // la junta también sigue `migrated` (tema del sistema y sin elv-theme en «Mis datos»)

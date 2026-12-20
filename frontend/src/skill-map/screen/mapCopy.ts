@@ -24,7 +24,7 @@ const es = {
   forbiddenTitle: 'No tienes acceso a este mapa', unavailableTitle: 'Tu mapa aún no está disponible', unavailableBody: 'El catálogo de capacidades todavía no está disponible. Inténtalo más tarde.',
   emptyTitle: 'Todavía no hay capacidades para mostrar', emptyBody: 'Cuando el catálogo esté disponible, verás aquí tus capacidades.',
   allNoneTitle: 'Aún no hay evidencia confirmada', allNoneBody: 'Tu mapa empieza cuando confirmas un respaldo. Sin evidencia todavía no es un cero ni una falta: solo cuenta lo que confirmas tú.', allNoneGo: 'Contar una experiencia',
-  more: 'Vista detallada (autoevaluación y permisos)', example: 'Ejemplo con datos inventados.',
+  example: 'Ejemplo con datos inventados.',
 }
 const en: typeof es = {
   step: 'Step', of: 'of', map: 'Map', title1: 'Your', title2: 'map',
@@ -50,7 +50,7 @@ const en: typeof es = {
   forbiddenTitle: 'You do not have access to this map', unavailableTitle: 'Your map is not available yet', unavailableBody: 'The catalogue of abilities is not available yet. Try again later.',
   emptyTitle: 'There are no abilities to show yet', emptyBody: 'When the catalogue is available, you will see your abilities here.',
   allNoneTitle: 'There is no confirmed evidence yet', allNoneBody: 'Your map starts when you confirm a backing. No evidence yet is not a zero or a failing: only what you confirm counts.', allNoneGo: 'Tell an experience',
-  more: 'Detailed view (self-assessment and permissions)', example: 'Example with made-up data.',
+  example: 'Example with made-up data.',
 }
 export const mapCopy = { es, en }
 export type MapCopy = typeof es

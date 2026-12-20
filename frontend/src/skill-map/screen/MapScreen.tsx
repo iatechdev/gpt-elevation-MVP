@@ -186,7 +186,6 @@ export function SkillMapScreen({ extras }: { extras?: MapExtras }) {
         <Header c={c} />
         {body}
         {read.status === 'ready' && read.map.skills.length > 0 && <Bottom c={c} showBack />}
-        <p className="ms-more"><Link className="cm-btn cm-btn--q" to={MAP_ROUTES.legacy}>{c.more}</Link></p>
       </div>
     </CaminoScope>
   )

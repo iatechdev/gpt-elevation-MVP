@@ -1,0 +1,51 @@
+/* ES-507: «Mis datos» y «Mis hojas de vida» en v7 (maqueta aprobada «Marco de persona v7»). Solo tokens --v7-* / --elv-* de la base del camino (.elv-v7, camino.css). */
+.pv { background: transparent; }
+.pv-page { max-width: 46rem; margin-inline: auto; padding: 1.2rem .75rem 2rem; container: pv / inline-size; }
+.pv-head h1 { font: 400 clamp(1.9rem, 6cqi, 2.7rem) / 1.08 var(--v7-font-display); margin: 0 0 .4rem; overflow-wrap: anywhere; }
+.pv-head h1:focus { outline: none; }
+.pv-lead { margin: 0; color: var(--v7-muted); font: italic 400 1.05rem / 1.45 var(--v7-font-voice); }
+.pv-stack { display: grid; gap: 1rem; margin-top: 1rem; align-content: start; }
+.pv-live:empty { display: none; }
+.pv-hint { margin: 0; font-size: .92rem; color: var(--v7-muted); }
+.pv-lk { color: var(--v7-ind); font-weight: 700; text-decoration: underline; text-underline-offset: .2em; display: inline-flex; align-items: center; min-height: var(--elv-touch); }
+.pv-back { margin: 0; }
+/* avisos */
+.pv-nt { display: flex; gap: .6rem; align-items: flex-start; margin: 0; padding: .75rem .9rem; border-radius: 1rem; border: 1.5px solid var(--v7-line); color: var(--v7-ink); overflow-wrap: anywhere; }
+.pv-nt .pv-ic { margin-top: .15rem; width: 1.3rem; height: 1.3rem; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.pv-nt--err { background: var(--v7-soft-coral); border-color: var(--v7-coral); } .pv-nt--err .pv-ic { color: var(--v7-coral); }
+.pv-nt--ok { background: var(--v7-soft-teal); border-color: var(--v7-teal); } .pv-nt--ok .pv-ic { color: var(--v7-teal); }
+/* botones: píldora ≥ 44 px; el peligroso lleva texto y borde coral */
+.pv-b { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 3rem; padding: .5rem 1.3rem; border-radius: 999px; border: 2px solid var(--v7-ind); background: var(--v7-ind); color: var(--v7-on-ind); font: 700 1rem / 1.2 var(--v7-font-body); cursor: pointer; text-decoration: none; text-align: center; }
+.pv-b:hover:not(:disabled) { box-shadow: 0 8px 20px rgba(58, 55, 150, .22); }
+.pv-b:disabled, .pv-b[aria-disabled='true'] { opacity: .62; cursor: not-allowed; }
+.pv-b--ghost { background: transparent; color: var(--v7-ind); }
+.pv-b--danger { background: transparent; border-color: var(--v7-coral); color: var(--v7-coral); }
+.pv-b--danger:hover:not(:disabled) { background: var(--v7-soft-coral); box-shadow: none; }
+.pv :where(button, a, input):focus-visible { outline: 3px solid var(--v7-ind); outline-offset: 3px; }
+/* tarjeta */
+.pv-card { background: var(--v7-card); border: 1px solid var(--v7-line); border-top-color: var(--v7-gold); border-radius: 1.5rem; box-shadow: var(--v7-shadow); padding: 1.2rem 1.1rem; display: grid; gap: .7rem; min-width: 0; }
+.pv-card p { margin: 0; }
+.pv-card__h { display: flex; align-items: center; justify-content: space-between; gap: .6rem; flex-wrap: wrap; }
+.pv-card h2 { font: 400 1.45rem / 1.15 var(--v7-font-display); margin: 0; }
+.pv-act { display: flex; flex-wrap: wrap; gap: .6rem; margin: 0; }
+.pv-act--r { gap: .45rem; }
+.pv-act--r .pv-b { min-height: var(--elv-touch); padding-inline: .8rem; font-size: .95rem; }
+.pv-chip { display: inline-flex; gap: .3rem; align-items: center; border: 1px solid var(--v7-line); background: var(--v7-card); border-radius: 999px; padding: .15rem .65rem; font: 600 .8rem / 1.4 var(--v7-font-body); white-space: nowrap; }
+.pv-chip--ok { background: var(--v7-soft-teal); border-color: var(--v7-teal); }
+/* hojas de vida: bloque principal y lista de versiones */
+.pv-prim { display: grid; gap: .5rem; justify-items: start; }
+.pv-vl { list-style: none; margin: 0; padding: 0; display: grid; gap: .7rem; }
+.pv-vi { display: grid; gap: .3rem; border: 1px solid var(--v7-line); border-radius: 1.1rem; padding: .8rem .9rem; background: var(--v7-bg); }
+.pv-vi__t { display: flex; gap: .6rem; align-items: center; flex-wrap: wrap; }
+/* diálogo */
+.pv-dialog { background: var(--v7-card); color: var(--v7-ink); border: 1px solid var(--v7-line); border-radius: 1.6rem; box-shadow: 0 20px 50px rgba(0, 0, 0, .3); padding: 1.2rem; width: min(34rem, calc(100vw - 1.5rem)); max-height: calc(100vh - 1.5rem); overflow: auto; font: inherit; }
+.pv-dialog::backdrop { background: rgba(9, 12, 38, .45); }
+.pv-dialog h2 { font: 400 1.6rem / 1.15 var(--v7-font-display); margin: 0 0 .8rem; }
+.pv-dialog__body { display: grid; gap: .8rem; } .pv-dialog__body p { margin: 0; }
+.pv-dialog__body ul { margin: 0; padding-left: 1.2rem; display: grid; gap: .5rem; }
+.pv-dialog__act { display: flex; flex-wrap: wrap; gap: .6rem; justify-content: flex-end; margin-top: 1rem; }
+.pv-fld { display: grid; gap: .3rem; } .pv-fld > label { font: 700 .88rem var(--v7-font-body); }
+.pv-inp { width: 100%; min-height: 3rem; padding: .55rem .9rem; border-radius: 1rem; border: 1.5px solid var(--elv-control); background: var(--v7-bg); color: var(--v7-ink); font: 400 1rem var(--v7-font-mono); letter-spacing: .08em; }
+.pv-inp:focus { outline: 3px solid var(--v7-ind); outline-offset: 2px; border-color: var(--v7-ind); } .pv-inp:disabled { opacity: .65; }
+@media (min-width: 30rem) { .pv-card { padding: 1.6rem 1.6rem 1.4rem; } .pv-page { padding-inline: 1rem; } }
+@media (prefers-reduced-motion: reduce) { .pv * { transition: none !important; animation: none !important; } }

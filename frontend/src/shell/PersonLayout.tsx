@@ -5,7 +5,7 @@ import { showCaminoTracker } from '../camino/caminoPaths'
 import { Outlet, useLocation } from 'react-router-dom'
 import { RouteErrorBoundary } from '../components/RouteErrorBoundary'
 import { MemberChrome, PersonChrome } from './frames'
-import { isMigratedPersonPath, isRoleFramePath, PersonLayoutContext, personFooterHidden } from './personLayoutState'
+import { isMigratedPersonPath, PersonLayoutContext, personFooterHidden, usesRoleFrame } from './personLayoutState'
 import { useShellCopy } from './useShellCopy'
 
 // ES-467: se carga solo en las pantallas del camino (no pesa en el resto).
@@ -18,7 +18,7 @@ function ScreenLoading() {
 }
 
 export function PersonLayout() {
-  const { pathname } = useLocation(); const Chrome = isRoleFramePath(pathname) ? MemberChrome : PersonChrome // ES-359 (PR5): Mis datos y Revisiones, en el marco del rol
+  const { pathname } = useLocation(); const Chrome = usesRoleFrame(pathname, storedRole()) ? MemberChrome : PersonChrome // ES-359 (PR5): Revisiones (y Mis datos de profesional, administración y junta) en el marco del rol; ES-507: Mis datos de la persona, en el suyo
   return (
     <PersonLayoutContext.Provider value>
       <Chrome migrated={isMigratedPersonPath(pathname)} footer={!personFooterHidden(pathname)}>

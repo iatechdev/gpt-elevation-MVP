@@ -20,3 +20,5 @@ export const personFooterHidden = (pathname: string) => pathname === '/app/chat'
 /** ES-359 (PR5): rutas de /app que valen para cualquier sesión válida y se dibujan en el marco del ROL (profesional, administración, junta): «Mis datos» y «Revisiones profesionales». */
 export const ROLE_FRAME_PATHS: readonly string[] = ['/app/data', '/app/professional-reviews']
 export const isRoleFramePath = (pathname: string) => ROLE_FRAME_PATHS.some(path => pathname === path || pathname.startsWith(`${path}/`))
+/** ES-507: la persona (rol «user») ve «Mis datos» en su marco v7; profesional, administración y junta la siguen viendo en el marco de su rol. */
+export const usesRoleFrame = (pathname: string, role: string | null) => isRoleFramePath(pathname) && !(role === 'user' && (pathname === '/app/data' || pathname.startsWith('/app/data/')))
