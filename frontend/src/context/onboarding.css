@@ -1,0 +1,62 @@
+/* ES-512: «Tu punto de partida» (/app/onboarding) en v7. Todo cuelga de .participant-context-scope.ob7 (esta pantalla): las clases rs-* y elv-* las comparten
+   «Actualizar mi hoja de vida» (ResumeUpdatePage) y el historial, que siguen con su estilo (onboardingCartografia.css / resume.css, sin tocar).
+   Solo tokens --v7-* / --elv-* (claro y oscuro los pone CaminoScope vía PersonV7Screen). El prefijo (0,3,0) gana a los colores fijos de resume.css sin depender del orden de carga. */
+.participant-context-scope.ob7 {
+  --color-base-100: var(--v7-card); --color-base-200: var(--v7-bg); --color-base-300: var(--v7-line); --color-base-content: var(--v7-ink);
+  --color-primary: var(--v7-ind); --color-primary-content: var(--v7-on-ind); --color-neutral: var(--v7-ink); --color-neutral-content: var(--v7-bg); --color-error: var(--v7-coral);
+  --radius-selector: 999px; --radius-field: 1rem; --radius-box: 1.5rem; --elv-line: var(--v7-line);
+  color-scheme: inherit; min-height: 0; background: transparent; color: var(--v7-ink); font: 400 1rem / 1.6 var(--v7-font-body); padding: 0; margin: 0; max-width: none;
+}
+/* ES-402/ES-403: reserva una pantalla de alto para que el pie no salte al llegar el formulario (CLS ≤ 0,1 a 320/390 px). */
+.participant-context-scope.ob7.ob7--start { min-height: 100svh; }
+.ob7 h2, .ob7 h3 { color: var(--v7-ink); }
+.participant-context-scope.ob7 h2 { font: 400 1.45rem / 1.15 var(--v7-font-display); }
+.participant-context-scope.ob7 .rs-card h2 { font-size: 1.45rem; }
+.participant-context-scope.ob7 h3, .participant-context-scope.ob7 .rs-card h3, .participant-context-scope.ob7 .rs-section h3, .participant-context-scope.ob7 .rs-extras-title { font: 700 1.05rem / 1.3 var(--v7-font-body); }
+.participant-context-scope.ob7 :focus-visible { outline: 3px solid var(--v7-ind); outline-offset: 3px; }
+.participant-context-scope.ob7 a { color: var(--v7-ind); font-weight: 700; text-underline-offset: .2em; }
+.ob7 .context-form { gap: 1.2rem; }
+.ob7 .context-form label:not(.context-entry):not(.rs-consent), .ob7 .context-form legend { font-weight: 700; font-size: .92rem; }
+.ob7 .context-entry { border: 1.5px solid var(--elv-control); border-radius: 1rem; background: var(--v7-card); min-height: 3.5rem; }
+.ob7 .context-entry:has(input:checked) { border-color: var(--v7-ind); background: var(--v7-soft-ind); }
+.ob7 .context-entry small, .ob7 .context-field small { color: var(--v7-muted); }
+.ob7 .elv-radio, .ob7 .elv-checkbox { accent-color: var(--v7-ind); }
+.ob7 .context-form .elv-select, .ob7 .context-form .elv-input, .ob7 .context-form .elv-textarea, .ob7 .rs-extras .elv-input, .ob7 .rs-extras .elv-select,
+.participant-context-scope.ob7 .elv-select, .participant-context-scope.ob7 .elv-input, .participant-context-scope.ob7 .elv-textarea { background: var(--v7-bg); color: var(--v7-ink); border: 1.5px solid var(--elv-control); border-radius: 1rem; }
+.ob7 .context-form details { border: 1px solid var(--v7-line); border-radius: 1.1rem; background: var(--v7-card); padding: 0 1rem; }
+.ob7 .context-form details > summary { font-weight: 700; display: flex; align-items: center; }
+.ob7 .context-error, .participant-context-scope.ob7 .rs-err { color: var(--v7-coral); font-weight: 600; }
+.ob7 .context-error::before, .participant-context-scope.ob7 .rs-err::before { content: '⚠ '; }
+/* botones: píldora ≥ 44 px; «elv-btn» = secundario (borde índigo), «elv-btn-primary» = relleno índigo; el deshabilitado baja la opacidad */
+.participant-context-scope.ob7 .elv-btn { border-radius: 999px; border: 2px solid var(--v7-ind); background: transparent; color: var(--v7-ind); font: 700 1rem / 1.2 var(--v7-font-body); letter-spacing: 0; text-transform: none; min-height: 3rem; padding: .5rem 1.3rem; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; text-align: center; box-shadow: none; }
+.participant-context-scope.ob7 .elv-btn:hover:not(:disabled) { border-color: var(--v7-ind); box-shadow: 0 8px 20px rgba(58, 55, 150, .22); }
+.participant-context-scope.ob7 .elv-btn-primary { background: var(--v7-ind); color: var(--v7-on-ind); border-color: var(--v7-ind); }
+.participant-context-scope.ob7 .elv-btn-ghost { background: transparent; }
+.participant-context-scope.ob7 .elv-btn:disabled { opacity: .62; cursor: not-allowed; }
+.ob7 .context-confirmed { gap: 1.2rem; padding: 1.4rem 1.2rem; border: 1px solid var(--v7-line); border-top-color: var(--v7-gold); background: var(--v7-card); border-radius: 1.5rem; box-shadow: var(--v7-shadow); }
+.ob7 .context-next { border-top-color: var(--v7-line); }
+.ob7 .context-next h3 { font: 700 1.05rem / 1.3 var(--v7-font-body); }
+/* hoja de vida (ES-109), solo aquí */
+.participant-context-scope.ob7 .rs-card, .participant-context-scope.ob7 .rs-card details { background: var(--v7-card); border-color: var(--v7-line); color: var(--v7-ink); }
+.participant-context-scope.ob7 .rs-card { border-radius: 1.5rem; border-top-color: var(--v7-gold); box-shadow: var(--v7-shadow); }
+.participant-context-scope.ob7 .rs-card details { border-radius: 1.1rem; }
+.participant-context-scope.ob7 .rs-file, .participant-context-scope.ob7 .rs-box, .participant-context-scope.ob7 .rs-entry, .participant-context-scope.ob7 .rs-pending { background: var(--v7-bg); border-color: var(--v7-line); border-radius: 1.1rem; color: var(--v7-ink); }
+.participant-context-scope.ob7 .rs-pending { border-color: var(--v7-ind); }
+.participant-context-scope.ob7 .rs-tint, .participant-context-scope.ob7 .rs-entry-sug, .participant-context-scope.ob7 .rs-chip-sug, .participant-context-scope.ob7 .rs-badge-sage { background: var(--v7-soft-ind); border-color: var(--v7-ind); color: var(--v7-ink); }
+.participant-context-scope.ob7 .rs-tint .rs-box { background: var(--v7-card); }
+.participant-context-scope.ob7 .rs-help, .participant-context-scope.ob7 .rs-card small, .participant-context-scope.ob7 .rs-extras small, .participant-context-scope.ob7 .rs-tint .rs-help { color: var(--v7-muted); }
+.participant-context-scope.ob7 .rs-pdf, .participant-context-scope.ob7 .rs-ok { color: var(--v7-teal); }
+.participant-context-scope.ob7 .rs-drop { border-color: var(--elv-control); background: var(--v7-bg); border-radius: 1.1rem; color: var(--v7-ind); }
+.participant-context-scope.ob7 .rs-drop strong { color: var(--v7-ink); }
+.participant-context-scope.ob7 .rs-drop-active { background: var(--v7-soft-ind); border-color: var(--v7-ind); }
+.participant-context-scope.ob7 .rs-badge, .participant-context-scope.ob7 .rs-chip { border-color: var(--v7-line); background: var(--v7-card); color: var(--v7-ink); }
+.participant-context-scope.ob7 .rs-bar { background: var(--v7-line); }
+.participant-context-scope.ob7 .rs-bar i { background: var(--v7-ind); }
+.participant-context-scope.ob7 .rs-error, .participant-context-scope.ob7 .rs-danger-card { background: var(--v7-soft-coral); border-color: var(--v7-coral); color: var(--v7-ink); border-radius: 1.1rem; }
+.participant-context-scope.ob7 .rs-error .rs-help, .participant-context-scope.ob7 .rs-danger { color: var(--v7-coral); }
+.participant-context-scope.ob7 .rs-warn { background: var(--v7-soft-gold); border-color: var(--v7-gold); color: var(--v7-ink); border-radius: 1.1rem; }
+.participant-context-scope.ob7 .rs-section { border-top-color: var(--v7-line); }
+.participant-context-scope.ob7 .rs-undo { background: var(--v7-bg); border-radius: 1.1rem; }
+.participant-context-scope.ob7 .rs-chip button:hover { background: var(--v7-soft-ind); }
+.participant-context-scope.ob7 .rs-sticky { background: color-mix(in srgb, var(--v7-bg) 96%, transparent); border-top-color: var(--v7-line); }
+@media (forced-colors: active) { .ob7 .context-entry:has(input:checked) { border-color: Highlight; } }

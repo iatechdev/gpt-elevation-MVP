@@ -75,10 +75,10 @@ test('ES-159: Hoy usa el marco de persona, no deja la pantalla sin salida y no d
   assert.ok(!page.includes('elevation_checkin_mood'), 'ya no guarda el ánimo en el almacenamiento local')
 })
 
-test('ES-159: el punto de partida va en el marco de persona con el tema de Cartografía y conserva su lógica de borrador, conflicto y salida', () => {
+test('ES-159: el punto de partida va en el marco de persona en v7 (ES-512) y conserva su lógica de borrador, conflicto y salida', () => {
   const form = read('../src/context/ParticipantContextForm.tsx')
   assert.ok(form.includes('<PersonFrame migrated><OnboardingContent /></PersonFrame>'))
-  assert.ok(form.includes('participant-context-scope cg-onboarding'))
+  assert.ok(form.includes('participant-context-scope ob7')) // ES-512: v7 (antes cg-onboarding)
   assert.ok(!/<main[ >]/.test(form) && !form.includes('context-header'), 'el encabezado y el <main> los pone el marco')
   for (const piece of ['beforeunload', 'registerContextNavigationGuard', "error.status === 409", 'setLostDraft(true)', "'save_draft'", 'expectedVersion']) assert.ok(form.includes(piece), piece)
   const css = read('../src/context/onboardingCartografia.css')

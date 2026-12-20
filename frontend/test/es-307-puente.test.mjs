@@ -7,9 +7,9 @@ import { isMigratedPersonPath } from '../src/shell/personLayoutState.ts'
 const read = (path) => fs.readFileSync(new URL(path, import.meta.url), 'utf8')
 const page = read('../src/bridge/BridgePage.tsx'); const panel = read('../src/bridge/SourcesPanel.tsx'); const sw = read('../src/bridge/PermissionSwitch.tsx'); const css = read('../src/bridge/bridge.css')
 
-test('ES-307: /app/bridge está en el marco migrado y las pantallas usan PersonScreen, no SpaceShell ni clases heredadas', () => {
+test('ES-307: /app/bridge está en el marco migrado y las pantallas usan PersonV7Screen (ES-512), no SpaceShell ni clases heredadas', () => {
   assert.equal(isMigratedPersonPath('/app/bridge'), true)
-  assert.match(page, /<PersonScreen title=\{c\.title\} lead=\{c\.intro\} wide>/)
+  assert.match(page, /<PersonV7Screen title=\{c\.title\} lead=\{c\.intro\}>/)
   for (const source of [page, panel, sw]) assert.doesNotMatch(source, /SpaceShell|modalKeyDown|elv-|space-|className="[^"]*bridge-|role="dialog"/)
 })
 
@@ -32,18 +32,18 @@ test('ES-307: se conservan el interruptor role="switch", el ojo con aria-pressed
   assert.match(panel, /<Chip tone=\{doubt \? 'wait' : on \? 'ok' : 'neutral'\} symbol=\{on \? '✓' : undefined\}>\{doubt \? c\.src_unsure : on \? c\.src_on : c\.src_off\}<\/Chip>/) // «Autorizado/No autorizado»/«Sin confirmar»
 })
 
-test('ES-307: los errores y avisos llevan ⚠ (cg-banner--error) y las regiones vivas siguen existiendo en el DOM', () => {
+test('ES-307: los errores y avisos llevan ⚠ (pv-nt--err; el icono va por CSS) y las regiones vivas siguen existiendo en el DOM', () => {
   assert.match(page, /<p className="br-live" role="status" aria-live="polite">/)
-  assert.match(page, /<p className="cg-banner cg-banner--error" role="alert"><span className="cg-banner__title">\{notice\.text\}<\/span><\/p>/)
+  assert.match(page, /<p className="pv-nt pv-nt--err" role="alert"><span className="br-nt">\{notice\.text\}<\/span><\/p>/)
   assert.match(panel, /<p className="br-live" role="status" aria-live="polite">\{live\}<\/p>/)
   assert.match(panel, /role=\{notice\.kind === 'error' \? 'alert' : 'status'\}/)
 })
 
-test('ES-307: bridge.css solo usa tokens --cg-* (sin colores fijos ni variables del tema anterior), mantiene reduced-motion y forced-colors, y el texto de la persona va en Spectral', () => {
+test('ES-307: bridge.css solo usa tokens --v7-* / --elv-* (sin colores fijos ni variables del tema anterior), mantiene reduced-motion y forced-colors, y el texto de la persona va en la voz serif v7', () => {
   const clean = css.replace(/\/\*[\s\S]*?\*\//g, '')
   assert.doesNotMatch(clean, /#[0-9a-fA-F]{3,8}\b|rgb\(|--color-|--space-/)
-  assert.match(css, /prefers-reduced-motion/); assert.match(css, /forced-colors/); assert.match(css, /\.br-frag \{[^}]*font-family: var\(--cg-font-name\)/)
-  assert.match(css, /\.br-switch \{[^}]*min-height: var\(--cg-touch\)/)
+  assert.match(css, /prefers-reduced-motion/); assert.match(css, /forced-colors/); assert.match(css, /\.br-frag \{[^}]*font-family: var\(--v7-font-voice\)/)
+  assert.match(css, /\.br-switch \{[^}]*min-height: var\(--elv-touch\)/)
 })
 
 test('ES-307: no hay almacenamiento del navegador en El Puente (las propuestas viven solo en la pantalla)', () => {

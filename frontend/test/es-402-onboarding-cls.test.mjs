@@ -6,21 +6,21 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 
 const read = file => fs.readFileSync(new URL(file, import.meta.url), 'utf8')
-const css = read('../src/context/onboardingCartografia.css').replace(/\/\*[\s\S]*?\*\//g, '')
-const base = css.match(/\.participant-context-scope\.cg-onboarding \{([^}]+)\}/)[1]
+const css = read('../src/context/onboarding.css').replace(/\/\*[\s\S]*?\*\//g, '')
+const base = css.match(/\.participant-context-scope\.ob7 \{([^}]+)\}/)[1]
 
 test('ES-402: la pantalla de «Tu punto de partida» reserva una pantalla de alto con el modificador propio', () => {
-  assert.match(css, /\.participant-context-scope\.cg-onboarding\.cg-onboarding--start \{ min-height: 100svh; \}/)
-  assert.match(read('../src/context/ParticipantContextForm.tsx'), /className="participant-context-scope cg-onboarding cg-onboarding--start"/)
+  assert.match(css, /\.participant-context-scope\.ob7\.ob7--start \{ min-height: 100svh; \}/)
+  assert.match(read('../src/context/ParticipantContextForm.tsx'), /className="participant-context-scope ob7 ob7--start"/)
 })
 
 test('ES-403: la regla común del tema NO reserva altura (la comparten /app/context/resumes/update y otras): min-height: 0', () => {
   assert.match(base, /min-height: 0/); assert.doesNotMatch(base, /100svh/)
-  assert.doesNotMatch(read('../src/context/resume/ResumeUpdatePage.tsx'), /cg-onboarding--start/)
+  assert.doesNotMatch(read('../src/context/resume/ResumeUpdatePage.tsx'), /ob7--start|cg-onboarding--start/)
   const users = ['../src/context/ParticipantContextForm.tsx', '../src/context/resume/ResumeUpdatePage.tsx']
-  assert.equal(users.filter(file => read(file).includes('cg-onboarding--start')).length, 1)
+  assert.equal(users.filter(file => read(file).includes('ob7--start')).length, 1)
 })
 
 test('ES-402: el resto de la regla no cambia (ancho de lectura, relleno, fondo transparente)', () => {
-  assert.match(base, /background: transparent/); assert.match(base, /padding: 1\.4rem 0 2rem/); assert.match(css, /\.participant-context-scope\.cg-onboarding \{ max-width: 40rem; margin-inline: auto; \}/)
+  assert.match(base, /background: transparent/); assert.match(base, /padding: 0/); assert.match(css, /max-width: none/)
 })
