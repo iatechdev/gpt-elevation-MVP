@@ -1,0 +1,4 @@
+// Guarda un contexto mínimo (borrador) por la API del servidor local, para que exista «Actualizar mi hoja de vida». Sin IA.
+const L = require('./lib.cjs'); ;(async () => { const C = L.creds().a; const lg = await L.api('POST', '/api/login', { body: { email: C.email, password: C.password } }); const tk = lg.json.token
+  const ctx = { preferredLanguage: 'es', residenceCountry: null, targetMarket: null, timeZone: null, profession: 'Coordinadora de proyectos (ficticia)', interests: null, availabilityMinutesPerWeek: null, careerGoal: null, careerConstraints: null, sector: null, totalYearsExperience: null, experience: [], education: [], declaredSkills: [], languages: [] }
+  const r = await L.api('PUT', '/api/user/context', { token: tk, body: { schemaVersion: 2, expectedVersion: 0, action: 'save_draft', context: ctx } }); console.log(r.status, (r.txt || '').slice(0, 160)) })()
