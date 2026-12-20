@@ -38,7 +38,7 @@ const notFound = () => new EvidenceError(404, 'evidence_not_found', 'Evidencia n
 // E253-3 (ES-233): una evidencia con origen del chat exige además el permiso de análisis del chat (insights_chat); el del puente solo autoriza compartir. Se comprueba al guardarla confirmada,
 // dentro de la misma transacción y ANTES de bloquear las filas de evidencia (mismo orden de bloqueo que la retirada del permiso: consentimiento primero).
 const SOURCE_PURPOSE = 'insights_chat';
-const OWN_USE_CONSUMERS = new Set(['skill-map', 'skill-proposal', 'camino']); // ES-470: solo lo que la persona ve de sí misma; ningún consumidor del motor
+const OWN_USE_CONSUMERS = new Set(['skill-map', 'skill-proposal', 'camino', 'resume-delivery']); // ES-470: solo lo que la persona ve de sí misma (mapa, propuestas, camino y Entrega de su hoja de vida); ningún consumidor del motor
 const sourceConsentError = () => new EvidenceError(403, 'source_consent_required',
   'Autoriza el análisis del chat antes de usarlo como origen.', 'Authorize the analysis of the chat before using it as an origin.');
 const consentError = () => new EvidenceError(403, 'consent_required',

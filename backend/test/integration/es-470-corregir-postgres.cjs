@@ -86,7 +86,8 @@ test('ES-470 permiso propio y Corregir: PostgreSQL + HTTP', { timeout: 900000 },
   await t.test('lo confirmado así NO llega al motor profesional (ningún otro consumidor) pero sí a los del mapa propio', async () => {
     const own = await evidence.getConfirmedEvidence(a.id, 'skill-map');
     assert.deepEqual(own.map((e) => e.evidenceId), [saved.evidenceId]);
-    for (const consumer of ['professional-engine', 'bridge', undefined]) assert.deepEqual(await evidence.getConfirmedEvidence(a.id, consumer), [], String(consumer));
+    for (const own of ['skill-proposal', 'camino', 'resume-delivery']) assert.deepEqual((await evidence.getConfirmedEvidence(a.id, own)).map((e) => e.evidenceId), [saved.evidenceId], own + ' (Entrega ve los logros de Hablar con solo insights_chat)');
+    for (const consumer of ['professional-engine', 'career-plan', 'bridge', undefined]) assert.deepEqual(await evidence.getConfirmedEvidence(a.id, consumer), [], String(consumer));
     await grant(a, 'professional_bridge');
     assert.deepEqual(await evidence.getConfirmedEvidence(a.id, 'professional-engine'), [], 'ni siquiera con el puente concedido después');
   });
