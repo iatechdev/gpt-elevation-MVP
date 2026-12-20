@@ -99,7 +99,7 @@ test('ES-495 estructura accesible: SVG decorativo, conmutador radiogroup con fle
 test('ES-495 rutas: /app/skill-map es la pantalla nueva, /app/skill-map/avanzado la anterior; el siguiente paso es Entrega', () => {
   const app = read('../src/App.tsx'), routes = read('../src/skill-map/screen/mapRoutes.ts')
   assert.match(app, /path="\/app\/skill-map"\s+element=\{<SkillMapScreen \/>\}/); assert.match(app, /path="\/app\/skill-map\/avanzado" element=\{<SkillMapPage \/>\}/)
-  assert.match(routes, /next: STEP_ROUTES\.delivery/); assert.match(routes, /tell: STEP_ROUTES\.talk/)
+  assert.match(routes, /next: STEP_ROUTES\.direction/); assert.match(routes, /tell: STEP_ROUTES\.talk/)
 })
 
 test('ES-495 QA F1/F6: carga reserva espacio (sin saltos) y el indicador reserva su alto; los botones envuelven', () => {

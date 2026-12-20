@@ -1,10 +1,10 @@
 // ES-492: paisaje de la landing del piloto, SVG propio en línea (sin imágenes ni video). Decorativo (aria-hidden).
-// Los cuatro faroles tienen posición fija sobre el sendero (no se calculan al cargar). Colores solo con tokens --v7-* (clases en pilot.css).
+// Los cinco faroles tienen posición fija sobre el sendero (no se calculan al cargar). Colores solo con tokens --v7-* (clases en pilot.css).
 const SPARKLE = 'M0-6C.6-2 2 -.6 6 0 2 .6 .6 2 0 6-.6 2-2 .6-6 0-2-.6-.6-2 0-6Z'
 const TRAIL = 'M-10 392 C20 374, 40 360, 70 352 C135 336, 235 336, 195 294 C155 254, 62 252, 118 214 C172 184, 284 202, 304 150 C316 118, 350 108, 378 92'
 const SPARKLES: ReadonlyArray<readonly [number, number, string]> = [[40, 40, '0s'], [150, 26, '0.9s'], [372, 168, '1.7s']]
 const TREES: ReadonlyArray<readonly [number, number, number]> = [[30, 318, 1], [46, 326, 0.8], [350, 236, 0.9], [366, 244, 0.7], [262, 322, 0.8], [340, 332, 1.1]]
-const LANTERNS: ReadonlyArray<readonly [number, number, number]> = [[70, 352, 1], [195, 294, 2], [118, 214, 3], [304, 150, 4]]
+const LANTERNS: ReadonlyArray<readonly [number, number, number]> = [[70, 352, 1], [195, 294, 2], [118, 214, 3], [224, 190, 4], [304, 150, 5]]
 
 export function PilotScene() {
   return (

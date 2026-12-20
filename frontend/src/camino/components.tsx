@@ -36,7 +36,7 @@ export function StepList({ children, label }: { children: ReactNode; label?: str
 
 export type TrackerStep = { key: string; label: string; state: StepState }
 
-/** Indicador de pasos: solo el dibujo. Compacto («Paso 2 de 4» + barra) en un contenedor estrecho y de 4 columnas con nombres en uno ancho. */
+/** Indicador de pasos: solo el dibujo. Compacto («Paso 2 de 5» + barra) en un contenedor estrecho y de 5 columnas con nombres en uno ancho. */
 export function StepIndicator({ steps, label }: { steps: TrackerStep[]; label?: string }) {
   const { c } = useCaminoCopy()
   const now = steps.findIndex(step => step.state === 'now')

@@ -128,7 +128,7 @@ export function MapBody({ map, extras: given = {}, c, lang, initialView = 'radar
 function Header({ c }: { c: MapCopy }) {
   return (
     <>
-      <p className="cm-eyebrow">{c.step} 3 {c.of} 4 · {c.map}</p>
+      <p className="cm-eyebrow">{c.step} 3 {c.of} 5 · {c.map}</p>
       <h1 className="cm-h1">{c.title1} <em>{c.title2}</em></h1>
       <p className="cm-lede">{c.lede}</p>
     </>

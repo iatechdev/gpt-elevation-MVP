@@ -123,7 +123,7 @@ function Ready({ view, name, c, lang, reload, apply }: { view: BackingsView; nam
 
   return (
     <>
-      <p className="cm-eyebrow">{c.step} 3 {c.of} 4 · {c.map} · {c.backings}</p>
+      <p className="cm-eyebrow">{c.step} 3 {c.of} 5 · {c.map} · {c.backings}</p>
       <h1 className="cm-h1">{name}</h1>
       <p className="bk-big"><LevelMeter level={view.level} c={c} /><b>{levelText(c, view.level)}</b>{count > 0 && <span className="cm-muted">· {backingsText(c, count)}</span>}</p>
       {count > 0 && <p className="cm-lede bk-lede">{ledeFor(c, view)}</p>}

@@ -8,30 +8,30 @@ import { showCaminoTracker } from '../src/camino/caminoPaths.ts'
 import { caminoCopy } from '../src/camino/copy.ts'
 
 const read = path => readFileSync(new URL(path, import.meta.url), 'utf8')
-const KEYS = ['resume', 'talk', 'map', 'delivery']
+const KEYS = ['resume', 'talk', 'map', 'direction', 'delivery']
 const make = (states, reasons = [], next) => ({ steps: KEYS.map((key, i) => ({ key, state: states[i], reason: reasons[i] ?? null })), next: next === undefined ? KEYS[states.indexOf('now')] ?? null : next })
-const first = make(['now', 'pending', 'pending', 'pending'], [null, 'waits_for_resume', 'waits_for_talk', 'waits_for_map'])
-const ongoing = make(['done', 'now', 'pending', 'pending'], [null, null, 'waits_for_talk', 'waits_for_map'])
-const blocked = make(['now', 'blocked', 'pending', 'pending'], ['nothing_confirmed', 'nothing_confirmed', 'waits_for_talk', 'waits_for_map'])
-const finished = make(['done', 'done', 'done', 'done'], [], null)
+const first = make(['now', 'pending', 'pending', 'pending', 'pending'], [null, 'waits_for_resume', 'waits_for_talk', 'waits_for_map', 'waits_for_direction'])
+const ongoing = make(['done', 'now', 'pending', 'pending', 'pending'], [null, null, 'waits_for_talk', 'waits_for_map', 'waits_for_direction'])
+const blocked = make(['now', 'blocked', 'pending', 'pending', 'pending'], ['nothing_confirmed', 'nothing_confirmed', 'waits_for_talk', 'waits_for_map', 'waits_for_direction'])
+const finished = make(['done', 'done', 'done', 'done', 'done'], [], null)
 
 test('ES-467: una respuesta válida se lee tal cual', () => {
   for (const camino of [first, ongoing, blocked, finished]) assert.deepEqual(parseCamino(camino), camino)
 })
 
 test('ES-467: una respuesta con otra forma es error; nunca se inventa un paso', () => {
-  for (const bad of [null, {}, { steps: [] }, { ...first, next: 'otro' }, { ...first, steps: first.steps.slice(1) }, make(['raro', 'pending', 'pending', 'pending'], [], 'resume'), make(['now', 'pending', 'pending', 'pending'], ['inventado'])]) assert.equal(parseCamino(bad), null)
+  for (const bad of [null, {}, { steps: [] }, { ...first, next: 'otro' }, { ...first, steps: first.steps.slice(1) }, make(['raro', 'pending', 'pending', 'pending', 'pending'], [], 'resume'), make(['now', 'pending', 'pending', 'pending', 'pending'], ['inventado'])]) assert.equal(parseCamino(bad), null)
 })
 
 test('ES-467: los seis estados de la maqueta salen del estado del servidor (cargando y error los pone la lectura)', () => {
   assert.deepEqual([first, ongoing, blocked, finished].map(variantOf), ['first', 'ongoing', 'blocked', 'finished'])
-  assert.deepEqual(trackerSteps(caminoCopy.es, blocked).map(s => s.state), ['now', 'locked', 'next', 'next'])
-  assert.deepEqual(trackerSteps(caminoCopy.en, ongoing).map(s => s.label), ['Résumé', 'Talk', 'Map', 'Delivery'])
+  assert.deepEqual(trackerSteps(caminoCopy.es, blocked).map(s => s.state), ['now', 'locked', 'next', 'next', 'next'])
+  assert.deepEqual(trackerSteps(caminoCopy.en, ongoing).map(s => s.label), ['Résumé', 'Talk', 'Map', 'Direction', 'Delivery'])
 })
 
 test('ES-467: todo paso que no está listo ni en curso dice su motivo, en ES y EN', () => {
   for (const c of [caminoCopy.es, caminoCopy.en]) {
-    assert.deepEqual(first.steps.slice(1).map(s => stepBody(c, s)), [c.waitsResume, c.waitsTalk, c.waitsMap])
+    assert.deepEqual(first.steps.slice(1).map(s => stepBody(c, s)), [c.waitsResume, c.waitsTalk, c.waitsMap, c.waitsDirection])
     assert.equal(stepBody(c, blocked.steps[1]), c.blockedNothing)
     assert.equal(stepBody(c, blocked.steps[0]), c.nowNothing)
     assert.equal(stepBody(c, ongoing.steps[0]), c.doneResume)

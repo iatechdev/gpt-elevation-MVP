@@ -1,4 +1,4 @@
-// ES-506: marco de persona del piloto (diseño aprobado en ES-466, sección 5): cabecero en píldora con los 4 pasos, sin barra lateral, cajón con 4 pasos + menú de usuario,
+// ES-506: marco de persona del piloto (diseño aprobado en ES-466, sección 5): cabecero en píldora con los 5 pasos, sin barra lateral, cajón con 5 pasos + menú de usuario,
 // fondo --v7-bg, «Sigue: …» y «Hola, <nombre>.» en Mi camino. Estructura (fuentes) y lógica pura; lo visual se prueba con capturas y axe (docs/evidence/ES-506).
 import test from 'node:test'
 import assert from 'node:assert/strict'
@@ -15,11 +15,11 @@ const KEYS = ['resume', 'talk', 'map', 'delivery']
 const make = states => ({ steps: KEYS.map((key, i) => ({ key, state: states[i], reason: null })), next: KEYS[states.indexOf('now')] ?? null })
 const chrome = frames.slice(frames.indexOf('export function PersonChrome'), frames.indexOf('export function PersonFrame'))
 
-test('ES-506: UNA constante con los 4 pasos (Hoja de vida, Hablar, Mapa, Entrega) alimenta el cabecero y el cajón; no se borra ninguna ruta', () => {
-  assert.deepEqual(PILOT_PERSON_MENU.map(i => i.label), ['pathCv', 'pathTalk', 'pathMap', 'pathDelivery'])
-  assert.deepEqual(PILOT_PERSON_MENU.map(i => i.to), ['/app/context/resumes', '/app/talk', '/app/skill-map', '/app/delivery'])
+test('ES-506: UNA constante con los 5 pasos (Hoja de vida, Hablar, Mapa, Dirección, Entrega) alimenta el cabecero y el cajón; no se borra ninguna ruta', () => {
+  assert.deepEqual(PILOT_PERSON_MENU.map(i => i.label), ['pathCv', 'pathTalk', 'pathMap', 'pathDirection', 'pathDelivery'])
+  assert.deepEqual(PILOT_PERSON_MENU.map(i => i.to), ['/app/context/resumes', '/app/talk', '/app/skill-map', '/app/skill-map/direccion', '/app/delivery'])
   assert.equal(PERSON_GROUPS.length, 1); assert.equal(PERSON_GROUPS[0].items, PILOT_PERSON_MENU)
-  assert.equal(groupsFor('user')[0].items.length, 4)
+  assert.equal(groupsFor('user')[0].items.length, 5)
   assert.ok(chrome.includes('visibleFor(PILOT_PERSON_MENU, role)') && chrome.includes('groupsFor(role)'))
   for (const to of ['/app/dashboard', '/app/checkin', '/app/chat', '/app/diary', '/app/bridge', '/app/space/tools', '/app/exercises', '/app/evidence', '/app/next-step', '/app/compass', '/app/route-catalog', '/app/progress', '/app/plan', '/app/my-therapist', '/app/professional-reviews'])
     assert.ok(app.includes(`path="${to}"`), `${to} sigue existiendo`)
@@ -33,7 +33,7 @@ test('ES-506: el marco de persona no lleva barra lateral ni la rejilla antigua; 
   assert.ok(frame.includes("pilot ? ' cg-frame--pilot' : ''")); assert.ok(frame.includes('{pilot && compact && <LangSwitch />}')) // móvil: marca, ES/EN y «Menú»
 })
 
-test('ES-506: el menú de usuario lleva Mis datos, Tu opinión y el Manifiesto; el cajón, los 4 pasos y ese menú (Idioma, Tema y «Cerrar sesión» son del propio cajón/menú)', () => {
+test('ES-506: el menú de usuario lleva Mis datos, Tu opinión y el Manifiesto; el cajón, los 5 pasos y ese menú (Idioma, Tema y «Cerrar sesión» son del propio cajón/menú)', () => {
   assert.deepEqual(PERSON_MENU.map(i => i.to), ['/app/data', '/app/permisos', '/app/feedback', '/manifiesto'] /* ES-510 */)
   assert.ok(chrome.includes('drawerGroups(drawerOnly, PERSON_MENU, c, steps)'))
   assert.ok(chrome.includes("brandTo={role === 'user' ? '/app/camino' : '/app/dashboard'}")) // el logo lleva a Mi camino

@@ -1,0 +1,67 @@
+// ES-513: la dirección elegida en el paso 4 («Dirección») dentro de Entrega (paso 5). Solo LEE (`GET /api/skill-map/directions`, sin IA).
+// - Entrega espera la decisión: sin elegir ni «Seguir sin dirección», muestra el aviso del paso 4 en lugar de las partes (nunca queda bloqueada para siempre: «Seguir sin dirección» la abre).
+// - Con dirección elegida: aviso arriba y botón en «Perfil» que precarga `profile.text` con una frase base; la persona la edita y no se usa IA.
+// - Si la lectura falla, Entrega funciona como antes (no se inventa una decisión ni se bloquea la descarga por un fallo de red).
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { CaminoButton, StateMessage } from '../components'
+import { STEP_ROUTES } from '../caminoApi'
+import { useLanguage } from '../../i18n/useLanguage'
+import { readDirecciones, skipDirecciones } from '../../skill-map/direccion/direccionApi'
+import { DirectionContext, focusSentence, useDirection, type DirectionInfo } from './directionContext'
+import { direccionCopy, type DireccionCopy } from '../../skill-map/direccion/direccionCopy'
+
+
+const readToken = () => { try { return localStorage.getItem('elevation_token') ?? '' } catch { return '' } }
+const backend = import.meta.env?.VITE_BACKEND_URL || ''
+
+export function DirectionProvider({ children }: { children: ReactNode }) {
+  const [info, setInfo] = useState<DirectionInfo>({ status: 'loading', decided: false, chosen: null })
+  const alive = useRef(true)
+  useEffect(() => { alive.current = true; return () => { alive.current = false } }, [])
+  useEffect(() => {
+    const controller = new AbortController()
+    readDirecciones({ baseUrl: backend, token: readToken(), signal: controller.signal }).then(
+      state => { if (!controller.signal.aborted) { const chosen = state.directions.find(d => d.id === state.chosenId); setInfo({ status: 'ready', decided: state.decided, chosen: chosen ? { id: chosen.id, title: chosen.title } : null }) } },
+      () => { if (!controller.signal.aborted) setInfo({ status: 'unknown', decided: true, chosen: null }) }, // sin lectura no se bloquea Entrega
+    )
+    return () => controller.abort()
+  }, [])
+  const skip = useCallback(async () => {
+    try { await skipDirecciones({ baseUrl: backend, token: readToken() }); if (alive.current) setInfo({ status: 'ready', decided: true, chosen: null }); return true } catch { return false }
+  }, [])
+  const value = useMemo(() => ({ info, skip }), [info, skip])
+  return <DirectionContext.Provider value={value}>{children}</DirectionContext.Provider>
+}
+
+const useCopy = (): { c: DireccionCopy; lang: 'es' | 'en' } => { const { lang } = useLanguage(); const l = lang === 'en' ? 'en' : 'es'; return { c: direccionCopy[l], lang: l } }
+
+/** Mientras no haya decisión, Entrega espera: se muestra esto y no las partes. */
+export function DirectionGate({ children }: { children: ReactNode }) {
+  const { info, skip } = useDirection(); const { c } = useCopy()
+  const [busy, setBusy] = useState(false); const [failed, setFailed] = useState(false)
+  if (info.status === 'loading') return <StateMessage kind="loading" title={c.working} />
+  if (info.decided) return <>{children}</>
+  return (
+    <StateMessage kind="info" title={c.gateT} actions={<>
+      <CaminoButton to={STEP_ROUTES.direction}>{c.gateGo}</CaminoButton>
+      <CaminoButton variant="secondary" busy={busy} onClick={() => { setBusy(true); setFailed(false); void skip().then(ok => { setBusy(false); setFailed(!ok) }) }}>{c.skipBtn}</CaminoButton>
+    </>}>{c.gateB}{failed ? ` ${c.errB}` : ''}</StateMessage>
+  )
+}
+
+/** Aviso al principio de «Qué entra»: la dirección elegida o que se siguió sin ella. */
+export function DirectionNotice() {
+  const { info } = useDirection(); const { c } = useCopy()
+  if (info.status !== 'ready') return null
+  return info.chosen
+    ? <StateMessage kind="saved" title={`${c.delChosen}: ${info.chosen.title}`} actions={<CaminoButton variant="secondary" to={STEP_ROUTES.direction}>{c.delChange}</CaminoButton>} />
+    : <StateMessage kind="info" title={c.delNone} actions={<CaminoButton variant="secondary" to={STEP_ROUTES.direction}>{c.ask}</CaminoButton>} />
+}
+
+/** Botón del bloque «Perfil»: pone la frase base con la dirección elegida en el texto del perfil. No hace nada solo. */
+export function UseDirectionButton({ onUse }: { onUse: (text: string) => void }) {
+  const { info } = useDirection(); const { c, lang } = useCopy()
+  if (info.status !== 'ready' || !info.chosen) return null
+  const title = info.chosen.title
+  return <><span className="cm-field__hint">{c.delHint}</span><CaminoButton variant="secondary" onClick={() => onUse(focusSentence(lang, title))}>{c.delUse}</CaminoButton></>
+}

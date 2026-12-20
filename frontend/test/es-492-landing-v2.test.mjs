@@ -13,7 +13,7 @@ const css = read('../src/components/landing-pilot/pilot.css')
 
 // Huella (sha256) de los textos que la v2 NO puede cambiar, tomada de main antes de esta rama: privacidad, límites de cada paso, ayuda, «lo que no es», principios y cierre.
 const FIXED = { es: 'e912ee9aa8ba5ba7184c30e2814d9c5aac710a89bbb9860982c04e4379537602', en: '56770a2bb1e30656ef5227c034d07a27f9672b19d9941db6e6a877921cf1fe19' }
-const fixedPart = c => ({ pilotTitle: c.pilotTitle, pilotBody: c.pilotBody, stepsLede: c.stepsLede, steps: c.steps.map(({ n, title, does, gets, limit }) => ({ n, title, does, gets, limit })), priv: c.priv, deletionContact: c.deletionContact, deletionNoContact: c.deletionNoContact, helpTitle: c.helpTitle, helpBody: c.helpBody, notTitle: c.notTitle, notItems: c.notItems, principles: c.principles, chips: c.chips, peek: c.peek, finalTitle: c.finalTitle, finalBody: c.finalBody })
+const fixedPart = c => ({ pilotTitle: c.pilotTitle, pilotBody: c.pilotBody, stepsLede: c.stepsLede, steps: c.steps.filter(step => step.title !== 'Dirección' && step.title !== 'Direction').map(({ title, does, gets, limit }, i) => ({ n: i + 1, title, does, gets, limit })) /* ES-513: sin el paso nuevo «Dirección», los cuatro de siempre no cambiaron */, priv: c.priv, deletionContact: c.deletionContact, deletionNoContact: c.deletionNoContact, helpTitle: c.helpTitle, helpBody: c.helpBody, notTitle: c.notTitle, notItems: c.notItems, principles: c.principles, chips: c.chips, peek: c.peek.filter(item => item.title !== 'Dirección' && item.title !== 'Direction'), finalTitle: c.finalTitle, finalBody: c.finalBody })
 
 test('ES-492: las frases de privacidad, límites, ayuda y cierre no cambiaron ni una palabra (ES y EN)', () => {
   for (const lang of ['es', 'en']) assert.equal(crypto.createHash('sha256').update(JSON.stringify(fixedPart(PILOT_COPY[lang]))).digest('hex'), FIXED[lang], lang)
@@ -26,7 +26,7 @@ test('ES-492: los textos nuevos (subtítulo, frase de calma, título cálido por
     for (const text of fresh) assert.ok(text.trim().length > 8, text)
     assert.doesNotMatch(fresh.join(' ').toLowerCase(), /garantiz|guarantee|empleo seguro|conseguir[áa]s|you will (get|find)|resultados? (seguros?|garantizados?)|terapia curativa/)
   }
-  assert.deepEqual(PILOT_COPY.es.steps.map(step => step.heading), ['Cuéntanos de dónde vienes', 'Conversemos un rato', 'Mira lo que ya sabes hacer', 'Llévate tu hoja nueva'])
+  assert.deepEqual(PILOT_COPY.es.steps.map(step => step.heading), ['Cuéntanos de dónde vienes', 'Conversemos un rato', 'Mira lo que ya sabes hacer', 'Mira hacia dónde puedes apuntar', 'Llévate tu hoja nueva'])
   assert.match(read('../src/components/landing-pilot/pilotCopy.ts'), /BORRADOR para revisión de tono \(guía Brújula\)/)
 })
 
@@ -63,9 +63,9 @@ test('ES-492: los tokens nuevos son los cuatro de movimiento y nada más; sin co
   assert.doesNotMatch(css.replace(/\/\*[\s\S]*?\*\//g, ''), /#[0-9a-fA-F]{3,8}\b|rgba?\(|hsla?\(/)
 })
 
-test('ES-492: sin imágenes ni video ni dependencias nuevas; el paisaje es un SVG en línea, decorativo, con los cuatro faroles fijos', () => {
+test('ES-492: sin imágenes ni video ni dependencias nuevas; el paisaje es un SVG en línea, decorativo, con los cinco faroles fijos', () => {
   for (const source of [page, scene]) assert.doesNotMatch(source, /<img|<video|<picture|<canvas|\.png|\.jpe?g|\.webp|\.gif|\.mp4|\.webm|url\((?!#)/i)
-  assert.match(scene, /aria-hidden="true"/); assert.match(scene, /LANTERNS[^=]*= \[\[70, 352, 1\], \[195, 294, 2\], \[118, 214, 3\], \[304, 150, 4\]\]/)
+  assert.match(scene, /aria-hidden="true"/); assert.match(scene, /LANTERNS[^=]*= \[\[70, 352, 1\], \[195, 294, 2\], \[118, 214, 3\], \[224, 190, 4\], \[304, 150, 5\]\]/)
   assert.doesNotMatch(scene, /getTotalLength|getPointAtLength|useEffect|useLayoutEffect/) // las posiciones no se calculan al cargar
   assert.deepEqual(Object.keys(JSON.parse(read('../package.json')).dependencies).sort(), ['@fontsource-variable/inter', '@fontsource/barlow', '@fontsource/barlow-condensed', '@fontsource/spectral', '@tailwindcss/vite', 'react', 'react-dom', 'react-icons', 'react-router-dom', 'tailwindcss'])
 })

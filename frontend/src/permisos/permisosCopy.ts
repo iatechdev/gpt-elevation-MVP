@@ -10,6 +10,8 @@ const own = {
     eyebrow: 'Tu cuenta', title: 'Tus permisos', lead: 'Tú decides qué puede leer la IA. Puedes cambiar cada permiso cuando quieras.',
     talkTitle: 'Lo que respondes en «Hablar»', resumeTitle: 'Hoja de vida',
     noProfessional: 'A un profesional no llega nada.',
+    // ES-513 — TEXTO NUEVO (revisión de Infra-Claude): el mismo permiso también sirve para «Dirección».
+    talkAlso: 'El mismo permiso sirve para sugerirte hacia dónde apuntar tu hoja de vida: la IA usa lo que respondiste y los nombres de las capacidades que confirmaste. Si lo retiras, se borran las sugerencias guardadas.',
     allow: 'Autorizar', withdraw: 'Retirar permiso', saving: 'Guardando…', loadError: 'No pudimos cargar tus permisos.',
     talkGranted: 'Autorizaste usar lo que respondiste.',
     talkWithdrawn: 'Retiraste el permiso. La IA ya no lee lo que respondes en «Hablar».',
@@ -20,6 +22,7 @@ const own = {
     eyebrow: 'Your account', title: 'Your permissions', lead: 'You decide what the AI can read. You can change each permission whenever you like.',
     talkTitle: 'What you answer in “Talk”', resumeTitle: 'Résumé',
     noProfessional: 'Nothing reaches a professional.',
+    talkAlso: 'The same permission is used to suggest where your résumé could point: the AI uses what you answered and the names of the abilities you confirmed. If you withdraw it, saved suggestions are deleted.',
     allow: 'Allow', withdraw: 'Withdraw permission', saving: 'Saving…', loadError: 'We could not load your permissions.',
     talkGranted: 'You allowed using what you answered.',
     talkWithdrawn: 'You withdrew the permission. The AI no longer reads what you answer in “Talk”.',

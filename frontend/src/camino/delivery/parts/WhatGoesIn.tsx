@@ -2,6 +2,7 @@
 import { useDelivery } from '../deliveryStore'
 import { CaminoButton, StateMessage } from '../../components'
 import { Bar, CheckRow, Gate, BASE, useV2 } from './shared'
+import { DirectionNotice, UseDirectionButton } from '../direction'
 
 export function WhatGoesIn() {
   const { l } = useV2(); const s = useDelivery()
@@ -18,6 +19,7 @@ export function WhatGoesIn() {
       const profile = doc.sections.find(x => x.key === 'profile')?.blocks[0]
       const generated = profile && profile.kind === 'inline' ? profile.text : ''
       return <>
+        <DirectionNotice />
         <p className="cm-lede">{l.ledes.in}</p>
         <p className="dl-count" role="status" aria-live="polite"><span className="cm-chip cm-chip--ok">{l.entran} <b>{inCount}</b> {l.of} <b>{total}</b></span><span className="dl-note">{l.countHint}</span></p>
         <section className="cm-card"><h2 className="dl-h2">{l.grpResume}</h2><p className="dl-note">{l.grpResumeHint}</p>
@@ -36,6 +38,7 @@ export function WhatGoesIn() {
             {s.profileOn && profile && <div className="cm-field dl-indent"><label htmlFor="dl-profile">{l.profileLabel}</label>
               <textarea id="dl-profile" className="cm-input" value={s.profileText ?? generated} maxLength={600} aria-describedby="dl-profile-h" onChange={e => s.setProfileText(e.target.value === generated ? null : e.target.value)} />
               <span className="cm-field__hint" id="dl-profile-h">{l.profileHint}</span>
+              <UseDirectionButton onUse={s.setProfileText} />
               {s.profileText !== null && <CaminoButton variant="quiet" onClick={() => s.setProfileText(null)}>{l.profileReset}</CaminoButton>}</div>}
             {backed
               ? <><CheckRow checked={s.contribOn} onChange={s.setContribOn} label={l.contrib} tag={l.contribGoes} />

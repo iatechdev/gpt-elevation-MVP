@@ -1,0 +1,169 @@
+// ES-513: «Dirección» (paso 4 de 5, entre «Mapa» y «Entrega»). La IA sugiere 2 o 3 direcciones hacia dónde apuntar la hoja de vida, solo con lo que la persona dijo en «Hablar»
+// y las capacidades que confirmó. Son sugerencias, no un resultado: la persona elige una o sigue sin dirección (Entrega espera esa decisión). La IA solo se llama cuando la persona
+// lo pide y con el permiso `insights_chat` vigente; abrir la pantalla nunca llama a la IA. Una sola petición a la vez.
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { CaminoButton, CaminoScope, StateMessage } from '../../camino/components'
+import { STEP_ROUTES } from '../../camino/caminoApi'
+import { useLanguage } from '../../i18n/useLanguage'
+import { grantPermission } from '../armar/armarConsent'
+import { askDirecciones, chooseDireccion, DireccionError, newRequestId, readDirecciones, skipDirecciones, type Direccion, type DireccionFailure, type DireccionState } from './direccionApi'
+import { direccionCopy, type DireccionCopy } from './direccionCopy'
+import '../backings/backings.css'
+import './direccion.css'
+
+const readToken = () => { try { return localStorage.getItem('elevation_token') ?? '' } catch { return '' } }
+const backend = import.meta.env?.VITE_BACKEND_URL || ''
+const opts = () => ({ baseUrl: backend, token: readToken() })
+
+const answersText = (template: string, n: number, min: number, lang: 'es' | 'en') =>
+  template.replace('{min}', String(min)).replace('{n}', lang === 'es' ? `${n} ${n === 1 ? 'respuesta' : 'respuestas'}` : `${n} ${n === 1 ? 'answer' : 'answers'}`)
+
+function Card({ c, lang, item, index, chosen, busy, onPick, onDismiss }: { c: DireccionCopy; lang: 'es' | 'en'; item: Direccion; index: number; chosen: boolean; busy: boolean; onPick: () => void; onDismiss: () => void }) {
+  const id = `dr-${index}`
+  return (
+    <article className={`cm-card dr-card${chosen ? ' is-chosen' : ''}`} aria-labelledby={id}>
+      <p className="cm-eyebrow">{c.dir} {index + 1}{chosen ? ` · ${c.picked}` : ''}</p>
+      <h2 className="bk-h2" id={id}>{item.title}</h2>
+      <p className="dr-k">{c.why}</p><p className="dr-p">{item.why}</p>
+      <p className="dr-k">{c.said}</p>
+      {item.quotes.map((quote, i) => <blockquote className="bk-quote" key={i}>“{quote}”</blockquote>)}
+      {item.skills.length > 0 && <><p className="dr-k">{c.skills}</p><ul className="cm-chips">{item.skills.map(skill => <li className="cm-chip" key={skill.skillKey}>{skill.label[lang] ?? skill.label.es ?? skill.label.en ?? skill.skillKey}</li>)}</ul></>}
+      <div className="cm-actions">
+        <CaminoButton variant={chosen ? 'secondary' : 'primary'} onClick={onPick} disabled={busy} aria-pressed={chosen}>{chosen ? c.unpick : c.pick}</CaminoButton>
+        {!chosen && <CaminoButton variant="quiet" onClick={onDismiss} disabled={busy}>{c.notMe}</CaminoButton>}
+      </div>
+    </article>
+  )
+}
+
+export function DireccionPage() {
+  const { lang: appLang } = useLanguage(); const lang = appLang === 'en' ? 'en' : 'es'; const c = direccionCopy[lang]
+  const navigate = useNavigate()
+  const [data, setData] = useState<DireccionState | null>(null)
+  const [loadFailed, setLoadFailed] = useState(false)
+  const [phase, setPhase] = useState<'idle' | 'consenting' | 'asking' | 'saving'>('idle')
+  const [failure, setFailure] = useState<DireccionFailure | null>(null)
+  const [granted, setGranted] = useState(false) // acaba de autorizar en esta pantalla
+  const [dismissed, setDismissed] = useState<string[]>([]) // «No me representa»: solo oculta en esta pantalla, no se guarda
+  const alive = useRef(true); const busy = useRef(false); const requestId = useRef<string | null>(null); const first = useRef(false)
+  const box = useRef<HTMLDivElement>(null)
+  useEffect(() => { alive.current = true; return () => { alive.current = false } }, [])
+
+  const load = useCallback(async () => {
+    setLoadFailed(false)
+    try { const next = await readDirecciones(opts()); if (alive.current) setData(next) } catch { if (alive.current) setLoadFailed(true) }
+  }, [])
+  useEffect(() => { if (first.current) return; first.current = true; void load() }, [load])
+
+  const ask = useCallback(async (force: boolean) => {
+    if (busy.current) return // una sola petición a la vez: un doble clic no gasta presupuesto dos veces
+    busy.current = true; setFailure(null); setPhase('asking')
+    requestId.current = requestId.current ?? newRequestId()
+    try {
+      const next = await askDirecciones(opts(), { requestId: requestId.current, locale: lang, force })
+      requestId.current = null
+      if (alive.current) { setData(next); setDismissed([]) }
+    } catch (error) {
+      const kind = error instanceof DireccionError ? error.kind : 'error'
+      if (kind !== 'network' && kind !== 'provider' && kind !== 'error' && kind !== 'unavailable') requestId.current = null // un reintento tras corte o fallo reutiliza el mismo requestId
+      if (alive.current) { setFailure(kind); if (kind === 'gone' || kind === 'consent') await load() }
+    } finally { busy.current = false; if (alive.current) setPhase('idle') }
+  }, [lang, load])
+
+  const authorize = async () => {
+    if (busy.current) return
+    setPhase('consenting'); setFailure(null)
+    try { await grantPermission(opts()); if (!alive.current) return; setGranted(true); setData(current => (current ? { ...current, consent: true } : current)); void ask(false) }
+    catch { if (alive.current) { setFailure('error'); setPhase('idle') } }
+  }
+
+  const skip = async () => {
+    if (busy.current) return
+    busy.current = true; setPhase('saving'); setFailure(null)
+    try { await skipDirecciones(opts()); if (alive.current) navigate(STEP_ROUTES.delivery) }
+    catch (error) { if (alive.current) { setFailure(error instanceof DireccionError ? error.kind : 'error'); setPhase('idle') } }
+    finally { busy.current = false }
+  }
+
+  const pick = async (item: Direccion) => {
+    if (busy.current || !data) return
+    busy.current = true; setPhase('saving'); setFailure(null)
+    try {
+      const result = await chooseDireccion(opts(), data.chosenId === item.id ? null : item.id)
+      if (alive.current) setData({ ...data, chosenId: result.chosenId, decided: result.decided })
+    } catch (error) { if (alive.current) setFailure(error instanceof DireccionError ? error.kind : 'error') }
+    finally { busy.current = false; if (alive.current) setPhase('idle') }
+  }
+
+  // Foco en el aviso cuando cambia lo que se ve (error, permiso, resultado); no en la primera carga.
+  const shown = loadFailed ? 'load' : !data ? 'loading' : phase === 'asking' ? 'asking' : failure ?? `${data.consent}-${data.state}-${data.decided}-${data.chosenId ?? ''}`
+  const lastShown = useRef(shown)
+  useEffect(() => { if (lastShown.current !== shown && lastShown.current !== 'loading') box.current?.focus(); lastShown.current = shown }, [shown])
+
+  const toDelivery = (variant: 'primary' | 'secondary' | 'quiet' = 'primary') => <CaminoButton variant={variant} to={STEP_ROUTES.delivery}>{c.toDelivery}</CaminoButton>
+  const skipButton = (label = c.notNow) => <CaminoButton variant="quiet" onClick={() => void skip()} busy={phase === 'saving'}>{label}</CaminoButton>
+  const askButton = (label: string, force = false) => <CaminoButton onClick={() => void ask(force)}>{label}</CaminoButton>
+  const toMap = <CaminoButton to={STEP_ROUTES.map}>{c.toMap}</CaminoButton>
+  const toTalk = <CaminoButton to={STEP_ROUTES.talk}>{c.toTalk}</CaminoButton>
+
+  let body: ReactNode
+  if (loadFailed) body = <StateMessage kind="error" title={c.netT} actions={<CaminoButton onClick={() => void load()}>{c.retry}</CaminoButton>}>{c.netB}</StateMessage>
+  else if (!data) body = <StateMessage kind="loading" title={c.working} />
+  else if (phase === 'asking') body = <>
+    {granted && <StateMessage kind="saved">{c.granted}</StateMessage>}
+    <StateMessage kind="loading" title={c.working}>{c.workingNote}</StateMessage>
+  </>
+  else {
+    const list = data.directions.filter(item => !dismissed.includes(item.id))
+    const chosen = list.find(item => item.id === data.chosenId) ?? null
+    const fail = failure && (
+      failure === 'budget' ? <StateMessage kind="error" title={c.budT} actions={<>{skipButton()}</>}>{c.budB}</StateMessage>
+      : failure === 'busy' ? <StateMessage kind="info" title={c.busyT}>{c.busyB}</StateMessage>
+      : failure === 'gone' || failure === 'consent' ? <StateMessage kind="info" title={c.goneT} actions={<>{<CaminoButton onClick={() => void authorize()}>{c.allow}</CaminoButton>}{skipButton()}</>}>{c.goneB}</StateMessage>
+      : failure === 'no_capacities' ? <StateMessage kind="info" title={c.nocapT} actions={<>{toMap}{skipButton()}</>}>{c.nocapB}</StateMessage>
+      : failure === 'few' ? <StateMessage kind="info" title={c.fewT} actions={<>{toTalk}{skipButton()}</>}>{answersText(data.answers === 0 ? c.fewB0 : c.fewB, data.answers, data.minAnswers, lang)}</StateMessage>
+      : failure === 'network' ? <StateMessage kind="error" title={c.netT} actions={askButton(c.retry, data.directions.length > 0)}>{c.netB}</StateMessage>
+      : failure === 'not_found' ? <StateMessage kind="error" title={c.errT} actions={<CaminoButton onClick={() => { setFailure(null); void load() }}>{c.retry}</CaminoButton>}>{c.errB}</StateMessage>
+      : <StateMessage kind="error" title={c.errT} actions={<>{data.consent && !data.decided && data.directions.length === 0 ? askButton(c.retry) : <CaminoButton onClick={() => { setFailure(null); void load() }}>{c.retry}</CaminoButton>}{skipButton()}</>}>{c.errB}</StateMessage>
+    )
+    if (fail && (failure === 'budget' || failure === 'busy' || failure === 'gone' || failure === 'consent' || failure === 'no_capacities' || failure === 'few' || failure === 'network' || list.length === 0)) body = fail
+    else if (list.length > 0) body = <>
+      {fail}
+      {chosen
+        ? <StateMessage kind="saved" title={c.pickedT} actions={toDelivery()}>{c.pickedB}</StateMessage>
+        : data.decided && <StateMessage kind="info" title={c.skipT} actions={<>{toDelivery()}</>}>{c.skipNote}</StateMessage>}
+      {data.state === 'for_review' && data.consent && <StateMessage kind="info" title={c.reviewT} actions={askButton(c.update, true)}>{c.reviewB}</StateMessage>}
+      {list.map((item, index) => <Card key={item.id} c={c} lang={lang} item={item} index={index} chosen={item.id === data.chosenId} busy={phase === 'saving'} onPick={() => void pick(item)} onDismiss={() => setDismissed(current => [...current, item.id])} />)}
+      <p className="cm-muted">{c.foot}</p>
+      <div className="cm-actions">
+        {data.consent && data.state === 'ready' && <CaminoButton variant="secondary" onClick={() => void ask(true)}>{c.askAgain}</CaminoButton>}
+        {!data.decided && skipButton(c.skipBtn)}
+        {data.decided && !chosen && null}
+      </div>
+    </>
+    else if (data.decided && data.state === 'none') body = <StateMessage kind="info" title={c.skipT} actions={<>{toDelivery()}{data.consent && data.answers >= data.minAnswers && data.capacities > 0 ? <CaminoButton variant="secondary" onClick={() => void ask(false)}>{c.ask}</CaminoButton> : null}</>}>{c.skipNote}</StateMessage>
+    else if (!data.consent) body = <>
+      <StateMessage kind="info" title={c.cTitle}>{c.cRead}</StateMessage>
+      <ul className="cm-why__note dr-points">{c.pts.map((text, index) => <li key={index}>{text}</li>)}</ul>
+      <div className="cm-actions"><CaminoButton onClick={() => void authorize()} busy={phase === 'consenting'}>{c.allow}</CaminoButton>{skipButton()}</div>
+    </>
+    else if (data.answers < data.minAnswers) body = <StateMessage kind="info" title={c.fewT} actions={<>{toTalk}{skipButton()}</>}>{answersText(data.answers === 0 ? c.fewB0 : c.fewB, data.answers, data.minAnswers, lang)}</StateMessage>
+    else if (data.capacities === 0) body = <StateMessage kind="info" title={c.nomapT} actions={<>{toMap}{skipButton()}</>}>{c.nomapB}</StateMessage>
+    else if (data.state === 'ready') body = <StateMessage kind="info" title={c.noneT} actions={<>{toTalk}{skipButton()}</>}>{c.noneB}</StateMessage>
+    else body = <>
+      <StateMessage kind="info">{c.granted}</StateMessage>
+      <div className="cm-actions">{askButton(c.ask)}{skipButton()}</div>
+    </>
+  }
+  return (
+    <CaminoScope>
+      <div className="cm-page bk-page">
+        <p className="cm-eyebrow">{c.eyebrow}</p>
+        <h1 className="cm-h1">{c.title}</h1>
+        <p className="cm-lede">{c.lead}</p>
+        <div ref={box} tabIndex={-1} className="dr-box">{body}</div>
+      </div>
+    </CaminoScope>
+  )
+}

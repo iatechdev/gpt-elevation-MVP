@@ -44,8 +44,8 @@ export function PublicFrame({ children, migrated = false, mobileMenu = false, te
   )
 }
 
-/** Persona (ES-506, diseño aprobado en ES-466): cabecero en píldora con los 4 pasos del piloto y el menú de usuario (Idioma, Tema, Mis datos, Tu opinión, Manifiesto ético, Cerrar sesión); SIN barra lateral.
- *  En ≤ 900 px: marca, ES/EN y «Menú»; el cajón lleva los mismos 4 pasos y el menú de usuario. Las demás pantallas de /app siguen existiendo; solo dejaron de listarse. */
+/** Persona (ES-506, diseño aprobado en ES-466): cabecero en píldora con los 5 pasos del piloto y el menú de usuario (Idioma, Tema, Mis datos, Tu opinión, Manifiesto ético, Cerrar sesión); SIN barra lateral.
+ *  En ≤ 900 px: marca, ES/EN y «Menú»; el cajón lleva los mismos 5 pasos y el menú de usuario. Las demás pantallas de /app siguen existiendo; solo dejaron de listarse. */
 export function PersonChrome({ children, migrated = false, footer = true }: { children: ReactNode; migrated?: boolean; footer?: boolean }) {
   const { c } = useShellCopy(); const [theme] = useCgTheme()
   // `migrated`: la pantalla ya usa Cartografía (ES-160): sin el ámbito de tokens antiguos. El marco del piloto es claro salvo que la persona elija oscuro (igual que el camino); una pantalla heredada solo tiene tema claro.

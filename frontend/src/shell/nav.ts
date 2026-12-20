@@ -54,3 +54,7 @@ export const BOARD_NAV: NavItem[] = [{ to: '/manifiesto', label: 'adManifest' }]
 
 export const visibleFor = (items: NavItem[], role: Role) => items.filter(item => !item.roles || item.roles.includes(role))
 
+
+/** ES-513: un enlace cuya ruta contiene la de otro enlace del mismo menú (Mapa = /app/skill-map y Dirección = /app/skill-map/direccion) no se marca activo mientras se está en la ruta más larga. */
+export const shadowed = (items: NavItem[], item: NavItem, pathname: string) =>
+  items.some(other => other !== item && other.to.startsWith(`${item.to}/`) && (pathname === other.to || pathname.startsWith(`${other.to}/`)))

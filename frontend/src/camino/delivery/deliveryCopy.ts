@@ -1,7 +1,7 @@
 // ES-471: textos de «Entrega» (maqueta aprobada en ES-471, comentario 13272). Pendientes de revisión de tono con la guía Brújula; el inglés es borrador.
 // Sin promesas de empleabilidad: lo dice la nota fija «No prometemos…». Todo texto de usuario pasa por aquí (ES/EN).
 const es = {
-  eyebrow: 'Paso 4 de 4 · Entrega', title: 'Tu hoja de vida enriquecida', lede: 'La armamos solo con lo que tú confirmaste. Revísala antes de descargarla.',
+  eyebrow: 'Paso 5 de 5 · Entrega', title: 'Tu hoja de vida enriquecida', lede: 'La armamos solo con lo que tú confirmaste. Revísala antes de descargarla.',
   previewLabel: 'Vista previa de la hoja de vida',
   atsTitle: 'Pensada para los buscadores de talento', ats1: 'Una sola columna y texto real, que se puede copiar.', ats2: 'Títulos estándar: Experiencia, Educación, Habilidades, Idiomas.',
   ats3: 'Solo lo que confirmaste. Ordenamos; no agregamos logros, cifras ni herramientas.',
@@ -29,7 +29,7 @@ const es = {
   disclaimer: 'Elevation es acompañamiento y autoconocimiento. No es terapia ni diagnóstico.',
 }
 const en: typeof es = {
-  eyebrow: 'Step 4 of 4 · Delivery', title: 'Your enriched résumé', lede: 'We build it only from what you confirmed. Check it before you download it.',
+  eyebrow: 'Step 5 of 5 · Delivery', title: 'Your enriched résumé', lede: 'We build it only from what you confirmed. Check it before you download it.',
   previewLabel: 'Résumé preview',
   atsTitle: 'Built for talent search tools', ats1: 'One column and real text you can copy.', ats2: 'Standard headings: Experience, Education, Skills, Languages.',
   ats3: 'Only what you confirmed. We order it; we add no achievements, figures or tools.',

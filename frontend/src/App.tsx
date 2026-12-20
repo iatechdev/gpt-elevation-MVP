@@ -54,6 +54,7 @@ const CaminoKitPage = lazy(() => import('./camino/CaminoKitPage.tsx').then(m => 
 const BackingsPage = lazy(() => import('./skill-map/backings/BackingsPage.tsx').then(m => ({ default: m.BackingsPage }))) // ES-470 — «Ver respaldos» de una capacidad
 const ConfirmBackingsPage = lazy(() => import('./skill-map/backings/ConfirmPage.tsx').then(m => ({ default: m.ConfirmPage }))) // ES-470 — «Confirmar respaldos» (borrador de 7 días)
 const BuildMapPage = lazy(() => import('./skill-map/armar/ArmarPage.tsx').then(m => ({ default: m.ArmarPage }))) // ES-509 — «Armar tu mapa»: permiso + propuestas de respaldos
+const DireccionPage = lazy(() => import('./skill-map/direccion/DireccionPage.tsx').then(m => ({ default: m.DireccionPage }))) // ES-513 — paso 4 «Dirección»: sugerencias de hacia dónde apuntar la hoja de vida
 const SkillMapPage = lazy(() => import('./pages/SkillMapPage.tsx').then(m => ({ default: m.SkillMapPage })))
 const SkillMapScreen = lazy(() => import('./skill-map/screen/MapScreen.tsx').then(m => ({ default: m.SkillMapScreen }))) // ES-495 — paso 3 «Tu mapa» (radar y relieve)
 const ManifestoPage = lazy(() => import('./pages/ManifestoPage.tsx').then(m => ({ default: m.ManifestoPage }))) // ES-207 — manifiesto ético público
@@ -167,7 +168,8 @@ export default function App() {
         <Route path="/app/skill-map/respaldos/:skillKey" element={<BackingsPage />} /> {/* ES-470 — respaldos de una capacidad: quitar y declarar liderazgo */}
         <Route path="/app/skill-map/confirmar" element={<ConfirmBackingsPage />} /> {/* ES-470 — confirmar los respaldos propuestos */}
         <Route path="/app/skill-map/armar" element={<BuildMapPage />} /> {/* ES-509 — pide el permiso y las propuestas, y lleva a confirmar */}
-        <Route path="/app/camino" element={<CaminoPage />} /> {/* ES-467 — los 4 pasos con su estado y el botón «Continuar» */}
+        <Route path="/app/skill-map/direccion" element={<DireccionPage />} /> {/* ES-513 — sugerir direcciones; elegir una o seguir sin dirección */}
+        <Route path="/app/camino" element={<CaminoPage />} /> {/* ES-467 — los 5 pasos con su estado y el botón «Continuar» */}
         <Route path="/app/delivery" element={<DeliveryPage />} />
         <Route path="/app/delivery/*" element={<DeliveryPage />} /> {/* ES-474 — «Entrega»: marcador hasta ES-471 */}
         <Route path="/app/my-therapist" element={<MyTherapist />} />

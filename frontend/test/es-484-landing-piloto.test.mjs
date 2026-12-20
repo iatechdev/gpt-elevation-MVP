@@ -18,14 +18,15 @@ test('ES-484: ES y EN tienen las mismas claves y ningún texto vacío (salvo la 
   const es = walk(PILOT_COPY.es, '', []), en = walk(PILOT_COPY.en, '', [])
   assert.deepEqual(es.map(([key]) => key), en.map(([key]) => key))
   for (const [key, value] of [...es, ...en]) if (!key.endsWith('priv[3].body')) assert.ok(value.trim(), key)
-  assert.equal(PILOT_COPY.es.steps.length, 4); assert.equal(PILOT_COPY.en.steps.length, 4)
-  assert.deepEqual(PILOT_COPY.es.steps.map(step => step.title), ['Hoja de vida', 'Hablar', 'Mapa', 'Entrega'])
+  assert.equal(PILOT_COPY.es.steps.length, 5); assert.equal(PILOT_COPY.en.steps.length, 5) // ES-513: «Dirección» es el paso 4
+  assert.deepEqual(PILOT_COPY.es.steps.map(step => step.title), ['Hoja de vida', 'Hablar', 'Mapa', 'Dirección', 'Entrega'])
 })
 
 test('ES-484: sin promesas, sin «eliges el cargo» (ES-472 no existe) y sin funciones fuera del piloto en los textos', () => {
   const all = JSON.stringify(PILOT_COPY).toLowerCase()
   for (const banned of ['eliges el cargo', 'choose the role', 'diario', 'journal', 'brújula', 'compass', 'rutas', 'routes', 'precio', 'price', 'plan ', 'profesional', 'garantiz', 'guarantee']) assert.ok(!all.includes(banned), banned)
-  assert.match(PILOT_COPY.es.steps[3].limit, /No promete/); assert.match(PILOT_COPY.en.steps[3].limit, /does not promise/i)
+  assert.match(PILOT_COPY.es.steps[4].limit, /No promete/); assert.match(PILOT_COPY.en.steps[4].limit, /does not promise/i)
+  assert.match(PILOT_COPY.es.steps[3].limit, /ni prometen empleo/); assert.match(PILOT_COPY.en.steps[3].limit, /no promise of employment/i) // ES-513: «Dirección» tampoco promete
 })
 
 test('ES-484: el contacto del piloto solo es un correo o una dirección https; si no, no hay contacto (nunca se inventa)', () => {

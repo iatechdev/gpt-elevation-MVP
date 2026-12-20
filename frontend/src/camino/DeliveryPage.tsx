@@ -1,8 +1,9 @@
-// ES-493: «Entrega v2» (paso 4 del camino). Diseño aprobado: maqueta Entrega v2.1 (ES-471, comentario 13304; decisiones de ES-493). Sustituye la Entrega de ES-471.
+// ES-493: «Entrega v2» (paso 5 del camino desde ES-513, que añadió «Dirección»). Diseño aprobado: maqueta Entrega v2.1 (ES-471, comentario 13304; decisiones de ES-493). Sustituye la Entrega de ES-471.
 // El servidor arma todo con datos confirmados; aquí se elige qué entra, se revisa la traducción y se descarga. Nada de esto se guarda (el estado vive en memoria).
 import { Navigate, Route, Routes } from 'react-router-dom'
 import { CaminoScope } from './components'
 import { DeliveryProvider } from './delivery/deliveryStore'
+import { DirectionGate, DirectionProvider } from './delivery/direction'
 import { DownloadPage } from './delivery/parts/DownloadPage'
 import { KeySkills } from './delivery/parts/KeySkills'
 import { PreviewPage } from './delivery/parts/PreviewPage'
@@ -17,7 +18,9 @@ export function DeliveryPage() {
   return (
     <DeliveryProvider>
       <CaminoScope>
+        <DirectionProvider>
         <div className="cm-page">
+          <DirectionGate>
           <Routes>
             <Route index element={<Navigate to="entra" replace />} />
             <Route path="entra" element={<WhatGoesIn />} />
@@ -27,8 +30,10 @@ export function DeliveryPage() {
             <Route path="traduccion" element={<ReviewPage />} />
             <Route path="*" element={<Navigate to="entra" replace />} />
           </Routes>
+          </DirectionGate>
           <Foot />
         </div>
+        </DirectionProvider>
       </CaminoScope>
     </DeliveryProvider>
   )

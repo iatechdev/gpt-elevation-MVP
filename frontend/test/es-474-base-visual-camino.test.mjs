@@ -55,16 +55,16 @@ test('ES-474: ningún componente del camino lleva texto fijo, llama al servidor 
   }
 })
 
-test('ES-474: menú de 4 secciones (Hoja de vida, Hablar, Mapa, Entrega) en la navegación de persona, con rutas reales y sin enlaces repetidos', () => {
-  const group = PERSON_GROUPS[0] // ES-506: un solo grupo, sin título, con los 4 pasos
-  assert.deepEqual(group.items.map(i => i.label), ['pathCv', 'pathTalk', 'pathMap', 'pathDelivery'])
-  assert.deepEqual(group.items.map(i => i.to), ['/app/context/resumes', '/app/talk', '/app/skill-map', '/app/delivery'])
+test('ES-474: menú de 5 secciones (Hoja de vida, Hablar, Mapa, Dirección, Entrega) en la navegación de persona, con rutas reales y sin enlaces repetidos', () => {
+  const group = PERSON_GROUPS[0] // ES-506: un solo grupo, sin título, con los 5 pasos
+  assert.deepEqual(group.items.map(i => i.label), ['pathCv', 'pathTalk', 'pathMap', 'pathDirection', 'pathDelivery'])
+  assert.deepEqual(group.items.map(i => i.to), ['/app/context/resumes', '/app/talk', '/app/skill-map', '/app/skill-map/direccion', '/app/delivery'])
   const links = PERSON_GROUPS.flatMap(g => g.items)
   assert.equal(new Set(links.map(l => l.to)).size, links.length)
   for (const link of links) assert.ok(app.includes(`path="${link.to}"`), link.to)
   // sin romper lo anterior: las rutas que salieron del menú principal siguen existiendo
   for (const to of ['/app/chat', '/app/skill-map', '/app/context/resumes', '/app/diary', '/app/evidence', '/app/next-step']) assert.ok(app.includes(`path="${to}"`), to)
-  assert.deepEqual(groupsFor('user')[0].items.length, 4)
+  assert.deepEqual(groupsFor('user')[0].items.length, 5)
   assert.deepEqual(groupsFor('superadmin')[0].items.map(i => i.label), ['pathMap']) // ES-469: «Hablar» es la conversación guiada, solo persona
 })
 
