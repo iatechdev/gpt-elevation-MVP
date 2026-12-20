@@ -176,10 +176,10 @@ test('ES-489 PostgreSQL + HTTP: logros y palabras clave solo con respaldo confir
   await t.test('un origen del chat solo sale con el consentimiento vigente; al retirarlo vuelve a desaparecer (y las palabras clave que dependían de él)', async () => {
     const C = await mkUser('user', 'Carla Chat'); await add(C, 'skill', { name: 'Excel' });
     const ev = await newEvidence(C, 'Logro nacido en Hablar'); await assess(C, 'comunicacion', ev);
-    await q('UPDATE "EvidenceVersions" SET "hasChatOrigin"=true WHERE "EvidenceId"=$1', [ev.id]);
+    await q('UPDATE "EvidenceVersions" SET "hasChatOrigin"=true, "consentVersion"=1 WHERE "EvidenceId"=$1', [ev.id]);
     let res = await preview2(C);
     assert.deepEqual([res.body.state, sec(res, 'achievement').length, sec(res, 'skill').map((b) => b.text)], ['ready', 0, ['Excel']]); // sin permiso no sale el logro ni la palabra clave que dependía de él
-    await grant(C, 'professional_bridge');
+    await grant(C, 'professional_bridge'); await grant(C, 'insights_chat'); // ES-470: Entrega es de uso propio: lee lo del chat con insights_chat (toda evidencia del chat ya lo exigía al guardarse)
     res = await preview2(C);
     assert.deepEqual(sec(res, 'achievement').map((b) => [b.title, b.sources[0].origin]), [['Logro nacido en Hablar', 'talk']]);
     assert.deepEqual(sec(res, 'skill').map((b) => b.text), ['Excel', 'Comunicación']);

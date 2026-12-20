@@ -135,6 +135,7 @@ test('ES-32 PostgreSQL + HTTP: motor, propiedad, versiones y ciclo de vida', { t
   });
   await t.test('revocación de evidencia del chat quita transferencia y cambia huella sin leer chat/crisis', async () => {
     await consent.setConsent(a.id, 'professional_bridge', 'granted');
+    await consent.setConsent(a.id, 'insights_chat', 'granted'); // ES-470: el mapa propio lee lo del chat con insights_chat (toda evidencia del chat ya lo exigía al guardarse)
     const container = await Evidence.create({ UserId: a.id, currentVersion: 1 });
     const direct = await EvidenceVersion.findOne({ where: { UserId: a.id, status: 'confirmed' } });
     await EvidenceVersion.create({ EvidenceId: container.id, UserId: a.id, version: 1, status: 'confirmed', authoring: 'person', payload: direct.payload, origins: [], hasChatOrigin: true, consentVersion: 1, requestId: randomUUID() });

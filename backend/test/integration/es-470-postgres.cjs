@@ -52,7 +52,7 @@ test('ES-470 PostgreSQL + HTTP: respaldos y mapa', { timeout: 900000 }, async (t
     await facts.addFact(who.id, { requestId: rid('es470-fact'), kind: 'achievement', value: { text: `Ordené el archivo del área ${who.id}` } });
     assert.equal((await start(who)).status, 200);
     for (const text of ANSWERS) assert.equal((await say(who, text)).status, 200);
-    if (consents) { await grant(who, 'insights_chat'); await grant(who, 'professional_bridge'); }
+    if (consents) await grant(who, 'insights_chat'); // el mapa es privado: NO se concede el puente profesional
     return who;
   };
   const quoteOf = (text, from = 0) => text.slice(from, from + 40);
@@ -63,18 +63,16 @@ test('ES-470 PostgreSQL + HTTP: respaldos y mapa', { timeout: 900000 }, async (t
 
   const a = await ready(); const b = await ready();
 
-  await t.test('permisos: sin ellos no se llama a la IA y se dice cuál falta; sin respuestas en Hablar, 422', async () => {
+  await t.test('permiso: solo insights_chat; sin él no se llama a la IA; sin respuestas en Hablar, 422', async () => {
     const who = await ready({ consents: false });
     const before = provider.calls;
-    let out = await propose(who);
+    const out = await propose(who);
     assert.deepEqual([out.status, out.body.code, out.body.purpose], [403, 'source_consent_required', 'insights_chat']);
-    await grant(who, 'insights_chat');
-    out = await propose(who);
-    assert.deepEqual([out.status, out.body.code, out.body.purpose], [403, 'consent_required', 'professional_bridge']);
     assert.equal(provider.calls, before);
-    const empty = await mkUser('user'); await grant(empty, 'insights_chat'); await grant(empty, 'professional_bridge');
-    out = await propose(empty);
-    assert.deepEqual([out.status, out.body.code], [422, 'no_talk_answers']);
+    const empty = await mkUser('user'); await grant(empty, 'insights_chat');
+    let again = out;
+    again = await propose(empty);
+    assert.deepEqual([again.status, again.body.code], [422, 'no_talk_answers']);
     assert.equal(provider.calls, before);
     assert.equal((await http(null, 'POST', '/api/skill-map/backing/proposals', {})).status, 401);
   });
@@ -195,6 +193,20 @@ test('ES-470 PostgreSQL + HTTP: respaldos y mapa', { timeout: 900000 }, async (t
     const retried = await build(a, ['organizacion'], buildId);
     assert.equal(retried.status, 200); assert.equal(retried.body.created, false);
     assert.equal((await q(`SELECT count(*)::int AS c FROM "SkillAssessments" WHERE "UserId"=$1 AND status='current'`, [a.id]))[0].c, 1);
+  });
+
+  await t.test('el mapa es privado: lo confirmado así no necesita el puente, no viaja al motor ni con el puente concedido después, y retirar el puente no lo toca', async () => {
+    const evidence = require('../../utils/evidence');
+    const rows = await q(`SELECT "consentVersion", "hasChatOrigin" FROM "EvidenceVersions" WHERE "UserId"=$1`, [a.id]);
+    assert.ok(rows.length >= 1 && rows.every((r) => r.hasChatOrigin === true && r.consentVersion === null));
+    assert.equal((await evidence.getConfirmedEvidence(a.id, 'skill-map')).length, rows.length);
+    assert.equal((await evidence.getConfirmedEvidence(a.id, 'career-plan')).length, 0); // el motor no recibe lo del mapa propio
+    await grant(a, 'professional_bridge');
+    assert.equal((await evidence.getConfirmedEvidence(a.id, 'career-plan')).length, 0); // ni aunque conceda el puente después
+    assert.equal((await http(a, 'PUT', '/api/consents/professional_bridge', { status: 'revoked' })).status, 200);
+    assert.equal((await evidence.getConfirmedEvidence(a.id, 'skill-map')).length, rows.length); // retirar el puente no toca el mapa
+    assert.equal((await skillMap(a)).find((s) => s.skillKey === 'organizacion').self.level, 2);
+    assert.equal(await mapStep(a), 'done');
   });
 
   await t.test('dos experiencias distintas llegan a 3; dos respaldos de la MISMA respuesta cuentan como una; sin «lidera» el 4 no existe', async () => {

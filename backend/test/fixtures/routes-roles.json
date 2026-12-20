@@ -1789,6 +1789,10 @@
     "denied": [],
     "session": true
   },
+  "PATCH /api/skill-map/skills/:skillKey/backings/:evidenceId": {
+    "denied": [],
+    "session": true
+  },
   "DELETE /api/skill-map/skills/:skillKey/backings/:evidenceId": {
     "denied": [],
     "session": true
