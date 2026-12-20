@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { CaminoButton, CaminoScope, StateMessage } from '../../camino/components'
-import { STEP_ROUTES, MAP_CONFIRM_ROUTE } from '../../camino/caminoApi'
+import { AI_PERMISSIONS_ROUTE, STEP_ROUTES, MAP_CONFIRM_ROUTE } from '../../camino/caminoApi'
 import { useLanguage } from '../../i18n/useLanguage'
 import { listPermissions, grantPermission } from './armarConsent'
 import { readDraft, readSkills } from '../backings/backingsApi'
@@ -15,7 +15,6 @@ import './armar.css'
 
 const readToken = () => { try { return localStorage.getItem('elevation_token') ?? '' } catch { return '' } }
 const backend = import.meta.env?.VITE_BACKEND_URL || ''
-const BRIDGE_ROUTE = '/app/bridge' // aquí se retira el permiso de leer lo respondido en «Hablar» (interruptor «Autorizar el análisis de tu chat»)
 const hasLevel = (skill: Skill) => (skill.backingCount ?? 0) > 0 || trackView(skill.review).level !== null || trackView(skill.self).level !== null
 
 type View = 'checking' | 'consent' | 'saving' | 'working' | 'none' | 'later' | { error: ArmarFailure | 'consent_save' }
@@ -71,7 +70,7 @@ export function ArmarPage() {
   }
 
   const failure = typeof view === 'object' ? view.error : null
-  const where = <Link to={BRIDGE_ROUTE}>{c.where}</Link>
+  const where = <Link to={AI_PERMISSIONS_ROUTE}>{c.where}</Link>
   const point = (text: string): ReactNode => { const [before, after] = text.split('{where}'); return after === undefined ? text : <>{before}{where}{after}</> }
   const retry = <CaminoButton onClick={() => void start()}>{c.tryAgain}</CaminoButton>
   const toMap = (label: string) => <CaminoButton variant="quiet" to={STEP_ROUTES.map}>{label}</CaminoButton>

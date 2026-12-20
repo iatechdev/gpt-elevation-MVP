@@ -2,7 +2,7 @@
 // Redactados por UX (maqueta https://claude.ai/artifact/7tau2GmkraGTUd8GxfwDPE). Son textos de consentimiento: cuatro de las cinco líneas son NUEVAS y pasan por revisión del PO antes de abrir el piloto;
 // la línea de riesgo (`dlg_risk` de El Puente) y «a un profesional no llega nada» ya existían. No cambiar las líneas de consentimiento sin esa revisión.
 /** Cuántas respuestas suyas lee la IA. Debe coincidir con MAX_ANSWERS de backend/utils/backing.js (se comprueba en test). */
-export const READ_LIMIT = 12
+export const READ_LIMIT = 20
 export type ArmarCopy = {
   eyebrow: string; title1: string; title2: string
   checking: string

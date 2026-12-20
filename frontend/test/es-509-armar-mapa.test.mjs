@@ -68,5 +68,7 @@ test('textos: ES y EN completos, sin provisionales, y «hasta N mensajes» coinc
   assert.equal(armarCopy.es.points.length, 5); assert.ok(armarCopy.es.points[4].includes('{where}') && armarCopy.en.points[4].includes('{where}'))
   assert.match(armarCopy.es.consentRead, new RegExp(String(READ_LIMIT))); assert.match(armarCopy.en.consentRead, new RegExp(String(READ_LIMIT)))
   assert.equal(Number(/const MAX_ANSWERS = (\d+);/.exec(read('../../backend/utils/backing.js'))[1]), READ_LIMIT) // lo que se promete = lo que se lee
+  assert.equal(READ_LIMIT, 20) // decisión del PO
+  assert.match(read('../src/skill-map/armar/ArmarPage.tsx'), /to=\{AI_PERMISSIONS_ROUTE\}/) // ruta única de «dónde retirar»
   assert.doesNotMatch(Object.values(armarCopy.es).flat().join(' '), /diagn[óo]stic|terap[ée]utic|garantiz|empleabilidad/i)
 })

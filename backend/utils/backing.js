@@ -18,7 +18,7 @@ const EvidenceVersion = require('../EvidenceVersion');
 const { proposeAssessments, confirmProposals } = require('./skillProposal');
 const { ProposalError, invalidOutput, askForJson, appearsIn, numbersOf, outputIsClean } = require('./aiProposals');
 
-const MAX_ANSWERS = 12;
+const MAX_ANSWERS = 20; // lo que se promete en «Armar tu mapa» (READ_LIMIT del frontend): las últimas 20 respuestas de la persona
 const MAX_ANSWER_CHARS = 2000;
 const MAX_QUOTE = 200;
 const MAX_PROPOSALS = 8;

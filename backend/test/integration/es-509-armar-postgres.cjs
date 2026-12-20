@@ -112,6 +112,22 @@ test('ES-509 armar el mapa: PostgreSQL + HTTP', { timeout: 900000 }, async (t) =
     }
   });
 
+  await t.test('lee las últimas 20 respuestas (no 12 ni todas), sin pasar de 2000 caracteres cada una', async () => {
+    const who = await mkUser('user'); assert.equal((await consent(who, 'granted')).status, 200);
+    await facts.addFact(who.id, { requestId: rid('es509-fact'), kind: 'achievement', value: { text: 'Ordené el archivo' } });
+    assert.equal((await http(who, 'POST', '/api/chat', { mode: 'guided', lang: 'es', action: 'start', requestId: rid('es509-start') })).status, 200);
+    for (let i = 1; i <= 22; i++) assert.equal((await say(who, `Respuesta número ${String(i).padStart(2, '0')} sobre cómo ordené los papeles${i === 22 ? ' ' + 'x'.repeat(2500) : ''}`)).status, 200);
+    script.backing = () => '[]';
+    const before = provider.requests.length;
+    assert.equal((await propose(who)).status, 200);
+    const sent = provider.requests.slice(before).filter((r) => r.includes('which professional abilities')).join('\n');
+    assert.equal((sent.match(/Respuesta número \d\d/g) || []).length, 20, 'exactamente 20 respuestas');
+    assert.ok(sent.includes('Respuesta número 22') && sent.includes('Respuesta número 03') && !sent.includes('Respuesta número 02'), 'las últimas 20, no las primeras');
+    assert.ok(!sent.includes('x'.repeat(2001)), 'tope de 2000 caracteres por respuesta');
+    const calls = await q('SELECT count(*)::int AS c FROM "Users" WHERE id=$1', [who.id]); assert.equal(calls[0].c, 1);
+    console.log('PEOR CASO medido: caracteres del prompt =', sent.length, '→ estimación del presupuesto ≈', Math.ceil(sent.length / 3) + 3000, 'tokens');
+  });
+
   await t.test('permiso retirado: vuelve a pedirse y no se gasta IA; 0 propuestas = lista vacía (la pantalla muestra «nada que proponer»)', async () => {
     assert.equal((await consent(a, 'revoked')).status, 200);
     const calls = provider.calls;
