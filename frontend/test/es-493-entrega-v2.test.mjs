@@ -100,3 +100,21 @@ test('ES-493: la selección de ES-494 se lee estricta y el cuerpo del PDF solo s
   const b = pdfBody('en', { city: 'Bogotá', email: '', phone: '', link: '' }, { enriched: true, exclude: ['f2', 'e1'], profile: { include: false }, contributions: { include: true } })
   assert.deepEqual([b.enriched, b.exclude, b.profile, b.contributions, b.contact], [true, ['e1', 'f2'], { include: false }, { include: true }, { city: 'Bogotá' }])
 })
+
+// ES-498 (pulido tras QA de ES-493)
+import { readFileSync } from 'node:fs'
+import { v2Copy } from '../src/camino/delivery/deliveryV2Copy.ts'
+const src = (f) => readFileSync(new URL('../src/camino/delivery/' + f, import.meta.url), 'utf8')
+test('ES-498 (QA2-543-02): Competencias y Vista previa tienen su propio título de error, en ES y EN', () => {
+  for (const lang of ['es', 'en']) { assert.ok(v2Copy[lang].errKw && v2Copy[lang].errPv); assert.notEqual(v2Copy[lang].errKw, v2Copy[lang].errorTitle); assert.notEqual(v2Copy[lang].errPv, v2Copy[lang].errKw) }
+  assert.match(src('parts/shared.tsx'), /title === 'kw' \? l\.errKw : title === 'pv' \? l\.errPv : l\.errorTitle/)
+})
+test('ES-498 (QA2-543-03): el éxito de la descarga se limpia al cambiar qué entra, el perfil o las tarjetas', () => {
+  assert.match(src('deliveryStore.tsx'), /setDownload\(d => \(d\.status === 'done' \? \{ status: 'idle' \} : d\)\)\n?.*\[exclude, profileOn, contribOn, profileText\]|\[exclude, profileOn, contribOn, profileText\]\)/)
+})
+test('ES-498 (QA2-543-04): con la traducción pendiente, revisarla es lo principal y traducir otra vez pasa a discreto', () => {
+  const page = src('parts/DownloadPage.tsx')
+  assert.match(page, /variant=\{s\.trState === 'pending' \? 'quiet' : 'primary'\}/)
+  assert.match(page, /s\.outLang === 'en' && s\.trState === 'pending' \? 'secondary' : 'primary'/)
+  assert.match(page, /trState === 'pending' && <CaminoButton to=\{`\$\{BASE\}\/traduccion`\}>\{l\.reviewIt\}/)
+})
