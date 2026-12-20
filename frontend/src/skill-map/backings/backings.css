@@ -33,3 +33,7 @@
 .elv-v7 .bk-hint { margin-right: auto; font-size: 0.88rem; }
 @media (max-width: 30rem) { .elv-v7 .bk-bottom .cm-btn, .elv-v7 .bk-ev .cm-actions .cm-btn { flex: 1 1 100%; } }
 @media (prefers-reduced-motion: reduce) { .elv-v7 .bk-opt, .elv-v7 .bk-ev { transition: none; } }
+
+.elv-v7 .bk-fix { display: grid; gap: 0.4rem; margin-top: 0.4rem; }
+.elv-v7 .bk-fix__label { font-weight: 600; }
+.elv-v7 .bk-fix__hint { margin: 0; font-size: 0.88rem; }

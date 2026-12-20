@@ -6,11 +6,12 @@ export type BackingsCopy = {
   ledeL1: string; ledeL2: string; ledeL3: string; ledeL3NeedsLead: string; ledeL4: string; needLevel4: string
   from: string; whereConv: string; whereDirect: string; direct: string; conversation: string
   saysWhat: string; saysNot: string; confirmed: string; youSaid: string
+  correct: string; correctOf: string; correctLabel: string; correctHint: string; correctSave: string; correctSaving: string; correctCancel: string; correctEmpty: string; correctedTitle: string; correctedBody: string
   remove: string; removeOf: string; removeAsk: string; removeBody: string; removeYes: string; removeNo: string
   removedTitle: string; removedBody: string; backToNone: string; noneTitle: string; noneBody: string; tellGo: string; tellAnother: string
   leadTitle: string; leadLabel: string; leadHint: string; leadOn: string; leadOff: string
   whyQ: string; whyBody: string
-  loading: string; errorTitle: string; errorBody: string; actionError: string; confirmPartial: string; tryAgain: string; unknownSkill: string
+  loading: string; errorTitle: string; saveErrorTitle: string; errorBody: string; actionError: string; confirmPartial: string; tryAgain: string; unknownSkill: string
   confirmEyebrow: string; confirmTitle1: string; confirmTitle2: string; confirmLede: string; confirmHint: string
   pickAll: string; pickNone: string; confirmN1: string; confirmNMany: string; confirmBusy: string; discard: string; discardAsk: string; discardBody: string; discardYes: string; discardNo: string
   expires: string; draftEmptyTitle: string; draftEmptyBody: string; draftGone: string; discarded: string
@@ -29,6 +30,10 @@ const es: BackingsCopy = {
   needLevel4: 'El nivel 4 necesita 3 respaldos distintos y que digas que lideras o enseñas esto.',
   from: 'Dónde:', whereConv: 'Paso 2 · Hablar', whereDirect: 'Registrado por ti', direct: 'Registrado por ti', conversation: 'Conversación',
   saysWhat: 'Cuentas qué hiciste', saysNot: 'Sin detalle de lo que hiciste', confirmed: 'Confirmado', youSaid: 'Lo que dijiste',
+  correct: 'Corregir', correctOf: 'Corregir respaldo {n} de {name}', correctLabel: 'Tu frase (puedes corregirla)',
+  correctHint: 'Cambia solo esta frase. El origen, la fecha y lo que dijiste no cambian. Si es otra experiencia, mejor quita este respaldo y cuéntala aparte.',
+  correctSave: 'Guardar corrección', correctSaving: 'Guardando…', correctCancel: 'Cancelar', correctEmpty: 'Escribe una frase para guardar la corrección.',
+  correctedTitle: 'Corregiste el respaldo', correctedBody: 'Tu nivel de {name} se volvió a calcular: {level}.',
   remove: 'Quitar', removeOf: 'Quitar respaldo {n} de {name}', removeAsk: '¿Quitar este respaldo?',
   removeBody: 'Dejará de contar en tu mapa. Tu hoja de vida y tus conversaciones no se borran. El nivel se vuelve a calcular.',
   removeYes: 'Sí, quitar', removeNo: 'Mejor no',
@@ -39,9 +44,9 @@ const es: BackingsCopy = {
   leadTitle: 'Tu declaración', leadLabel: 'Lidero o enseño esto en situaciones complejas',
   leadHint: 'Lo dices tú: no lo verificamos y no certifica nada. Puedes quitarlo cuando quieras.',
   leadOn: 'Guardaste tu declaración. Tu nivel se volvió a calcular.', leadOff: 'Quitaste tu declaración. Tu nivel se volvió a calcular.',
-  whyQ: '¿Qué pasa si quito un respaldo?',
-  whyBody: 'Quitar hace que deje de contar en tu mapa; tu hoja de vida y tus conversaciones no se borran. El nivel se vuelve a calcular.',
-  loading: 'Abriendo tus respaldos…', errorTitle: 'No pudimos abrir los respaldos', errorBody: 'No cambiamos nada. Tus respaldos siguen como estaban. Puedes intentarlo otra vez.',
+  whyQ: '¿Qué pasa si corrijo o quito un respaldo?',
+  whyBody: 'Corregir cambia solo la frase y el nivel se vuelve a calcular. Quitar hace que deje de contar en tu mapa; tu hoja de vida y tus conversaciones no se borran. El nivel se vuelve a calcular.',
+  loading: 'Abriendo tus respaldos…', errorTitle: 'No pudimos abrir los respaldos', saveErrorTitle: 'No pudimos guardar', errorBody: 'No cambiamos nada. Tus respaldos siguen como estaban. Puedes intentarlo otra vez.',
   actionError: 'No pudimos guardar el cambio. Revisa cómo quedó y, si hace falta, vuelve a intentarlo.', confirmPartial: 'No pudimos terminar de guardar. Puede que algo ya esté guardado, pero tu borrador sigue aquí: toca Confirmar otra vez para completarlo. No se duplica nada.', tryAgain: 'Intentar de nuevo', unknownSkill: 'No encontramos esa capacidad en tu mapa.',
   confirmEyebrow: 'Paso 3 de 4 · Mapa · Confirmar respaldos', confirmTitle1: 'Confirmar', confirmTitle2: 'respaldos',
   confirmLede: 'Esto salió de lo que contaste en «Hablar». Solo cuenta lo que confirmes: nada se guarda hasta entonces.',
@@ -66,6 +71,10 @@ const en: BackingsCopy = {
   needLevel4: 'Level 4 needs 3 different backings and that you say you lead or teach this.',
   from: 'Where:', whereConv: 'Step 2 · Talk', whereDirect: 'Recorded by you', direct: 'Recorded by you', conversation: 'Conversation',
   saysWhat: 'You say what you did', saysNot: 'No detail of what you did', confirmed: 'Confirmed', youSaid: 'What you said',
+  correct: 'Edit', correctOf: 'Edit backing {n} for {name}', correctLabel: 'Your sentence (you can edit it)',
+  correctHint: 'This changes only the sentence. The source, the date and what you said do not change. If it is another experience, better remove this backing and tell it separately.',
+  correctSave: 'Save edit', correctSaving: 'Saving…', correctCancel: 'Cancel', correctEmpty: 'Write a sentence to save the edit.',
+  correctedTitle: 'You edited the backing', correctedBody: 'Your {name} level was recalculated: {level}.',
   remove: 'Remove', removeOf: 'Remove backing {n} for {name}', removeAsk: 'Remove this backing?',
   removeBody: 'It will stop counting on your map. Your résumé and your conversations are not deleted. The level is recalculated.',
   removeYes: 'Yes, remove', removeNo: 'Keep it',
@@ -76,9 +85,9 @@ const en: BackingsCopy = {
   leadTitle: 'Your statement', leadLabel: 'I lead or teach this in complex situations',
   leadHint: 'You say it: we do not verify it and it certifies nothing. You can remove it whenever you like.',
   leadOn: 'Your statement is saved. Your level was recalculated.', leadOff: 'Your statement was removed. Your level was recalculated.',
-  whyQ: 'What happens if I remove a backing?',
-  whyBody: 'Remove makes it stop counting on your map; your résumé and conversations are not deleted. The level is recalculated.',
-  loading: 'Opening your backings…', errorTitle: 'We couldn’t open the backings', errorBody: 'We changed nothing. Your backings are as they were. You can try again.',
+  whyQ: 'What happens if I edit or remove a backing?',
+  whyBody: 'Edit changes only the sentence and the level is recalculated. Remove makes it stop counting on your map; your résumé and conversations are not deleted. The level is recalculated.',
+  loading: 'Opening your backings…', errorTitle: 'We couldn’t open the backings', saveErrorTitle: 'We couldn’t save', errorBody: 'We changed nothing. Your backings are as they were. You can try again.',
   actionError: 'We couldn’t save the change. Check how it turned out and, if needed, try again.', confirmPartial: 'We couldn’t finish saving. Something may already be saved, but your draft is still here: tap Confirm again to complete it. Nothing is duplicated.', tryAgain: 'Try again', unknownSkill: 'We could not find that ability on your map.',
   confirmEyebrow: 'Step 3 of 4 · Map · Confirm backings', confirmTitle1: 'Confirm', confirmTitle2: 'backings',
   confirmLede: 'These came from what you told in “Talk”. Only what you confirm counts: nothing is saved until then.',

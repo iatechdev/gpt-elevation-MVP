@@ -69,13 +69,13 @@ export function ConfirmPage() {
     catch (error) {
       if (error instanceof SpaceError && error.status === 410) { setRead({ status: 'ready', draft: { proposals: [], expiresAt: null }, catalog }); setNotice({ kind: 'off', title: c.draftEmptyTitle, body: c.draftGone }) }
       else if (error instanceof SpaceError && error.status === 403) setNotice({ kind: 'error', title: c.consentTitle, body: c.consentBody, consent: true })
-      else setNotice({ kind: 'error', title: c.errorTitle, body: c.confirmPartial })
+      else setNotice({ kind: 'error', title: c.saveErrorTitle, body: c.confirmPartial })
     } finally { setBusy(false) }
   }
   const discard = async () => {
     setBusy(true)
     try { await discardDraft(readToken()); setAsking(false); setChosen(new Set()); setRead({ status: 'ready', draft: { proposals: [], expiresAt: null }, catalog }); setNotice({ kind: 'off', title: c.draftEmptyTitle, body: c.discarded }) }
-    catch { setAsking(false); setNotice({ kind: 'error', title: c.errorTitle, body: c.actionError }) }
+    catch { setAsking(false); setNotice({ kind: 'error', title: c.saveErrorTitle, body: c.actionError }) }
     finally { setBusy(false) }
   }
 
