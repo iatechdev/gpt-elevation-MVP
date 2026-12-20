@@ -80,6 +80,15 @@ test('ES-470: las pantallas solo usan rutas sin IA, no calculan niveles y están
   assert.match(read('../src/skill-map/backings/backingsView.ts'), /MAP_ROUTE = '\/app\/skill-map'/)
 })
 
+test('ES-470: «Corregir» usa PATCH con un requestId por frase y no llama a la IA', () => {
+  const api = read('../src/skill-map/backings/backingsApi.ts')
+  const page = read('../src/skill-map/backings/BackingsPage.tsx')
+  assert.match(api, /method: 'PATCH'/); assert.match(api, /sentence, requestId/)
+  assert.match(page, /attempt\.current\.text !== sentence/, 'otro texto = otro requestId (el servidor repite la respuesta del mismo)')
+  assert.match(page, /disabled=\{empty\}/, 'no se guarda una frase vacía')
+  assert.doesNotMatch(api, /backing\/proposals|\/build/)
+})
+
 test('ES-470: el CSS usa solo los tokens del camino (sin colores propios)', () => {
   const css = read('../src/skill-map/backings/backings.css')
   assert.doesNotMatch(css.replace(/\/\*[\s\S]*?\*\//g, ''), /#[0-9a-fA-F]{3,8}\b|rgba?\(/, 'sin colores literales')

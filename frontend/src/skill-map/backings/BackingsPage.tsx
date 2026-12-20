@@ -1,11 +1,11 @@
 // ES-470: «Ver respaldos» de una capacidad (paso 3 del camino). Diseño aprobado: maqueta «Tu mapa, dibujado», pestaña B. Lee los respaldos del servidor y deja quitar uno
-// o decir «lidero o enseño esto»; el nivel lo vuelve a calcular el servidor (sin IA). «Corregir» llega con el cambio de permiso del servidor (PATCH), en otro PR.
+// decir «lidero o enseño esto» o corregir la frase de un respaldo; el nivel lo vuelve a calcular el servidor (sin IA).
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { CaminoButton, CaminoScope, StateMessage } from '../../camino/components'
 import { SpaceError } from '../../space/api'
 import { useLanguage } from '../../i18n/useLanguage'
-import { readBackings, readSkills, removeBacking, setLeadership, type Backing, type BackingsView, type Level } from './backingsApi'
+import { correctBacking, newRequestId, readBackings, readSkills, removeBacking, setLeadership, type Backing, type BackingsView, type Level } from './backingsApi'
 import { backingsCopy, fill, type BackingsCopy } from './backingsCopy'
 import { backingsText, dateText, ledeFor, levelText, MAP_ROUTE, showLeadership, showNeedLevel4, skillName, TALK_ROUTE } from './backingsView'
 import './backings.css'
@@ -19,9 +19,27 @@ export function LevelMeter({ level, c }: { level: Level | null; c: BackingsCopy 
   return level === null ? <span className="bk-lv" aria-hidden="true">{bars}</span> : <span className="bk-lv" role="img" aria-label={levelText(c, level)}>{bars}</span>
 }
 
-function BackingCard({ backing, n, name, c, lang, asking, busy, onAsk, onCancel, onRemove }: {
-  backing: Backing; n: number; name: string; c: BackingsCopy; lang: 'es' | 'en'; asking: boolean; busy: boolean
-  onAsk: () => void; onCancel: () => void; onRemove: () => void
+/** Se monta solo al corregir: así cada vez empieza con la frase vigente. */
+function FixForm({ backing, c, busy, onSave, onCancel }: { backing: Backing; c: BackingsCopy; busy: boolean; onSave: (sentence: string) => void; onCancel: () => void }) {
+  const [text, setText] = useState(backing.sentence)
+  const empty = text.trim().length === 0
+  const fieldId = `bk-fix-${backing.evidenceId}`
+  return (
+    <div className="bk-fix">
+      <label className="bk-fix__label" htmlFor={fieldId}>{c.correctLabel}</label>
+      <textarea id={fieldId} className="cm-input" rows={3} maxLength={1000} value={text} disabled={busy} aria-describedby={`${fieldId}-hint`} aria-invalid={empty} onChange={event => setText(event.target.value)} />
+      <p id={`${fieldId}-hint`} className="cm-muted bk-fix__hint">{empty ? c.correctEmpty : c.correctHint}</p>
+      <div className="cm-actions">
+        <CaminoButton variant="primary" busy={busy} disabled={empty} onClick={() => onSave(text)}>{busy ? c.correctSaving : c.correctSave}</CaminoButton>
+        <CaminoButton variant="secondary" disabled={busy} onClick={onCancel}>{c.correctCancel}</CaminoButton>
+      </div>
+    </div>
+  )
+}
+
+function BackingCard({ backing, n, name, c, lang, asking, editing, busy, onAsk, onCancel, onRemove, onEdit, onEditCancel, onSave }: {
+  backing: Backing; n: number; name: string; c: BackingsCopy; lang: 'es' | 'en'; asking: boolean; editing: boolean; busy: boolean
+  onAsk: () => void; onCancel: () => void; onRemove: () => void; onEdit: () => void; onEditCancel: () => void; onSave: (sentence: string) => void
 }) {
   const date = dateText(backing.date, lang)
   return (
@@ -33,9 +51,10 @@ function BackingCard({ backing, n, name, c, lang, asking, busy, onAsk, onCancel,
       </h2>
       <p className="cm-muted bk-where">{c.from} {backing.source === 'conversation' ? c.whereConv : c.whereDirect}</p>
       {backing.quote && <blockquote className="bk-quote">«{backing.quote}»</blockquote>}
-      {!backing.quote && <p className="bk-sentence">{backing.sentence}</p>}
+      {!editing && <p className="bk-sentence">{backing.sentence}</p>}
       <div className="bk-meta"><span className={backing.saysWhatYouDid ? 'cm-chip cm-chip--ok' : 'cm-chip cm-chip--off'}>{backing.saysWhatYouDid ? c.saysWhat : c.saysNot}</span></div>
-      {asking
+      {editing && <FixForm backing={backing} c={c} busy={busy} onSave={onSave} onCancel={onEditCancel} />}
+      {editing ? null : asking
         ? (
           <div className="cm-msg cm-msg--info bk-ask" role="alertdialog" aria-labelledby={`bk-ask-${backing.evidenceId}`}>
             <span className="cm-msg__ico" aria-hidden="true">!</span>
@@ -47,13 +66,20 @@ function BackingCard({ backing, n, name, c, lang, asking, busy, onAsk, onCancel,
             </div>
           </div>
         )
-        : <div className="cm-actions"><CaminoButton variant="quiet" onClick={onAsk} aria-label={fill(c.removeOf, { n, name })}>{c.remove}</CaminoButton></div>}
+        : (
+          <div className="cm-actions">
+            <CaminoButton variant="secondary" onClick={onEdit} aria-label={fill(c.correctOf, { n, name })}>{c.correct}</CaminoButton>
+            <CaminoButton variant="quiet" onClick={onAsk} aria-label={fill(c.removeOf, { n, name })}>{c.remove}</CaminoButton>
+          </div>
+        )}
     </article>
   )
 }
 
 function Ready({ view, name, c, lang, reload, apply }: { view: BackingsView; name: string; c: BackingsCopy; lang: 'es' | 'en'; reload: () => unknown; apply: (view: BackingsView) => void }) {
   const [asking, setAsking] = useState<number | null>(null)
+  const [editing, setEditing] = useState<number | null>(null)
+  const attempt = useRef<{ id: number; text: string; requestId: string } | null>(null) // mismo requestId solo al reintentar la MISMA frase
   const [busy, setBusy] = useState(false)
   const [notice, setNotice] = useState<{ kind: 'saved' | 'off' | 'error'; title: string; body: string } | null>(null)
   const noticeRef = useRef<HTMLDivElement>(null)
@@ -71,13 +97,27 @@ function Ready({ view, name, c, lang, reload, apply }: { view: BackingsView; nam
         : { kind: 'saved', title: c.removedTitle, body: fill(c.removedBody, { name, level: levelText(c, next.level).toLowerCase() }) })
     } catch (error) {
       setAsking(null); if (error instanceof SpaceError && error.status === 404) await reload()
-      setNotice({ kind: 'error', title: c.errorTitle, body: c.actionError })
+      setNotice({ kind: 'error', title: c.saveErrorTitle, body: c.actionError })
+    } finally { setBusy(false) }
+  }
+  const save = async (evidenceId: number, raw: string) => {
+    const sentence = raw.trim()
+    if (!sentence) return
+    if (!attempt.current || attempt.current.id !== evidenceId || attempt.current.text !== sentence) attempt.current = { id: evidenceId, text: sentence, requestId: newRequestId() }
+    setBusy(true)
+    try {
+      const next = await correctBacking(token, view.skillKey, evidenceId, sentence, attempt.current.requestId)
+      setEditing(null); attempt.current = null; apply(next)
+      setNotice({ kind: 'saved', title: c.correctedTitle, body: fill(c.correctedBody, { name, level: levelText(c, next.level).toLowerCase() }) })
+    } catch (error) {
+      if (error instanceof SpaceError && error.status === 404) { setEditing(null); await reload() }
+      setNotice({ kind: 'error', title: c.saveErrorTitle, body: c.actionError })
     } finally { setBusy(false) }
   }
   const lead = async (declared: boolean) => {
     setBusy(true)
     try { await setLeadership(token, view.skillKey, declared); await reload(); setNotice({ kind: 'saved', title: declared ? c.leadOn : c.leadOff, body: '' }) }
-    catch { setNotice({ kind: 'error', title: c.errorTitle, body: c.actionError }) }
+    catch { setNotice({ kind: 'error', title: c.saveErrorTitle, body: c.actionError }) }
     finally { setBusy(false) }
   }
 
@@ -91,8 +131,9 @@ function Ready({ view, name, c, lang, reload, apply }: { view: BackingsView; nam
       {count === 0 && !notice && <StateMessage kind="empty" title={c.noneTitle} actions={<CaminoButton to={TALK_ROUTE}>{c.tellGo}</CaminoButton>}>{c.noneBody}</StateMessage>}
       {count === 0 && notice && <div className="cm-actions"><CaminoButton to={TALK_ROUTE}>{c.tellGo}</CaminoButton><CaminoButton to={MAP_ROUTE} variant="secondary">{c.backToMap}</CaminoButton></div>}
       {view.backings.map((backing, index) => (
-        <BackingCard key={backing.evidenceId} backing={backing} n={index + 1} name={name} c={c} lang={lang} busy={busy} asking={asking === backing.evidenceId}
-          onAsk={() => { setNotice(null); setAsking(backing.evidenceId) }} onCancel={() => setAsking(null)} onRemove={() => { void remove(backing.evidenceId) }} />
+        <BackingCard key={backing.evidenceId} backing={backing} n={index + 1} name={name} c={c} lang={lang} busy={busy} asking={asking === backing.evidenceId} editing={editing === backing.evidenceId}
+          onEdit={() => { setNotice(null); setAsking(null); setEditing(backing.evidenceId) }} onEditCancel={() => setEditing(null)} onSave={text => { void save(backing.evidenceId, text) }}
+          onAsk={() => { setNotice(null); setEditing(null); setAsking(backing.evidenceId) }} onCancel={() => setAsking(null)} onRemove={() => { void remove(backing.evidenceId) }} />
       ))}
       {showNeedLevel4(view) && <p className="cm-muted">{c.needLevel4}</p>}
       {showLeadership(view) && (

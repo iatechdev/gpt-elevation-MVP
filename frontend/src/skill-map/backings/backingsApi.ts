@@ -50,6 +50,9 @@ export const newRequestId = () => crypto.randomUUID().replace(/-/g, '')
 export const readSkills = async (token: string): Promise<SkillMap> => { try { return parseSkillMap(await request(token, '/api/skill-map')) } catch (error) { throw error instanceof SpaceError ? error : bad() } }
 export const readBackings = async (token: string, skillKey: string) => parseBackings(await request(token, `${path(skillKey)}/backings`))
 export const removeBacking = async (token: string, skillKey: string, evidenceId: number) => parseBackings(await request(token, `${path(skillKey)}/backings/${evidenceId}`, { method: 'DELETE' }))
+/** «Corregir»: cambia solo la frase del respaldo (la escribe la persona). Un `requestId` por intento: el servidor responde igual al mismo y no vuelve a aplicar uno distinto. */
+export const correctBacking = async (token: string, skillKey: string, evidenceId: number, sentence: string, requestId: string) =>
+  parseBackings(await request(token, `${path(skillKey)}/backings/${evidenceId}`, { method: 'PATCH', body: json({ sentence, requestId }) }))
 export const setLeadership = async (token: string, skillKey: string, declared: boolean) => { await request(token, `${path(skillKey)}/leadership`, { method: 'POST', body: json({ declared, requestId: newRequestId() }) }) }
 export const readDraft = async (token: string) => parseDraft(await request(token, '/api/skill-map/backing/draft'))
 export const discardDraft = async (token: string) => { await request(token, '/api/skill-map/backing/draft', { method: 'DELETE' }) }

@@ -21,6 +21,12 @@ async function setup(browser, { w, lang, theme, state }) {
   let view = state.view; let draft = state.draft
   await p.route('**/api/skill-map/skills/*/backings', r => (state.fail ? r.fulfill({ status: 500, json: { code: 'x' } }) : r.fulfill({ json: view })))
   await p.route('**/api/skill-map/skills/*/backings/*', async r => {
+    if (r.request().method() === 'PATCH') {
+      const body = r.request().postDataJSON(); const id = Number(r.request().url().split('/').pop()); calls.push(['PATCH', id, body.sentence, typeof body.requestId])
+      if (state.patchFail) return r.fulfill({ status: 500, json: { code: 'x' } })
+      view = { ...view, backings: view.backings.map(x => (x.evidenceId === id ? { ...x, sentence: body.sentence, version: x.version + 1 } : x)) }
+      return r.fulfill({ json: view })
+    }
     calls.push(['DELETE', r.request().url().split('/').slice(-3).join('/')])
     const id = Number(r.request().url().split('/').pop()); const rest = view.backings.filter(b => b.evidenceId !== id)
     view = { ...view, backings: rest, level: rest.length ? Math.min(view.level, rest.length + 1) : null, ceiling: { max: rest.length ? Math.min(view.ceiling.max, rest.length + 1) : 0, distinct: rest.length } }
@@ -69,6 +75,32 @@ async function setup(browser, { w, lang, theme, state }) {
     await p.getByRole('button', { name: /Quitar respaldo 1/ }).click(); await p.getByRole('button', { name: 'Sí, quitar' }).click(); await p.waitForSelector('.cm-msg--off')
     console.log('último ->', (await p.locator('.bk-notice').innerText()).replace(/\n/g, ' | ')); await p.close()
   }
+  { // corregir
+    const { p, calls } = await setup(b, { w: 390, lang: 'es', theme: 'light', state: { view: mk(THREE.slice(0, 2), 3, 3) } })
+    await p.goto(process.env.BASE + '/app/skill-map/respaldos/comunicacion'); await p.waitForSelector('.bk-ev')
+    await p.getByRole('button', { name: 'Corregir respaldo 2 de Comunicación' }).click()
+    const box = p.getByLabel('Tu frase (puedes corregirla)'); await box.waitFor()
+    if ((await box.inputValue()) !== THREE[1].sentence) fail('corregir: no parte de la frase vigente')
+    await box.fill('   '); if (!(await p.getByRole('button', { name: 'Guardar corrección' }).isDisabled())) fail('corregir vacío debería desactivar guardar')
+    await p.screenshot({ path: `${process.env.OUT}/corregir-vacio-390.png`, fullPage: true })
+    await box.fill('Expliqué el inventario al equipo nuevo, paso a paso.'); await p.screenshot({ path: `${process.env.OUT}/corregir-390.png`, fullPage: true })
+    await p.getByRole('button', { name: 'Cancelar' }).click(); await p.getByRole('button', { name: 'Corregir respaldo 2 de Comunicación' }).click()
+    if ((await p.getByLabel('Tu frase (puedes corregirla)').inputValue()) !== THREE[1].sentence) fail('corregir: tras cancelar no vuelve a la frase vigente')
+    await p.getByLabel('Tu frase (puedes corregirla)').fill('Expliqué el inventario al equipo nuevo, paso a paso.')
+    await p.getByRole('button', { name: 'Guardar corrección' }).click(); await p.waitForSelector('.cm-msg--saved')
+    const shown = await p.locator('.bk-ev').nth(1).innerText(); const note = await p.locator('.bk-notice').innerText()
+    console.log('corregir ->', note.replace(/\n/g, ' | '), '|', JSON.stringify(calls))
+    if (!/paso a paso/.test(shown) || calls.length !== 1 || calls[0][0] !== 'PATCH' || calls[0][1] !== 2) fail('corregir: no se ve la frase nueva o llamadas')
+    await p.screenshot({ path: `${process.env.OUT}/corregir-hecho-390.png`, fullPage: true }); await p.close()
+  }
+  { // corregir con error
+    const { p } = await setup(b, { w: 390, lang: 'en', theme: 'dark', state: { view: mk(THREE.slice(0, 2), 3, 3), patchFail: true } })
+    await p.goto(process.env.BASE + '/app/skill-map/respaldos/comunicacion'); await p.waitForSelector('.bk-ev')
+    await p.getByRole('button', { name: 'Edit backing 1 for Communication' }).click(); await p.getByLabel('Your sentence (you can edit it)').fill('Changed text')
+    await p.getByRole('button', { name: 'Save edit' }).click(); await p.waitForSelector('.cm-msg--error')
+    if (!(await p.getByLabel('Your sentence (you can edit it)').inputValue()).includes('Changed text') && await p.getByLabel('Your sentence (you can edit it)').count()) fail('corregir error: pierde lo escrito')
+    console.log('corregir error ->', (await p.locator('.bk-notice').innerText()).replace(/\n/g, ' | ')); await p.close()
+  }
   { // declaración
     const { p, calls } = await setup(b, { w: 768, lang: 'en', theme: 'light', state: { view: mk(THREE, 3, 3) } })
     await p.goto(process.env.BASE + '/app/skill-map/respaldos/comunicacion'); await p.waitForSelector('.bk-opt')
@@ -89,6 +121,18 @@ async function setup(browser, { w, lang, theme, state }) {
       const { p } = await setup(b, { w: 390, lang: 'es', theme: 'light', state: { draft: DRAFT, confirmStatus: status } })
       await p.goto(process.env.BASE + '/app/skill-map/confirmar'); await p.waitForSelector('.bk-opt'); await p.getByLabel(/Ordené/).check(); await p.getByRole('button', { name: 'Confirmar 1 respaldo' }).click()
       await p.waitForSelector('.bk-notice'); console.log(status, '->', (await p.locator('.bk-notice').innerText()).replace(/\n/g, ' | ')); await p.screenshot({ path: `${process.env.OUT}/confirmar-${status}-390.png`, fullPage: true }); await p.close()
+    }
+  }
+  { // axe con el formulario de corregir abierto
+    for (const lang of ['es', 'en']) for (const theme of ['light', 'dark']) for (const w of [390, 768, 1280]) {
+      const { p } = await setup(b, { w, lang, theme, state: { view: mk(THREE.slice(0, 2), 3, 3) } })
+      await p.goto(process.env.BASE + '/app/skill-map/respaldos/comunicacion'); await p.waitForSelector('.bk-ev')
+      await p.locator('.bk-ev').first().getByRole('button').first().click(); await p.waitForSelector('.bk-fix')
+      await p.evaluate(axeSource); const v = await p.evaluate(async () => (await window.axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'best-practice'] })).violations.map(x => x.id + ':' + x.nodes.length))
+      const ov = await p.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1)
+      if (v.length || ov) fail('corregir-abierto', lang, theme, w, v, ov)
+      if (theme === 'light' && lang === 'es') await p.screenshot({ path: `${process.env.OUT}/corregir-abierto-${w}.png`, fullPage: true })
+      await p.close()
     }
   }
   console.log(bad ? `${bad} fallos` : 'axe + desborde OK en 72 combinaciones; interacciones OK'); await b.close(); process.exit(bad ? 1 : 0)
