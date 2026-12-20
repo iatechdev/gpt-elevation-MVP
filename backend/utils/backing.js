@@ -42,7 +42,7 @@ Reply with ONLY a JSON array, no markdown:
 function parseLocale(body) {
   if (!isPlain(body) || !Object.keys(body).every((k) => ['locale'].includes(k))) throw bad();
   const locale = body.locale === undefined ? 'es' : body.locale;
-  if (!LANGUAGE[locale]) throw bad();
+  if (typeof locale !== 'string' || !Object.hasOwn(LANGUAGE, locale)) throw bad();
   return locale;
 }
 
@@ -195,7 +195,7 @@ async function buildMap(userId, rawBody) {
   if (!isPlain(rawBody) || !Object.keys(rawBody).every((k) => ['skillKeys', 'requestId', 'locale'].includes(k))) throw bad();
   if (typeof rawBody.requestId !== 'string' || !REQUEST_ID.test(rawBody.requestId)) throw bad();
   const locale = rawBody.locale === undefined ? 'es' : rawBody.locale;
-  if (!LANGUAGE[locale]) throw bad();
+  if (typeof locale !== 'string' || !Object.hasOwn(LANGUAGE, locale)) throw bad();
   if (!Array.isArray(rawBody.skillKeys) || rawBody.skillKeys.length < 1 || rawBody.skillKeys.length > MAX_PROPOSALS) throw bad();
   const proposed = await proposeAssessments(userId, { skillKeys: rawBody.skillKeys, locale });
   const withLevel = proposed.proposals.filter((p) => p.level !== null);

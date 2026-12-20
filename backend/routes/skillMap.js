@@ -12,6 +12,8 @@ const { proposeAssessments, confirmProposals } = require('../utils/skillProposal
 const backing = require('../utils/backing');
 const skillBackings = require('../utils/skillBackings');
 const { EvidenceError } = require('../utils/evidence');
+const rateLimit = require('express-rate-limit');
+const directions = require('../utils/directions');
 
 router.use((req, res, next) => {
   res.set('Cache-Control', 'no-store');
@@ -72,5 +74,28 @@ router.post('/build', handle(async (req, res) => {
   const result = await backing.buildMap(req.user.id, req.body);
   res.status(result.created ? 201 : 200).json(result);
 }));
+
+// ES-513 · «¿Hacia dónde apuntar tu hoja de vida?». Solo la persona (rol user). GET nunca llama a la IA; POST sí, y solo cuando ella lo pide.
+//   GET    /api/skill-map/directions         → estado + sugerencias guardadas
+//   POST   /api/skill-map/directions         { requestId, locale?, force? } → pide sugerencias (sin force y con resultado guardado: no llama a la IA)
+//   PUT    /api/skill-map/directions/choice  { directionId: string|null } → elige la dirección que usará «Entrega»
+//   DELETE /api/skill-map/directions         → borra lo guardado
+const personOnly = (req, res, next) => (Number.isSafeInteger(req.user.id) && req.user.id > 0 && req.user.role === 'user' ? next() : res.status(403).json({ code: 'directions_forbidden', error: 'Acceso no permitido. / Access not allowed.' }));
+// Topes por persona (propuesta sin base empírica, configurables): solo cuentan las peticiones que llegaron a la IA (res.locals.countedAi); lo que se responde sin IA, o se rechaza antes, no gasta cupo.
+const aiLimiter = (name, windowMs, envVar, fallback) => rateLimit({
+  windowMs, limit: () => Number(process.env[envVar]) || fallback, keyGenerator: (req) => `directions-${name}-${req.user.id}`,
+  standardHeaders: true, legacyHeaders: false, validate: { keyGeneratorIpFallback: false },
+  skipFailedRequests: true, requestWasSuccessful: (req, res) => res.locals.countedAi === true,
+  message: { code: 'rate_limited', error: 'Demasiadas búsquedas de sugerencias. Inténtalo más tarde. / Too many suggestion searches. Please try later.' },
+});
+const hourLimiter = aiLimiter('hour', 60 * 60 * 1000, 'DIRECTIONS_RATE_HOUR', 3);
+const dayLimiter = aiLimiter('day', 24 * 60 * 60 * 1000, 'DIRECTIONS_RATE_DAY', 5);
+router.get('/directions', personOnly, handle(async (req, res) => { res.json(await directions.readDirections(req.user.id)); }));
+router.post('/directions', personOnly, hourLimiter, dayLimiter, handle(async (req, res) => {
+  const meta = {};
+  try { res.json(await directions.generateDirections(req.user.id, req.body, meta)); } finally { res.locals.countedAi = meta.aiCalled === true; }
+}));
+router.put('/directions/choice', personOnly, handle(async (req, res) => { res.json(await directions.chooseDirection(req.user.id, req.body)); }));
+router.delete('/directions', personOnly, handle(async (req, res) => { res.json(await directions.deleteDirections(req.user.id)); }));
 
 module.exports = router;
