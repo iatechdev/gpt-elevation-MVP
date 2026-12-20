@@ -30,9 +30,9 @@ test('ES-153 P3: ThemeSwitch usa botones con aria-pressed; en pantalla heredada 
 
 test('ES-153 P3: el marco de persona usa el tema elegido solo en pantallas migradas (el resto sigue claro fijo), la rejilla de 3 columnas y PreferencesBar', () => {
   const frames = read('../src/shell/frames.tsx')
-  assert.ok(frames.includes("theme={migrated ? theme : 'light'}") && frames.includes('preferences={null}') && frames.includes('legacyTheme={!migrated}')) // ES-359: idioma y tema viven DENTRO del menú de cuenta (AccountMenu: LangSwitch + ThemeSwitch)
+  assert.ok(frames.includes("theme={migrated && theme === 'dark' ? 'dark' : 'light'}") && frames.includes('preferences={null}') && frames.includes('legacyTheme={!migrated}')) // ES-359: idioma y tema viven DENTRO del menú de cuenta (AccountMenu: LangSwitch + ThemeSwitch)
   assert.ok(read('../src/shell/AccountMenu.tsx').includes('<LangSwitch />') && read('../src/shell/AccountMenu.tsx').includes('<ThemeSwitch legacy={legacyTheme} />'))
-  assert.ok(frames.includes('className="cg-nav cg-nav--grid3"'))
+  assert.ok(frames.includes('className="cg-nav cg-nav--steps"')) // ES-506: los 4 pasos en el cabecero en píldora (antes la rejilla de 3 columnas)
   assert.ok(!frames.slice(frames.indexOf('export function ProfessionalFrame')).includes('PreferencesBar'), 'solo el marco de persona')
 })
 

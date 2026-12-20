@@ -2,7 +2,7 @@
 import { useLocation } from 'react-router-dom'
 import { CaminoButton, CaminoScope, StateMessage, StepCard, StepIndicator, StepList } from './components'
 import { MAP_CONFIRM_ROUTE, REVIEW_ROUTE, STEP_ROUTES, type Camino } from './caminoApi'
-import { heading, stepBody, stepName, trackerSteps, variantOf } from './caminoView'
+import { firstName, heading, stepBody, stepName, trackerSteps, variantOf } from './caminoView'
 import { useCamino } from './useCamino'
 import { useCaminoCopy } from './useCaminoCopy'
 import { useDraftCount } from './useDraftCount'
@@ -10,7 +10,7 @@ import type { CaminoCopy } from './copy'
 
 function Ready({ c, camino, refreshKey }: { c: CaminoCopy; camino: Camino; refreshKey: string }) {
   const pending = useDraftCount(camino.next === 'map', refreshKey) // ES-503
-  const { title, lede, em } = heading(c, camino); const variant = variantOf(camino)
+  const { title, lede, em } = heading(c, camino, firstName()); const variant = variantOf(camino)
   return (
     <>
       <StepIndicator steps={trackerSteps(c, camino)} />

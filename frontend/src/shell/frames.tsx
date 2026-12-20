@@ -5,11 +5,11 @@ import { NavLink } from 'react-router-dom'
 import { Frame, NavLinks, SideNav } from './Frame'
 import { AccountMenu } from './AccountMenu'
 import type { DrawerGroup } from './NavDrawer'
-import { groupsFor, visibleGroups, ADMIN_GROUPS, type NavGroup } from './navGroups'
+import { groupsFor, visibleGroups, ADMIN_GROUPS, PILOT_PERSON_MENU, type NavGroup } from './navGroups'
 import { useCgTheme } from '../cartografia/themeState'
 import { useShellCopy } from './useShellCopy'
 import { PROFESSIONAL_LABEL, type ShellCopy } from './copy'
-import { ADMIN_MENU, BOARD_MENU, PERSON_MENU, PERSON_NAV, PROFESSIONAL_MENU, PUBLIC_NAV, visibleFor, type NavItem } from './nav'
+import { ADMIN_MENU, BOARD_MENU, PERSON_MENU, PROFESSIONAL_MENU, PUBLIC_NAV, visibleFor, type NavItem } from './nav'
 import type { Role } from './access'
 import { PersonLayoutContext } from './personLayoutState'
 import { useDrawerExtra } from './drawerExtra'
@@ -44,17 +44,17 @@ export function PublicFrame({ children, migrated = false, mobileMenu = false, te
   )
 }
 
-/** Persona: Mapa, Conversación, Evidencias, Diario, Siguiente paso + menú de cuenta (ES-359: Preferencias y «Cerrar sesión» dentro). */
+/** Persona (ES-506, diseño aprobado en ES-466): cabecero en píldora con los 4 pasos del piloto y el menú de usuario (Idioma, Tema, Mis datos, Tu opinión, Manifiesto ético, Cerrar sesión); SIN barra lateral.
+ *  En ≤ 900 px: marca, ES/EN y «Menú»; el cajón lleva los mismos 4 pasos y el menú de usuario. Las demás pantallas de /app siguen existiendo; solo dejaron de listarse. */
 export function PersonChrome({ children, migrated = false, footer = true }: { children: ReactNode; migrated?: boolean; footer?: boolean }) {
   const { c } = useShellCopy(); const [theme] = useCgTheme()
-  // `migrated`: la pantalla ya usa Cartografía (ES-160): sin el ámbito de tokens antiguos y con el tema elegido (Auto = el del sistema).
-  // ES-153 (paso 3): las pantallas heredadas siguen con lienzo claro fijo y el selector de tema queda con aria-disabled.
-  const groups = groupsFor(readRole('user')); const extra = useDrawerExtra()
-  const navItems = visibleFor(PERSON_NAV, readRole('user')) // ES-359: sin enlaces a pantallas que el rol no puede usar
-  // ES-359 (PR4): el chat añade su grupo «Conversación» arriba del cajón y pide no repetir lo que ya lleva (p. ej. «Mi progreso»).
+  // `migrated`: la pantalla ya usa Cartografía (ES-160): sin el ámbito de tokens antiguos. El marco del piloto es claro salvo que la persona elija oscuro (igual que el camino); una pantalla heredada solo tiene tema claro.
+  const role = readRole('user'); const groups = groupsFor(role); const extra = useDrawerExtra()
+  const steps = visibleFor(PILOT_PERSON_MENU, role) // sin enlaces a pantallas que el rol no puede usar
+  // ES-359 (PR4): el chat añade su grupo «Conversación» arriba del cajón y pide no repetir lo que ya lleva.
   const drawerOnly = extra?.omit ? groups.map(g => ({ ...g, items: g.items.filter(i => !extra.omit?.includes(i.to)) })).filter(g => g.items.length) : groups
-  return <Frame brandTo={readRole('user') === 'user' ? '/app/camino' : '/app/dashboard'} nav={<NavLinks items={navItems} label={c.main} className="cg-nav cg-nav--grid3" />} preferences={null} account={<AccountMenu name={readName('Elevation')} roleLabel={c.rolePerson} items={PERSON_MENU} legacyTheme={!migrated} />} mainClassName={migrated ? '' : 'elv-theme'} theme={migrated ? theme : 'light'} sidebar={<SideNav groups={groups} label={c.main} />} sidebarWide footer={footer} mobileOrder
-    drawer={{ groups: drawerGroups(drawerOnly, PERSON_MENU, c, PERSON_NAV), name: readName('Elevation'), roleLabel: c.rolePerson, legacyTheme: !migrated, extra: extra?.render }}>{children}</Frame>
+  return <Frame pilot brandTo={role === 'user' ? '/app/camino' : '/app/dashboard'} nav={<NavLinks items={steps} label={c.main} className="cg-nav cg-nav--steps" />} preferences={null} account={<AccountMenu name={readName('Elevation')} roleLabel={c.rolePerson} items={PERSON_MENU} legacyTheme={!migrated} />} mainClassName={migrated ? '' : 'elv-theme'} theme={migrated && theme === 'dark' ? 'dark' : 'light'} footer={footer}
+    drawer={{ groups: drawerGroups(drawerOnly, PERSON_MENU, c, steps), name: readName('Elevation'), roleLabel: c.rolePerson, legacyTheme: !migrated, extra: extra?.render }}>{children}</Frame>
 }
 
 /** Persona: dentro de PersonLayout (ES-153, todo /app/* menos la sala) el marco ya está puesto y esto solo deja pasar el contenido; fuera, dibuja el marco. */

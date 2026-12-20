@@ -4,7 +4,7 @@ const es = {
   // estados de un paso
   stepDone: 'Listo', stepNow: 'En curso', stepNext: 'Pendiente', stepLocked: 'Bloqueado', step: 'Paso',
   // indicador de pasos
-  trackerLabel: 'Tu camino', trackerOf: 'de', trackerDone: 'Hecho:',
+  trackerLabel: 'Tu camino', trackerOf: 'de', trackerDone: 'Hecho:', trackerNext: 'Sigue', // ES-506: «Sigue: Hablar» en el indicador compacto (maqueta ES-466)
   // estados genéricos
   loadingDefault: 'Cargando…', savedDefault: 'Guardado.', errorDefault: 'No pudimos completar esto.', retry: 'Reintentar', working: 'Un momento…',
   // campo de oferta pegada
@@ -42,6 +42,7 @@ const es = {
   continue: 'Continuar', reviewAgain: 'Volver a revisar', seeResume: 'Ver mi hoja de vida', tryAgain: 'Intentar de nuevo',
   loadingSteps: 'Buscando en qué paso vas…', errorTitle: 'No pudimos ver en qué paso vas',
   errorBody: 'Esta pantalla solo lee: no cambió nada de lo que ya guardaste. Prueba otra vez en un momento.',
+  greeting: 'Hola, {name}.', firstEm: 'paso a paso', // ES-506: saludo con el nombre real (solo si hay nombre)
   firstTitle: 'Vamos paso a paso.', firstLede: 'Cuatro pasos, uno a la vez. Puedes parar cuando quieras y seguir donde quedaste.',
   ongoingTitle: 'Seguimos donde quedaste.',
   ledeResume: 'Sigue subir tu hoja de vida.', ledeTalk: 'Ya tienes lista tu hoja de vida. Sigue hablar de tu trabajo.', ledeMap: 'Antes de ver tu mapa, confirma lo que salió de tu hoja y de la conversación. Solo lo confirmado cuenta.', ledeDelivery: 'Tu mapa ya está listo. Ahora armamos tu hoja de vida enriquecida, solo con lo que confirmaste.',
@@ -57,7 +58,7 @@ const es = {
 }
 const en: typeof es = {
   stepDone: 'Done', stepNow: 'In progress', stepNext: 'Not started', stepLocked: 'Blocked', step: 'Step',
-  trackerLabel: 'Your path', trackerOf: 'of', trackerDone: 'Done:',
+  trackerLabel: 'Your path', trackerOf: 'of', trackerDone: 'Done:', trackerNext: 'Next',
   loadingDefault: 'Loading…', savedDefault: 'Saved.', errorDefault: 'We could not complete this.', retry: 'Try again', working: 'One moment…',
   offerLabel: 'Job posting (optional)',
   offerHint: 'Paste the text of a posting as a complement. It is a sample, not the market: it does not change your map.',
@@ -90,6 +91,7 @@ const en: typeof es = {
   continue: 'Continue', reviewAgain: 'Go back and review', seeResume: 'See my résumé', tryAgain: 'Try again',
   loadingSteps: 'Finding which step you are on…', errorTitle: 'We couldn’t see which step you are on',
   errorBody: 'This screen only reads: it did not change anything you had already saved. Try again in a moment.',
+  greeting: 'Hi, {name}.', firstEm: 'step by step',
   firstTitle: 'Let’s go step by step.', firstLede: 'Four steps, one at a time. You can stop whenever you like and pick up where you left off.',
   ongoingTitle: 'Let’s continue where you left off.',
   ledeResume: 'Next is uploading your résumé.', ledeTalk: 'Your résumé is done. Next is talking about your work.', ledeMap: 'Before you see your map, confirm what came out of your résumé and the conversation. Only what you confirm counts.', ledeDelivery: 'Your map is ready. Now we build your enriched résumé, only with what you confirmed.',

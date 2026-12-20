@@ -17,7 +17,8 @@ test('ES-212: el menú de usuario del marco de persona trae el enlace al manifie
 })
 
 test('ES-212: el resto del menú no cambia (Puente, Herramientas, Mis datos); el mapa va en la barra principal', () => {
-  for (const to of ['/app/bridge', '/app/space/tools']) assert.ok(PERSON_GROUPS.flatMap(group => group.items).some(entry => entry.to === to), to) // ES-359 PR2: ya no están en el menú de cuenta
+  for (const to of ['/app/bridge', '/app/space/tools']) assert.ok(readFileSync(resolve(root, 'App.tsx'), 'utf8').includes(`path="${to}"`), to) // ES-506: ya no se listan en el marco, pero las rutas siguen existiendo
+  assert.equal(PERSON_GROUPS.flatMap(group => group.items).length, 4) // ES-506: el marco lista solo los 4 pasos
   assert.ok(PERSON_MENU.some(entry => entry.to === '/app/data'))
   assert.ok(readFileSync(resolve(root, 'shell/nav.ts'), 'utf8').includes("to: '/app/skill-map'"))
 })

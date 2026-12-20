@@ -54,6 +54,7 @@
 .cm-tracker { container: cm-tracker / inline-size; margin: 0 0 1.2rem; }
 .cm-tr-c { background: var(--v7-card); border: 1px solid var(--v7-line); border-radius: 1rem; padding: .7rem .9rem; }
 .cm-tr-c p { margin: 0; font-size: .9rem; } .cm-tr-c b { font-weight: 600; }
+.cm-tr-c .cm-tr-next { color: var(--v7-muted); } /* ES-506: «Sigue: Hablar» */
 .cm-tr-c ol { display: flex; gap: 4px; margin: .5rem 0 .3rem; padding: 0; list-style: none; }
 .cm-tr-c li { flex: 1; height: .5rem; border-radius: 99px; background: var(--v7-line); }
 .cm-tr-c li.is-done { background: var(--v7-ind); } .cm-tr-c li.is-now { background: var(--v7-gold); outline: 1px solid var(--v7-ind); }
