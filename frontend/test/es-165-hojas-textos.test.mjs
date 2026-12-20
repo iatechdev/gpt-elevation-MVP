@@ -33,6 +33,6 @@ test('ES-165: objetivos táctiles de la pantalla (enlaces, selector de idioma y 
   // se retiraron las reglas `.rs-page …`; el tamaño del objetivo lo mide scripts/es308-hojas-check.cjs con axe (target-size 2.5.8) en la pantalla real.
   assert.doesNotMatch(css, /\.rs-page/)
   const page = readFileSync(new URL('../src/context/resume/ResumesPage.tsx', import.meta.url), 'utf8')
-  assert.match(page, /<PersonScreen /); assert.match(page, /className="cg-linkbtn"/); assert.doesNotMatch(page, /elv-join|context-skip|rs-page/)
-  assert.match(readFileSync(new URL('../src/cartografia/cartografia.css', import.meta.url), 'utf8'), /\.cg-linkbtn \{[^}]*min-height/)
+  assert.match(page, /<PersonV7Screen /); assert.match(page, /<TextLink /); /* ES-507: pantalla en v7 */ assert.doesNotMatch(page, /elv-join|context-skip|rs-page/)
+  assert.match(readFileSync(new URL('../src/space/personV7.css', import.meta.url), 'utf8'), /\.pv-lk \{[^}]*min-height: var\(--elv-touch\)/)
 })

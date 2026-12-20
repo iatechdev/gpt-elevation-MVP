@@ -43,7 +43,7 @@ test('toda clave t(...) de la pantalla existe en ES y EN (no queda ninguna sin t
 
 test('entrada y ruta: botón primario en «Hojas de vida» (sin «Subir una nueva versión» en la lista) y ruta /app/context/resumes/update en el marco de persona', () => {
   const list = read('../src/context/resume/ResumesPage.tsx'), app = read('../src/App.tsx'), layout = read('../src/shell/personLayoutState.ts')
-  assert.match(list, /UPDATE_PATH = '\/app\/context\/resumes\/update'/); assert.match(list, /<Link className="cg-btn" to=\{UPDATE_PATH\}>\{t\('resume_update'\)\}<\/Link><p className="cg-hint">\{t\('resume_update_help'\)\}<\/p>/)
+  assert.match(list, /UPDATE_PATH = '\/app\/context\/resumes\/update'/); assert.match(list, /<ButtonLink to=\{UPDATE_PATH\}>\{t\('resume_update'\)\}<\/ButtonLink><p className="pv-hint">\{t\('resume_update_help'\)\}<\/p>/) // ES-507: botón principal v7
   assert.doesNotMatch(list, /resume_upload_new/)
   assert.match(app, /path="\/app\/context\/resumes\/update" element=\{<ResumeUpdatePage \/>\}/); assert.match(app, /const ResumeUpdatePage = lazy\(/)
   assert.ok(layout.includes("'/app/context/resumes'"), 'las subrutas de /app/context/resumes ya están en el marco migrado (prefijo)')

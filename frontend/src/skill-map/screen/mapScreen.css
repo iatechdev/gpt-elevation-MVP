@@ -6,7 +6,6 @@
 .ms-h2 { font: 400 1.45rem/1.2 var(--v7-font-display); margin: 0 0 .5rem; }
 .ms-page h3 { font: 600 1rem var(--v7-font-body); margin: 0 0 .3rem; }
 .ms-focus:focus { outline: none; }
-.ms-more { margin: 1rem 0 0; }
 .ms-page .cm-actions .cm-btn, .ms-sk__go .cm-btn { min-height: var(--elv-touch); font-size: .92rem; padding: .4rem 1rem; }
 .ms-page .cm-btn--q { padding-inline: .6rem; }
 

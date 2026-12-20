@@ -2,10 +2,8 @@
 import '../register.ts' // ES-232: catálogo de textos de esta pantalla (ya no va en el arranque)
 import './register.ts' // ES-232: catálogo de textos de esta pantalla (ya no va en el arranque)
 import { useCallback, useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
 import { useLanguage } from '../../i18n/useLanguage'
-import { Banner, Button, Card, Chip, Dialog, ItemList } from '../../cartografia'
-import { Notice, PersonScreen } from '../../space/PersonScreen'
+import { Actions, Button, ButtonLink, Card, Chip, Dialog, Notice, PersonV7Screen, TextLink } from '../../space/personV7'
 import { MAX_VERSIONS, checkResumeConsent, deleteResume, fetchResumeBlob, listResumes, readResumeConsent, setResumeConsent, type ResumeMeta } from './resumeApi'
 import { fill } from './resumeCopy'
 import { understoodCopy } from '../../camino/understood/understoodCopy'
@@ -89,32 +87,29 @@ export function ResumesPage() {
   const dialogGo = () => { if (confirm?.kind === 'delete') void confirmDelete(confirm.item); else void confirmWithdraw() }
 
   return (
-    <PersonScreen title={t('resume_hist_title')} lead={t('resume_hist_private')}>
+    <PersonV7Screen title={t('resume_hist_title')} lead={t('resume_hist_private')}>
       <Notice text={message} />
       <Notice error text={alert} />
-      {unsure && <div className="pg-actions"><Button variant="ghost" disabled={busy} onClick={() => void verifyWithdraw()}>{t('resume_check')}</Button></div>}
+      {unsure && <Actions><Button variant="ghost" disabled={busy} onClick={() => void verifyWithdraw()}>{t('resume_check')}</Button></Actions>}
 
-      {phase === 'loading' && <p className="cg-hint" role="status">{t('resume_hist_loading')}</p>}
-      {phase === 'error' && <Banner kind="error" title={t('resume_hist_error')}><div className="pg-actions"><Button variant="ghost" onClick={() => void load()}>{t('resume_hist_retry')}</Button></div></Banner>}
+      {phase === 'loading' && <p className="pv-hint" role="status">{t('resume_hist_loading')}</p>}
+      {phase === 'error' && <><Notice error text={t('resume_hist_error')} /><Actions><Button variant="ghost" onClick={() => void load()}>{t('resume_hist_retry')}</Button></Actions></>}
 
       {phase === 'ready' && <>
-        <div className="cv-prim"><Link className="cg-btn" to={UPDATE_PATH}>{t('resume_update')}</Link><p className="cg-hint">{t('resume_update_help')}</p>{items.length > 0 && <Link className="cg-btn cg-btn--ghost" to={REVIEW_ROUTE}>{understoodCopy[lang === 'en' ? 'en' : 'es'].openFromResumes}</Link>}</div>
-        <Card as="section" className="pg-card"><div className="pg-meta"><h2 id="rs-versions">{t('resume_hist_versions')}</h2><Chip>{fill(t('resume_hist_count'), { n: items.length, max })}</Chip></div>
-          {items.length === 0 ? <p>{t('resume_hist_empty')}</p> : <ItemList label={t('resume_hist_versions')} items={items.map((item, index) => ({
-            id: String(item.id),
-            top: <div className="pg-itemtop"><strong>{who(item)}</strong>{index === 0 && <Chip tone="ok" symbol="✓">{t('resume_current')}</Chip>}</div>,
-            body: <>
-              <small className="cg-hint">{date(item.createdAt)} · PDF · {Math.max(1, Math.round(item.size / 1024))} KB</small>
-              <div className="pg-actions">
-                <Button variant="ghost" disabled={busy} aria-label={`${t('resume_view')}: ${who(item)}`} onClick={() => void open(item, false)}>{t('resume_view')}</Button>
-                <Button variant="ghost" disabled={busy} aria-label={`${t('resume_download')}: ${who(item)}`} onClick={() => void open(item, true)}>{t('resume_download')}</Button>
-                <Button variant="ghost" disabled={busy} aria-label={`${t('resume_delete')}: ${who(item)}`} onClick={() => ask({ kind: 'delete', item })}>{t('resume_delete')}</Button>
-              </div></>,
-          }))} />}
+        <div className="pv-prim"><ButtonLink to={UPDATE_PATH}>{t('resume_update')}</ButtonLink><p className="pv-hint">{t('resume_update_help')}</p>{items.length > 0 && <ButtonLink variant="ghost" to={REVIEW_ROUTE}>{understoodCopy[lang === 'en' ? 'en' : 'es'].openFromResumes}</ButtonLink>}</div>
+        <Card title={t('resume_hist_versions')} titleId="rs-versions" aside={<Chip>{fill(t('resume_hist_count'), { n: items.length, max })}</Chip>}>
+          {items.length === 0 ? <p>{t('resume_hist_empty')}</p> : <ul className="pv-vl" aria-label={t('resume_hist_versions')}>{items.map((item, index) => <li className="pv-vi" key={item.id}>
+            <div className="pv-vi__t"><strong>{who(item)}</strong>{index === 0 && <Chip ok symbol="✓">{t('resume_current')}</Chip>}</div>
+            <small className="pv-hint">{date(item.createdAt)} · PDF · {Math.max(1, Math.round(item.size / 1024))} KB</small>
+            <Actions row>
+              <Button variant="ghost" disabled={busy} aria-label={`${t('resume_view')}: ${who(item)}`} onClick={() => void open(item, false)}>{t('resume_view')}</Button>
+              <Button variant="ghost" disabled={busy} aria-label={`${t('resume_download')}: ${who(item)}`} onClick={() => void open(item, true)}>{t('resume_download')}</Button>
+              <Button variant="ghost" disabled={busy} aria-label={`${t('resume_delete')}: ${who(item)}`} onClick={() => ask({ kind: 'delete', item })}>{t('resume_delete')}</Button>
+            </Actions></li>)}</ul>}
         </Card>
 
-        {consent && <Card as="section" className="pg-card"><h2 id="rs-withdraw">{t('resume_withdraw_title')}</h2><p>{t('resume_withdraw_body')}</p>
-          <div className="pg-actions"><Button variant="danger" disabled={busy} onClick={() => ask({ kind: 'withdraw' })}>{t('resume_withdraw')}</Button></div></Card>}
+        {consent && <Card title={t('resume_withdraw_title')} titleId="rs-withdraw"><p>{t('resume_withdraw_body')}</p>
+          <Actions><Button variant="danger" disabled={busy} onClick={() => ask({ kind: 'withdraw' })}>{t('resume_withdraw')}</Button></Actions></Card>}
       </>}
       {/* Fuera de «ready»: el diálogo sigue montado mientras se recarga la lista tras borrar o retirar. */}
       <Dialog open={dialogOpen} onClose={() => { if (!busy) close() }} title={dialogTitle}
@@ -122,10 +117,10 @@ export function ResumesPage() {
           <Button variant="ghost" disabled={busy} onClick={close}>{t('resume_cancel_btn')}</Button>
           <Button variant="danger" disabled={busy} onClick={dialogGo}>{dialogYes}</Button>
         </>}>
-        <div className="pg-dialog"><p>{dialogBody}</p></div>
+        <p>{dialogBody}</p>
       </Dialog>
-      <p><Link className="cg-linkbtn" to={CONTEXT_PATH}>{t('resume_back_context')}</Link></p>
-    </PersonScreen>
+      <p className="pv-back"><TextLink to={CONTEXT_PATH}>{t('resume_back_context')}</TextLink></p>
+    </PersonV7Screen>
   )
 }
 

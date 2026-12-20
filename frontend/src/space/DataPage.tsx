@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link, useLocation } from 'react-router-dom'
+import { useLocation } from 'react-router-dom'
 import { useLanguage } from '../i18n/useLanguage'
 import { signOut } from '../access/signOut'
 import { endFarewell, startFarewell } from '../access/farewell'
@@ -7,8 +7,7 @@ import { dataCopy, describeSections } from './dataCopy'
 import { confirmMatches, dataErrorKey, downloadExport, prepareExport, requestDeletion } from './dataRights'
 import type { DataErrorKey, ExportPreview } from './dataRights'
 import { useSpaceToken } from './hooks'
-import { Button, Dialog, TextField } from '../cartografia'
-import { Notice, PersonScreen } from './PersonScreen'
+import { Actions, Button, ButtonLink, Card, Dialog, Notice, PersonV7Screen, TextField, TextLink } from './personV7'
 // ES-135 / ES-174 — «Mis datos»: descargar los datos personales (ES-23) y pedir la eliminación de la cuenta con un diálogo y una palabra de confirmación.
 const MAX_TIMER = 2 ** 31 - 1
 const BACKEND = import.meta.env.VITE_BACKEND_URL ?? (import.meta.env.DEV ? 'http://localhost:8080' : '')
@@ -73,37 +72,37 @@ export function DataPage() {
   }
   const closeDialog = () => { if (busy === 'delete') return; setOpen(false); setWord(''); setStatus(null); setFailed(null) }
   const time = (iso: string) => new Date(iso).toLocaleTimeString(lang === 'en' ? 'en' : 'es', { hour: '2-digit', minute: '2-digit' })
-  if (done) return <PersonScreen title={c.title}><Notice text={c.deleteDone} /><div className="pg-actions"><Link className="cg-btn" to="/">{c.backHome}</Link></div></PersonScreen>
+  if (done) return <PersonV7Screen title={c.title}><Notice text={c.deleteDone} /><Actions><ButtonLink to="/">{c.backHome}</ButtonLink></Actions></PersonV7Screen>
   const message = status ? (status.k === 'downloaded' ? c.downloaded : c[status.k]) : ''
   const isError = !!status && status.k !== 'downloaded'
   const list = preview ? describeSections(preview.sections, lang).join(' · ') : '' // ES-401: etiquetas legibles; las claves desconocidas, como «Otros datos»
   const statusNode = (id?: string) => <Notice id={id} error={isError} text={message}>
-    {status?.k === 'session' && <> <Link className="cg-linkbtn" to="/login">{c.login}</Link></>}
+    {status?.k === 'session' && <> <TextLink to="/login">{c.login}</TextLink></>}
   </Notice>
-  return <PersonScreen title={c.title} lead={c.intro}>
+  return <PersonV7Screen title={c.title} lead={c.intro}>
     {!open && statusNode()}
-    <section className="cg-card pg-card" aria-labelledby="data-export"><h2 id="data-export">{c.exportTitle}</h2><p>{c.exportBody}</p>
-      {expired && !preview && <p className="cg-hint" role="status">{c.expiredNote}</p>}
-      {!preview && <div className="pg-actions"><Button disabled={!!busy || !token || off} onClick={() => void prepare()}>
-        {busy === 'prepare' ? c.preparing : failed === 'prepare' ? c.retry : expired ? c.prepareAgain : c.prepare}</Button></div>}
-      {preview && <><p>{list ? c.sections.replace('{list}', list) : c.noSections}</p><p className="cg-hint">{c.validUntil.replace('{time}', time(preview.expiresAt))}</p>
-        <div className="pg-actions"><Button disabled={!!busy} onClick={() => void download()}>{busy === 'download' ? c.downloading : failed === 'download' ? c.retry : c.download}</Button></div></>}
-    </section>
-    <section className="cg-card pg-card" aria-labelledby="data-delete"><h2 id="data-delete">{c.deleteTitle}</h2><p>{c.deleteBody}</p>
-      <div className="pg-actions"><Button variant="danger" disabled={!!busy || !token || off} onClick={() => setOpen(true)}>{c.deleteStart}</Button></div>
-    </section>
+    <Card title={c.exportTitle} titleId="data-export"><p>{c.exportBody}</p>
+      {expired && !preview && <p className="pv-hint" role="status">{c.expiredNote}</p>}
+      {!preview && <Actions><Button disabled={!!busy || !token || off} onClick={() => void prepare()}>
+        {busy === 'prepare' ? c.preparing : failed === 'prepare' ? c.retry : expired ? c.prepareAgain : c.prepare}</Button></Actions>}
+      {preview && <><p>{list ? c.sections.replace('{list}', list) : c.noSections}</p><p className="pv-hint">{c.validUntil.replace('{time}', time(preview.expiresAt))}</p>
+        <Actions><Button disabled={!!busy} onClick={() => void download()}>{busy === 'download' ? c.downloading : failed === 'download' ? c.retry : c.download}</Button></Actions></>}
+    </Card>
+    <Card title={c.deleteTitle} titleId="data-delete"><p>{c.deleteBody}</p>
+      <Actions><Button variant="danger" disabled={!!busy || !token || off} onClick={() => setOpen(true)}>{c.deleteStart}</Button></Actions>
+    </Card>
     <Dialog open={open} onClose={closeDialog} title={c.dialogTitle}
       actions={<>
         <Button variant="ghost" disabled={busy === 'delete'} onClick={closeDialog}>{c.deleteCancel}</Button>
         <Button variant="danger" disabled={!matches || busy === 'delete'} onClick={() => void remove()}>{busy === 'delete' ? c.deleting : failed === 'delete' ? c.retry : c.deleteConfirm}</Button>
       </>}>
-      <div className="pg-dialog">
+      <>
         <ul id="data-consequences">{c.consequences.map(line => <li key={line}>{line}</li>)}</ul>
         <TextField id="data-confirm" label={c.typeLabel.replace('{word}', c.confirmWord)} type="text" autoComplete="off" autoCapitalize="characters" spellCheck={false} aria-describedby="data-consequences data-dialog-status"
           value={word} disabled={busy === 'delete'} onChange={event => setWord(event.target.value)}
           onKeyDown={event => { if (event.key === 'Enter') { event.preventDefault(); if (matches) void remove() } }} />
         {open && statusNode('data-dialog-status')}
-      </div>
+      </>
     </Dialog>
-  </PersonScreen>
+  </PersonV7Screen>
 }
