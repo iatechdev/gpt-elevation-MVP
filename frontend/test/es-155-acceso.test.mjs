@@ -74,3 +74,9 @@ test('ES-155 (E263): cada campo con error lleva aria-invalid y aria-describedby,
   }
   assert.deepEqual([...page.matchAll(/localStorage\.setItem\('([^']+)'/g)].map(match => match[1]).sort(), ['elevation_name', 'elevation_role', 'elevation_token'], 'solo se guarda la sesión')
 })
+
+test('ES-504 (Codex P2): el marco público migrado aplica el tema elegido en el cajón (no fija «system»)', () => {
+  const frames = read('../src/shell/frames.tsx')
+  const pub = frames.slice(frames.indexOf('export function PublicFrame'), frames.indexOf('export function PersonChrome'))
+  assert.ok(pub.includes('useCgTheme()') && pub.includes("theme={migrated ? chosen : 'light'}") && !pub.includes("'system'"))
+})
