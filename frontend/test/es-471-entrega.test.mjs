@@ -52,7 +52,7 @@ test('textos: ES y EN completos y sin promesas ni palabras prohibidas', () => {
 test('pantalla: texto solo por i18n, un solo botón principal, contacto fuera de la URL y sin almacenamiento', () => {
   const page = ['DeliveryPage.tsx','delivery/parts/DownloadPage.tsx','delivery/parts/shared.tsx','delivery/parts/PreviewPage.tsx','delivery/deliveryStore.tsx'].map(f => read('../src/camino/' + f)).join('\n'); const api = read('../src/camino/delivery/deliveryApi.ts')
   assert.equal((page.match(/<CaminoButton(?![^>]*variant=)[^>]*>/g) ?? []).filter(b => !/\bto=/.test(b) || /busy=/.test(b)).length >= 1, true)
-  assert.equal((read('../src/camino/delivery/parts/DownloadPage.tsx').match(/<CaminoButton busy=\{busy\}/g) ?? []).length, 1, 'un solo botón principal de descarga')
+  assert.equal((read('../src/camino/delivery/parts/DownloadPage.tsx').match(/<CaminoButton [^>]*busy=\{busy\}/g) ?? []).length, 1, 'un solo botón principal de descarga')
   assert.equal(/localStorage\.setItem|sessionStorage|document\.cookie/.test(page + api), false, 'el contacto no se guarda')
   assert.equal(/resume\.pdf\?|contact=|email=/.test(api), false, 'el contacto no viaja en la URL')
   assert.match(api, /method: 'POST'/); assert.match(page, /aria-labelledby/); assert.match(page, /role|StateMessage/)

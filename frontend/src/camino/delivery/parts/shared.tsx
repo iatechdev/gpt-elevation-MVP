@@ -36,7 +36,7 @@ export function Gate({ part, title, children }: { part: number | null; title: Ti
   const r = s.read
   let body: ReactNode
   if (r.status === 'loading') body = <StateMessage kind="loading" title={l.loadingTitle}>{l.loadingBody}</StateMessage>
-  else if (r.status === 'error') body = <StateMessage kind="error" title={l.errorTitle} actions={<><CaminoButton onClick={s.reload}>{l.retry}</CaminoButton><CaminoButton to="/app/camino" variant="quiet">{l.backMap}</CaminoButton></>}>{l.errorBody}</StateMessage>
+  else if (r.status === 'error') body = <StateMessage kind="error" title={title === 'kw' ? l.errKw : title === 'pv' ? l.errPv : l.errorTitle} actions={<><CaminoButton onClick={s.reload}>{l.retry}</CaminoButton><CaminoButton to="/app/camino" variant="quiet">{l.backMap}</CaminoButton></>}>{l.errorBody}</StateMessage>
   else if (r.status === 'off') body = <StateMessage kind="off" title={l.offTitle} actions={<CaminoButton to="/app/camino" variant="secondary">{l.home}</CaminoButton>}>{l.offBody}</StateMessage>
   else if (r.delivery.state === 'blocked') body = <StateMessage kind="info" title={l.emptyTitle} actions={<CaminoButton to={REVIEW_ROUTE}>{l.emptyAction}</CaminoButton>}>{l.emptyBody}</StateMessage>
   else body = children(r.delivery as Extract<Delivery, { state: 'ready' }>)

@@ -42,6 +42,8 @@ function useDeliveryState() {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- exclude entra por su clave ordenada
   }, [outLang, profileOn, contribOn, excludeKey, attempt])
   useEffect(() => () => trAbort.current?.abort(), [])
+  // ES-498: «Tu hoja se descargó» describe la elección anterior: al cambiar qué entra, el perfil o las tarjetas, deja de mostrarse.
+  useEffect(() => { setDownload(d => (d.status === 'done' ? { status: 'idle' } : d)) }, [exclude, profileOn, contribOn, profileText])
 
   const fp = fingerprint({ enriched: true, excluded: exclude, sourceLang: 'es', targetLang: 'en' })
   const trState: TrState = tr.busy ? 'busy' : tr.proposal ? (tr.fp !== fp ? 'stale' : tr.reviewed ? 'approved' : 'pending') : tr.failure ? 'failed' : 'none'
