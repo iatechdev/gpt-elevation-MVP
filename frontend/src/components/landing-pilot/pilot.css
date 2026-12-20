@@ -77,9 +77,22 @@
 .v7.lp .lp-peek ol { display: grid; gap: 0.7rem; margin: 0; padding: 0; list-style: none; }
 .v7.lp .lp-peek li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.8rem; align-items: start; padding: 0.7rem 0.8rem; border: 1.5px solid var(--v7-line); border-radius: 1rem; }
 .v7.lp .lp-peek li p { margin: 0.2rem 0 0; color: var(--v7-muted); font-size: 0.95rem; }
-.v7.lp .lp-peek__now { border-color: var(--v7-ind); background: var(--v7-soft-ind); }
+.v7.lp .lp-peek__li--now { border-color: var(--v7-ind); background: var(--v7-soft-ind); }
+.v7.lp .lp-peek__li--done { border-color: var(--v7-teal); background: var(--v7-soft-teal); }
+.v7.lp .lp-peek__top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; margin-bottom: 0.8rem; }
+.v7.lp .lp-peek__t { margin: 0; font: 500 1.25rem var(--v7-font-display); }
+.v7.lp .lp-peek__ex { white-space: normal; border-color: var(--v7-muted); color: var(--v7-ink); } /* ES-508: en 390 px envuelve, nunca se sale */
+.v7.lp .lp-peek__li--done .lp-peek__st { border-color: var(--v7-teal); color: var(--v7-ink); }
+.v7.lp .lp-peek__act { margin-top: 0.8rem; }
+.v7.lp .lp-peek__act .v7-btn { min-height: 44px; max-width: 100%; white-space: normal; text-align: center; }
+.v7.lp .lp-peek__live { margin: 0.6rem 0 0; min-height: 1.5rem; font-weight: 600; color: var(--v7-ink); overflow-wrap: anywhere; }
 .v7.lp .lp-peek__dot { width: 2rem; height: 2rem; border: 2px solid var(--v7-ind); background: transparent; color: var(--v7-ink); font-size: 0.85rem; }
-.v7.lp .lp-peek__now .lp-peek__dot { background: var(--v7-ind); color: var(--v7-on-ind); }
+.v7.lp .lp-peek__li--now .lp-peek__dot { background: var(--v7-ind); color: var(--v7-on-ind); }
+.v7.lp .lp-peek__li--done .lp-peek__dot { background: var(--v7-teal); border-color: var(--v7-teal); color: var(--v7-bg); }
+.v7.lp .lp-peek__dot svg { width: 1.1rem; height: 1.1rem; }
+.v7.lp[data-motion='on'] .lp-peek__li { transition: background var(--elv-dur-2) var(--elv-ease), border-color var(--elv-dur-2) var(--elv-ease); }
+.v7.lp[data-motion='on'] .lp-peek__li--now .lp-peek__dot { animation: lp-pulse 1.8s ease-in-out infinite; }
+@keyframes lp-pulse { 50% { box-shadow: 0 0 0 0.5rem color-mix(in srgb, var(--v7-ind) 22%, transparent); } }
 .v7.lp .lp-peek figcaption { margin-top: 0.7rem; color: var(--v7-muted); font-size: 0.9rem; }
 .v7.lp .lp-prin { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; margin-top: 1.4rem; }
 .v7.lp .lp-pc { border-radius: 1.4rem 1.8rem 1.4rem 1.8rem; }

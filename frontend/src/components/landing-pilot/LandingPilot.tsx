@@ -3,6 +3,7 @@
 // Todo el movimiento lo gobierna data-motion (sistema sin «reducir movimiento» Y sin pulsar «Pausar animación»). Reutiliza el marco público y los tokens --v7-*; sin enlaces a funciones fuera del piloto (diario, Brújula, rutas, plan, profesionales).
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { PeekDemo } from './PeekDemo'
 import { PublicFrame } from '../../shell/frames'
 import { legalUiCopy } from '../../legal/legalUiCopy'
 import { useScrollToHash } from '../portada/useScrollToHash'
@@ -142,13 +143,7 @@ export default function LandingPilot({ lang, values }: { lang: LandingLanguage; 
           <h2 id="lp-how">{c.howTitle}</h2>
           <div className="lp-two">
             <div><p className="lp-lede lp-lede--s">{c.howLede}</p><p>{c.howSeen}</p></div>
-            <figure className="lp-peek lp-rv">
-              <ol aria-hidden="true">{c.peek.map((item, i) => (
-                <li key={item.title} className={i === 0 ? 'lp-peek__now' : ''}><span className="lp-step__n lp-peek__dot">{i + 1}</span>
-                  <div><strong>{item.title}</strong> <span className="v7-badge">{i === 0 ? c.peekNow : c.peekPending}</span><p>{item.body}</p></div></li>
-              ))}</ol>
-              <figcaption>{c.peekCaption}</figcaption>
-            </figure>
+            <PeekDemo c={c} />
           </div>
           <div className="lp-prin">{c.principles.map((p, i) => (
             <div key={p.title} className={`v7-card lp-pc lp-pc--${(['gold', 'coral', 'teal'] as const)[i % 3]} lp-rv`}><span className="lp-pc__ic" aria-hidden="true"><Icon d={[ICONS.check, ICONS.spark, ICONS.clock][i % 3]} /></span><h3>{p.title}</h3><p>{p.body}</p></div>
