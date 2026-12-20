@@ -4,14 +4,13 @@ import '../register.ts' // ES-232: catálogo de textos de esta pantalla (ya no v
 import '../../evidence/register.ts'
 import './register.ts'
 import '../participantContext.css'
-import '../onboardingCartografia.css'
+import '../onboarding.css' // ES-515: la tarjeta de subir (rs-*) se restila con la hoja v7 del onboarding (.ob7); antes onboardingCartografia.css
 import './resume.css'
 import './resumeUpdate.css'
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { useCallback, useEffect, useMemo, useRef, useState, type ChangeEvent, type ReactNode } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { useLanguage } from '../../i18n/useLanguage'
-import { Banner, Button, Card, CheckField, Dialog } from '../../cartografia'
-import { Notice, PersonScreen } from '../../space/PersonScreen'
+import { Actions, Button, ButtonLink, Card, Dialog, Notice, PersonV7Screen, TextLink } from '../../space/personV7'
 import { ContextError, contextRequest, type ContextSnapshot, type DeclaredSkill } from '../participantContext'
 import { deleteResume, listResumes, type ResumeMeta } from './resumeApi'
 import { fill } from './resumeCopy'
@@ -25,6 +24,10 @@ const DOT = ' · '
 type Phase = 'loading' | 'loadError' | 'expired' | 'upload' | 'limit' | 'changes' | 'saving' | 'saved'
 type Found = { resume: ResumeMeta; suggested: DeclaredSkill[] }
 
+/** Casilla v7: etiqueta clicable que envuelve la casilla (misma semántica que antes: <label><input type=checkbox/>texto</label>). */
+function Check({ label, ...rest }: { label: ReactNode; checked: boolean; disabled: boolean; onChange: (event: ChangeEvent<HTMLInputElement>) => void }) {
+  return <label className="pv-ck"><input type="checkbox" {...rest} /><span>{label}</span></label>
+}
 const toggle = (list: string[], name: string, on: boolean) => { const rest = list.filter(item => skillKey(item) !== skillKey(name)); return on ? [...rest, name] : rest }
 
 export function ResumeUpdatePage() {
@@ -92,15 +95,16 @@ export function ResumeUpdatePage() {
   const overflowText = (n: number) => (n === 1 ? t('resume_overflow_one') : fill(t('resume_overflow'), { n }))
   const count = (key: string, n: number) => `${t(key)}${DOT}${n}`
   return (
-    <PersonScreen title={title} lead={changesScreen ? undefined : t('resume_update_help')} titleRef={heading}>
+    <PersonV7Screen title={title} lead={changesScreen ? undefined : t('resume_update_help')} titleRef={heading}>
       <div className="cv-update">
-        <Notice error text={notice ? t(notice) : ''}>{conflict && <Button variant="ghost" onClick={() => void reread()}>{t('context_reload')}</Button>}</Notice>
+        <Notice error text={notice ? t(notice) : ''} />
+        {conflict && <Actions><Button variant="ghost" onClick={() => void reread()}>{t('context_reload')}</Button></Actions>}
 
-        {phase === 'loading' && <div className="cg-screen-loading" role="status" aria-busy="true"><i aria-hidden="true" /><i aria-hidden="true" /><i aria-hidden="true" /><span className="cg-sr">{t('resume_hist_loading')}</span></div>}
-        {phase === 'loadError' && <Banner kind="error" title={t('context_load_error')}><div className="pg-actions"><Button variant="ghost" onClick={() => { setPhase('loading'); setAttempt(value => value + 1) }}>{t('context_retry')}</Button></div></Banner>}
-        {phase === 'expired' && <Banner kind="error" title={t('context_expired')}><div className="pg-actions"><Link className="cg-linkbtn" to="/login">{t('context_signin')}</Link></div></Banner>}
+        {phase === 'loading' && <div className="cv-loading" role="status" aria-busy="true"><p className="pv-hint">{t('resume_hist_loading')}</p><i aria-hidden="true" /><i aria-hidden="true" /></div>}
+        {phase === 'loadError' && <><Notice error text={t('context_load_error')} /><Actions><Button variant="ghost" onClick={() => { setPhase('loading'); setAttempt(value => value + 1) }}>{t('context_retry')}</Button></Actions></>}
+        {phase === 'expired' && <><Notice error text={t('context_expired')} /><Actions><TextLink to="/login">{t('context_signin')}</TextLink></Actions></>}
 
-        {phase === 'upload' && <div className="participant-context-scope cg-onboarding">
+        {phase === 'upload' && <div className="participant-context-scope ob7">
           <ResumeStarter t={t} mode="update" disabled={false} historyPath={HISTORY_PATH} onResult={receive} onManual={() => navigate('/app/onboarding')} />
         </div>}
 
@@ -108,42 +112,43 @@ export function ResumeUpdatePage() {
 
         {changesScreen && diff && snapshot?.context && <>
           {phase === 'saved' && <>
-            <Banner title={t('context_saved')}><div className="pg-actions"><Link className="cg-linkbtn" to={SKILLS_PATH}>{t('evidence.rs_title')}</Link><Link className="cg-linkbtn" to={HISTORY_PATH}>{t('resume_manage')}</Link></div></Banner>
-            {skipped > 0 && <p className="cg-hint" role="status">{overflowText(skipped)}</p>}
-            <p className="cg-hint" role="status">{t('resume_confirmed_same')}</p>
+            <Notice text={t('context_saved')} />
+            <Actions row><TextLink to={SKILLS_PATH}>{t('evidence.rs_title')}</TextLink><TextLink to={HISTORY_PATH}>{t('resume_manage')}</TextLink></Actions>
+            {skipped > 0 && <p className="pv-hint" role="status">{overflowText(skipped)}</p>}
+            <p className="pv-hint" role="status">{t('resume_confirmed_same')}</p>
           </>}
-          {phase !== 'saved' && diff.unchanged && <Card as="section" className="pg-card"><h2>{t('resume_no_change')}</h2><p>{t('resume_confirmed_same')}</p>
-            <div className="pg-actions"><Link className="cg-btn" to={HISTORY_PATH}>{t('resume_manage')}</Link></div></Card>}
+          {phase !== 'saved' && diff.unchanged && <Card title={t('resume_no_change')} titleId="cv-nochange"><p>{t('resume_confirmed_same')}</p>
+            <Actions><ButtonLink to={HISTORY_PATH}>{t('resume_manage')}</ButtonLink></Actions></Card>}
           {phase !== 'saved' && !diff.unchanged && <>
-            {diff.overflow > 0 && <p className="cg-hint" role="status">{overflowText(diff.overflow)}</p>}
-            {diff.added.length > 0 && <Card as="section" className="pg-card cv-group"><h2 id="cv-new">{count('resume_new_skills', diff.added.length)}</h2>
-              <div role="group" aria-labelledby="cv-new">{diff.added.map(skill => <CheckField key={skill.name} disabled={busy} checked={choices.add.some(name => skillKey(name) === skillKey(skill.name))}
+            {diff.overflow > 0 && <p className="pv-hint" role="status">{overflowText(diff.overflow)}</p>}
+            {diff.added.length > 0 && <Card title={count('resume_new_skills', diff.added.length)} titleId="cv-new">
+              <div role="group" aria-labelledby="cv-new" className="cv-checks">{diff.added.map(skill => <Check key={skill.name} disabled={busy} checked={choices.add.some(name => skillKey(name) === skillKey(skill.name))}
                 onChange={event => setChoices(previous => ({ ...previous, add: toggle(previous.add, skill.name, event.target.checked) }))}
                 label={<span className="cv-name"><strong>{skill.name}</strong><span className="cv-sk">{t('evidence.rs_declared_short')}</span></span>} />)}</div></Card>}
-            {links.length > 0 && <Card as="section" className="pg-card cv-group"><h2 id="cv-still">{count('resume_still_skills', links.length)}</h2>
+            {links.length > 0 && <Card title={count('resume_still_skills', links.length)} titleId="cv-still">
               {links.map(item => <div className="cv-row" key={item.current.name}>
-                <div className="cv-row__top"><strong>{item.current.name}</strong><span className="cg-hint">{fill(t('resume_version'), { n: item.current.resumeVersion ?? 0 })}</span></div>
-                <CheckField disabled={busy} checked={choices.link.some(name => skillKey(name) === skillKey(item.current.name))}
+                <div className="cv-row__top"><strong>{item.current.name}</strong><span className="pv-hint">{fill(t('resume_version'), { n: item.current.resumeVersion ?? 0 })}</span></div>
+                <Check disabled={busy} checked={choices.link.some(name => skillKey(name) === skillKey(item.current.name))}
                   onChange={event => setChoices(previous => ({ ...previous, link: toggle(previous.link, item.current.name, event.target.checked) }))}
                   label={fill(t('resume_link_version'), { n: version })} /></div>)}</Card>}
-            {diff.gone.length > 0 && <Card as="section" className="pg-card cv-group"><h2 id="cv-gone">{count('resume_gone_skills', diff.gone.length)}</h2>
+            {diff.gone.length > 0 && <Card title={count('resume_gone_skills', diff.gone.length)} titleId="cv-gone">
               {diff.gone.map((skill, index) => { const quit = choices.remove.some(name => skillKey(name) === skillKey(skill.name)); return <div className="cv-row" key={skill.name}>
                 <div className="cv-row__top"><strong>{skill.name}</strong>
                   <div className="cv-seg" role="radiogroup" aria-label={skill.name}>
                     <label><input type="radio" name={`gone-${index}`} disabled={busy} checked={!quit} onChange={() => setChoices(previous => ({ ...previous, remove: toggle(previous.remove, skill.name, false) }))} /><span>{t('resume_keep')}</span></label>
                     <label><input type="radio" name={`gone-${index}`} disabled={busy} checked={quit} onChange={() => setChoices(previous => ({ ...previous, remove: toggle(previous.remove, skill.name, true) }))} /><span>{t('resume_quit')}</span></label>
                   </div></div></div> })}</Card>}
-            <div className="pg-sticky">
+            <div className="pg-sticky cv-sticky">
               <p role="status" aria-live="polite">{busy ? t('context_saving') : t('resume_confirmed_same')}</p>
-              <div className="pg-actions cv-sticky-actions">
-                <Link className="cg-btn cg-btn--ghost" to={HISTORY_PATH} aria-disabled={busy} onClick={event => { if (busy) event.preventDefault() }}>{t('resume_back')}</Link>
+              <div className="cv-sticky-actions">
+                <ButtonLink variant="ghost" to={HISTORY_PATH} aria-disabled={busy} onClick={event => { if (busy) event.preventDefault() }}>{t('resume_back')}</ButtonLink>
                 <Button disabled={busy || conflict} aria-busy={busy} onClick={() => void save()}>{busy ? t('context_saving') : t('btn_save')}</Button>
               </div>
             </div>
           </>}
         </>}
       </div>
-    </PersonScreen>
+    </PersonV7Screen>
   )
 }
 
@@ -164,14 +169,14 @@ function LimitList({ items, max, onChanged }: { items: ResumeMeta[]; max: number
     setTarget(null); onChanged() // 'deleted' y 'uncertain': se relee la lista real (la pantalla dice lo que hay, no lo que se supone)
   }
   return <>
-    <Banner kind="error" title={t('resume_err_resume_limit')} />
-    <Card as="section" className="pg-card"><h2>{`${t('resume_hist_versions')}${DOT}${fill(t('resume_hist_count'), { n: items.length, max })}`}</h2>
-      <ul className="cg-items">{items.map(item => <li key={item.id} className="cv-row"><div className="cv-row__top"><strong>{fill(t('resume_version'), { n: item.version })}</strong><span className="cg-hint">{date(item.createdAt)}</span>
+    <Notice error text={t('resume_err_resume_limit')} />
+    <Card title={`${t('resume_hist_versions')}${DOT}${fill(t('resume_hist_count'), { n: items.length, max })}`} titleId="cv-limit">
+      <ul className="cv-list">{items.map(item => <li key={item.id} className="cv-row"><div className="cv-row__top"><strong>{fill(t('resume_version'), { n: item.version })}</strong><span className="pv-hint">{date(item.createdAt)}</span>
         <Button variant="ghost" disabled={busy} aria-label={`${t('resume_delete')}: ${fill(t('resume_version'), { n: item.version })}`} onClick={() => { setTarget(item); setError(false) }}>{t('resume_delete')}</Button></div></li>)}</ul>
     </Card>
     <Dialog open={target !== null} onClose={close} title={target ? fill(t('resume_delete_title'), { n: target.version, date: date(target.createdAt) }) : ''}
       actions={<><Button variant="ghost" disabled={busy} onClick={close}>{t('resume_cancel_btn')}</Button><Button variant="danger" disabled={busy} onClick={() => void confirm()}>{t('resume_delete_yes')}</Button></>}>
-      <div className="pg-dialog"><p>{t('resume_delete_body')}</p><Notice error text={error ? t('resume_delete_error') : ''} /></div>
+      <div className="cv-dialog"><p>{t('resume_delete_body')}</p><Notice error text={error ? t('resume_delete_error') : ''} /></div>
     </Dialog>
   </>
 }

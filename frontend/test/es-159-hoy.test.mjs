@@ -81,8 +81,8 @@ test('ES-159: el punto de partida va en el marco de persona en v7 (ES-512) y con
   assert.ok(form.includes('participant-context-scope ob7')) // ES-512: v7 (antes cg-onboarding)
   assert.ok(!/<main[ >]/.test(form) && !form.includes('context-header'), 'el encabezado y el <main> los pone el marco')
   for (const piece of ['beforeunload', 'registerContextNavigationGuard', "error.status === 409", 'setLostDraft(true)', "'save_draft'", 'expectedVersion']) assert.ok(form.includes(piece), piece)
-  const css = read('../src/context/onboardingCartografia.css')
-  assert.ok(!/#[0-9a-fA-F]{3,6}\b/.test(css), 'la hoja de Cartografía no trae colores fijos: todo sale de --cg-*')
+  const css = read('../src/context/onboarding.css')
+  assert.ok(!/#[0-9a-fA-F]{3,6}\b/.test(css), 'la hoja v7 de la pantalla no trae colores fijos: todo sale de --v7-* (ES-512/515)')
 })
 
 test('ES-159 (E264-1): el texto de privacidad es verdadero: no afirma que solo la persona (ni «nadie más») lo ve; nombra al profesional autorizado, al equipo de la plataforma y a la IA', () => {

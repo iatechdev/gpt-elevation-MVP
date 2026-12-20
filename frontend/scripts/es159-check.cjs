@@ -156,7 +156,7 @@ const fs = require('node:fs');
     await page.locator('form').waitFor();
     assert.equal(await page.locator('h1').count(), 1, `un h1 (${tag})`);
     assert.equal(await page.locator('main#main').count(), 1, `un main (${tag})`);
-    assert.equal(await page.locator('.cg-onboarding').count(), 1, `tema de Cartografía (${tag})`);
+    assert.equal(await page.locator('.ob7').count(), 1, `hoja v7 de la pantalla (${tag})`);
     assert.ok((await overflow(page)) <= 0, `sin desborde (${tag})`);
     assert.deepEqual(await axe(page), [], `axe punto de partida (${tag})`);
     await page.locator('input[name="entry"]').first().check();

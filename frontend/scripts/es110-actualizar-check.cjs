@@ -28,7 +28,7 @@ function newState(over = {}) {
 async function open(browser, state, { width = 1360, lang = 'es', scheme = 'light', cpu = 1 } = {}) {
   const ctx = await browser.newContext({ viewport: { width, height: 900 }, colorScheme: scheme, reducedMotion: 'reduce' }); const page = await ctx.newPage(); const errors = []
   page.on('pageerror', e => errors.push(e.message)); page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) errors.push(m.text()) })
-  await page.addInitScript(([l]) => { localStorage.setItem('elevation_token', 'synthetic-browser-token'); localStorage.setItem('elevation_role', 'user'); localStorage.setItem('elv_lang', l); window.__cls = 0; new PerformanceObserver(list => { for (const e of list.getEntries()) if (!e.hadRecentInput) window.__cls += e.value }).observe({ type: 'layout-shift', buffered: true }) }, [lang])
+  await page.addInitScript(([l, sc]) => { localStorage.setItem('elv_theme', sc); localStorage.setItem('elevation_token', 'synthetic-browser-token'); localStorage.setItem('elevation_role', 'user'); localStorage.setItem('elv_lang', l); window.__cls = 0; new PerformanceObserver(list => { for (const e of list.getEntries()) if (!e.hadRecentInput) window.__cls += e.value }).observe({ type: 'layout-shift', buffered: true }) }, [lang, scheme])
   await page.route('**/api/**', async route => {
     const req = route.request(); const p = new URL(req.url()).pathname
     if (p === '/api/session') return route.fulfill({ json: { role: 'user', onboardingCompleted: true } })
@@ -138,7 +138,7 @@ async function flows(browser) {
     await page.getByRole('alert').getByText('Hay una versión más reciente').waitFor(); const reloadBtn = page.getByRole('button', { name: 'Recargar contexto' })
     check('409: aviso + «Recargar contexto»; Guardar deshabilitado; nada guardado', await reloadBtn.count() === 1 && await page.getByRole('button', { name: es.save }).isDisabled() && state.snapshot.version === 3)
     state.putMode = 'ok'; state.snapshot = { ...state.snapshot, version: 4 }; const analyzed = state.analyzeCalls; await reloadBtn.click()
-    await page.getByRole('button', { name: es.save }).waitFor(); await page.waitForFunction(() => !document.querySelector('button[disabled].cg-btn:not(.cg-btn--ghost)'))
+    await page.getByRole('button', { name: es.save }).waitFor(); await page.waitForFunction(() => !document.querySelector('button[disabled].pv-b:not(.pv-b--ghost)'))
     check('recargar relee SOLO el contexto: no hay otro análisis y las elecciones siguen (Python marcada)', state.analyzeCalls === analyzed && await page.getByRole('checkbox', { name: /Python/ }).isChecked())
     await page.getByRole('button', { name: es.save }).click(); await page.getByText(es.saved).waitFor(); check('guardar de nuevo usa la versión nueva (expectedVersion 4)', state.writes.at(-1).expectedVersion === 4)
     await ctx.close()
@@ -188,6 +188,7 @@ async function matrix(browser) {
     const m = await page.evaluate(() => ({ h1: document.querySelectorAll('h1').length, mains: document.querySelectorAll('main').length, skips: [...document.querySelectorAll('a')].filter(a => /^#/.test(a.getAttribute('href') || '') && /Saltar|Skip/.test(a.textContent)).length,
       inline: document.querySelectorAll('.cv-update [style], .cv-prim [style]').length, overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth, text: document.body.innerText,
       small: [...document.querySelectorAll('main button, main a[href], main input, main select, main textarea')].filter(e => { if (e.type === 'radio' || e.type === 'file') return false; const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && (r.height < 24 || r.width < 24) }).length }))
+    if (process.env.SHOTS && ((lang === 'es' && scheme === 'light' && width !== 320) || (lang === 'en' && scheme === 'dark' && width === 390))) await page.screenshot({ path: `${process.env.SHOTS}/${name}-${lang}-${width}-${scheme}.png`, fullPage: true }) // ES-515: capturas antes/después
     const ok = axe.length === 0 && m.h1 === 1 && m.mains === 1 && m.skips === 1 && m.inline === 0 && m.overflow <= 0 && m.small === 0 && !EMOJI.test(m.text) && errors.length === 0
     total++; if (!ok) failures++
     if (!ok || (lang === 'es' && width === 390 && scheme === 'light')) console.log((ok ? 'OK    ' : 'FALLA ') + `${name} ${lang} ${width}px ${scheme}: axe=[${axe}] h1=${m.h1} main=${m.mains} saltar=${m.skips} inline=${m.inline} desborde=${m.overflow} <24=${m.small} errores=${errors.length}`)
