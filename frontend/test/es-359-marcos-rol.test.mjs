@@ -51,7 +51,7 @@ test('ES-359 PR5: alcanzabilidad por rol (≤ 2 acciones: enlace de la barra o �
 
 test('ES-359 PR5: los marcos de profesional, administración y junta usan barra lateral por grupos y SU cajón; nada de la barra antigua de administración (QA-400-03)', () => {
   assert.match(frames, /drawer=\{\{ groups: drawerGroups\(groups, PROFESSIONAL_MENU, c, \[\]\)/); assert.match(frames, /drawer=\{\{ groups: drawerGroups\(groups, ADMIN_MENU, c, \[\]\)/); assert.match(frames, /drawer=\{\{ groups: drawerGroups\(groups, BOARD_MENU, c, \[\]\)/)
-  assert.equal((frames.match(/sidebar=\{<SideNav groups=\{groups\} label=\{[^}]+\} \/>\} sidebarWide/g) ?? []).length, 4) // persona + los tres marcos nuevos
+  assert.equal((frames.match(/sidebar=\{<SideNav groups=\{groups\} label=\{[^}]+\} \/>\} sidebarWide/g) ?? []).length, 3) // ES-506: persona ya no lleva barra lateral; quedan los tres marcos de rol
   assert.match(frames, /const groups = visibleGroups\(ADMIN_GROUPS, role\)/); assert.match(frames, /const groups = groupsFor\('therapist'\)/); assert.match(frames, /const groups = groupsFor\('board'\)/)
   assert.doesNotMatch(frames, /cg-sidenav|NavLinks items=\{visibleFor|ADMIN_BOARD_GROUP/); assert.doesNotMatch(css, /\.cg-sidenav/)
   assert.equal((frames.match(/drawerGroups\(drawerOnly, PERSON_MENU/g) ?? []).length, 1) // el menú de persona solo lo recibe el cajón de persona (el de ningún otro rol)

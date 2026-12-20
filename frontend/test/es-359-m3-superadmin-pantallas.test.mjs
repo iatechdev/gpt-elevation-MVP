@@ -58,11 +58,11 @@ test('M3: ningún rol ve un enlace (barra, grupos, cajón o menú de cuenta) a u
 
 test('M3: superadministración no ve en la barra de persona «Siguiente paso», «Mis hojas de vida» ni «Mi profesional»; la persona usuaria sí', () => {
   const hrefs = groups => groups.flatMap(group => group.items.map(item => item.to))
-  for (const href of ['/app/next-step', '/app/context/resumes', '/app/my-therapist']) {
+  for (const href of ['/app/context/resumes', '/app/talk', '/app/delivery']) { // ES-506: el marco del piloto lista solo los 4 pasos (Hoja de vida, Hablar, Mapa, Entrega)
     assert.ok(hrefs(groupsFor('user')).includes(href), `user ${href}`)
     assert.equal(hrefs(groupsFor('superadmin')).includes(href), false, `superadmin ${href}`)
   }
   assert.equal(visibleFor(PERSON_NAV, 'superadmin').some(item => item.to === '/app/next-step'), false)
   assert.equal(visibleFor(PERSON_NAV, 'user').some(item => item.to === '/app/next-step'), true)
-  assert.ok(read('../src/shell/frames.tsx').includes("visibleFor(PERSON_NAV, readRole('user'))")) // la barra superior del marco de persona también filtra por rol
+  assert.ok(read('../src/shell/frames.tsx').includes('visibleFor(PILOT_PERSON_MENU, role)')) // el cabecero del marco de persona también filtra por rol
 })

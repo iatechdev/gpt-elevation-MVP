@@ -18,6 +18,9 @@ export function stepBody(c: CaminoCopy, step: CaminoStep): string {
   return { waits_for_resume: c.waitsResume, waits_for_talk: c.waitsTalk, waits_for_map: c.waitsMap }[step.reason ?? 'waits_for_resume']
 }
 
+/** ES-506: primer nombre de quien tiene la sesión (dato real del inicio de sesión); vacío si no hay. */
+export const firstName = (): string => { try { return (localStorage.getItem('elevation_name') ?? '').trim().split(/\s+/)[0] ?? '' } catch { return '' } }
+
 export type CaminoVariant = 'first' | 'ongoing' | 'blocked' | 'finished'
 
 export function variantOf(camino: Camino): CaminoVariant {
@@ -27,12 +30,13 @@ export function variantOf(camino: Camino): CaminoVariant {
 }
 
 /** `em` = tramo del título que se dibuja en cursiva (igual que la maqueta). */
-export function heading(c: CaminoCopy, camino: Camino): { title: string; lede: string; em?: string } {
+export function heading(c: CaminoCopy, camino: Camino, name?: string): { title: string; lede: string; em?: string } {
   const variant = variantOf(camino)
+  const hello = name ? `${c.greeting.replace('{name}', name)} ` : '' // ES-506: «Hola, Ana.» solo con nombre real; sin nombre, el título de siempre
   if (variant === 'finished') return { title: c.finishedTitle, lede: c.finishedLede }
   if (variant === 'blocked') return { title: c.blockedTitle, lede: c.blockedLede }
-  if (variant === 'first') return { title: c.firstTitle, lede: c.firstLede }
+  if (variant === 'first') return { title: `${hello}${c.firstTitle}`, em: c.firstEm, lede: c.firstLede }
   if (camino.next === 'map') return { title: c.ongoingMapTitle, em: c.ongoingMapEm, lede: c.ledeMap }
   if (camino.next === 'delivery') return { title: c.lastStepTitle, em: c.lastStepEm, lede: c.ledeDelivery }
-  return { title: c.ongoingTitle, lede: { resume: c.ledeResume, talk: c.ledeTalk, map: c.ledeMap, delivery: c.ledeDelivery }[camino.next!] }
+  return { title: `${hello}${c.ongoingTitle}`, lede: { resume: c.ledeResume, talk: c.ledeTalk, map: c.ledeMap, delivery: c.ledeDelivery }[camino.next!] }
 }

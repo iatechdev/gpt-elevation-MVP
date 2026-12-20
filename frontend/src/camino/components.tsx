@@ -49,6 +49,7 @@ export function StepIndicator({ steps, label }: { steps: TrackerStep[]; label?: 
       <div className="cm-tr-c">
         <p><b>{c.step} {current} {c.trackerOf} {steps.length}</b> · {steps[current - 1]?.label}</p>
         <ol aria-hidden="true">{steps.map(step => <li key={step.key} className={cls(step.state)} />)}</ol>
+        {steps[current] && <p className="cm-tr-next">{c.trackerNext}: {steps[current].label}</p>}
       </div>
       <ol className="cm-tr-w">
         {steps.map((step, index) => (

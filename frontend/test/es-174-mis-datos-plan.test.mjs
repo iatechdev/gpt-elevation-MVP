@@ -84,7 +84,7 @@ test('ES-174: Mi plan solo lee el plan y pide cambios por los endpoints existent
 
 test('ES-174: /app/plan es de cualquier sesión válida, está en la ruta y el menú lleva a la pantalla propia', () => {
   assert.equal(zoneForPath('/app/plan'), 'member'); assert.equal(zoneForPath('/app/data'), 'member'); assert.equal(zoneForPath('/app/plan/x'), 'member')
-  assert.ok(PERSON_GROUPS.flatMap(group => group.items).some((item) => item.to === '/app/plan' && item.label === 'plan')) // ES-359 PR2: «Mi plan» vive en la barra lateral y en el cajón
+  assert.equal(PERSON_GROUPS.flatMap(group => group.items).some((item) => item.to === '/app/plan'), false) // ES-506: el marco del piloto lista solo los 4 pasos; «Mi plan» se abre por su dirección
   assert.equal(PERSON_MENU.some((item) => item.to === '/pricing'), false)
   assert.match(read('../src/App.tsx'), /path="\/app\/plan" element=\{<PlanPage \/>\}/); assert.match(read('../src/App.tsx'), /const PlanPage = lazy\(/)
 })

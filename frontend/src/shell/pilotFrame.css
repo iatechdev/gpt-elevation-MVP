@@ -1,0 +1,73 @@
+/* ES-506: marco de persona del piloto (diseño aprobado en ES-466, sección 5 y cabecero de sus 8 pantallas).
+   Móvil: píldora blanca con «Elevation.» en Playfair, ES/EN y «Menú». Escritorio: píldora con los 4 pasos y el menú de usuario, SIN barra lateral.
+   Los tokens --v7-* son los mismos de camino.css y de la portada; viven aquí porque el marco no puede colgar de .elv-v7 (cambiaría la tipografía de todo el contenido).
+   Tema CLARO por defecto (igual que el camino): el oscuro entra solo cuando la persona lo elige (data-theme="dark"). Solo afecta a .cg-frame--pilot: profesional, administración y junta no cambian. */
+.cg.cg-frame--pilot {
+  --v7-bg: #f5f6fc; --v7-ink: #14173d; --v7-muted: #4b507a; --v7-line: #d9dcf0; --v7-card: #fff;
+  --v7-ind: #3a3796; --v7-ind2: #6a3fd0; --v7-on-ind: #fff; --v7-coral: #c4304f; --v7-soft-ind: #e8e9fb;
+  --v7-shadow: 0 2px 14px rgba(20, 23, 61, .08), 0 18px 40px rgba(58, 55, 150, .08);
+  --elv-control: #6d729c;
+  --v7-font-display: 'Playfair Display', 'Iowan Old Style', Georgia, serif;
+  --v7-font-body: Inter, system-ui, -apple-system, 'Segoe UI', sans-serif; --v7-font-mono: 'Cascadia Code', SFMono-Regular, Consolas, monospace;
+  --cg-ground: var(--v7-bg); --cg-panel: var(--v7-card); --cg-ink: var(--v7-ink); --cg-muted: var(--v7-muted); --cg-line: var(--v7-line); --cg-mark: var(--v7-ind);
+  background: var(--v7-bg);
+}
+.cg.cg-frame--pilot[data-theme='dark'] {
+  --v7-bg: #090c26; --v7-ink: #eef0ff; --v7-muted: #b6bbe3; --v7-line: rgba(160, 168, 255, .24); --v7-card: #121638;
+  --v7-ind: #aeadff; --v7-ind2: #c4a8ff; --v7-on-ind: #090c26; --v7-coral: #ff8a9d; --v7-soft-ind: #1a1f55;
+  --v7-shadow: 0 2px 14px rgba(0, 0, 0, .35), 0 18px 40px rgba(0, 0, 0, .3); --elv-control: #8d93cf;
+}
+.cg-frame--pilot :focus-visible { outline-color: var(--v7-ind2); }
+/* El <main> recibe el foco al cambiar de pantalla (para el lector); sin contorno alrededor de todo el contenido. */
+.cg-frame--pilot .cg-main:focus-visible { outline: none; }
+
+/* ---- Cabecero en píldora ---- */
+.cg-frame--pilot .cg-header { max-width: var(--cg-wrap); margin: .75rem auto 0; padding: .35rem .45rem .35rem 1.4rem; gap: .6rem 1rem; flex-wrap: nowrap; background: var(--v7-card); border: 1px solid var(--v7-line); border-radius: 999px; box-shadow: var(--v7-shadow); }
+.cg-frame--pilot .cg-header .cg-brand { font: 400 1.65rem/1 var(--v7-font-display); letter-spacing: 0; text-transform: none; color: var(--v7-ind); flex: none; }
+.cg-frame--pilot .cg-header .cg-brand i { color: var(--v7-ind); }
+.cg-frame--pilot .cg-header .cg-nav--steps { margin-left: auto; gap: .15rem; flex-wrap: nowrap; font: 600 .95rem var(--v7-font-body); letter-spacing: 0; text-transform: none; }
+.cg-frame--pilot .cg-header .cg-nav--steps a:not(.cg-btn) { border: 0; border-radius: 999px; padding: 0 1rem; color: var(--v7-ink); white-space: nowrap; }
+.cg-frame--pilot .cg-header .cg-nav--steps a:not(.cg-btn):hover { background: var(--v7-soft-ind); color: var(--v7-ind); }
+.cg-frame--pilot .cg-header .cg-nav--steps a[aria-current='page'] { background: var(--v7-soft-ind); color: var(--v7-ind); }
+.cg-frame--pilot .cg-header .cg-header__end { margin-left: .4rem; flex-wrap: nowrap; }
+
+/* ---- Menú de usuario (popover de escritorio) ---- */
+.cg-frame--pilot .cg-usermenu__button { border: 0; border-radius: 999px; background: var(--v7-ind); color: var(--v7-on-ind); padding: 0 1.1rem; font: 600 .95rem var(--v7-font-body); letter-spacing: 0; text-transform: none; }
+.cg-frame--pilot .cg-usermenu__button:hover, .cg-frame--pilot .cg-usermenu__button[aria-expanded='true'] { background: var(--v7-ind); color: var(--v7-on-ind); box-shadow: 0 0 0 3px var(--v7-soft-ind); }
+.cg-frame--pilot .cg-usermenu__list { border: 1px solid var(--v7-line); border-radius: 1.1rem; box-shadow: var(--v7-shadow); background: var(--v7-card); color: var(--v7-ink); font-family: var(--v7-font-body); padding: .5rem; overflow: hidden; }
+.cg-frame--pilot .cg-usermenu__id, .cg-frame--pilot .cg-usermenu__prefs, .cg-frame--pilot .cg-usermenu__out { border-color: var(--v7-line); }
+.cg-frame--pilot .cg-usermenu__list a, .cg-frame--pilot .cg-usermenu__out { border-radius: .8rem; color: var(--v7-ink); font-weight: 600; }
+.cg-frame--pilot .cg-usermenu__list a:hover, .cg-frame--pilot .cg-usermenu__out:hover { background: var(--v7-soft-ind); }
+.cg-frame--pilot .cg-usermenu__list a[aria-current='page'] { background: var(--v7-soft-ind); color: var(--v7-ind); box-shadow: none; }
+.cg-frame--pilot .cg-usermenu__out { margin-top: .3rem; color: var(--v7-coral); }
+.cg-frame--pilot .cg-usermenu__pref > span:first-child, .cg-frame--pilot .cg-usermenu__role { color: var(--v7-muted); }
+.cg-frame--pilot .cg-tag, .cg-frame--pilot .cg-drawer__h { font: 600 .72rem var(--v7-font-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--v7-muted); }
+
+/* ---- Idioma y tema: control segmentado redondeado ---- */
+.cg-frame--pilot .cg-lang, .cg-frame--pilot .cg-seg { border: 1.5px solid var(--elv-control); border-radius: 999px; overflow: hidden; background: var(--v7-card); }
+.cg-frame--pilot .cg-lang__btn, .cg-frame--pilot .cg-seg__btn { color: var(--v7-ink); font: 700 .9rem var(--v7-font-body); letter-spacing: 0; text-transform: none; }
+.cg-frame--pilot .cg-lang__btn[aria-pressed='true'], .cg-frame--pilot .cg-seg__btn[aria-pressed='true'] { background: var(--v7-ind); color: var(--v7-on-ind); }
+
+/* ---- Móvil: marca + ES/EN + «Menú» ---- */
+.cg-frame--pilot .cg-header[data-compact] { padding: .3rem .5rem .3rem 1.1rem; max-width: none; min-height: 56px; }
+.cg-frame--pilot .cg-header[data-compact] .cg-lang { margin-left: auto; flex: none; }
+.cg-frame--pilot .cg-header .cg-menubtn { border: 1.5px solid var(--v7-ind); border-radius: 999px; background: var(--v7-card); color: var(--v7-ind); font: 600 .95rem var(--v7-font-body); letter-spacing: 0; text-transform: none; padding: 0 1rem; }
+.cg-frame--pilot .cg-header .cg-menubtn:hover { background: var(--v7-soft-ind); color: var(--v7-ind); border-color: var(--v7-ind); }
+.cg-frame--pilot .cg-header .cg-menubtn__icon { display: none; }
+@media (max-width: 380px) { .cg-frame--pilot .cg-header[data-compact] .cg-brand { font-size: 1.35rem; } .cg-frame--pilot .cg-header[data-compact] { padding-left: .8rem; } }
+
+/* ---- Cajón: 4 pasos + menú de usuario ---- */
+.cg-frame--pilot .cg-drawer { border: 0; border-radius: 0 1.25rem 1.25rem 0; background: var(--v7-card); color: var(--v7-ink); font-family: var(--v7-font-body); box-shadow: var(--v7-shadow); }
+.cg-frame--pilot .cg-drawer::backdrop { background: rgb(20 23 61 / .5); }
+.cg-frame--pilot .cg-drawer__head, .cg-frame--pilot .cg-drawer__foot { border-color: var(--v7-line); }
+.cg-frame--pilot .cg-drawer__title { font: 400 1.5rem/1.2 var(--v7-font-display); text-transform: none; color: var(--v7-ink); }
+.cg-frame--pilot .cg-drawer__who { color: var(--v7-muted); }
+.cg-frame--pilot .cg-drawer__list a { border: 0; border-radius: .8rem; font-weight: 600; color: var(--v7-ink); padding: 0 .9rem; }
+.cg-frame--pilot .cg-drawer__list a:hover { background: var(--v7-soft-ind); }
+.cg-frame--pilot .cg-drawer__list a[aria-current='page'] { background: var(--v7-soft-ind); color: var(--v7-ind); box-shadow: none; padding-left: .9rem; }
+.cg-frame--pilot .cg-drawer .cg-btn, .cg-frame--pilot .cg-drawer .cg-btn:hover { border-radius: 999px; font: 600 1rem var(--v7-font-body); letter-spacing: 0; text-transform: none; }
+.cg-frame--pilot .cg-drawer .cg-btn--ghost { background: none; color: var(--v7-ind); box-shadow: inset 0 0 0 1.5px var(--elv-control); }
+.cg-frame--pilot .cg-drawer .cg-btn--danger, .cg-frame--pilot .cg-drawer .cg-btn--danger:hover { background: var(--v7-coral); color: var(--v7-on-ind); box-shadow: none; }
+
+/* ---- Pie ---- */
+.cg-frame--pilot .cg-footer { border-top: 1px solid var(--v7-line); color: var(--v7-muted); font-family: var(--v7-font-body); }

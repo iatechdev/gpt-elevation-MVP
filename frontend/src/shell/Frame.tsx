@@ -13,6 +13,7 @@ import { useShellCopy } from './useShellCopy'
 import { useLargeTextHeader, useNarrowHeader } from './narrowHeader'
 import { leaveBlocked } from './leaveGuard'
 import './shell.css'
+import './pilotFrame.css'
 
 export function LangSwitch() {
   const { lang, setLang } = useLanguage(); const { c } = useShellCopy()
@@ -82,10 +83,12 @@ export type FrameProps = {
   drawer?: { groups: DrawerGroup[]; name: string; roleLabel: string; legacyTheme?: boolean; extra?: NavDrawerProps['extra']; /** ES-419: menú público (sin cuenta): sin nombre ni «Cerrar sesión». */ guest?: boolean }
   /** ES-359 (PR2): con barra lateral por grupos en escritorio (≥ 901 px): el encabezado deja de repetir los enlaces y la barra mide 14,5 rem. */
   sidebarWide?: boolean
+  /** ES-506: marco del piloto (ES-466): cabecero en píldora blanca, fondo lavanda --v7-bg, sin barra lateral; en móvil la marca, ES/EN y «Menú». */
+  pilot?: boolean
 }
 
 /** Marco genérico. El tema se fija en claro mientras las pantallas de contenido no migren a los tokens `--cg-*`. */
-export function Frame({ brand, brandLabel, brandTo = '/', nav, account, preferences, sidebar, footer = true, header = true, mainClassName = '', theme = 'light', mobileOrder = false, drawer, sidebarWide = false, children }: FrameProps) {
+export function Frame({ brand, brandLabel, brandTo = '/', nav, account, preferences, sidebar, footer = true, header = true, mainClassName = '', theme = 'light', mobileOrder = false, drawer, sidebarWide = false, pilot = false, children }: FrameProps) {
   const { c } = useShellCopy(); const { pathname } = useLocation(); const narrow = useNarrowHeader() && mobileOrder; const largeText = useLargeTextHeader(!!drawer?.guest); const compact = (useNarrowHeader() || largeText) && !!drawer
   const [drawerOpen, setDrawerOpen] = useState(false); const menuButton = useRef<HTMLButtonElement>(null)
   // Botón que abrió el cajón (el «☰ Menú» del encabezado, o el de la barra de una pantalla sin encabezado, como el chat: drawerExtra.requestDrawer): recibe el foco al cerrar.
@@ -106,12 +109,12 @@ export function Frame({ brand, brandLabel, brandTo = '/', nav, account, preferen
     main.current?.focus({ preventScroll: false })
   }, [pathname])
   return (
-    <CartografiaRoot theme={theme} className={sidebarWide ? 'cg-frame cg-frame--wide-side' : 'cg-frame'}>
+    <CartografiaRoot theme={theme} className={`cg-frame${sidebarWide ? ' cg-frame--wide-side' : ''}${pilot ? ' cg-frame--pilot' : ''}`}>
       <a className="cg-skip" href="#main" onClick={event => { event.preventDefault(); main.current?.focus(); main.current?.scrollIntoView() }}>{c.skip}</a>
       {header && (
         <header className="cg-header" data-compact={compact || undefined} onClickCapture={guardLeave}>
           <Link className="cg-brand" to={brandTo} aria-label={brandLabel ?? c.brandLabel}>{brand ?? <>Elevation<i>.</i></>}</Link>
-          {compact ? <button ref={menuButton} type="button" className="cg-menubtn" aria-haspopup="dialog" aria-expanded={drawerShown} onClick={() => { drawerOpener.current = menuButton.current; setDrawerOpen(true) }}><span className="cg-menubtn__icon" aria-hidden="true" /> {c.menu}</button> : <>{narrow ? <div className="cg-header__end">{account}{prefs}</div> : <>{nav}<div className="cg-header__end">{prefs}{account}</div></>}
+          {pilot && compact && <LangSwitch />}{compact ? <button ref={menuButton} type="button" className="cg-menubtn" aria-haspopup="dialog" aria-expanded={drawerShown} onClick={() => { drawerOpener.current = menuButton.current; setDrawerOpen(true) }}><span className="cg-menubtn__icon" aria-hidden="true" /> {c.menu}</button> : <>{narrow ? <div className="cg-header__end">{account}{prefs}</div> : <>{nav}<div className="cg-header__end">{prefs}{account}</div></>}
           {narrow && nav}</>}
         </header>
       )}
