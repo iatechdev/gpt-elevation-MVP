@@ -34,7 +34,7 @@ test('ES-506: el marco de persona no lleva barra lateral ni la rejilla antigua; 
 })
 
 test('ES-506: el menú de usuario lleva Mis datos, Tu opinión y el Manifiesto; el cajón, los 4 pasos y ese menú (Idioma, Tema y «Cerrar sesión» son del propio cajón/menú)', () => {
-  assert.deepEqual(PERSON_MENU.map(i => i.to), ['/app/data', '/app/feedback', '/manifiesto'])
+  assert.deepEqual(PERSON_MENU.map(i => i.to), ['/app/data', '/app/permisos', '/app/feedback', '/manifiesto'] /* ES-510 */)
   assert.ok(chrome.includes('drawerGroups(drawerOnly, PERSON_MENU, c, steps)'))
   assert.ok(chrome.includes("brandTo={role === 'user' ? '/app/camino' : '/app/dashboard'}")) // el logo lleva a Mi camino
   assert.ok(read('../src/shell/AccountMenu.tsx').includes('<LangSwitch />') && read('../src/shell/NavDrawer.tsx').includes('<ThemeSwitch legacy={legacyTheme} />'))

@@ -1,0 +1,7 @@
+/* ES-510: «Tus permisos». Solo tokens --v7-*; el resto sale de personV7.css. */
+.pm-notice { display: grid; gap: .6rem; }
+.pm-notice:focus { outline: none; }
+.pm-loading { display: grid; gap: .8rem; }
+.pm-skel { height: 7rem; border-radius: 1.5rem; background: var(--v7-line); opacity: .55; animation: pm-pulse 1.4s ease-in-out infinite; }
+@keyframes pm-pulse { 50% { opacity: .3; } }
+@media (prefers-reduced-motion: reduce) { .pm-skel { animation: none; } }

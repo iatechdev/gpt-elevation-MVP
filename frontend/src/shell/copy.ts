@@ -12,7 +12,7 @@ const es = {
   // persona
   map: 'Mapa', chat: 'Conversación', evidence: 'Evidencias', diary: 'Diario', next: 'Siguiente paso',
   today: 'Hoy', bridge: 'El Puente', myProfessional: 'Mi profesional', tools: 'Mis herramientas', progress: 'Mi progreso', plan: 'Mi plan',
-  resumes: 'Hojas de vida', reviews: 'Revisiones profesionales', data: 'Mis datos', feedback: 'Tu opinión', signOut: 'Cerrar sesión', signingOut: 'Saliendo…',
+  resumes: 'Hojas de vida', reviews: 'Revisiones profesionales', data: 'Mis datos', permisos: 'Tus permisos', feedback: 'Tu opinión', signOut: 'Cerrar sesión', signingOut: 'Saliendo…',
   rolePerson: 'Persona', // ES-359 (aprobado en ES-359)
   menu: 'Menú', close: 'Cerrar', // ES-359 (PR3): textos existentes del chat, reutilizados por el cajón móvil
   // ES-359 (PR2): «Mi panel», las 3 entradas que no tenían enlace y los títulos de grupo de la barra lateral (textos aprobados en ES-359, comentario 12752; el inglés queda a revisión de Alejo)
@@ -44,7 +44,7 @@ const en: typeof es = {
   panel: 'My dashboard', exercises: 'Optional exercises', compass: 'Career compass', routeCatalog: 'Route catalog',
   grpPath: 'My path', pathCv: 'Résumé', pathTalk: 'Talk', pathMap: 'Map', pathDelivery: 'Delivery',
   grpSupport: 'Support', grpCareer: 'My career', grpFollow: 'Follow-up', grpPro: 'With my professional', grpOverview: 'Overview', grpPeople: 'People', grpContent: 'Content', grpHome: 'Home', adManifestManage: 'Ethics manifesto (manage)', adManifestPublic: 'Ethics manifesto (public page)',
-  resumes: 'Résumés', reviews: 'Professional reviews', data: 'My data', feedback: 'Your feedback', signOut: 'Sign out', signingOut: 'Signing out…',
+  resumes: 'Résumés', reviews: 'Professional reviews', data: 'My data', permisos: 'Your permissions', feedback: 'Your feedback', signOut: 'Sign out', signingOut: 'Signing out…',
   rolePerson: 'Person',
   menu: 'Menu', close: 'Close',
   proPanel: 'Dashboard', proFacilitation: 'Facilitation participants',
