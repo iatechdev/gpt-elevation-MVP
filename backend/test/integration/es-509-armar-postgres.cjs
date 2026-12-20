@@ -100,6 +100,18 @@ test('ES-509 armar el mapa: PostgreSQL + HTTP', { timeout: 900000 }, async (t) =
     assert.equal((await q('SELECT count(*)::int AS c FROM "Evidence" WHERE "UserId"=$1', [b.id]))[0].c, 0);
   });
 
+  await t.test('un fallo al proponer no deja nada a medias: ni borrador, ni respaldos, ni cambio en el mapa (la frase «no se creó ningún respaldo ni se cambió tu mapa» es cierta)', async () => {
+    const who = await ready(); assert.equal((await consent(who, 'granted')).status, 200);
+    const snapshot = async () => ({ draft: (await q('SELECT count(*)::int AS c FROM "BackingDrafts" WHERE "UserId"=$1', [who.id]))[0].c, evidence: (await q('SELECT count(*)::int AS c FROM "Evidence" WHERE "UserId"=$1', [who.id]))[0].c, backings: (await q('SELECT count(*)::int AS c FROM "SkillBackings" WHERE "UserId"=$1', [who.id]))[0].c, map: JSON.stringify((await http(who, 'GET', '/api/skill-map')).body.skills.map((k) => [k.skillKey, k.self, k.review])) });
+    const before = await snapshot();
+    for (const [name, make] of [['proveedor caído', () => { throw new Error('proveedor sintético caído'); }], ['salida que no es JSON', () => 'esto no es JSON'], ['citas inventadas', () => JSON.stringify([{ ...item('organizacion', { id: 1, text: 'x' }), quotes: [{ turnId: 999999, quote: 'frase que nunca dije' }] }])]]) {
+      script.backing = make;
+      const out = await propose(who);
+      assert.ok(out.status >= 400 || (out.body.proposals || []).length === 0, name + ': ' + out.status);
+      assert.deepEqual(await snapshot(), before, name + ': nada cambió');
+    }
+  });
+
   await t.test('permiso retirado: vuelve a pedirse y no se gasta IA; 0 propuestas = lista vacía (la pantalla muestra «nada que proponer»)', async () => {
     assert.equal((await consent(a, 'revoked')).status, 200);
     const calls = provider.calls;

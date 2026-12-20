@@ -1,6 +1,6 @@
 // ES-509: pide al servidor los respaldos propuestos desde «Hablar» (`POST /api/skill-map/backing/proposals`). El servidor guarda el borrador (7 días) y exige el permiso
 // `insights_chat`; aquí solo se manda el idioma (nunca un id de persona) y se valida la forma de la respuesta. Nada de esto se confirma: eso es «Confirmar respaldos».
-export type ArmarFailure = 'expired' | 'consent' | 'budget' | 'no_talk' | 'unavailable' | 'provider' | 'invalid_output' | 'uncertain' | 'error'
+export type ArmarFailure = 'expired' | 'consent' | 'budget' | 'no_talk' | 'unavailable' | 'provider' | 'invalid_output' | 'uncertain' | 'network' | 'error'
 export class ArmarError extends Error {
   readonly kind: ArmarFailure
   constructor(kind: ArmarFailure) { super(kind); this.kind = kind }
@@ -20,7 +20,7 @@ export function failureOf(status: number, code: string): ArmarFailure {
   return 'error'
 }
 
-/** Devuelve cuántos respaldos quedaron propuestos (0 = la IA no encontró nada). Sin respuesta: no se sabe si se gastó cupo → «uncertain». */
+/** Devuelve cuántos respaldos quedaron propuestos (0 = la IA no encontró nada). Sin respuesta (corte o 60 s): «network»; el servidor no deja nada a medias, así que reintentar es seguro. */
 export async function proposeBackings({ baseUrl, token, locale, signal, fetcher = fetch }: {
   baseUrl: string; token: string; locale: 'es' | 'en'; signal?: AbortSignal; fetcher?: typeof fetch
 }): Promise<number> {
@@ -32,7 +32,7 @@ export async function proposeBackings({ baseUrl, token, locale, signal, fetcher 
       method: 'POST', cache: 'no-store', signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
       headers: { Authorization: `Bearer ${token}`, Accept: 'application/json', 'Content-Type': 'application/json' }, body: JSON.stringify({ locale }),
     })
-  } catch (error) { if (signal?.aborted) throw error; throw new ArmarError('uncertain') }
+  } catch (error) { if (signal?.aborted) throw error; throw new ArmarError('network') }
   const value: unknown = await response.json().catch(() => null)
   if (!response.ok) throw new ArmarError(failureOf(response.status, object(value) && typeof value.code === 'string' ? value.code : ''))
   if (!object(value) || !Array.isArray(value.proposals)) throw new ArmarError('error')

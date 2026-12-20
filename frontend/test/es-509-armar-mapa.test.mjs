@@ -27,9 +27,9 @@ test('proposeBackings: cada fallo del servidor tiene su causa', async () => {
   assert.equal(await kind(reply(503, {})), 'unavailable')
   assert.equal(await kind(reply(502, { code: 'invalid_model_output' })), 'invalid_output')
   assert.equal(await kind(reply(502, {})), 'provider')
-  assert.equal(await kind(reply(500, {})), 'uncertain')
+  assert.equal(await kind(reply(500, {})), 'uncertain') // 5xx: el servidor no deja nada a medias
   assert.equal(await kind(reply(200, { nada: 1 })), 'error')
-  assert.equal(await kind(async () => { throw new TypeError('red') }), 'uncertain') // sin respuesta: no se sabe si se gastó cupo
+  assert.equal(await kind(async () => { throw new TypeError('red') }), 'network') // sin respuesta
   assert.equal(await proposeBackings({ baseUrl: '', token: '', locale: 'es' }).catch((e) => e.kind), 'expired')
   assert.equal(failureOf(400, ''), 'error')
 })
@@ -53,17 +53,20 @@ test('rutas y enlaces: «Ir al mapa» y el paso 3 sin respaldos pendientes lleva
 test('la pantalla: un solo permiso (insights_chat), «Ahora no» sin llamar a la IA, sin textos fijos ni id de persona', () => {
   const page = read('../src/skill-map/armar/ArmarPage.tsx'); const api = read('../src/skill-map/armar/armarApi.ts'); const consent = read('../src/skill-map/armar/armarConsent.ts')
   assert.match(consent, /setPermission\(opts, 'chat', true\)/)
-  assert.match(page, /variant="quiet" to=\{STEP_ROUTES\.map\}>\{c\.notNow\}/)
+  assert.match(page, /variant="quiet" onClick=\{\(\) => setView\('later'\)\}[^\n]*\{c\.notNow\}/) // «Ahora no» no llama a nada
   assert.match(page, /if \(busy\.current\) return/) // un reintento rápido no gasta presupuesto dos veces
   assert.doesNotMatch(api, /userId|UserId|personId/)
   assert.doesNotMatch(page, /<(p|h1|h2|strong|span|button)[^>]*>\s*[A-ZÁÉÍÓÚa-z¿«][^<{]{6,}</) // ES-154: ningún texto escrito en el JSX
 })
 
-test('textos: ES y EN completos y el bloque de consentimiento marcado como provisional (UX)', async () => {
-  const { armarCopy } = await import('../src/skill-map/armar/armarCopy.ts')
-  assert.deepEqual(Object.keys(armarCopy.es).sort(), Object.keys(armarCopy.en).sort())
-  for (const lang of ['es', 'en']) for (const [key, value] of Object.entries(armarCopy[lang])) assert.ok(typeof value === 'string' && value.trim().length > 0, `${lang}.${key}`)
-  const source = read('../src/skill-map/armar/armarCopy.ts')
-  assert.equal((source.match(/PROVISIONAL/g) ?? []).length >= 8, true)
-  assert.doesNotMatch(Object.values(armarCopy.es).join(' '), /diagn[óo]stic|terap[ée]utic|garantiz|empleabilidad/i)
+test('textos: ES y EN completos, sin provisionales, y «hasta N mensajes» coincide con lo que lee el servidor', async () => {
+  const { armarCopy, READ_LIMIT } = await import('../src/skill-map/armar/armarCopy.ts')
+  const flat = (o) => Object.entries(o).flatMap(([k, v]) => (Array.isArray(v) ? v.map((x, i) => [`${k}.${i}`, x]) : [[k, v]]))
+  assert.deepEqual(flat(armarCopy.es).map(([k]) => k), flat(armarCopy.en).map(([k]) => k))
+  for (const lang of ['es', 'en']) for (const [key, value] of flat(armarCopy[lang])) assert.ok(typeof value === 'string' && value.trim().length > 0, `${lang}.${key}`)
+  assert.doesNotMatch(read('../src/skill-map/armar/armarCopy.ts'), /PROVISIONAL/)
+  assert.equal(armarCopy.es.points.length, 5); assert.ok(armarCopy.es.points[4].includes('{where}') && armarCopy.en.points[4].includes('{where}'))
+  assert.match(armarCopy.es.consentRead, new RegExp(String(READ_LIMIT))); assert.match(armarCopy.en.consentRead, new RegExp(String(READ_LIMIT)))
+  assert.equal(Number(/const MAX_ANSWERS = (\d+);/.exec(read('../../backend/utils/backing.js'))[1]), READ_LIMIT) // lo que se promete = lo que se lee
+  assert.doesNotMatch(Object.values(armarCopy.es).flat().join(' '), /diagn[óo]stic|terap[ée]utic|garantiz|empleabilidad/i)
 })

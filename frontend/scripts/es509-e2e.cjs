@@ -85,7 +85,7 @@ let bad = 0; const ok = (c, m) => { console.log(c ? 'OK   ' : 'FALLA', m); if (!
   {
     const b = await person(); current = b.id; const calls = provider.calls
     const { ctx, page } = await open(b); await page.goto(`${VITE}/app/skill-map/armar`); await wait(page, '.cm-msg--info')
-    await page.getByRole('link', { name: 'Ahora no' }).click(); await page.waitForURL(/\/app\/skill-map$/); ok(provider.calls === calls && (await chat(b)) !== 'granted' && (await draftN(b)) === 0, '«Ahora no»: sin permiso, sin borrador y sin llamadas a la IA')
+    ok(await page.getByRole('link', { name: /El Puente/ }).getAttribute('href') === '/app/bridge', 'el texto enlaza a dónde se retira el permiso'); await page.getByRole('button', { name: 'Ahora no' }).click(); await wait(page, '.cm-msg--info'); await shot(page, 'sin-analisis-es-390'); await audit(page, 'sin análisis de IA es/390'); await page.getByRole('link', { name: 'Seguir' }).click(); await page.waitForURL(/\/app\/skill-map$/); ok(provider.calls === calls && (await chat(b)) !== 'granted' && (await draftN(b)) === 0, '«Ahora no»: sin permiso, sin borrador y sin llamadas a la IA')
     await shot(page, 'ahora-no-mapa-es-390'); await ctx.close()
   }
   // 3) Estado «cargando» (IA lenta), error con reintento sin duplicar, 0 propuestas, presupuesto
@@ -93,8 +93,8 @@ let bad = 0; const ok = (c, m) => { console.log(c ? 'OK   ' : 'FALLA', m); if (!
     const c = await person(); current = c.id; await http(c, 'PUT', '/api/consents/insights_chat', { status: 'granted' })
     mode.v = 'fail'; const { ctx, page } = await open(c)
     await page.goto(`${VITE}/app/skill-map/armar`); await wait(page, '.cm-msg--error'); await audit(page, 'error con reintento es/390'); await shot(page, 'error-es-390')
-    ok(await page.getByRole('button', { name: 'Intentar de nuevo' }).isVisible(), 'error: hay «Intentar de nuevo»'); ok((await draftN(c)) === 0, 'tras el fallo no hay borrador')
-    mode.v = 'ok'; await page.getByRole('button', { name: 'Intentar de nuevo' }).click(); await page.waitForURL('**/app/skill-map/confirmar', { timeout: 20000 })
+    ok(await page.getByRole('button', { name: 'Reintentar' }).isVisible(), 'error: hay «Reintentar»'); ok((await draftN(c)) === 0, 'tras el fallo no hay borrador')
+    mode.v = 'ok'; await page.getByRole('button', { name: 'Reintentar' }).click(); await page.waitForURL('**/app/skill-map/confirmar', { timeout: 20000 })
     ok((await draftN(c)) === 2, 'reintento: 2 propuestas'); await page.goto(`${VITE}/app/skill-map/armar`); await page.waitForURL('**/app/skill-map/confirmar', { timeout: 15000 })
     ok((await q('SELECT count(*)::int AS c FROM "BackingDrafts" WHERE "UserId"=$1', [c.id]))[0].c === 1, 'una sola fila de borrador tras reintentar y reabrir'); await ctx.close()
     const d = await person(); current = d.id; await http(d, 'PUT', '/api/consents/insights_chat', { status: 'granted' }); mode.v = 'none'
@@ -106,7 +106,18 @@ let bad = 0; const ok = (c, m) => { console.log(c ? 'OK   ' : 'FALLA', m); if (!
     // 429 (presupuesto)
     const f = await person(); current = f.id; await http(f, 'PUT', '/api/consents/insights_chat', { status: 'granted' })
     const g = await open(f); await g.page.route('**/api/skill-map/backing/proposals', (route) => route.fulfill({ status: 429, contentType: 'application/json', body: JSON.stringify({ code: 'ai_budget_exceeded' }) }))
-    await g.page.goto(`${VITE}/app/skill-map/armar`); await wait(g.page, '.cm-msg--error'); ok(!(await g.page.getByRole('button', { name: 'Intentar de nuevo' }).count()), 'presupuesto: sin reintento'); await audit(g.page, 'presupuesto es/390'); await shot(g.page, 'presupuesto-es-390'); await g.ctx.close()
+    await g.page.goto(`${VITE}/app/skill-map/armar`); await wait(g.page, '.cm-msg--error'); ok(!(await g.page.getByRole('button', { name: 'Reintentar' }).count()), 'presupuesto: sin reintento'); await audit(g.page, 'presupuesto es/390'); await shot(g.page, 'presupuesto-es-390'); await g.ctx.close()
+  }
+  // 3b) El permiso queda dado aunque proponer falle y «Reintentar» no vuelve a pedirlo
+  {
+    const h = await person(); current = h.id; mode.v = 'fail'; const { ctx, page } = await open(h); await page.goto(`${VITE}/app/skill-map/armar`); await wait(page, '.cm-msg--info')
+    await page.getByRole('button', { name: 'Autorizar' }).click(); await wait(page, '.cm-msg--error')
+    ok((await chat(h)) === 'granted' && (await draftN(h)) === 0, 'falló proponer: el permiso quedó dado y no hay borrador')
+    mode.v = 'ok'; await page.getByRole('button', { name: 'Reintentar' }).click(); await page.waitForURL('**/app/skill-map/confirmar', { timeout: 20000 }); ok((await draftN(h)) === 2, 'Reintentar no volvió a pedir el permiso y propuso')
+    // permiso retirado en El Puente mientras tanto → «La autorización ya no está activa»
+    const k = await person(); current = k.id; await http(k, 'PUT', '/api/consents/insights_chat', { status: 'granted' }); const r2 = await open(k)
+    await r2.page.route('**/api/skill-map/backing/proposals', (route) => route.fulfill({ status: 403, contentType: 'application/json', body: JSON.stringify({ code: 'source_consent_required' }) }))
+    await r2.page.goto(`${VITE}/app/skill-map/armar`); await wait(r2.page, '.cm-msg--info'); ok(await r2.page.getByText('La autorización ya no está activa').isVisible(), 'permiso retirado: aviso «ya no está activa»'); await shot(r2.page, 'autorizacion-retirada-es-390'); await r2.ctx.close(); await ctx.close()
   }
   // 4) A/B en pantalla: otra persona abre «Armar» y NO salta a confirmar con el borrador ajeno
   {
