@@ -116,7 +116,7 @@ test('ES-470 servidor del Mapa: PostgreSQL + HTTP', { timeout: 900000 }, async (
   await t.test('ver respaldos: lo suyo con su frase y su cita; otra persona no ve nada; habilidad inexistente, 404', async () => {
     const view = await backings(a, 'organizacion');
     assert.equal(view.status, 200, JSON.stringify(view.body));
-    assert.deepEqual([view.body.skillKey, view.body.level, view.body.leadsDeclared, view.body.ceiling], ['organizacion', null, false, { max: 2, distinct: 1 }]);
+    assert.deepEqual([view.body.skillKey, view.body.level, view.body.leadsDeclared, view.body.ceiling], ['organizacion', 2, false, { max: 2, distinct: 1 }]);
     assert.equal(view.body.backings.length, 1);
     const [one] = view.body.backings;
     assert.deepEqual([one.source, one.sentence, one.saysWhatYouDid], ['conversation', 'Los papeles quedaron clasificados', true]);

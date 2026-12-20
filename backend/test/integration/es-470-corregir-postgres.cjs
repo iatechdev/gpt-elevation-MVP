@@ -71,10 +71,44 @@ test('ES-470 permiso propio y Corregir: PostgreSQL + HTTP', { timeout: 900000 },
     assert.equal(view.backings[0].source, 'conversation');
   });
 
-  await t.test('confirmar NO calcula el nivel: la pantalla encadena recalculate (sin IA) y entonces el nivel se ve en el mapa', async () => {
+  await t.test('confirmar recalcula (sin IA) y devuelve los niveles; si el recálculo falla el borrador NO se consume y reintentar lo completa; repetir lo ya hecho no duplica', async () => {
+    const c = await ready(); await grant(c, 'insights_chat');
+    const turns = await getTalkAnswers(c.id);
+    script.backing = () => JSON.stringify([item('comunicacion', turns[0]), item('organizacion', turns[1])]);
+    assert.equal((await propose(c)).status, 200);
+    const skillBackings = require('../../utils/skillBackings');
+    const real = skillBackings.recalculate; let failures = 1;
+    skillBackings.recalculate = async (...args) => { if (args[1] === 'organizacion' && failures-- > 0) throw new Error('corte simulado'); return real(...args); };
+    const requestId = rid('es470c-atom');
+    const confirm = () => http(c, 'POST', '/api/skill-map/backing/confirm', { fromDraft: true, accept: ['comunicacion', 'organizacion'], requestId });
+    try {
+      const broke = await confirm();
+      assert.ok(broke.status >= 500, String(broke.status));
+      const draft = await http(c, 'GET', '/api/skill-map/backing/draft');
+      assert.equal(draft.body.proposals.length, 2, 'el borrador sigue: no se consumió');
+      const calls = provider.calls;
+      const ok = await confirm();
+      assert.equal(ok.status, 200, JSON.stringify(ok.body)); // el reintento completa lo que el primer intento ya había guardado (created=false)
+      assert.equal(provider.calls, calls, 'sin IA');
+      assert.deepEqual(ok.body.saved.map((x) => x.skillKey), ['comunicacion', 'organizacion']);
+      assert.deepEqual(ok.body.levels.map((x) => x.skillKey), ['comunicacion', 'organizacion']);
+      assert.ok(ok.body.levels.every((x) => x.level >= 1 && x.ceiling.max >= 1), JSON.stringify(ok.body.levels));
+      const map = (await http(c, 'GET', '/api/skill-map')).body.skills;
+      for (const key of ['comunicacion', 'organizacion']) assert.ok(map.find((k) => k.skillKey === key).self.level >= 1, key + ' con nivel visible en el mapa');
+      assert.equal((await http(c, 'GET', '/api/skill-map/backing/draft')).body.proposals.length, 0, 'ahora sí se consumió');
+      const same = await confirm();
+      assert.equal(same.status, 200, JSON.stringify(same.body));
+      assert.deepEqual(same.body.saved, ok.body.saved, 'repetir lo ya confirmado devuelve lo mismo');
+      assert.equal(same.body.created, false);
+      assert.equal((await backings(c, 'comunicacion')).body.backings.length, 1, 'sin duplicados');
+      assert.equal((await http(b, 'POST', '/api/skill-map/backing/confirm', { fromDraft: true, accept: ['comunicacion'], requestId })).status, 410, 'otra persona con ese requestId no recibe nada');
+    } finally { skillBackings.recalculate = real; }
+  });
+
+  await t.test('recalcular a mano sigue siendo idempotente y sin IA (la pantalla ya no lo necesita tras confirmar)', async () => {
     const mapOf = async () => (await http(a, 'GET', '/api/skill-map')).body.skills.find((k) => k.skillKey === 'comunicacion');
     const before = await mapOf();
-    assert.equal(before.backingCount, 1); assert.equal(before.self ?? null, null, 'confirmar solo guarda el respaldo');
+    assert.equal(before.backingCount, 1); assert.ok(before.self && before.self.level >= 1, 'confirmar ya dejó el nivel calculado');
     const calls = provider.calls;
     const out = await http(a, 'POST', '/api/skill-map/skills/comunicacion/recalculate', { requestId: rid('es470c-rec') });
     assert.equal(out.status, 200, JSON.stringify(out.body)); assert.ok(out.body.level >= 1);

@@ -174,7 +174,7 @@ test('ES-470 PostgreSQL + HTTP: respaldos y mapa', { timeout: 900000 }, async (t
   await t.test('techo por respaldos al armar el mapa: 1 experiencia → máximo 2; la IA pide 4 y se recorta; la persona no lo sube', async () => {
     const [saved] = (await q(`SELECT "EvidenceId" AS id, version FROM "EvidenceVersions" WHERE "UserId"=$1`, [a.id]));
     script.assessment = () => JSON.stringify([{ skillKey: 'organizacion', level: 4, evidenceRefs: [{ evidenceId: saved.id, version: saved.version }], rationale: 'Ordenó los papeles del área.' }]);
-    assert.equal(await mapStep(a), 'now');
+    assert.equal(await mapStep(a), 'done'); // confirmar ya deja el nivel calculado (sin IA); armar con IA es opcional
     const buildId = rid('es470-build');
     const out = await build(a, ['organizacion'], buildId);
     assert.equal(out.status, 201, JSON.stringify(out.body));

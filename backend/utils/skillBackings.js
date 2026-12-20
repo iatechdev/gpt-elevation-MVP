@@ -210,5 +210,5 @@ async function dropFromDraft(userId, skillKeys) {
 }
 
 module.exports = {
-  listBackings, recalculateRoute, setLeadership, removeBacking, correctBacking, linkBacking, saveDraft, loadDraft, readDraft, deleteDraft, dropFromDraft, DRAFT_DAYS,
+  listBackings, recalculate, recalculateRoute, setLeadership, removeBacking, correctBacking, linkBacking, saveDraft, loadDraft, readDraft, deleteDraft, dropFromDraft, DRAFT_DAYS,
 };
