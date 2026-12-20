@@ -50,9 +50,9 @@ test('textos: ES y EN completos y sin promesas ni palabras prohibidas', () => {
 })
 
 test('pantalla: texto solo por i18n, un solo botón principal, contacto fuera de la URL y sin almacenamiento', () => {
-  const page = read('../src/camino/DeliveryPage.tsx'); const api = read('../src/camino/delivery/deliveryApi.ts')
+  const page = ['DeliveryPage.tsx','delivery/parts/DownloadPage.tsx','delivery/parts/shared.tsx','delivery/parts/PreviewPage.tsx','delivery/deliveryStore.tsx'].map(f => read('../src/camino/' + f)).join('\n'); const api = read('../src/camino/delivery/deliveryApi.ts')
   assert.equal((page.match(/<CaminoButton(?![^>]*variant=)[^>]*>/g) ?? []).filter(b => !/\bto=/.test(b) || /busy=/.test(b)).length >= 1, true)
-  assert.equal((page.match(/busy=\{busy\}/g) ?? []).length, 1, 'un solo botón principal de descarga')
+  assert.equal((read('../src/camino/delivery/parts/DownloadPage.tsx').match(/<CaminoButton busy=\{busy\}/g) ?? []).length, 1, 'un solo botón principal de descarga')
   assert.equal(/localStorage\.setItem|sessionStorage|document\.cookie/.test(page + api), false, 'el contacto no se guarda')
   assert.equal(/resume\.pdf\?|contact=|email=/.test(api), false, 'el contacto no viaja en la URL')
   assert.match(api, /method: 'POST'/); assert.match(page, /aria-labelledby/); assert.match(page, /role|StateMessage/)
@@ -64,8 +64,8 @@ test('la ruta /app/delivery sigue en el menú y usa la pantalla nueva', () => {
 })
 
 test('QA M3: al terminar la descarga el foco va al mensaje de resultado (el botón ocupado lo pierde) y ese mensaje se anuncia', () => {
-  const page = read('../src/camino/DeliveryPage.tsx')
-  assert.match(page, /tabIndex=\{-1\}/); assert.match(page, /download\.status === 'done' \|\| download\.status === 'error'\) messages\.current\?\.focus\(\)/)
+  const page = read('../src/camino/delivery/parts/DownloadPage.tsx')
+  assert.match(page, /tabIndex=\{-1\}/); assert.match(page, /download\.status === 'done' \|\| s\.download\.status === 'error'\) msg\.current\?\.focus\(\)/)
   assert.match(page, /StateMessage kind="saved"/); assert.match(page, /StateMessage kind="error"/)
 })
 
@@ -75,9 +75,9 @@ test('QA B3: las listas recuperan la viñeta (el reset del camino la quita)', ()
 })
 
 test('QA B4: con contacto inválido los campos llevan aria-invalid y aria-describedby al mensaje; al editar se limpia', () => {
-  const page = read('../src/camino/DeliveryPage.tsx')
-  assert.match(page, /aria-invalid=\{invalidId \? true : undefined\}/); assert.match(page, /aria-describedby=\{invalidId\}/)
-  assert.match(page, /invalidId=\{errorKind === 'invalid_contact' \? errorId : undefined\}/); assert.match(page, /if \(errorKind === 'invalid_contact'\) setDownload\(\{ status: 'idle' \}\)/)
+  const shared = read('../src/camino/delivery/parts/shared.tsx'); const page = read('../src/camino/delivery/parts/DownloadPage.tsx')
+  assert.match(shared, /aria-invalid=\{invalid \? true : undefined\}/); assert.match(shared, /aria-describedby=\{invalid \? describedBy : undefined\}/)
+  assert.match(page, /invalid=\{code === 'invalid_contact'\}/); assert.match(page, /id=\{`\$\{id\}-m`\}/); assert.match(page, /if \(code === 'invalid_contact'\) s\.setDownload\(\{ status: 'idle' \}\)/)
 })
 
 test('QA M2: la vista previa avisa cuando el servidor omitió caracteres sin glifo; la forma se valida y ES/EN tienen el aviso', () => {
@@ -86,5 +86,5 @@ test('QA M2: la vista previa avisa cuando el servidor omitió caracteres sin gli
   assert.equal(parseDelivery(ready, 'es').document.omitted, 0, 'sin el campo (servidor anterior) = nada omitido')
   for (const bad of [-1, '3', 1.5, null]) assert.throws(() => parseDelivery({ ...ready, document: { ...ready.document, omitted: bad } }, 'es'))
   for (const lang of ['es', 'en']) assert.ok(deliveryCopy[lang].omittedTitle && deliveryCopy[lang].omittedBody)
-  assert.match(read('../src/camino/DeliveryPage.tsx'), /doc!\.omitted > 0 && <StateMessage kind="info" title=\{l\.omittedTitle\}/)
+  assert.match(read('../src/camino/delivery/parts/PreviewPage.tsx'), /doc\.omitted > 0 && <StateMessage kind="info" title=\{l\.omittedTitle\}/)
 })
