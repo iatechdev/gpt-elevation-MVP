@@ -14,7 +14,7 @@
 .dl-list { margin: 0; padding-left: 1.2rem; list-style: disc; }
 .dl-msg:focus { outline: none; } .dl-list li { margin: .2rem 0; }
 .dl-fgrid { display: grid; gap: .2rem .8rem; margin-top: .6rem; }
-@container cm-page (min-width: 60rem) { .dl-fgrid { grid-template-columns: 1fr 1fr; } }
+@container cm-page (min-width: 46rem) { .dl-fgrid { grid-template-columns: 1fr 1fr; } }
 .dl-src { list-style: none; margin: .6rem 0 0; padding: 0; display: grid; gap: .35rem; }
 .dl-src li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .2rem .8rem; border-top: 1px solid var(--v7-line); padding-top: .35rem; font-size: .9rem; overflow-wrap: anywhere; }
 .dl-src span { color: var(--v7-muted); }
