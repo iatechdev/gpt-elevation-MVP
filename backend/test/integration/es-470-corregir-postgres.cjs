@@ -71,6 +71,18 @@ test('ES-470 permiso propio y Corregir: PostgreSQL + HTTP', { timeout: 900000 },
     assert.equal(view.backings[0].source, 'conversation');
   });
 
+  await t.test('confirmar NO calcula el nivel: la pantalla encadena recalculate (sin IA) y entonces el nivel se ve en el mapa', async () => {
+    const mapOf = async () => (await http(a, 'GET', '/api/skill-map')).body.skills.find((k) => k.skillKey === 'comunicacion');
+    const before = await mapOf();
+    assert.equal(before.backingCount, 1); assert.equal(before.self ?? null, null, 'confirmar solo guarda el respaldo');
+    const calls = provider.calls;
+    const out = await http(a, 'POST', '/api/skill-map/skills/comunicacion/recalculate', { requestId: rid('es470c-rec') });
+    assert.equal(out.status, 200, JSON.stringify(out.body)); assert.ok(out.body.level >= 1);
+    assert.equal(provider.calls, calls, 'recalcular no llama a la IA');
+    const after = await mapOf();
+    assert.ok(after.self && after.self.level >= 1, JSON.stringify(after.self));
+  });
+
   await t.test('lo confirmado así NO llega al motor profesional (ningún otro consumidor) pero sí a los del mapa propio', async () => {
     const own = await evidence.getConfirmedEvidence(a.id, 'skill-map');
     assert.deepEqual(own.map((e) => e.evidenceId), [saved.evidenceId]);
