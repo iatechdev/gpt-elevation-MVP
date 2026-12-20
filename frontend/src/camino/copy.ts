@@ -37,7 +37,7 @@ const es = {
   // ES-467: «Mi camino» y el indicador (textos de la maqueta aprobada en ES-466, pantalla 1)
   pageTitle: 'Mi camino', stepsLabel: 'Tus cuatro pasos',
   pathResume: 'Hoja de vida', pathTalk: 'Hablar', pathMap: 'Mapa', pathDelivery: 'Entrega',
-  confirmBackings: 'Confirmar respaldos', backToMap: 'Volver a mi mapa',
+  confirmBackings: 'Confirmar respaldos', pendingBackings1: 'Tienes 1 respaldo por confirmar', pendingBackingsN: 'Tienes {n} respaldos por confirmar', backToMap: 'Volver a mi mapa',
   ongoingMapTitle: 'Seguimos con tu mapa', ongoingMapEm: 'tu mapa', lastStepTitle: 'Último paso: Entrega', lastStepEm: 'Entrega',
   continue: 'Continuar', reviewAgain: 'Volver a revisar', seeResume: 'Ver mi hoja de vida', tryAgain: 'Intentar de nuevo',
   loadingSteps: 'Buscando en qué paso vas…', errorTitle: 'No pudimos ver en qué paso vas',
@@ -85,7 +85,7 @@ const en: typeof es = {
   deliveryOffTitle: 'Not available yet', deliveryOffBody: 'This part of the path opens later. Meanwhile you can keep going with your résumé, talk, or look at your map.',
   pageTitle: 'My path', stepsLabel: 'Your four steps',
   pathResume: 'Résumé', pathTalk: 'Talk', pathMap: 'Map', pathDelivery: 'Delivery',
-  confirmBackings: 'Confirm backings', backToMap: 'Back to my map',
+  confirmBackings: 'Confirm backings', pendingBackings1: 'You have 1 backing to confirm', pendingBackingsN: 'You have {n} backings to confirm', backToMap: 'Back to my map',
   ongoingMapTitle: 'Let’s continue with your map', ongoingMapEm: 'your map', lastStepTitle: 'Last step: Delivery', lastStepEm: 'Delivery',
   continue: 'Continue', reviewAgain: 'Go back and review', seeResume: 'See my résumé', tryAgain: 'Try again',
   loadingSteps: 'Finding which step you are on…', errorTitle: 'We couldn’t see which step you are on',

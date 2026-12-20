@@ -5,9 +5,11 @@ import { MAP_CONFIRM_ROUTE, REVIEW_ROUTE, STEP_ROUTES, type Camino } from './cam
 import { heading, stepBody, stepName, trackerSteps, variantOf } from './caminoView'
 import { useCamino } from './useCamino'
 import { useCaminoCopy } from './useCaminoCopy'
+import { useDraftCount } from './useDraftCount'
 import type { CaminoCopy } from './copy'
 
-function Ready({ c, camino }: { c: CaminoCopy; camino: Camino }) {
+function Ready({ c, camino, refreshKey }: { c: CaminoCopy; camino: Camino; refreshKey: string }) {
+  const pending = useDraftCount(camino.next === 'map', refreshKey) // ES-503
   const { title, lede, em } = heading(c, camino); const variant = variantOf(camino)
   return (
     <>
@@ -28,7 +30,7 @@ function Ready({ c, camino }: { c: CaminoCopy; camino: Camino }) {
               : <CaminoButton to={step.reason === 'nothing_confirmed' ? REVIEW_ROUTE : STEP_ROUTES[step.key]}>{step.reason === 'nothing_confirmed' ? c.reviewAgain : c.continue}</CaminoButton>
             : step.key === 'map' && step.state === 'done' ? <CaminoButton variant="quiet" to={STEP_ROUTES.map}>{c.backToMap}</CaminoButton>
             : variant === 'finished' && step.key === 'delivery' ? <CaminoButton to={STEP_ROUTES.delivery}>{c.seeResume}</CaminoButton> : undefined
-          return <StepCard key={step.key} number={index + 1} state={state} title={stepName(c, step.key)} actions={action}>{stepBody(c, step)}</StepCard>
+          return <StepCard key={step.key} number={index + 1} state={state} title={stepName(c, step.key)} actions={action}>{stepBody(c, step)}{step.key === 'map' && step.key === camino.next && pending !== null && pending > 0 && <p className="cm-pending" role="status">{pending === 1 ? c.pendingBackings1 : c.pendingBackingsN.replace('{n}', String(pending))}</p>}</StepCard>
         })}
       </StepList>
       {variant === 'first' && <details className="cm-why"><summary>{c.whoSees}</summary><div><p>{c.whoSeesBody}</p></div></details>}
@@ -42,7 +44,7 @@ export function CaminoPage() {
   return (
     <CaminoScope>
       <div className="cm-page cm-page--camino">
-        {read.status === 'ready' ? <Ready c={c} camino={read.camino} /> : <>
+        {read.status === 'ready' ? <Ready c={c} camino={read.camino} refreshKey={key} /> : <>
           <p className="cm-eyebrow">{c.trackerLabel}</p>
           <h1 className="cm-h1">{c.pageTitle}</h1>
           {read.status === 'loading'
