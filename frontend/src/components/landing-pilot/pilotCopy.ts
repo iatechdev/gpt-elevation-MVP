@@ -13,6 +13,7 @@ export type PilotCopy = {
   stepsTag: string; stepsTitle: string; stepsLede: string; stepWord: string; stepsLabel: string; doesLabel: string; getsLabel: string
   steps: Step[]
   howTag: string; howTitle: string; howLede: string; howSeen: string; peekCaption: string; peekNow: string; peekPending: string
+  peekTitle: string; peekExample: string; peekDone: string; peekTry: string; peekReset: string; peekStep: string; peekEnd: string // ES-508: demo tocable
   peek: { title: string; body: string }[]
   principles: { title: string; body: string }[]
   privTag: string; privTitle: string
@@ -49,6 +50,8 @@ const es: PilotCopy = {
   howLede: 'Entras a «Mi camino»: los cuatro pasos con su estado y un solo botón, «Continuar», que te lleva al siguiente.',
   howSeen: 'En todas las pantallas del camino ves en qué paso vas.',
   peekCaption: '«Mi camino», tu pantalla de inicio. Ejemplo: no son datos de nadie.', peekNow: 'En curso', peekPending: 'Pendiente',
+  peekTitle: 'Mi camino', peekExample: 'Ejemplo, no son datos de nadie', peekDone: 'Listo', peekTry: 'Probar «Continuar»', peekReset: 'Volver a empezar',
+  peekStep: 'Listo el paso {n}. Ahora: {name}.', peekEnd: 'Terminaste los tres primeros pasos del ejemplo. Falta la entrega.',
   peek: [
     { title: 'Hoja de vida', body: 'Subes tu hoja y confirmas lo que entendimos de ti.' },
     { title: 'Hablar', body: 'Se abre cuando termines el paso 1.' },
@@ -102,6 +105,8 @@ const en: PilotCopy = {
   howLede: 'You land on “My path”: the four steps with their status and a single button, “Continue”, that takes you to the next one.',
   howSeen: 'On every screen of the path you can see which step you are on.',
   peekCaption: '“My path”, your home screen. Example: not anyone’s data.', peekNow: 'In progress', peekPending: 'Not started',
+  peekTitle: 'My path', peekExample: 'Example, not anyone’s data', peekDone: 'Done', peekTry: 'Try “Continue”', peekReset: 'Start over',
+  peekStep: 'Step {n} done. Now: {name}.', peekEnd: 'You finished the first three steps of the example. Delivery remains.',
   peek: [
     { title: 'Résumé', body: 'You upload your résumé and confirm what we understood about you.' },
     { title: 'Talk', body: 'Opens when you finish step 1.' },
