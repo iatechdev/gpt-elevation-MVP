@@ -28,7 +28,9 @@ function useDeliveryState() {
   const [approveAi, setApproveAi] = useState(false)
   const [tr, setTr] = useState<Tr>(NO_TR)
   const [contact, setContact] = useState<Contact>(EMPTY_CONTACT)
-  const [download, setDownload] = useState<Download>({ status: 'idle' })
+  const [both, setBoth] = useState(false) // «Los dos»: dos PDF separados, cada uno con su botón y su estado
+  const [downloads, setDownloads] = useState<Record<DeliveryLang, Download>>({ es: { status: 'idle' }, en: { status: 'idle' } })
+  const setDownload = useCallback((d: Download) => setDownloads({ es: d, en: d }), []) // reinicia los dos
   const lock = useRef(false); const trAbort = useRef<AbortController | null>(null)
   const excludeKey = [...exclude].sort().join(',')
 
@@ -43,13 +45,14 @@ function useDeliveryState() {
   }, [outLang, profileOn, contribOn, excludeKey, attempt])
   useEffect(() => () => trAbort.current?.abort(), [])
   // ES-498: «Tu hoja se descargó» describe la elección anterior: al cambiar qué entra, el perfil o las tarjetas, deja de mostrarse.
-  useEffect(() => { setDownload(d => (d.status === 'done' ? { status: 'idle' } : d)) }, [exclude, profileOn, contribOn, profileText])
+  useEffect(() => { const clear = (d: Download): Download => (d.status === 'done' ? { status: 'idle' } : d); setDownloads(p => ({ es: clear(p.es), en: clear(p.en) })) }, [exclude, profileOn, contribOn, profileText])
 
   const fp = fingerprint({ enriched: true, excluded: exclude, sourceLang: 'es', targetLang: 'en' })
   const trState: TrState = tr.busy ? 'busy' : tr.proposal ? (tr.fp !== fp ? 'stale' : tr.reviewed ? 'approved' : 'pending') : tr.failure ? 'failed' : 'none'
 
   const reload = useCallback(() => { setRead(prev => (prev.status === 'ready' ? prev : { status: 'loading' })); setAttempt(n => n + 1) }, [])
-  const setOutLang = useCallback((l: DeliveryLang) => { setOutLangState(l); setDownload({ status: 'idle' }) }, [])
+  const setOutLang = useCallback((l: DeliveryLang) => { setOutLangState(l); setDownload({ status: 'idle' }) }, [setDownload])
+  const chooseTarget = useCallback((t: DeliveryLang | 'both') => { if (t === 'both') setBoth(true); else { setBoth(false); setOutLangState(t) } setDownload({ status: 'idle' }) }, [setDownload])
   const setKeys = useCallback((keys: string[], out: boolean) => setExclude(prev => { const s = new Set(prev); keys.forEach(k => (out ? s.add(k) : s.delete(k))); return [...s] }), [])
 
   const translate = useCallback(async () => {
@@ -70,27 +73,30 @@ function useDeliveryState() {
   const restore = (id: string) => setTr(t => { const edits = { ...t.edits }; delete edits[id]; return { ...t, edits, reviewed: false } })
   const approve = (on: boolean) => setTr(t => ({ ...t, reviewed: on && Boolean(t.proposal) }))
 
-  const extras = useCallback((): PdfExtras => {
+  const extrasFor = useCallback((lang: DeliveryLang): PdfExtras => {
     const out: PdfExtras = { enriched: true, exclude, contributions: { include: contribOn } }
     out.profile = profileOn ? (profileText !== null && profileText.trim() ? { include: true, text: profileText.trim() } : { include: true }) : { include: false }
-    if (outLang === 'en' && tr.proposal) out.translation = { sourceHash: tr.proposal.sourceHash, sourceLang: 'es', reviewed: true, items: reviewedItems(tr.proposal, tr.edits) }
+    if (lang === 'en' && tr.proposal) out.translation = { sourceHash: tr.proposal.sourceHash, sourceLang: 'es', reviewed: true, items: reviewedItems(tr.proposal, tr.edits) }
     return out
-  }, [exclude, contribOn, profileOn, profileText, outLang, tr.proposal, tr.edits])
+  }, [exclude, contribOn, profileOn, profileText, tr.proposal, tr.edits])
 
-  const canDownload = outLang === 'es' || trState === 'approved'
-  const run = useCallback(async () => {
-    if (lock.current || !canDownload) return
-    lock.current = true; setDownload({ status: 'busy' })
-    try { await downloadResume(outLang, contact, extras()); setDownload({ status: 'done' }) }
+  const needsEn = both || outLang === 'en'
+  const canDownloadLang = useCallback((lang: DeliveryLang) => lang === 'es' || trState === 'approved', [trState])
+  const canDownload = canDownloadLang(both ? 'es' : outLang) // «Los dos»: el español nunca espera a la traducción
+  const run = useCallback(async (lang: DeliveryLang = outLang) => {
+    if (lock.current || !canDownloadLang(lang)) return
+    lock.current = true; setDownloads(p => ({ ...p, [lang]: { status: 'busy' } }))
+    try { await downloadResume(lang, contact, extrasFor(lang)); setDownloads(p => ({ ...p, [lang]: { status: 'done' } })) }
     catch (error) {
       const e = error instanceof SpaceError ? error : null
       if (e && e.code === 'source_changed') setTr(t => ({ ...t, fp: 'stale' })) // el servidor ve datos distintos a los de la traducción
-      setDownload({ status: 'error', code: e ? e.code || String(e.status) : '' })
+      setDownloads(p => ({ ...p, [lang]: { status: 'error', code: e ? e.code || String(e.status) : '' } }))
     } finally { lock.current = false }
-  }, [canDownload, outLang, contact, extras])
+  }, [outLang, canDownloadLang, contact, extrasFor])
 
+  const download = downloads[both ? 'es' : outLang]
   return useMemo(() => ({
     outLang, setOutLang, exclude, setKeys, profileOn, setProfileOn, contribOn, setContribOn, profileText, setProfileText, read, reload,
-    approveAi, setApproveAi, tr, trState, translate, setEdit, restore, approve, contact, setContact, download, setDownload, run, canDownload,
-  }), [outLang, setOutLang, exclude, setKeys, profileOn, contribOn, profileText, read, reload, approveAi, tr, trState, translate, contact, download, run, canDownload])
+    approveAi, setApproveAi, tr, trState, translate, setEdit, restore, approve, contact, setContact, download, downloads, setDownload, run, canDownload, canDownloadLang, both, needsEn, chooseTarget,
+  }), [outLang, setOutLang, exclude, setKeys, profileOn, contribOn, profileText, read, reload, approveAi, tr, trState, translate, contact, downloads, download, run, canDownload, canDownloadLang, both, needsEn, chooseTarget, setDownload])
 }

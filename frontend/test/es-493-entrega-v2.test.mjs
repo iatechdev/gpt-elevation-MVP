@@ -118,3 +118,17 @@ test('ES-498 (QA2-543-04): con la traducción pendiente, revisarla es lo princip
   assert.match(page, /s\.outLang === 'en' && s\.trState === 'pending' \? 'secondary' : 'primary'/)
   assert.match(page, /trState === 'pending' && <CaminoButton to=\{`\$\{BASE\}\/traduccion`\}>\{l\.reviewIt\}/)
 })
+
+// «Los dos» idiomas (2 PDF): dos llamadas independientes a resume.pdf, una por idioma
+test('Los dos: cada PDF se pide con su idioma y solo el inglés lleva la traducción revisada', () => {
+  const store = src('deliveryStore.tsx'); const page = src('parts/DownloadPage.tsx')
+  assert.match(store, /if \(lang === 'en' && tr\.proposal\) out\.translation/)
+  assert.match(store, /downloadResume\(lang, contact, extrasFor\(lang\)\)/)
+  assert.match(store, /canDownloadLang = useCallback\(\(lang: DeliveryLang\) => lang === 'es' \|\| trState === 'approved'/)
+  assert.match(page, /void s\.run\('es'\)/); assert.match(page, /void s\.run\('en'\)/)
+  assert.match(page, /disabled=\{!s\.canDownloadLang\('en'\) \|\| busy\}/)
+})
+test('Los dos: textos ES/EN completos y un fallo no sugiere que el otro archivo se deshizo', () => {
+  for (const lang of ['es', 'en']) { const c = v2Copy[lang]; for (const k of ['onlyBoth', 'fileBoth', 'dlEs', 'dlEn', 'dlEsAgain', 'dlEnAgain', 'fileDoneBody', 'fileFailBody', 'bothNote']) assert.ok(c[k], k); assert.match(c.fileDone('x.pdf'), /x\.pdf/); assert.match(c.fileFail('x.pdf'), /x\.pdf/) }
+  assert.match(v2Copy.es.fileFailBody, /sigue descargado/); assert.match(v2Copy.en.fileFailBody, /stays downloaded/)
+})

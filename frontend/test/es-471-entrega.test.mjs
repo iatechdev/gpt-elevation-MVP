@@ -65,7 +65,7 @@ test('la ruta /app/delivery sigue en el menú y usa la pantalla nueva', () => {
 
 test('QA M3: al terminar la descarga el foco va al mensaje de resultado (el botón ocupado lo pierde) y ese mensaje se anuncia', () => {
   const page = read('../src/camino/delivery/parts/DownloadPage.tsx')
-  assert.match(page, /tabIndex=\{-1\}/); assert.match(page, /download\.status === 'done' \|\| s\.download\.status === 'error'\) msg\.current\?\.focus\(\)/)
+  assert.match(page, /tabIndex=\{-1\}/); assert.match(page, /s\.download\.status === 'done' \|\| s\.download\.status === 'error' \|\| s\.downloads\.en\.status === 'done' \|\| s\.downloads\.en\.status === 'error'\) msg\.current\?\.focus\(\)/)
   assert.match(page, /StateMessage kind="saved"/); assert.match(page, /StateMessage kind="error"/)
 })
 
