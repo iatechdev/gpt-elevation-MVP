@@ -14,6 +14,7 @@ const { usableFacts, describeFacts, getTalkAnswers } = require('./guidedTalk');
 const { buildPayload } = require('./evidenceProposal');
 const skillMap = require('./skillMap');
 const skillBackings = require('./skillBackings');
+const EvidenceVersion = require('../EvidenceVersion');
 const { proposeAssessments, confirmProposals } = require('./skillProposal');
 const { ProposalError, invalidOutput, askForJson, appearsIn, numbersOf, outputIsClean } = require('./aiProposals');
 
@@ -122,18 +123,40 @@ function parseConfirm(body) {
   return { token: body.token, requestId: body.requestId, proposals, accept: body.accept };
 }
 
+const itemIdOf = (requestId, skillKey) => `b-${createHash('sha256').update(`${requestId}|${skillKey}`).digest('hex').slice(0, 30)}`;
+
 async function saveAccepted(userId, requestId, byKey, accept) {
   const chosen = accept.map((skillKey) => { const p = byKey.get(skillKey); if (!p) throw bad(); return p; });
   const saved = [];
   let created = false;
   for (const p of chosen) {
-    const itemId = `b-${createHash('sha256').update(`${requestId}|${p.skillKey}`).digest('hex').slice(0, 30)}`;
+    const itemId = itemIdOf(requestId, p.skillKey);
     const result = await evidence.create(userId, { payload: p.payload, status: 'confirmed', requestId: itemId, origins: p.origins, proposalToken: proposalToken.sign('evidence_proposal', userId).token }, { ownUse: true }); // ES-470: mapa propio
     await skillBackings.linkBacking(userId, p.skillKey, result.id); // ES-470: a qué habilidad respalda
     saved.push({ skillKey: p.skillKey, evidenceId: result.id, version: result.version });
     created = created || result.created;
   }
   return { saved, created };
+}
+
+/** Tras guardar, deja el nivel de cada capacidad calculado (sin IA; idempotente por requestId y capacidad). Si algo falla aquí, el borrador NO se consume y reintentar lo completa. */
+async function settle(userId, requestId, result) {
+  const levels = [];
+  for (const { skillKey } of result.saved) {
+    const id = `cf-${createHash('sha256').update(`${requestId}|${skillKey}`).digest('hex').slice(0, 40)}`;
+    levels.push(await skillBackings.recalculate(userId, skillKey, id));
+  }
+  return { ...result, levels };
+}
+
+/** Reintento de algo que ya se confirmó y cuyo borrador ya se consumió: devuelve lo mismo (idempotente), sin duplicar nada. */
+async function replayConfirmed(userId, requestId, accept) {
+  const itemIds = accept.map((skillKey) => itemIdOf(requestId, skillKey));
+  const rows = await EvidenceVersion.findAll({ where: { UserId: userId, requestId: itemIds }, attributes: ['EvidenceId', 'version', 'requestId'] });
+  if (rows.length !== itemIds.length) return null;
+  const byItem = new Map(rows.map((r) => [r.requestId, r]));
+  const saved = accept.map((skillKey) => { const r = byItem.get(itemIdOf(requestId, skillKey)); return { skillKey, evidenceId: r.EvidenceId, version: r.version }; });
+  return settle(userId, requestId, { saved, created: false });
 }
 
 /** Confirma desde el borrador guardado (sin volver a llamar a la IA): { fromDraft: true, accept, requestId }. */
@@ -143,10 +166,14 @@ async function confirmFromDraft(userId, rawBody) {
   const accept = rawBody.accept;
   if (!Array.isArray(accept) || accept.length < 1 || accept.length > MAX_PROPOSALS || !accept.every((k) => typeof k === 'string') || new Set(accept).size !== accept.length) throw bad();
   const draft = await skillBackings.loadDraft(userId);
+  if (!draft || accept.some((k) => !draft.proposals.some((p) => p.skillKey === k))) { // ya confirmado antes (el borrador se consumió): mismo resultado, sin duplicar
+    const again = await replayConfirmed(userId, rawBody.requestId, accept);
+    if (again) return again;
+  }
   if (!draft) throw new ProposalError(410, 'draft_not_found', 'No hay respaldos por confirmar o ya vencieron.', 'There are no backings to confirm, or they expired.');
   const byKey = new Map(draft.proposals.map((p) => [p.skillKey, p]));
-  const result = await saveAccepted(userId, rawBody.requestId, byKey, accept);
-  await skillBackings.dropFromDraft(userId, accept);
+  const result = await settle(userId, rawBody.requestId, await saveAccepted(userId, rawBody.requestId, byKey, accept));
+  await skillBackings.dropFromDraft(userId, accept); // lo último: si algo falló antes, el borrador sigue y reintentar lo completa
   return result;
 }
 
@@ -158,7 +185,7 @@ async function confirmBacking(userId, rawBody) {
   if (verdict === 'expired') throw new ProposalError(410, 'proposal_expired', 'La propuesta venció. Genera otra.', 'The proposal expired. Generate a new one.');
   if (verdict !== 'ok') throw new ProposalError(409, 'proposal_mismatch', 'La propuesta no coincide con la que se generó.', 'The proposal does not match the one that was generated.');
   const byKey = new Map(input.proposals.map((p) => [p.skillKey, p]));
-  const result = await saveAccepted(userId, input.requestId, byKey, input.accept);
+  const result = await settle(userId, input.requestId, await saveAccepted(userId, input.requestId, byKey, input.accept));
   await skillBackings.dropFromDraft(userId, input.accept); // lo confirmado ya no es borrador
   return result;
 }
