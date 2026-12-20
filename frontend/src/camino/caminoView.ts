@@ -26,10 +26,13 @@ export function variantOf(camino: Camino): CaminoVariant {
   return camino.steps.some(step => step.state === 'done') ? 'ongoing' : 'first'
 }
 
-export function heading(c: CaminoCopy, camino: Camino): { title: string; lede: string } {
+/** `em` = tramo del título que se dibuja en cursiva (igual que la maqueta). */
+export function heading(c: CaminoCopy, camino: Camino): { title: string; lede: string; em?: string } {
   const variant = variantOf(camino)
   if (variant === 'finished') return { title: c.finishedTitle, lede: c.finishedLede }
   if (variant === 'blocked') return { title: c.blockedTitle, lede: c.blockedLede }
   if (variant === 'first') return { title: c.firstTitle, lede: c.firstLede }
+  if (camino.next === 'map') return { title: c.ongoingMapTitle, em: c.ongoingMapEm, lede: c.ledeMap }
+  if (camino.next === 'delivery') return { title: c.lastStepTitle, em: c.lastStepEm, lede: c.ledeDelivery }
   return { title: c.ongoingTitle, lede: { resume: c.ledeResume, talk: c.ledeTalk, map: c.ledeMap, delivery: c.ledeDelivery }[camino.next!] }
 }
