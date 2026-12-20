@@ -14,6 +14,7 @@ module.exports = sequelize.define('DirectionSuggestion', {
   pendingRequestId: { type: DataTypes.STRING(64), allowNull: true },
   pendingUntil: { type: DataTypes.DATE, allowNull: true },
   generatedAt: { type: DataTypes.DATE, allowNull: true },
+  decidedAt: { type: DataTypes.DATE, allowNull: true }, // eligió una dirección o siguió sin dirección: el paso «Dirección» del camino cuenta como hecho
 }, {
   indexes: [{ unique: true, name: 'direction_suggestions_user_unique', fields: ['UserId'] }],
 });

@@ -1,9 +1,10 @@
-// ES-467 · Estado de los 4 pasos del camino (Hoja de vida → Hablar → Mapa → Entrega). SOLO lectura y SIEMPRE de la persona dueña: cada señal recibe el id del titular
+// ES-467 · Estado de los 5 pasos del camino (Hoja de vida → Hablar → Mapa → Dirección → Entrega; el 4.º lo añadió ES-513). SOLO lectura y SIEMPRE de la persona dueña: cada señal recibe el id del titular
 // (req.user.id) y lo lleva en la consulta. Ninguna señal lee el PDF ni el texto de una evaluación; la de la hoja pregunta a getConfirmedFacts (ES-468) y la de «Hablar», a talkProgress (ES-469), que relee los turnos propios para no contar los de crisis.
 const ParticipantResume = require('../ParticipantResume');
 const { talkProgress } = require('./guidedTalk');
 const SkillAssessment = require('../SkillAssessment');
 const ResumeDelivery = require('../ResumeDelivery');
+const DirectionSuggestion = require('../DirectionSuggestion');
 const { getConfirmedFacts } = require('./resumeFacts');
 const { Op } = require('sequelize');
 
@@ -30,12 +31,17 @@ async function mapStepSignal(userId) {
   return rows.some((row) => row.evidenceRefs.length > 0 && row.evidenceRefs.every((ref) => confirmed.get(ref.evidenceId) === ref.version)) ? 'done' : 'none';
 }
 
-// Paso 4 · Entrega (ES-471): listo con al menos un PDF generado sin error (ResumeDelivery, solo fecha y número de veces; no se sabe si la persona lo abrió).
+// Paso 4 · Dirección (ES-513): listo cuando la persona DECIDIÓ: eligió una dirección o pulsó «Seguir sin dirección». Ver sugerencias no basta, y no exige IA ni permiso (siempre hay salida). Solo lee una marca de fecha.
+async function directionStepSignal(userId) {
+  return (await exists(DirectionSuggestion, { UserId: userId, decidedAt: { [Op.ne]: null } })) ? 'done' : 'none';
+}
+
+// Paso 5 · Entrega (ES-471): listo con al menos un PDF generado sin error (ResumeDelivery, solo fecha y número de veces; no se sabe si la persona lo abrió).
 async function deliveryStepSignal(userId) {
   return (await exists(ResumeDelivery, { UserId: userId })) ? 'done' : 'none';
 }
 
-const KEYS = ['resume', 'talk', 'map', 'delivery'];
+const KEYS = ['resume', 'talk', 'map', 'direction', 'delivery'];
 
 // Función pura. El paso actual («now») es el primero que no está listo; los posteriores quedan pendientes y dicen de qué paso dependen.
 // Un paso listo se muestra listo aunque uno anterior no lo esté (cuentas de antes del camino). Si el paso actual se intentó y no dejó nada
@@ -52,8 +58,8 @@ function buildSteps(signals) {
 }
 
 async function getCamino(userId) {
-  const [resume, talk, map, delivery] = await Promise.all([resumeStepSignal(userId), talkStepSignal(userId), mapStepSignal(userId), deliveryStepSignal(userId)]);
-  return buildSteps({ resume, talk, map, delivery });
+  const [resume, talk, map, direction, delivery] = await Promise.all([resumeStepSignal(userId), talkStepSignal(userId), mapStepSignal(userId), directionStepSignal(userId), deliveryStepSignal(userId)]);
+  return buildSteps({ resume, talk, map, direction, delivery });
 }
 
 module.exports = { KEYS, buildSteps, getCamino };

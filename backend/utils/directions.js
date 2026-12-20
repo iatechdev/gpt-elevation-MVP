@@ -150,14 +150,15 @@ const parseStored = (row) => (row && row.payload ? JSON.parse(desencriptar(row.p
 async function readDirections(userId) {
   const catalog = await skillMap.shared.requireCatalog();
   const [{ answers, capacities, sourceHash }, granted, row] = await Promise.all([readInputs(userId, catalog), consent.hasConsent(userId, 'insights_chat'), DirectionSuggestion.findOne({ where: { UserId: userId } })]);
-  const base = { consent: granted, answers: answers.length, minAnswers: MIN_ANSWERS, capacities: capacities.length };
+  const base = { consent: granted, answers: answers.length, minAnswers: MIN_ANSWERS, capacities: capacities.length, decided: Boolean(row && row.decidedAt) };
   const stored = granted ? parseStored(row) : null; // sin permiso vigente no se muestra nada de lo guardado (el retiro ya lo borra; esto es solo por si acaso)
-  if (!stored) return { ...base, state: 'none', version: 0, locale: null, generatedAt: null, directions: [], chosenId: null };
+  if (!stored) return { ...base, state: 'none', version: 0, locale: null, generatedAt: null, directions: [], chosenId: null, chosen: null };
   const directions = stored.directions.map((d) => ({
     id: d.id, title: d.title, why: d.why, quotes: d.quotes.map((q) => ({ quote: q.quote })),
     skills: d.skillKeys.filter((k) => catalog.skills.has(k)).map((k) => ({ skillKey: k, label: catalog.skills.get(k).labels })),
   }));
-  return { ...base, state: row.sourceHash === sourceHash ? 'ready' : 'for_review', version: row.version, locale: row.locale, generatedAt: row.generatedAt, directions, chosenId: row.chosenId && directions.some((d) => d.id === row.chosenId) ? row.chosenId : null };
+  const chosen = directions.find((d) => d.id === row.chosenId) || null;
+  return { ...base, state: row.sourceHash === sourceHash ? 'ready' : 'for_review', version: row.version, locale: row.locale, generatedAt: row.generatedAt, directions, chosenId: chosen ? chosen.id : null, chosen: chosen ? { id: chosen.id, title: chosen.title } : null };
 }
 
 // ---- Generar ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -188,9 +189,9 @@ async function claim(userId, requestId) {
   return rows.length === 1;
 }
 
-/** Suelta el reclamo sin guardar nada: si era la primera generación (sin resultado) la fila se borra; si había resultado, queda como estaba. */
+/** Suelta el reclamo sin guardar nada: si era la primera generación (sin resultado ni decisión) la fila se borra; si había resultado o decisión, queda como estaba. */
 async function release(userId, requestId) {
-  await sequelize.query(`DELETE FROM "DirectionSuggestions" WHERE "UserId" = :userId AND "pendingRequestId" = :requestId AND "payload" IS NULL`, { replacements: { userId, requestId } });
+  await sequelize.query(`DELETE FROM "DirectionSuggestions" WHERE "UserId" = :userId AND "pendingRequestId" = :requestId AND "payload" IS NULL AND "decidedAt" IS NULL`, { replacements: { userId, requestId } });
   await sequelize.query(`UPDATE "DirectionSuggestions" SET "pendingRequestId" = NULL, "pendingUntil" = NULL WHERE "UserId" = :userId AND "pendingRequestId" = :requestId`, { replacements: { userId, requestId } });
 }
 
@@ -232,7 +233,7 @@ async function generateDirections(userId, rawBody, meta = {}) {
       { replacements: { payload, sourceHash, locale, requestId, chosenId: keepChosen, userId } });
     if (updated.length === 0) throw gone(); // el permiso se retiró (o la persona borró) mientras la IA trabajaba: nada se guarda
     if (!await consent.hasConsent(userId, 'insights_chat')) { // el retiro llegó entre la comprobación y el guardado: no queda texto del chat sin permiso
-      await DirectionSuggestion.destroy({ where: { UserId: userId } });
+      await wipeContent(userId);
       throw gone();
     }
   } catch (error) {
@@ -242,9 +243,12 @@ async function generateDirections(userId, rawBody, meta = {}) {
   return readDirections(userId);
 }
 
-// ---- Elegir / borrar / retirar permiso ------------------------------------------------------------------------------------------------------------------------------------------
+// ---- Decidir (paso «Dirección» del camino) / borrar / retirar permiso -----------------------------------------------------------------------------------------------------
 
-/** Elige (o quita con null) la dirección que usará «Entrega». Solo del resultado propio: un id ajeno o inexistente es 404. Idempotente. */
+/**
+ * Elige (o quita con null) la dirección que usará «Entrega». Solo del resultado propio: un id ajeno o inexistente es 404. Idempotente.
+ * Elegir = DECIDIR (marca `decidedAt`: el paso del camino queda hecho). Quitar la elección devuelve la decisión a «pendiente».
+ */
 async function chooseDirection(userId, rawBody) {
   if (!isPlain(rawBody) || !Object.keys(rawBody).every((k) => k === 'directionId') || !('directionId' in rawBody)) throw bad();
   const id = rawBody.directionId;
@@ -252,23 +256,43 @@ async function chooseDirection(userId, rawBody) {
   const row = await DirectionSuggestion.findOne({ where: { UserId: userId } });
   const stored = parseStored(row);
   if (id !== null && (!stored || !stored.directions.some((d) => d.id === id))) throw new ProposalError(404, 'direction_not_found', 'No encontramos esa dirección.', 'We could not find that direction.');
-  if (row && row.chosenId !== id) await row.update({ chosenId: id });
+  if (row) await row.update(id === null ? { chosenId: null, decidedAt: null } : { chosenId: id, decidedAt: row.decidedAt || new Date() });
   const chosen = id && stored ? stored.directions.find((d) => d.id === id) : null;
-  return { chosenId: id, title: chosen ? chosen.title : null };
+  return { chosenId: id, title: chosen ? chosen.title : null, decided: id !== null };
 }
 
-/** Borra las sugerencias guardadas (botón de la persona). Idempotente. Cancela una generación en curso (su guardado dará 410). */
+/** «Seguir sin dirección»: la persona decide no elegir. No necesita permiso ni IA; quita cualquier elección previa. Idempotente (conserva la primera fecha). */
+async function skipDirections(userId, rawBody) {
+  if (!isPlain(rawBody) || Object.keys(rawBody).length > 0) throw bad();
+  await sequelize.query(
+    `INSERT INTO "DirectionSuggestions" ("UserId","decidedAt","version","createdAt","updatedAt") VALUES (:userId, now(), 0, now(), now())
+     ON CONFLICT ("UserId") DO UPDATE SET "chosenId" = NULL, "decidedAt" = COALESCE("DirectionSuggestions"."decidedAt", now()), "updatedAt" = now()`, { replacements: { userId } });
+  return { chosenId: null, title: null, decided: true };
+}
+
+/** Borra TODO lo guardado (botón de la persona), también la decisión. Idempotente. Cancela una generación en curso (su guardado dará 410). */
 async function deleteDirections(userId) {
   const deleted = await DirectionSuggestion.destroy({ where: { UserId: userId } });
   return { deleted: deleted > 0 };
 }
 
-/** Retirar insights_chat borra lo guardado, en la MISMA transacción que el retiro (las citas son texto del chat; no se conservan sin permiso). */
+/** Borra el CONTENIDO (citas del chat, huella, elección, reclamo) y deja solo la decisión: sin decisión la fila entera sobra. `transaction` opcional. */
+async function wipeContent(userId, transaction) {
+  await DirectionSuggestion.destroy({ where: { UserId: userId, decidedAt: null }, transaction });
+  await DirectionSuggestion.update(
+    { payload: null, sourceHash: null, locale: null, lastRequestId: null, chosenId: null, pendingRequestId: null, pendingUntil: null, generatedAt: null, version: 0 },
+    { where: { UserId: userId }, transaction });
+}
+
+/**
+ * Retirar insights_chat borra el contenido guardado, en la MISMA transacción que el retiro (las citas son texto del chat; no se conservan sin permiso).
+ * La DECISIÓN de la persona (`decidedAt`) se conserva: retirar el permiso no la devuelve a un paso bloqueado. Sin elección, Entrega sigue funcionando.
+ */
 async function revokeForConsent(userId, transaction) {
-  return DirectionSuggestion.destroy({ where: { UserId: userId }, transaction });
+  return wipeContent(userId, transaction);
 }
 
 module.exports = {
   MAX_ANSWERS, MIN_ANSWERS, MAX_DIRECTIONS, MAX_TOKENS, CLAIM_MS, MARKET_TERMS, instructions, validateDirections, hasMarketTerm, hasUnknownProperNoun, directionId,
-  readDirections, generateDirections, chooseDirection, deleteDirections, revokeForConsent,
+  readDirections, generateDirections, chooseDirection, skipDirections, deleteDirections, revokeForConsent,
 };

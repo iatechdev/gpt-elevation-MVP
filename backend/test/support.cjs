@@ -47,6 +47,7 @@ models.SkillBacking.findAll = async () => []; models.SkillBacking.destroy = asyn
 models.SkillLeadership.findAll = async () => []; models.SkillLeadership.findOne = async () => null;
 models.BackingDraft.findOne = async () => null; models.BackingDraft.destroy = async () => 0;
 models.DirectionSuggestion.destroy = async () => 0; // ES-513
+models.DirectionSuggestion.update = async () => [0]; // ES-513
 models.RevokedToken.upsert = async () => {};
 models.RevokedToken.destroy = async () => 0;
 models.AuthRevocation.findByPk = async () => null;

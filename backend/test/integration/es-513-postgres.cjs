@@ -20,6 +20,8 @@ test('ES-513 sugerencias de dirección: PostgreSQL + HTTP', { timeout: 900000 },
   const read = (who) => http(who, 'GET', '/api/skill-map/directions');
   const ask = (who, body = {}) => http(who, 'POST', '/api/skill-map/directions', { requestId: rid('es513-ask'), locale: 'es', ...body });
   const choose = (who, directionId) => http(who, 'PUT', '/api/skill-map/directions/choice', { directionId });
+  const skip = (who) => http(who, 'POST', '/api/skill-map/directions/skip', {});
+  const path = async (who) => (await http(who, 'GET', '/api/user/camino')).body;
   const wipe = (who) => http(who, 'DELETE', '/api/skill-map/directions');
   const rows = (who) => q('SELECT * FROM "DirectionSuggestions" WHERE "UserId"=$1', [who.id]);
 
@@ -207,7 +209,7 @@ test('ES-513 sugerencias de dirección: PostgreSQL + HTTP', { timeout: 900000 },
     for (const bad of ['', 'x', 'd-XYZ', 5, {}, [], 'd-0000000000001', undefined]) assert.equal((await choose(a, bad)).status, 400, JSON.stringify(bad));
     assert.equal((await http(a, 'PUT', '/api/skill-map/directions/choice', { directionId: aDirs[0].id, extra: 1 })).status, 400);
     assert.equal((await http(a, 'PUT', '/api/skill-map/directions/choice', {})).status, 400);
-    assert.equal((await choose(a, null)).body.chosenId, null); assert.equal((await read(a)).body.chosenId, null);
+    assert.equal((await choose(a, null)).body.chosenId, null); assert.equal((await read(a)).body.chosenId, null); assert.equal((await read(a)).body.decided, false, 'quitar la elección devuelve la decisión a pendiente');
   });
 
   await t.test('A/B: b no ve, no elige y no borra lo de a; a sigue intacto', async () => {
@@ -357,6 +359,64 @@ test('ES-513 sugerencias de dirección: PostgreSQL + HTTP', { timeout: 900000 },
     assert.equal((await q('SELECT confdeltype FROM pg_constraint WHERE conrelid = \'"DirectionSuggestions"\'::regclass AND contype = \'f\''))[0].confdeltype, 'c', 'ON DELETE CASCADE');
     assert.equal((await q('SELECT relrowsecurity FROM pg_class WHERE relname = \'DirectionSuggestions\''))[0].relrowsecurity, true, 'RLS activa (ES-117)');
     assert.equal((await q('SELECT count(*)::int AS c FROM pg_indexes WHERE tablename = \'DirectionSuggestions\' AND indexname = \'direction_suggestions_user_unique\''))[0].c, 1);
+  });
+
+
+  await t.test('paso «Dirección» del camino: pendiente hasta DECIDIR; ver sugerencias no basta; elegir o «Seguir sin dirección» lo completan y Entrega se abre; sin IA ni permiso se puede seguir', async () => {
+    const nocons = await withMap({ grant: false, map: false }); // sin permiso de IA también se puede decidir seguir sin dirección
+    assert.equal((await skip(nocons)).status, 200); assert.equal((await read(nocons)).body.consent, false);
+    const who = await withMap();
+    let steps = (await path(who)).steps.map((s) => `${s.key}:${s.state}`);
+    assert.deepEqual(steps.slice(2), ['map:done', 'direction:now', 'delivery:pending'], steps.join());
+    assert.equal((await path(who)).steps[4].reason, 'waits_for_direction');
+    assert.equal((await path(who)).next, 'direction');
+    const calls = dirCalls();
+    assert.equal((await skip(who)).status, 200); assert.equal((await skip(who)).status, 200, 'idempotente');
+    assert.equal(dirCalls(), calls, 'seguir sin dirección no gasta IA ni pide permiso');
+    steps = (await path(who)).steps.map((s) => `${s.key}:${s.state}`);
+    assert.deepEqual(steps.slice(3), ['direction:done', 'delivery:now']); assert.equal((await path(who)).next, 'delivery');
+    const view = await read(who); assert.equal(view.body.decided, true); assert.equal(view.body.chosen, null);
+    // una persona con sugerencias a la vista pero sin decidir sigue en el paso
+    const other = await withMap(); script.directions = async () => JSON.stringify(await goodOutput(other));
+    assert.equal((await ask(other)).status, 200);
+    assert.equal((await path(other)).steps[3].state, 'now', 'ver sugerencias no completa el paso');
+    const pick = (await read(other)).body.directions[0];
+    assert.deepEqual((await choose(other, pick.id)).body, { chosenId: pick.id, title: pick.title, decided: true });
+    assert.equal((await path(other)).steps[3].state, 'done'); assert.deepEqual((await read(other)).body.chosen, { id: pick.id, title: pick.title });
+    assert.equal((await skip(other)).status, 200); assert.equal((await read(other)).body.chosen, null, 'seguir sin dirección quita la elección');
+    assert.equal((await path(other)).steps[3].state, 'done');
+    // la decisión es de cada persona
+    const third = await withMap(); assert.equal((await path(third)).steps[3].state, 'now');
+    // borrar todo devuelve el paso a pendiente
+    assert.equal((await wipe(other)).body.deleted, true); assert.equal((await path(other)).steps[3].state, 'now');
+  });
+
+  await t.test('retirar el permiso borra el CONTENIDO pero conserva la decisión: el paso sigue hecho y Entrega no se bloquea (sin elección)', async () => {
+    const who = await withMap(); script.directions = async () => JSON.stringify(await goodOutput(who));
+    const d = (await ask(who)).body.directions[0]; assert.equal((await choose(who, d.id)).status, 200);
+    assert.equal((await consent(who, 'revoked')).status, 200);
+    const [row] = await rows(who);
+    assert.ok(row && row.payload === null && row.sourceHash === null && row.chosenId === null && row.lastRequestId === null && row.generatedAt === null && row.version === 0 && row.decidedAt !== null, 'solo queda la decisión');
+    const view = (await read(who)).body; assert.equal(view.state, 'none'); assert.deepEqual(view.directions, []); assert.equal(view.chosen, null); assert.equal(view.decided, true);
+    assert.equal((await path(who)).steps[3].state, 'done');
+  });
+
+  await t.test('una generación fallida no borra la decisión ya tomada (seguir sin dirección + pedir sugerencias que falla)', async () => {
+    const who = await withMap(); assert.equal((await skip(who)).status, 200);
+    script.directions = () => 'no es JSON';
+    assert.ok([502, 503].includes((await ask(who)).status));
+    assert.equal((await rows(who)).length, 1); assert.notEqual((await rows(who))[0].decidedAt, null); assert.equal((await rows(who))[0].pendingRequestId, null);
+    script.directions = async () => JSON.stringify(await goodOutput(who));
+    assert.equal((await ask(who)).status, 200); assert.equal((await read(who)).body.decided, true, 'la decisión se conserva al generar');
+  });
+
+  await t.test('skip con cuerpo, rol o sesión indebidos: 400/403/401 sin cambios', async () => {
+    const who = await withMap();
+    assert.equal((await http(who, 'POST', '/api/skill-map/directions/skip', { decided: true })).status, 400);
+    assert.equal((await http(who, 'POST', '/api/skill-map/directions/skip', [])).status, 400);
+    assert.equal((await http(await mkUser('admin'), 'POST', '/api/skill-map/directions/skip', {})).status, 403);
+    assert.equal((await http(null, 'POST', '/api/skill-map/directions/skip', {})).status, 401);
+    assert.equal((await rows(who)).length, 0);
   });
 
   void dirs;

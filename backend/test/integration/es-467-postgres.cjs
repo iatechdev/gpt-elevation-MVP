@@ -30,7 +30,7 @@ test('ES-467 PostgreSQL + HTTP: estado del camino por propietario', { timeout: 6
 
   await t.test('persona nueva: paso 1 en curso', async () => {
     const out = await get(a);
-    assert.deepEqual(out.steps.map((s) => s.state), ['now', 'pending', 'pending', 'pending']);
+    assert.deepEqual(out.steps.map((s) => s.state), ['now', 'pending', 'pending', 'pending', 'pending']);
     assert.equal(out.next, 'resume');
   });
 
@@ -39,42 +39,42 @@ test('ES-467 PostgreSQL + HTTP: estado del camino por propietario', { timeout: 6
     assert.deepEqual((await get(a)).steps.slice(0, 2), [{ key: 'resume', state: 'now', reason: 'nothing_confirmed' }, { key: 'talk', state: 'blocked', reason: 'nothing_confirmed' }]);
     const facts = require('../../utils/resumeFacts');
     await facts.recordSuggestions(idOf(a), { declaredSkills: [{ name: 'Capacidad sintética' }] }, 1);
-    assert.deepEqual(await states(a), ['now', 'blocked', 'pending', 'pending'], 'lo sugerido no cuenta');
+    assert.deepEqual(await states(a), ['now', 'blocked', 'pending', 'pending', 'pending'], 'lo sugerido no cuenta');
   });
 
   await t.test('un dato confirmado de A hace avanzar a A y a nadie más; si lo quita, vuelve a bloquearse', async () => {
     const facts = require('../../utils/resumeFacts');
     const [fact] = (await facts.listFacts(idOf(a))).facts;
     const confirmed = await facts.changeFact(idOf(a), fact.id, { action: 'confirm', expectedVersion: fact.version });
-    assert.deepEqual(await states(a), ['done', 'now', 'pending', 'pending']);
-    assert.deepEqual(await states(b), ['now', 'pending', 'pending', 'pending']);
+    assert.deepEqual(await states(a), ['done', 'now', 'pending', 'pending', 'pending']);
+    assert.deepEqual(await states(b), ['now', 'pending', 'pending', 'pending', 'pending']);
     await facts.changeFact(idOf(a), fact.id, { action: 'remove', expectedVersion: confirmed.fact.version });
-    assert.deepEqual(await states(a), ['now', 'blocked', 'pending', 'pending']);
+    assert.deepEqual(await states(a), ['now', 'blocked', 'pending', 'pending', 'pending']);
     await facts.addFact(idOf(a), { requestId: 'sintetico-467', kind: 'achievement', value: { text: 'Logro sintético' } });
-    assert.deepEqual(await states(a), ['done', 'now', 'pending', 'pending']);
+    assert.deepEqual(await states(a), ['done', 'now', 'pending', 'pending', 'pending']);
   });
 
   await t.test('ES-469: solo cuentan las respuestas de la conversación guiada, respondidas y suficientes, y solo para su dueña', async () => {
     await turn(a, 'p1', 'pending'); await turn(a, 'f1', 'failed'); await turn(a, 'libre', 'completed', null); await turn(a, 'c0', 'completed'); await talked(b, 'c-b');
-    assert.deepEqual(await states(a), ['done', 'now', 'pending', 'pending']);
-    assert.deepEqual(await states(b), ['now', 'done', 'pending', 'pending']);
+    assert.deepEqual(await states(a), ['done', 'now', 'pending', 'pending', 'pending']);
+    assert.deepEqual(await states(b), ['now', 'done', 'pending', 'pending', 'pending']);
     await talked(a, 'c1');
-    assert.deepEqual(await states(a), ['done', 'done', 'now', 'pending']);
+    assert.deepEqual(await states(a), ['done', 'done', 'now', 'pending', 'pending']);
   });
 
   await t.test('solo una evaluación vigente completa el mapa', async () => {
     await assessment(a, 's-old', 'superseded');
-    assert.deepEqual(await states(a), ['done', 'done', 'now', 'pending']);
+    assert.deepEqual(await states(a), ['done', 'done', 'now', 'pending', 'pending']);
     await assessment(a, 's-now', 'current');
-    assert.deepEqual(await states(a), ['done', 'done', 'done', 'now']);
-    assert.equal((await get(a)).next, 'delivery');
-    assert.deepEqual(await states(b), ['now', 'done', 'pending', 'pending']);
+    assert.deepEqual(await states(a), ['done', 'done', 'done', 'now', 'pending']);
+    assert.equal((await get(a)).next, 'direction'); // ES-513: tras el Mapa sigue «Dirección»
+    assert.deepEqual(await states(b), ['now', 'done', 'pending', 'pending', 'pending']);
   });
 
   await t.test('un id ajeno en la consulta no cambia de quién se lee', async () => {
     const out = await http(b, 'GET', `/api/user/camino?userId=${idOf(a)}&UserId=${idOf(a)}`);
     assert.equal(out.status, 200);
-    assert.deepEqual(out.body.steps.map((s) => s.state), ['now', 'done', 'pending', 'pending']);
+    assert.deepEqual(out.body.steps.map((s) => s.state), ['now', 'done', 'pending', 'pending', 'pending']);
   });
 
   await t.test('solo lectura: no hay escritura en esta ruta', async () => {
