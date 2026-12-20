@@ -2,7 +2,7 @@
 // historial propio. Cuándo se puede ofrecer el mapa lo decide el servidor (`ready`); la pantalla no sabe por qué no.
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { CaminoButton, CaminoScope, StateMessage } from '../components'
-import { REVIEW_ROUTE, STEP_ROUTES } from '../caminoApi'
+import { MAP_BUILD_ROUTE, REVIEW_ROUTE } from '../caminoApi'
 import { mainText } from '../understood/understoodLogic'
 import { useLanguage } from '../../i18n/useLanguage'
 import { SpaceError } from '../../space/api'
@@ -117,7 +117,7 @@ export function TalkPage() {
                 ? <StateMessage kind="error" title={l.aiErrorTitle} actions={<CaminoButton onClick={() => void chat.retry()}>{l.askAgain}</CaminoButton>}>{l.aiErrorBody}</StateMessage>
                 : <StateMessage kind="error" title={chat.alert ? chat.notice : l.unknownTitle} actions={chat.alert ? undefined : <><CaminoButton onClick={() => void chat.check()}>{l.check}</CaminoButton>{chat.retryable && <CaminoButton variant="secondary" onClick={() => void chat.retry()}>{l.retry}</CaminoButton>}</>}>{chat.alert ? undefined : l.unknownBody}</StateMessage>)}
               {!busy && !chat.intent && action.status === 'error' && <StateMessage kind="error" title={l.aiErrorTitle} actions={<CaminoButton onClick={() => void run(action.action)}>{l.askAgain}</CaminoButton>}>{l.actionErrorBody}</StateMessage>}
-              {ready && !busy && !chat.intent && <StateMessage kind="saved" title={l.readyTitle} actions={<CaminoButton to={STEP_ROUTES.map}>{l.toMap}</CaminoButton>}>{l.readyBody}</StateMessage>}
+              {ready && !busy && !chat.intent && <StateMessage kind="saved" title={l.readyTitle} actions={<CaminoButton to={MAP_BUILD_ROUTE}>{l.toMap}</CaminoButton>}>{l.readyBody}</StateMessage>}
               <form onSubmit={event => { event.preventDefault(); submit() }}>
                 <div className="cm-field">
                   <label htmlFor="cm-talk-answer">{l.answer}</label>

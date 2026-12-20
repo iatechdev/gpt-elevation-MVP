@@ -1,0 +1,4 @@
+/* ES-509: «Armar tu mapa». Solo tokens del camino; el aviso recibe el foco por programa, sin recuadro propio. */
+.ar-box:focus { outline: none; }
+.ar-points { margin: 0 0 var(--elv-space-3, 1rem); padding-inline-start: 1.25rem; display: grid; gap: .35rem; }
+.ar-points a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
