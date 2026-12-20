@@ -1391,6 +1391,26 @@
     "denied": [],
     "session": true
   },
+  "GET /api/skill-map/directions": {
+    "denied": [],
+    "session": true
+  },
+  "POST /api/skill-map/directions": {
+    "denied": [],
+    "session": true
+  },
+  "PUT /api/skill-map/directions/choice": {
+    "denied": [],
+    "session": true
+  },
+  "POST /api/skill-map/directions/skip": {
+    "denied": [],
+    "session": true
+  },
+  "DELETE /api/skill-map/directions": {
+    "denied": [],
+    "session": true
+  },
   "POST /api/skill-map/build": {
     "denied": [],
     "session": true

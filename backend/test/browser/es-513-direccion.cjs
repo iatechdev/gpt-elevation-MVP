@@ -1,3 +1,4 @@
+/* global document */
 // ES-513 · «Dirección» en el NAVEGADOR: recorrido Hoja de vida → Hablar → Mapa → Dirección → Entrega contra el servidor REAL (PostgreSQL + server.js + IA doble, datos sintéticos).
 // Playwright + axe (WCAG 2 A/AA) en ES/EN, 390 y 1440 px, claro y oscuro; teclado; sin llamadas a la IA real. NO corre en CI (necesita un navegador); se ejecuta a mano:
 //   PLAYWRIGHT_MODULE=C:/Users/Usuario/tools/playwright/node_modules/playwright AXE=C:/Users/Usuario/tools/playwright/node_modules/axe-core/axe.min.js \
