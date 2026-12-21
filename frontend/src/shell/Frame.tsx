@@ -5,7 +5,7 @@ import { Link, NavLink, useLocation } from 'react-router-dom'
 import { useLanguage } from '../i18n/useLanguage'
 import { CartografiaRoot } from '../cartografia/theme'
 import { useCgTheme, type CgTheme } from '../cartografia/themeState'
-import type { NavItem } from './nav'
+import { shadowed, type NavItem } from './nav'
 import { NavDrawer, type DrawerGroup, type NavDrawerProps } from './NavDrawer'
 import { onDrawerClose, onDrawerRequest } from './drawerExtra'
 import type { NavGroup } from './navGroups'
@@ -50,10 +50,10 @@ export function PreferencesBar({ legacy = false }: { legacy?: boolean }) {
 }
 
 export function NavLinks({ items, label, className }: { items: NavItem[]; label: string; className?: string }) {
-  const { c } = useShellCopy()
+  const { c } = useShellCopy(); const { pathname } = useLocation()
   return (
     <nav className={className ?? 'cg-nav'} aria-label={label}>
-      {items.map(item => <NavLink key={item.to} to={item.to}>{c[item.label]}</NavLink>)}
+      {items.map(item => <NavLink key={item.to} to={item.to} end={shadowed(items, item, pathname)}>{c[item.label]}</NavLink>)}
     </nav>
   )
 }
@@ -130,7 +130,7 @@ export function Frame({ brand, brandLabel, brandTo = '/', nav, account, preferen
 
 /** ES-359 (PR2): barra lateral por grupos. Un <nav> por grupo (título en versalitas como su nombre accesible); el enlace de la pantalla actual lleva aria-current (NavLink). */
 export function SideNav({ groups, label }: { groups: NavGroup[]; label: string }) {
-  const { c } = useShellCopy(); const base = useId()
+  const { c } = useShellCopy(); const base = useId(); const { pathname } = useLocation()
   return (
     <nav className="cg-side cg-side--groups" aria-label={label}>
       {groups.map((group, index) => {
@@ -139,7 +139,7 @@ export function SideNav({ groups, label }: { groups: NavGroup[]; label: string }
           <div key={group.title ?? 'top'} className="cg-sidegroup">
             {group.title && <p className="cg-tag cg-side__group" id={titleId}>{c[group.title]}</p>}
             <ul className="cg-sidelist" aria-labelledby={group.title ? titleId : undefined}>
-              {group.items.map(item => <li key={item.to}><NavLink to={item.to}>{c[item.label]}</NavLink></li>)}
+              {group.items.map(item => <li key={item.to}><NavLink to={item.to} end={shadowed(group.items, item, pathname)}>{c[item.label]}</NavLink></li>)}
             </ul>
           </div>
         )

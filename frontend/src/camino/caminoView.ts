@@ -5,17 +5,17 @@ import type { StepState, TrackerStep } from './components'
 
 const UI_STATE: Record<CaminoStep['state'], StepState> = { done: 'done', now: 'now', pending: 'next', blocked: 'locked' }
 
-export const stepName = (c: CaminoCopy, key: StepKey) => ({ resume: c.pathResume, talk: c.pathTalk, map: c.pathMap, delivery: c.pathDelivery })[key]
+export const stepName = (c: CaminoCopy, key: StepKey) => ({ resume: c.pathResume, talk: c.pathTalk, map: c.pathMap, direction: c.pathDirection, delivery: c.pathDelivery })[key]
 
 export function trackerSteps(c: CaminoCopy, camino: Camino): TrackerStep[] {
   return camino.steps.map(step => ({ key: step.key, label: stepName(c, step.key), state: UI_STATE[step.state] }))
 }
 
 export function stepBody(c: CaminoCopy, step: CaminoStep): string {
-  if (step.state === 'done') return { resume: c.doneResume, talk: c.doneTalk, map: c.doneMap, delivery: c.doneDelivery }[step.key]
+  if (step.state === 'done') return { resume: c.doneResume, talk: c.doneTalk, map: c.doneMap, direction: c.doneDirection, delivery: c.doneDelivery }[step.key]
   if (step.reason === 'nothing_confirmed') return step.state === 'blocked' ? c.blockedNothing : c.nowNothing
-  if (step.state === 'now') return { resume: c.aboutResume, talk: c.aboutTalk, map: c.aboutMap, delivery: c.aboutDelivery }[step.key]
-  return { waits_for_resume: c.waitsResume, waits_for_talk: c.waitsTalk, waits_for_map: c.waitsMap }[step.reason ?? 'waits_for_resume']
+  if (step.state === 'now') return { resume: c.aboutResume, talk: c.aboutTalk, map: c.aboutMap, direction: c.aboutDirection, delivery: c.aboutDelivery }[step.key]
+  return { waits_for_resume: c.waitsResume, waits_for_talk: c.waitsTalk, waits_for_map: c.waitsMap, waits_for_direction: c.waitsDirection }[step.reason ?? 'waits_for_resume']
 }
 
 /** ES-506: primer nombre de quien tiene la sesión (dato real del inicio de sesión); vacío si no hay. */
@@ -37,6 +37,7 @@ export function heading(c: CaminoCopy, camino: Camino, name?: string): { title: 
   if (variant === 'blocked') return { title: c.blockedTitle, lede: c.blockedLede }
   if (variant === 'first') return { title: `${hello}${c.firstTitle}`, em: c.firstEm, lede: c.firstLede }
   if (camino.next === 'map') return { title: c.ongoingMapTitle, em: c.ongoingMapEm, lede: c.ledeMap }
+  if (camino.next === 'direction') return { title: c.directionTitle, em: c.directionEm, lede: c.ledeDirection }
   if (camino.next === 'delivery') return { title: c.lastStepTitle, em: c.lastStepEm, lede: c.ledeDelivery }
-  return { title: `${hello}${c.ongoingTitle}`, lede: { resume: c.ledeResume, talk: c.ledeTalk, map: c.ledeMap, delivery: c.ledeDelivery }[camino.next!] }
+  return { title: `${hello}${c.ongoingTitle}`, lede: { resume: c.ledeResume, talk: c.ledeTalk, map: c.ledeMap, direction: c.ledeDirection, delivery: c.ledeDelivery }[camino.next!] }
 }

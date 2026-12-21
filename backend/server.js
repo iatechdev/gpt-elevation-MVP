@@ -145,7 +145,7 @@ app.use('/api/user/context',   verificarToken, require('./routes/participantCont
 app.use('/api/user/resumes',   verificarToken, require('./routes/resumes'));            // ES-109 — hoja de vida (PDF): análisis con IA e histórico cifrado
 app.use('/api/user/resume-facts', verificarToken, require('./routes/resumeFacts'));       // ES-468 — «Lo que entendimos»: datos de la hoja con estado; solo lo confirmado pasa adelante
 app.use('/api/user/resume-skills', verificarToken, require('./routes/resumeSkills'));      // ES-110 — habilidades de la hoja de vida → Mis evidencias
-app.use('/api/user/camino',    verificarToken, require('./routes/camino'));             // ES-467 — estado de los 4 pasos del camino (solo lectura)
+app.use('/api/user/camino',    verificarToken, require('./routes/camino'));             // ES-467 — estado de los 5 pasos del camino (solo lectura; ES-513 añadió «Dirección»)
 app.use('/api/user/talk',    verificarToken, require('./routes/talk'));             // ES-469
 app.use('/api/user/delivery', verificarToken, require('./routes/delivery'));       // ES-471 — «Entrega»: hoja de vida enriquecida en PDF (solo lo confirmado)
 app.use('/api/user',            verificarToken, require('./routes/progress'));

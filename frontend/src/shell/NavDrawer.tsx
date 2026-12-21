@@ -2,10 +2,10 @@
 // <dialog> modal nativo: foco atrapado, el fondo queda inerte y Esc cierra; al cerrar el foco vuelve al botón que lo abrió (`opener`); un clic en el velo cierra; el fondo no se desplaza.
 // Contenido: cabecera fija (título «Menú», nombre y rol, «Cerrar»), `extra`, grupos del rol, Preferencias (idioma y tema) y pie fijo «Cerrar sesión». Sin textos nuevos.
 import { useEffect, useId, useRef, type MouseEvent as ReactMouseEvent, type ReactNode, type RefObject } from 'react'
-import { NavLink } from 'react-router-dom'
+import { NavLink, useLocation } from 'react-router-dom'
 import { LangSwitch, ThemeSwitch } from './Frame'
 import { leaveBlocked } from './leaveGuard'
-import type { NavItem } from './nav'
+import { shadowed, type NavItem } from './nav'
 import { useShellCopy } from './useShellCopy'
 import { useSignOut } from './useSignOut'
 
@@ -29,7 +29,7 @@ export type NavDrawerProps = {
 const LOCK = 'cg-scroll-lock'
 
 export function NavDrawer({ open, onClose, opener, groups, extra, name, roleLabel, legacyTheme = false, guest = false }: NavDrawerProps) {
-  const { c } = useShellCopy(); const { leave, leaving } = useSignOut()
+  const { c } = useShellCopy(); const { leave, leaving } = useSignOut(); const { pathname } = useLocation()
   const ref = useRef<HTMLDialogElement>(null); const titleId = useId(); const prefsId = useId()
   useEffect(() => {
     const dialog = ref.current
@@ -67,7 +67,7 @@ export function NavDrawer({ open, onClose, opener, groups, extra, name, roleLabe
             <section key={group.title ?? `g${index}`}>
               {group.title && <h3 className="cg-drawer__h" id={`${titleId}-g${index}`}>{group.title}</h3>}
               <nav className="cg-drawer__list" {...(group.title ? { 'aria-labelledby': `${titleId}-g${index}` } : { 'aria-label': c.main })}>
-                {group.items.map(item => <NavLink key={item.to} to={item.to}>{c[item.label]}</NavLink>)}
+                {group.items.map(item => <NavLink key={item.to} to={item.to} end={shadowed(group.items, item, pathname)}>{c[item.label]}</NavLink>)}
               </nav>
             </section>
           ))}

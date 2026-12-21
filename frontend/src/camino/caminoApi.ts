@@ -1,12 +1,12 @@
 // ES-467: lectura del estado del camino. El estado lo calcula el servidor; aquí solo se comprueba la forma de la respuesta.
-export type StepKey = 'resume' | 'talk' | 'map' | 'delivery'
+export type StepKey = 'resume' | 'talk' | 'map' | 'direction' | 'delivery'
 export type ServerStepState = 'done' | 'now' | 'pending' | 'blocked'
-export type StepReason = null | 'nothing_confirmed' | 'waits_for_resume' | 'waits_for_talk' | 'waits_for_map'
+export type StepReason = null | 'nothing_confirmed' | 'waits_for_resume' | 'waits_for_talk' | 'waits_for_map' | 'waits_for_direction'
 export type CaminoStep = { key: StepKey; state: ServerStepState; reason: StepReason }
 export type Camino = { steps: CaminoStep[]; next: StepKey | null }
 
-export const STEP_KEYS: readonly StepKey[] = ['resume', 'talk', 'map', 'delivery']
-export const STEP_ROUTES: Record<StepKey, string> = { resume: '/app/context/resumes', talk: '/app/talk', map: '/app/skill-map', delivery: '/app/delivery' }
+export const STEP_KEYS: readonly StepKey[] = ['resume', 'talk', 'map', 'direction', 'delivery']
+export const STEP_ROUTES: Record<StepKey, string> = { resume: '/app/context/resumes', talk: '/app/talk', map: '/app/skill-map', direction: '/app/skill-map/direccion', delivery: '/app/delivery' }
 /** ES-509: arma los respaldos con lo hablado (pide el permiso, llama a la IA y lleva a confirmar). */
 export const MAP_BUILD_ROUTE = '/app/skill-map/armar'
 /** ES-509: dónde se retira el permiso de leer lo respondido en «Hablar». Ruta única: hoy El Puente; la pantalla v7 de permisos de IA la cambiará aquí, sin tocar textos. */
@@ -16,7 +16,7 @@ export const MAP_CONFIRM_ROUTE = '/app/skill-map/confirmar'
 /** ES-468: adonde lleva el paso 1 cuando ya hay hoja pero ningún dato confirmado. */
 export const REVIEW_ROUTE = '/app/context/resumes/review'
 const STATES: readonly string[] = ['done', 'now', 'pending', 'blocked']
-const REASONS: readonly unknown[] = [null, 'nothing_confirmed', 'waits_for_resume', 'waits_for_talk', 'waits_for_map']
+const REASONS: readonly unknown[] = [null, 'nothing_confirmed', 'waits_for_resume', 'waits_for_talk', 'waits_for_map', 'waits_for_direction']
 
 /** Devuelve el camino o null si la respuesta no tiene la forma esperada (se trata como error: nunca se inventa un paso). */
 export function parseCamino(value: unknown): Camino | null {

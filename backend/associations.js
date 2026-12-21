@@ -20,6 +20,7 @@ const setupAssociations = () => {
   require('./SkillBacking');    // ES-470 — qué evidencia respalda qué habilidad (registra el modelo para sync, db:drift y el registro de derechos de datos)
   require('./SkillLeadership'); // ES-470 — declaración «lidero o enseño esto»
   require('./BackingDraft');    // ES-470 — respaldos propuestos sin confirmar (7 días)
+  require('./DirectionSuggestion'); // ES-513 — sugerencias de dirección para la hoja de vida
 
   User.hasMany(Message);
   Message.belongsTo(User);

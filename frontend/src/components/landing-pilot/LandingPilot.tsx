@@ -1,4 +1,4 @@
-// ES-484: landing del piloto en «/». Explica los cuatro pasos (Hoja de vida, Hablar, Mapa, Entrega) y cómo entrar. Diseño aprobado (comentario 13270 de ES-484).
+// ES-484: landing del piloto en «/». Explica los cinco pasos (Hoja de vida, Hablar, Mapa, Dirección, Entrega) y cómo entrar. Diseño aprobado (comentario 13270 de ES-484).
 // ES-492 (v2, maqueta «Landing v2» aprobada el 19-dic-2026): más calidez y movimiento. Paisaje SVG propio en lugar de la escena «amanecer» (que sigue en la portada v7, sin cambios), pasos como camino y movimiento suave.
 // Todo el movimiento lo gobierna data-motion (sistema sin «reducir movimiento» Y sin pulsar «Pausar animación»). Reutiliza el marco público y los tokens --v7-*; sin enlaces a funciones fuera del piloto (diario, Brújula, rutas, plan, profesionales).
 import { useEffect, useRef, useState } from 'react'
@@ -22,7 +22,7 @@ import '../portada-v7/anchos-v7.css' // la última, como en la portada v7: gana 
 
 // Iconos de línea (24×24, trazo currentColor): uno por paso y los de las tarjetas.
 const ICONS = {
-  step: ['M7 3h7l4 4v14H7z M14 3v4h4M9.5 12h5M9.5 16h5', 'M4 5h16v11H9l-5 4z M8.5 10.5h.01M12 10.5h.01M15.5 10.5h.01', 'M3 19l6-10 4 6 2-3 6 7z M16 5h.01', 'M12 4v10m0 0l-4-4m4 4l4-4M5 19h14'],
+  step: ['M7 3h7l4 4v14H7z M14 3v4h4M9.5 12h5M9.5 16h5', 'M4 5h16v11H9l-5 4z M8.5 10.5h.01M12 10.5h.01M15.5 10.5h.01', 'M3 19l6-10 4 6 2-3 6 7z M16 5h.01', 'M12 3a9 9 0 100 18 9 9 0 000-18z M15.5 8.5l-2 5-5 2 2-5z', 'M12 4v10m0 0l-4-4m4 4l4-4M5 19h14'],
   check: 'M12 3a9 9 0 100 18 9 9 0 000-18z M8 12.5l3 3 5-6',
   spark: 'M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z',
   clock: 'M12 3a9 9 0 100 18 9 9 0 000-18z M12 7v5l3 2',
@@ -30,7 +30,7 @@ const ICONS = {
   minus: 'M12 3a9 9 0 100 18 9 9 0 000-18z M8 12h8',
   priv: ['M4 14v5h16v-5M12 4v10m0 0l-4-4m4 4l4-4', 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z M12 9a3 3 0 100 6 3 3 0 000-6z', 'M12 3a9 9 0 100 18 9 9 0 000-18z M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18', 'M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13'],
 }
-const STEP_TONE = ['gold', 'coral', 'teal', 'ind'] as const
+const STEP_TONE = ['gold', 'coral', 'teal', 'ind', 'gold'] as const
 function Icon({ d, className = '' }: { d: string | string[]; className?: string }) {
   return <svg className={`lp-ic ${className}`} viewBox="0 0 24 24" aria-hidden="true" focusable="false">{(Array.isArray(d) ? d : [d]).map(path => <path key={path} d={path} />)}</svg>
 }

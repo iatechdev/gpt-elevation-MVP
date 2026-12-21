@@ -1,0 +1,217 @@
+// ES-513: textos ES/EN de «Dirección» (paso 4 de 5, entre «Mapa» y «Entrega»). Aprobados por el PO sobre la maqueta v2 (D6, 20-dic-2026), salvo los marcados abajo.
+// Textos nuevos que NO estaban en la maqueta (revisión del PO): skipT, skipBtn, fewB0, gateT, gateB, gateGo, gateT, gateB, gateGo, y {n} dentro de fewB (el número real de respuestas en lugar de «2»).
+// Las líneas de consentimiento (cRead y pts) son las aprobadas; no cambiarlas sin esa revisión.
+/** Cuántas respuestas suyas lee la IA: igual que READ_LIMIT de «Armar tu mapa» y MAX_ANSWERS de backend/utils/directions.js (se comprueba en test). */
+export const DIRECCION_READ_LIMIT = 20
+export type DireccionCopy = {
+  eyebrow: string
+  title: string
+  lead: string
+  cTitle: string
+  cRead: string
+  pts: [string, string, string, string, string]
+  allow: string
+  notNow: string
+  granted: string
+  ask: string
+  askAgain: string
+  update: string
+  working: string
+  workingNote: string
+  dir: string
+  why: string
+  said: string
+  skills: string
+  pick: string
+  unpick: string
+  notMe: string
+  picked: string
+  foot: string
+  pickedT: string
+  pickedB: string
+  toDelivery: string
+  reviewT: string
+  reviewB: string
+  fewT: string
+  fewB: string
+  toTalk: string
+  errT: string
+  errB: string
+  retry: string
+  netT: string
+  netB: string
+  budT: string
+  budB: string
+  busyT: string
+  busyB: string
+  noneT: string
+  noneB: string
+  goneT: string
+  goneB: string
+  nomapT: string
+  nomapB: string
+  toMap: string
+  skipNote: string
+  nocapT: string
+  nocapB: string
+  delChosen: string
+  delNone: string
+  delChange: string
+  delT: string
+  delL: string
+  delUse: string
+  delHint: string
+  trkLabel: string
+  skipT: string
+  fewB0: string
+  skipBtn: string
+  gateT: string
+  gateB: string
+  gateGo: string
+}
+export const direccionCopy: Record<'es' | 'en', DireccionCopy> = {
+  es: {
+    eyebrow: "Paso 4 de 5 · Dirección",
+    title: "¿Hacia dónde apuntar tu hoja de vida?",
+    lead: "Con lo que dijiste en «Hablar» y las capacidades que confirmaste en tu mapa, la IA puede sugerirte 2 o 3 direcciones. Son ideas para pensar: no son un resultado ni una promesa.",
+    cTitle: "Autoriza que la IA lea lo que contaste",
+    cRead: "La IA lee lo que respondiste en «Hablar» (hasta 20 mensajes) y los nombres de las capacidades que confirmaste, para sugerirte direcciones.",
+    pts: [
+      "No lee tu diario, tus estados de ánimo ni las respuestas del asistente.",
+      "Los textos que el sistema marca como de riesgo se saltan: no se leen.",
+      "El texto lo procesa el proveedor de IA; a un profesional no llega nada.",
+      "No traemos vacantes, sueldos ni datos del mercado: solo lo que tú dijiste.",
+      "Puedes retirar este permiso cuando quieras, en Tus permisos. Si lo retiras, se borran las sugerencias guardadas."
+    ],
+    allow: "Autorizar y ver sugerencias",
+    notNow: "Omitir por ahora",
+    granted: "Ya autorizaste que la IA lea lo que respondiste. La IA solo lee cuando tú pides sugerencias.",
+    ask: "Pedir sugerencias",
+    askAgain: "Pedir otras sugerencias (usa IA)",
+    update: "Actualizar sugerencias (usa IA)",
+    working: "Buscando direcciones…",
+    workingNote: "Puede tardar hasta un minuto.",
+    dir: "Dirección",
+    why: "Por qué la sugerimos (escrito por la IA)",
+    said: "Lo que dijiste",
+    skills: "Capacidades de tu mapa que la respaldan",
+    pick: "Elegir como enfoque",
+    unpick: "Quitar elección",
+    notMe: "No me representa",
+    picked: "Elegida",
+    foot: "Sugerencias generadas por IA a partir de tus palabras. No son ofertas, vacantes ni una promesa de empleo.",
+    pickedT: "Elegiste una dirección",
+    pickedB: "En Entrega puedes usarla como punto de partida del perfil de tu hoja. Puedes cambiarla cuando quieras.",
+    toDelivery: "Continuar a Entrega",
+    reviewT: "Tus respuestas o tu mapa cambiaron",
+    reviewB: "Estas sugerencias se generaron con lo anterior. Siguen guardadas, pero puede que ya no te representen.",
+    fewT: "Todavía tenemos poco de lo que dijiste",
+    fewB: "Con {n} todavía no podemos sugerir direcciones bien respaldadas. Cuéntanos un poco más en «Hablar» (con {min} respuestas alcanza para empezar).",
+    toTalk: "Volver a Hablar",
+    errT: "No pudimos generar las sugerencias",
+    errB: "No se guardó nada y tu hoja sigue igual. Puedes reintentar.",
+    retry: "Reintentar",
+    netT: "No pudimos conectar",
+    netB: "Revisa tu conexión y reintenta. No se guardó nada.",
+    budT: "No pudimos generar las sugerencias",
+    budB: "Llegaste al límite de análisis de este periodo. Podrás volver a intentarlo más adelante.",
+    busyT: "Ya hay una búsqueda en curso",
+    busyB: "Espera unos segundos y vuelve a abrir esta pantalla: no se gastará otra consulta.",
+    noneT: "No encontramos direcciones bien respaldadas",
+    noneB: "Con lo que dijiste hasta ahora, la IA no pudo apoyar ninguna sugerencia en tus palabras. Cuéntanos más en «Hablar» y vuelve a intentar.",
+    goneT: "El permiso ya no está activo",
+    goneB: "No se leyó nada y se borraron las sugerencias guardadas. Si quieres sugerencias, vuelve a autorizar.",
+    nomapT: "Primero tu mapa",
+    nomapB: "Las sugerencias usan las capacidades que confirmaste. Arma tu mapa y vuelve.",
+    toMap: "Ir al mapa",
+    skipNote: "Si omites, Entrega sigue funcionando: tu hoja sale sin una dirección. Puedes volver cuando quieras.",
+    nocapT: "Tus respaldos necesitan reconfirmarse",
+    nocapB: "Al retirar el permiso, lo que salió de tu conversación quedó «para revisión». Reconfírmalo en Mapa y vuelve aquí para pedir sugerencias.",
+    delChosen: "Dirección elegida",
+    delNone: "Sin dirección: tu hoja sale sin enfoque. Puedes elegir una cuando quieras.",
+    delChange: "Cambiar dirección",
+    delT: "Perfil de tu hoja (opcional)",
+    delL: "Texto del perfil",
+    delUse: "Usar mi dirección como punto de partida",
+    delHint: "Pone una frase base con la dirección que elegiste. La editas tú; no se usa IA.",
+    trkLabel: "Tus cinco pasos",
+    skipT: "Seguiste sin dirección",
+    fewB0: "Todavía no hay respuestas tuyas en «Hablar». Cuéntanos un poco más (con {min} respuestas alcanza para empezar).",
+    skipBtn: "Seguir sin dirección",
+    gateT: "Antes de armar tu hoja, decide tu dirección",
+    gateB: "Elige una de las sugerencias o sigue sin dirección: no te bloquea y puedes cambiarla cuando quieras.",
+    gateGo: "Ir a Dirección"
+  },
+  en: {
+    eyebrow: "Step 4 of 5 · Direction",
+    title: "Where could your résumé point?",
+    lead: "Using what you said in “Talk” and the abilities you confirmed on your map, the AI can suggest 2 or 3 directions. They are ideas to think about: not a result and not a promise.",
+    cTitle: "Allow the AI to read what you shared",
+    cRead: "The AI reads what you answered in “Talk” (up to 20 messages) and the names of the abilities you confirmed, to suggest directions.",
+    pts: [
+      "It does not read your journal, your mood entries or the assistant’s replies.",
+      "Texts the system flags as risky are skipped: they are not read.",
+      "The text is processed by the AI provider; nothing reaches a professional.",
+      "We bring no job openings, salaries or market data: only what you said.",
+      "You can withdraw this permission at any time, in Your permissions. If you do, saved suggestions are deleted."
+    ],
+    allow: "Allow and see suggestions",
+    notNow: "Skip for now",
+    granted: "You already allowed the AI to read what you answered. It only reads when you ask for suggestions.",
+    ask: "Ask for suggestions",
+    askAgain: "Ask for other suggestions (uses AI)",
+    update: "Update suggestions (uses AI)",
+    working: "Looking for directions…",
+    workingNote: "It can take up to a minute.",
+    dir: "Direction",
+    why: "Why we suggest it (written by the AI)",
+    said: "What you said",
+    skills: "Abilities on your map that back it",
+    pick: "Choose as focus",
+    unpick: "Remove choice",
+    notMe: "This is not me",
+    picked: "Chosen",
+    foot: "Suggestions generated by AI from your own words. They are not offers, job openings or a promise of employment.",
+    pickedT: "You chose a direction",
+    pickedB: "In Delivery you can use it as the starting point for your résumé profile. You can change it any time.",
+    toDelivery: "Continue to Delivery",
+    reviewT: "Your answers or your map changed",
+    reviewB: "These suggestions were generated with the earlier version. They are still saved, but they may no longer represent you.",
+    fewT: "We still have little of what you said",
+    fewB: "With {n} we cannot suggest well-backed directions yet. Tell us a bit more in “Talk” ({min} answers is enough to start).",
+    toTalk: "Back to Talk",
+    errT: "We couldn’t generate the suggestions",
+    errB: "Nothing was saved and your résumé is unchanged. You can try again.",
+    retry: "Try again",
+    netT: "We couldn’t connect",
+    netB: "Check your connection and try again. Nothing was saved.",
+    budT: "We couldn’t generate the suggestions",
+    budB: "You reached the analysis limit for this period. You can try again later.",
+    busyT: "A search is already running",
+    busyB: "Wait a few seconds and reopen this screen: no extra request will be spent.",
+    noneT: "We found no well-backed directions",
+    noneB: "With what you have said so far, the AI could not tie any suggestion to your words. Tell us more in “Talk” and try again.",
+    goneT: "The permission is no longer active",
+    goneB: "Nothing was read and saved suggestions were deleted. If you want suggestions, allow it again.",
+    nomapT: "Your map first",
+    nomapB: "Suggestions use the abilities you confirmed. Build your map and come back.",
+    toMap: "Go to the map",
+    skipNote: "If you skip, Delivery still works: your résumé comes out without a direction. You can come back any time.",
+    nocapT: "Your backings need to be reconfirmed",
+    nocapB: "When you withdrew the permission, what came from your conversation was marked “for review”. Reconfirm it in Map and come back to ask for suggestions.",
+    delChosen: "Chosen direction",
+    delNone: "No direction: your résumé comes out without a focus. You can choose one any time.",
+    delChange: "Change direction",
+    delT: "Your résumé profile (optional)",
+    delL: "Profile text",
+    delUse: "Use my direction as a starting point",
+    delHint: "Inserts a base sentence with the direction you chose. You edit it; no AI is used.",
+    trkLabel: "Your five steps",
+    skipT: "You went on without a direction",
+    fewB0: "There are no answers from you in “Talk” yet. Tell us a bit more ({min} answers is enough to start).",
+    skipBtn: "Go on without a direction",
+    gateT: "Before building your résumé, settle your direction",
+    gateB: "Pick one of the suggestions or go on without a direction: it does not block you and you can change it any time.",
+    gateGo: "Go to Direction"
+  }
+}

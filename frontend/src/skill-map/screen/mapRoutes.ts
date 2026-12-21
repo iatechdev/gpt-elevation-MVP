@@ -6,7 +6,7 @@ export const MAP_ROUTES = {
   backings: (skillKey: string) => `/app/skill-map/respaldos/${encodeURIComponent(skillKey)}`,
   confirm: '/app/skill-map/confirmar',
   tell: STEP_ROUTES.talk,
-  next: STEP_ROUTES.delivery,
+  next: STEP_ROUTES.direction,
   path: '/app/camino',
   legacy: '/app/skill-map/avanzado',
 } as const

@@ -113,7 +113,7 @@ export function PermisosPage() {
     {phase === 'error' && <><Notice error text={c.loadError} /><Actions><Button variant="ghost" onClick={() => void read(false)}>{c.retry}</Button></Actions></>}
     {phase === 'ready' && <>
       <Card title={c.talkTitle} titleId="pm-talk" aside={chip(perms.talk)}>
-        <p>{c.talkRead}</p><p className="pv-hint">{c.talkNotRead}</p>
+        <p>{c.talkRead}</p><p>{c.talkAlso}</p><p className="pv-hint">{c.talkNotRead}</p>
         <Actions>{perms.talk
           ? <Button variant="ghost" aria-busy={busy === 'talk' || undefined} disabled={busy !== null} onClick={() => void changeTalk(false)}>{busy === 'talk' ? c.saving : c.withdraw}</Button>
           : <Button aria-busy={busy === 'talk' || undefined} disabled={busy !== null} onClick={() => void changeTalk(true)}>{busy === 'talk' ? c.saving : c.allow}</Button>}</Actions>

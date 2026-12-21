@@ -1,6 +1,6 @@
 // ES-468: textos de «Lo que entendimos» (maqueta aprobada en ES-466, pantalla 3, sin «Escribirlo»: esa opción no existe en la app). Sujetos a la revisión de tono antes de QA.
 const es = {
-  eyebrow: 'Paso 1 de 4 · Hoja de vida · 2 de 2',
+  eyebrow: 'Paso 1 de 5 · Hoja de vida · 2 de 2',
   titleBefore: 'Lo que ', titleEm: 'entendimos', titleAfter: ' de ti',
   lede: 'Leímos tu hoja y esto es lo que entendimos. Dinos qué está bien y qué hay que cambiar. Solo lo que confirmes pasa al siguiente paso.',
   flowReview: 'Por revisar', flowConfirmed: 'Confirmado o corregido', flowNext: 'Pasa a Hablar, Mapa y Entrega',
@@ -24,7 +24,7 @@ const es = {
   openFromResumes: 'Revisar lo que entendimos',
 }
 const en: typeof es = {
-  eyebrow: 'Step 1 of 4 · Résumé · 2 of 2',
+  eyebrow: 'Step 1 of 5 · Résumé · 2 of 2',
   titleBefore: 'What we ', titleEm: 'understood', titleAfter: ' about you',
   lede: 'We read your résumé and this is what we understood. Tell us what is right and what to change. Only what you confirm moves on to the next step.',
   flowReview: 'To review', flowConfirmed: 'Confirmed or corrected', flowNext: 'Moves on to Talk, Map and Delivery',

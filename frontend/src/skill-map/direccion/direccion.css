@@ -1,0 +1,8 @@
+/* ES-513: «Dirección». Solo tokens --v7-* del camino; se apoya en cm-* y bk-*. El aviso recibe el foco por programa, sin recuadro propio. */
+.dr-box:focus { outline: none; }
+.dr-box { display: grid; gap: 0.8rem; }
+.dr-points { margin: 0; padding-inline-start: 1.25rem; display: grid; gap: 0.35rem; }
+.elv-v7 .dr-card { display: grid; gap: 0.35rem; }
+.elv-v7 .dr-card.is-chosen { border: 2px solid var(--v7-ind); background: var(--v7-soft-ind); }
+.elv-v7 .dr-k { margin: 0.4rem 0 0; font: 600 0.72rem var(--v7-font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--v7-muted); }
+.elv-v7 .dr-p { margin: 0; overflow-wrap: anywhere; }

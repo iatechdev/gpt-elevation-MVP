@@ -1,5 +1,5 @@
 /* ES-506: marco de persona del piloto (diseño aprobado en ES-466, sección 5 y cabecero de sus 8 pantallas).
-   Móvil: píldora blanca con «Elevation.» en Playfair, ES/EN y «Menú». Escritorio: píldora con los 4 pasos y el menú de usuario, SIN barra lateral.
+   Móvil: píldora blanca con «Elevation.» en Playfair, ES/EN y «Menú». Escritorio: píldora con los 5 pasos y el menú de usuario, SIN barra lateral.
    Los tokens --v7-* son los mismos de camino.css y de la portada; viven aquí porque el marco no puede colgar de .elv-v7 (cambiaría la tipografía de todo el contenido).
    Tema CLARO por defecto (igual que el camino): el oscuro entra solo cuando la persona lo elige (data-theme="dark"). Solo afecta a .cg-frame--pilot: profesional, administración y junta no cambian. */
 .cg.cg-frame--pilot {
@@ -56,7 +56,7 @@
 .cg-frame--pilot .cg-header .cg-menubtn__icon { display: none; }
 @media (max-width: 380px) { .cg-frame--pilot .cg-header[data-compact] .cg-brand { font-size: 1.35rem; } .cg-frame--pilot .cg-header[data-compact] { padding-left: .8rem; } }
 
-/* ---- Cajón: 4 pasos + menú de usuario ---- */
+/* ---- Cajón: 5 pasos + menú de usuario ---- */
 .cg-frame--pilot .cg-drawer { border: 0; border-radius: 0 1.25rem 1.25rem 0; background: var(--v7-card); color: var(--v7-ink); font-family: var(--v7-font-body); box-shadow: var(--v7-shadow); }
 .cg-frame--pilot .cg-drawer::backdrop { background: rgb(20 23 61 / .5); }
 .cg-frame--pilot .cg-drawer__head, .cg-frame--pilot .cg-drawer__foot { border-color: var(--v7-line); }

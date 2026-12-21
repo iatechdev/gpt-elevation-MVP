@@ -30,7 +30,7 @@ test('ES-229 PostgreSQL: retirar insights_* marca para revisión lo derivado de 
   const dbModule = require.resolve('../../database');
   require.cache[dbModule] = { id: dbModule, filename: dbModule, loaded: true, exports: { sequelize } };
 
-  for (const name of ['Consent', 'ConsentEvent', 'DiaryEntry', 'ChatTurn', 'DerivedInvalidation', 'CareerContextVersion', 'BridgeTransfer', 'DeletionRequest', 'Evidence', 'EvidenceVersion', 'PricingPlan', 'User', 'AiJob', 'SkillCandidate', 'ParticipantResume']) require('../../' + name);
+  for (const name of ['Consent', 'ConsentEvent', 'DiaryEntry', 'ChatTurn', 'DerivedInvalidation', 'CareerContextVersion', 'BridgeTransfer', 'DeletionRequest', 'DirectionSuggestion', 'Evidence', 'EvidenceVersion', 'PricingPlan', 'User', 'AiJob', 'SkillCandidate', 'ParticipantResume']) require('../../' + name);
   await sequelize.sync();
   const bridge = require('../../utils/careerContext');
   const consent = require('../../utils/consent');

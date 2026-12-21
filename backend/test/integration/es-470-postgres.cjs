@@ -183,7 +183,7 @@ test('ES-470 PostgreSQL + HTTP: respaldos y mapa', { timeout: 900000 }, async (t
     const entry = (await skillMap(a)).find((s) => s.skillKey === 'organizacion');
     assert.deepEqual([entry.self.level, entry.self.evidenceCount], [2, 1]);
     assert.equal(await mapStep(a), 'done');
-    assert.equal((await camino(a)).next, 'delivery');
+    assert.equal((await camino(a)).next, 'direction'); // ES-513: tras el Mapa sigue «Dirección»
     assert.equal((await skillMap(b)).find((s) => s.skillKey === 'organizacion').self, null); // la otra persona no ve nada
     assert.equal(await mapStep(b), 'now');
     // autoevaluación manual: no supera el techo

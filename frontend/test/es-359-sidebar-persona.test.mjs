@@ -10,10 +10,10 @@ const read = path => readFileSync(new URL(path, import.meta.url), 'utf8')
 const app = read('../src/App.tsx')
 const links = PERSON_GROUPS.flatMap(group => group.items)
 
-test('ES-506: el marco de persona lista solo los 4 pasos del piloto (un grupo sin título), en orden; las demás rutas siguen existiendo', () => {
+test('ES-506: el marco de persona lista solo los 5 pasos del piloto (un grupo sin título), en orden; las demás rutas siguen existiendo', () => {
   assert.deepEqual(PERSON_GROUPS.map(g => g.title), [null]) // antes: Mi panel + 5 grupos con 22 enlaces (ES-359 PR2, ES-474)
-  assert.deepEqual(PERSON_GROUPS[0].items.map(i => i.label), ['pathCv', 'pathTalk', 'pathMap', 'pathDelivery'])
-  assert.deepEqual(PERSON_GROUPS[0].items.map(i => i.to), ['/app/context/resumes', '/app/talk', '/app/skill-map', '/app/delivery'])
+  assert.deepEqual(PERSON_GROUPS[0].items.map(i => i.label), ['pathCv', 'pathTalk', 'pathMap', 'pathDirection', 'pathDelivery'])
+  assert.deepEqual(PERSON_GROUPS[0].items.map(i => i.to), ['/app/context/resumes', '/app/talk', '/app/skill-map', '/app/skill-map/direccion', '/app/delivery'])
   assert.equal(PILOT_PERSON_MENU, PERSON_GROUPS[0].items, 'una sola constante para el cabecero y el cajón')
   for (const link of links) assert.ok(app.includes(`path="${link.to}"`), `${link.to} es una ruta de App.tsx`)
   assert.equal(new Set(links.map(l => l.to)).size, links.length, 'sin enlaces repetidos')
@@ -23,7 +23,7 @@ test('ES-506: el marco de persona lista solo los 4 pasos del piloto (un grupo si
 
 test('ES-506: persona y superadministración ven el grupo de persona (superadministración solo el Mapa); profesional, administración y junta, los suyos', () => {
   assert.equal(groupsFor('user').length, 1); assert.equal(groupsFor('superadmin').length, 1)
-  assert.deepEqual(groupsFor('user')[0].items.length, 4); assert.deepEqual(groupsFor('superadmin')[0].items.map(i => i.label), ['pathMap'])
+  assert.deepEqual(groupsFor('user')[0].items.length, 5); assert.deepEqual(groupsFor('superadmin')[0].items.map(i => i.label), ['pathMap'])
   assert.deepEqual(groupsFor('therapist').map(g => g.items.length), [3]); assert.equal(groupsFor('admin').length, 4); assert.equal(groupsFor('board').length, 1)
 })
 
@@ -34,7 +34,7 @@ test('ES-359 PR2: textos ES/EN de grupos y de las 4 entradas, con las mismas cla
   assert.deepEqual(Object.keys(shellCopy.es).sort(), Object.keys(shellCopy.en).sort())
 })
 
-test('ES-506: el menú de usuario lleva Mis datos, Tu opinión y el Manifiesto; el cajón móvil lleva los MISMOS 4 pasos más ese menú', () => {
+test('ES-506: el menú de usuario lleva Mis datos, Tu opinión y el Manifiesto; el cajón móvil lleva los MISMOS 5 pasos más ese menú', () => {
   assert.deepEqual(PERSON_MENU.map(i => i.to), ['/app/data', '/app/permisos', '/app/feedback', '/manifiesto'] /* ES-510 */)
   const frames = read('../src/shell/frames.tsx')
   assert.ok(frames.includes("const role = readRole('user'); const groups = groupsFor(role)")); assert.ok(frames.includes('groups.map(g => ({ title: g.title ? c[g.title] : null, items: g.items }))')) // dentro de `drawerGroups` (PR5)
@@ -43,7 +43,7 @@ test('ES-506: el menú de usuario lleva Mis datos, Tu opinión y el Manifiesto; 
 test('ES-359 PR2: marcado y estilos — un <nav> con nombre, títulos de grupo, aria-current por NavLink, 40 px, barra + negrita (no solo color), solo tokens, escritorio ≥ 901 px', () => {
   const frame = read('../src/shell/Frame.tsx'); const css = read('../src/shell/shell.css')
   assert.match(frame, /<nav className="cg-side cg-side--groups" aria-label=\{label\}>/); assert.match(frame, /aria-labelledby=\{group\.title \? titleId : undefined\}/)
-  assert.match(frame, /<NavLink to=\{item\.to\}>\{c\[item\.label\]\}<\/NavLink>/)
+  assert.match(frame, /<NavLink to=\{item\.to\} end=\{shadowed\(group\.items, item, pathname\)\}>\{c\[item\.label\]\}<\/NavLink>/)
   const added = css.slice(css.indexOf('ES-359 (PR2)'))
   assert.match(added, /\.cg-sidelist a \{[^}]*min-height: 2\.5rem/); assert.match(added, /\[aria-current='page'\] \{ box-shadow: inset 4px 0 0 var\(--cg-mark\); font-weight: 800/)
   assert.match(added, /@media \(min-width: 901px\) \{[\s\S]*14\.5rem[\s\S]*\.cg-frame--wide-side \.cg-header > \.cg-nav \{ display: none; \}/)

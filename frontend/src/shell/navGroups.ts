@@ -9,14 +9,14 @@ export type NavGroup = { title: GroupKey | null; items: NavItem[] }
 /** ES-359: pantallas cuyas APIs solo abre el servidor a la persona usuaria: superadministración (que comparte el marco de persona) no ve el enlace, igual que la compuerta no le deja entrar. */
 const ONLY_PERSON: readonly Role[] = ['user']
 
-/** ES-506: EL menú de persona del piloto (diseño aprobado en ES-466, sección 5): los 4 pasos, en este orden. Lo usan el cabecero de escritorio y el cajón móvil; no hay otra lista.
+/** ES-506: EL menú de persona del piloto (diseño aprobado en ES-466, sección 5): los 5 pasos, en este orden. Lo usan el cabecero de escritorio y el cajón móvil; no hay otra lista.
  *  Las demás pantallas (Mi panel, Hoy, Conversación, Diario, El Puente, Herramientas, Ejercicios, Evidencias, Siguiente paso, Brújula, Catálogo, Progreso, Plan, Profesional, Revisiones)
  *  siguen existiendo en App.tsx y se abren por su dirección; solo dejaron de listarse en el marco hasta que el piloto las vuelva a pedir (ES-466 no las trae). */
 export const PILOT_PERSON_MENU: NavItem[] = [
-  { to: '/app/context/resumes', label: 'pathCv', roles: ONLY_PERSON }, { to: '/app/talk', label: 'pathTalk', roles: ONLY_PERSON }, { to: '/app/skill-map', label: 'pathMap' }, { to: '/app/delivery', label: 'pathDelivery', roles: ONLY_PERSON },
+  { to: '/app/context/resumes', label: 'pathCv', roles: ONLY_PERSON }, { to: '/app/talk', label: 'pathTalk', roles: ONLY_PERSON }, { to: '/app/skill-map', label: 'pathMap' }, { to: '/app/skill-map/direccion', label: 'pathDirection', roles: ONLY_PERSON }, { to: '/app/delivery', label: 'pathDelivery', roles: ONLY_PERSON },
 ]
 
-/** Persona: un solo grupo sin título con los 4 pasos del piloto (ES-506; antes 22 enlaces en 5 grupos). */
+/** Persona: un solo grupo sin título con los 5 pasos del piloto (ES-506; antes 22 enlaces en 5 grupos). */
 export const PERSON_GROUPS: NavGroup[] = [{ title: null, items: PILOT_PERSON_MENU }]
 
 /** Profesional (PR5): un grupo «Principal»; «Revisiones profesionales» pasa del menú de cuenta a la barra lateral. */

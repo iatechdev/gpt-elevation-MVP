@@ -1,6 +1,6 @@
 // ES-469: textos de «Hablar» (maqueta aprobada en ES-466, pantalla 4). Los de estados que la maqueta no dibuja quedan pendientes de revisión de tono con la guía Brújula.
 const es = {
-  eyebrow: 'Paso 2 de 4 · Hablar', titleBefore: 'Hablemos de tu ', titleEm: 'trabajo',
+  eyebrow: 'Paso 2 de 5 · Hablar', titleBefore: 'Hablemos de tu ', titleEm: 'trabajo',
   howTitle: 'Cómo funciona esta conversación',
   howBody: 'Una IA te hace preguntas sobre situaciones reales de tu trabajo, partiendo de lo que confirmaste. Puedes saltarte cualquier pregunta o pausar. Solo tú ves lo que escribes. La IA puede equivocarse: tú revisas lo que propone.',
   usesOne: 'Lo que usamos para hablar contigo (1 dato)', usesMany: 'Lo que usamos para hablar contigo ({n} datos)',
@@ -19,7 +19,7 @@ const es = {
 }
 export type TalkCopy = typeof es
 const en: TalkCopy = {
-  eyebrow: 'Step 2 of 4 · Talk', titleBefore: 'Let’s talk about your ', titleEm: 'work',
+  eyebrow: 'Step 2 of 5 · Talk', titleBefore: 'Let’s talk about your ', titleEm: 'work',
   howTitle: 'How this conversation works',
   howBody: 'An AI asks about real situations from your work, starting from what you confirmed. You can skip any question or pause. Only you see what you write. The AI can be wrong: you review what it proposes.',
   usesOne: 'What we use to talk with you (1 item)', usesMany: 'What we use to talk with you ({n} items)',

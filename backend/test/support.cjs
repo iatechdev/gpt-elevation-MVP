@@ -22,7 +22,7 @@ for (const name of [
   'User', 'ParticipantContext', 'ParticipantResume', 'ResumeFact', 'ResumeDelivery', 'message', 'MoodLog', 'SessionRating', 'ClinicalNote',
   'WellnessRecommendation', 'Exercise', 'ExerciseAudit', 'AdminAuditEntry', 'TherapistPersonOrdinal', 'TherapistOrdinalCounter', 'LegalRelease', 'LegalDocumentVersion', 'TherapistProfile', 'MatchingRequest', 'MatchingOption',
   'TherapySession', 'SessionNote', 'EthicManifest', 'PricingPlan',
-  'PlanRequest', 'TherapistValidation', 'ProfessionalApplication', 'ProfessionalApplicationFile', 'LandingContent', 'RevokedToken', 'AuthRevocation', 'PasswordReset', 'Consent', 'ConsentEvent', 'ChatTurn', 'DiaryEntry', 'DerivedInvalidation', 'AiBudgetCounter', 'SkillBacking', 'SkillLeadership', 'BackingDraft', 'AiUsage', 'ExportRequest', 'DeletionRequest', 'CareerContextVersion', 'BridgeTransfer', 'Evidence', 'EvidenceVersion', 'SkillCatalog', 'SkillDefinition', 'SkillAssessment', 'RouteCatalog', 'RouteCatalogItem', 'AiJob', 'SkillCandidate', 'ContactEntry', 'ContactEntryAudit', 'PromptRule', 'Invitation', 'ReviewShare', 'ReviewerInvite', 'ProfessionalReview', 'PilotFeedback', 'ReviewObjection', 'ReviewResponse',
+  'PlanRequest', 'TherapistValidation', 'ProfessionalApplication', 'ProfessionalApplicationFile', 'LandingContent', 'RevokedToken', 'AuthRevocation', 'PasswordReset', 'Consent', 'ConsentEvent', 'ChatTurn', 'DiaryEntry', 'DerivedInvalidation', 'AiBudgetCounter', 'SkillBacking', 'SkillLeadership', 'BackingDraft', 'DirectionSuggestion', 'AiUsage', 'ExportRequest', 'DeletionRequest', 'CareerContextVersion', 'BridgeTransfer', 'Evidence', 'EvidenceVersion', 'SkillCatalog', 'SkillDefinition', 'SkillAssessment', 'RouteCatalog', 'RouteCatalogItem', 'AiJob', 'SkillCandidate', 'ContactEntry', 'ContactEntryAudit', 'PromptRule', 'Invitation', 'ReviewShare', 'ReviewerInvite', 'ProfessionalReview', 'PilotFeedback', 'ReviewObjection', 'ReviewResponse',
 ]) {
   models[name] = {};
   replaceModule(name + '.js', models[name]);
@@ -46,6 +46,8 @@ models.ResumeFact.update = async () => [0];
 models.SkillBacking.findAll = async () => []; models.SkillBacking.destroy = async () => 0; models.SkillBacking.count = async () => 0;
 models.SkillLeadership.findAll = async () => []; models.SkillLeadership.findOne = async () => null;
 models.BackingDraft.findOne = async () => null; models.BackingDraft.destroy = async () => 0;
+models.DirectionSuggestion.destroy = async () => 0; // ES-513
+models.DirectionSuggestion.update = async () => [0]; // ES-513
 models.RevokedToken.upsert = async () => {};
 models.RevokedToken.destroy = async () => 0;
 models.AuthRevocation.findByPk = async () => null;

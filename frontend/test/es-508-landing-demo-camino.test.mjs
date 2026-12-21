@@ -19,11 +19,11 @@ test('ES-508: anuncio «Listo el paso N. Ahora: X.» y cierre, ES y EN; vacío a
     const c = PILOT_COPY[lang]
     assert.equal(peekAnnouncement(c, 0), '')
     assert.equal(peekAnnouncement(c, 1), c.peekStep.replace('{n}', '1').replace('{name}', c.peek[1].title))
-    assert.equal(peekAnnouncement(c, 3), c.peekEnd)
+    assert.equal(peekAnnouncement(c, 3), c.peekStep.replace('{n}', '3').replace('{name}', c.peek[3].title)); assert.equal(peekAnnouncement(c, 4), c.peekEnd) // ES-513: 4 pasos en el ejemplo
   }
   assert.equal(peekAnnouncement(PILOT_COPY.es, 2), 'Listo el paso 2. Ahora: Mapa.')
   assert.equal(peekAnnouncement(PILOT_COPY.en, 1), 'Step 1 done. Now: Talk.')
-  assert.equal(PILOT_COPY.es.peekEnd, 'Terminaste los tres primeros pasos del ejemplo. Falta la entrega.')
+  assert.equal(PILOT_COPY.es.peekEnd, 'Terminaste los cuatro primeros pasos del ejemplo. Falta la entrega.')
 })
 
 test('ES-508: textos de la maqueta en ES y EN', () => {
