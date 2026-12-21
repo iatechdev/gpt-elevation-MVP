@@ -2,7 +2,7 @@
 process.env.JWT_SECRET = process.env.JWT_SECRET || 'x'.repeat(48);
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const { validateDirections, hasMarketTerm, hasGenderOrAgeMark, hasUnknownProperNoun, directionId, instructions, MIN_ANSWERS, MAX_ANSWERS } = require('../utils/directions');
+const { MAX_TOKENS, validateDirections, hasMarketTerm, hasGenderOrAgeMark, hasUnknownProperNoun, directionId, instructions, MIN_ANSWERS, MAX_ANSWERS } = require('../utils/directions');
 const { READY_ANSWERS } = require('../utils/guidedTalk');
 
 const T1 = 'Yo llevaba el seguimiento de cada familia y no cerraba el caso hasta confirmar que recibió la ayuda';
@@ -142,4 +142,17 @@ test('ES-516: el texto no puede suponer género ni edad ni hablar en tercera per
 
 test('ES-516: la guía pide tú/you, sin género ni edad, en ES y EN', () => {
   for (const loc of ['es', 'en']) { const text = instructions(loc); assert.match(text, /second person/); assert.match(text, /"tú"/); assert.match(text, /gender or age/); assert.match(text, /never "usted"/); }
+});
+
+test('ES-516: MAX_TOKENS = 3000 (el razonamiento del modelo consume parte de la salida) y la reserva de presupuesto del peor caso queda acotada', () => {
+  const { estimateTokens } = require('../utils/aiBudget');
+  const { fenceUntrusted } = require('../utils/promptSafety');
+  assert.equal(MAX_TOKENS, 3000);
+  // peor caso realista: 20 respuestas de 2.000 caracteres y 10 capacidades confirmadas
+  const talk = fenceUntrusted('x', Array.from({ length: MAX_ANSWERS }, (_, i) => `[turn ${i + 1}]\n${'a'.repeat(2000)}`).join('\n\n')).block;
+  const abilities = JSON.stringify(Array.from({ length: 10 }, (_, i) => ({ skillKey: `k${i}`.padEnd(30, 'k'), label: 'L'.repeat(40) })));
+  const prompt = `${instructions('es')}\n\nAllowed abilities (written by the platform, trusted):\n${abilities}\n\n${talk}`;
+  const reserve = estimateTokens({ messages: [{ content: prompt }], max_tokens: MAX_TOKENS });
+  assert.equal(reserve, Math.ceil(prompt.length / 3) + 3000, 'la reserva usa max_tokens completo');
+  assert.ok(reserve > 16000 && reserve < 19000, 'reserva por llamada en el peor caso: ' + reserve);
 });
