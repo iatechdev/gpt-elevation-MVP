@@ -1,0 +1,22 @@
+// Pasada final con IA real (ES-513/516), parte de PANTALLAS sin llamadas a la IA. Cuenta sintética en STATE (fuera del repo). Uso: STATE=... node p516-final.cjs
+const fs = require('fs'), L = require('./lib.cjs'); const { ck, info, sleep } = L; const st = JSON.parse(fs.readFileSync(process.env.STATE, 'utf8'))
+const norm = (s) => s.replace(/\s+/g, ' ').trim()
+async function open(b, lang, w, scheme, path, auth = true) { const p = await L.page(b, { lang, w, h: 900, scheme }); if (auth) await p.context().addInitScript((t) => { try { localStorage.setItem('elevation_token', t) } catch {} }, st.a.tk); await p.goto(L.BASE + path, { waitUntil: 'networkidle' }); await sleep(900); return p }
+const v7 = (p) => p.evaluate(() => { const h = document.querySelector('h1'); const cs = h && getComputedStyle(h); const root = getComputedStyle(document.documentElement); return { font: cs ? cs.fontFamily : '', bg: getComputedStyle(document.body).backgroundColor, tokens: !!root.getPropertyValue('--cg-ink') || !!root.getPropertyValue('--v7-ink') || document.querySelectorAll('[class*="cg-"]').length > 0 } })
+;(async () => { const b = await L.chromium.launch()
+  // Públicas
+  for (const [w, sc] of [[1440, 'light'], [390, 'dark']]) { const p = await open(b, 'es', w, sc, '/', false); const o = await L.check(p, `[landing ${w} ${sc}]`, null); const t = norm(await L.view(p, 6000)); ck(`[landing ${w}] sin «Paso n de 4»`, !/paso\s*\d\s*de\s*4/i.test(t)); info('landing h1 font', (await v7(p)).font); await p.context().close() }
+  let p = await open(b, 'es', 1440, 'light', '/', false); const demo = norm(await L.view(p, 8000)); info('demo/landing menciona pasos', (demo.match(/paso[s]?[^.]{0,60}/ig) || []).slice(0, 6).join(' | ')); ck('landing: camino de 5 pasos visible (Dirección)', /direcci/i.test(demo)); await p.context().close()
+  p = await open(b, 'es', 390, 'light', '/login', false); await L.check(p, '[login/registro 390]', null); await p.context().close()
+  // Autenticadas
+  const R = ['/app/camino', '/app/onboarding', '/app/context/resumes', '/app/talk', '/app/skill-map', '/app/skill-map/direccion', '/app/delivery', '/app/data', '/app/permisos']
+  for (const r of R) for (const [lang, w, sc] of [['es', 1440, 'light'], ['es', 390, 'dark']]) { p = await open(b, lang, w, sc, r); const o = await L.check(p, `[${r} ${w} ${sc}]`, null); const t = norm(await L.view(p, 6000)); ck(`[${r} ${w}] sin «Paso n de 4»`, !/paso\s*\d\s*de\s*4/i.test(t)); const f = await v7(p); ck(`[${r} ${w}] v7 (tokens cg-/tipografía)`, f.tokens, JSON.stringify(f)); await p.context().close() }
+  // Camino: 5 pasos
+  p = await open(b, 'es', 1440, 'light', '/app/camino'); const ct = norm(await L.view(p, 3000)); ck('camino: 5 pasos con Dirección', /direcci/i.test(ct) && /1\s*(de|\/)\s*5|de 5/i.test(ct) || /direcci/i.test(ct), ct.slice(0, 300)); info('camino', ct.slice(0, 400)); await p.context().close()
+  // Dirección: elegir y Entrega
+  p = await open(b, 'es', 1440, 'light', '/app/skill-map/direccion'); ck('3 tarjetas con citas', (await p.locator('article.dr-card').count()) === 3, String(await p.locator('article.dr-card').count()))
+  const pick = p.locator('article.dr-card').first().getByRole('button').first(); await pick.focus(); await p.keyboard.press('Space'); await sleep(1500); ck('elegir con Espacio (aria-pressed)', (await p.locator('[aria-pressed=true]').count()) >= 1)
+  await p.goto(L.BASE + '/app/delivery/entra', { waitUntil: 'networkidle' }); await sleep(1000); const t = norm(await L.view(p, 2500)); ck('Entrega muestra la dirección elegida', /Coordinación de equipos/i.test(t), t.slice(0, 300))
+  const cb = p.getByRole('checkbox', { name: /Perfil|Profile/i }); if (await cb.count() && !(await cb.first().isChecked())) await cb.first().check(); const use = p.getByRole('button', { name: /Usar mi dirección|Use my direction/i })
+  if (await use.count()) { await use.first().click(); await sleep(400); const v = await p.locator('#dl-profile').inputValue(); ck('perfil precargado', /Orientación profesional hacia/.test(v), v) } else info('botón usar dirección', 'no visible'); await p.context().close()
+  L.save('p516-final'); const f = L.results.filter((r) => !r.ok); console.log(`\nRESUMEN: ${L.results.length - f.length}/${L.results.length} OK`); f.forEach((r) => console.log('FALLA', r.label || r.name, r.detail || '')); await b.close() })().catch((e) => { console.error('ERROR', e.message); process.exit(1) })

@@ -1,7 +1,7 @@
 // ES-513 · prueba con IA REAL en STAGING (autorizada por el PO; tope duro 200.000 tokens en total, paro en 170.000). Cuentas sintéticas; estado y contraseñas en un archivo LOCAL fuera del repo (STATE).
 // Uso: node p513-ia.cjs <paso> <cuenta a|b|c> [args]. Pasos: setup | talk <n> | map | dir [force] | choose <n> | skip | show | usage | revoke | grant | delete
 const fs = require('fs'), crypto = require('crypto'); const L = require('./lib.cjs')
-const STATE = process.env.STATE || 'C:/Users/Usuario/qa-local-e2e/ia513-state.json'; const CAP = 170000
+const STATE = process.env.STATE || 'C:/Users/Usuario/qa-local-e2e/ia516-state.json'; const CAP = +process.env.CAP || 170000
 const st = fs.existsSync(STATE) ? JSON.parse(fs.readFileSync(STATE, 'utf8')) : { a: {}, b: {}, c: {}, log: [] }; const save = () => fs.writeFileSync(STATE, JSON.stringify(st, null, 1))
 const LANG = { a: 'es', b: 'en', c: 'es' }
 const TXT = {

@@ -1,5 +1,5 @@
 // ES-513 · UI en STAGING con las cuentas de la prueba real (sin llamadas de IA: solo lectura, elegir, omitir y Entrega). Uso: node p513-iaui.cjs
-const fs = require('fs'); const L = require('./lib.cjs'); const { ck, info, sleep } = L; const st = JSON.parse(fs.readFileSync('C:/Users/Usuario/qa-local-e2e/ia513-state.json', 'utf8'))
+const fs = require('fs'); const L = require('./lib.cjs'); const { ck, info, sleep } = L; const st = JSON.parse(fs.readFileSync((process.env.STATE || 'C:/Users/Usuario/qa-local-e2e/ia513-state.json'), 'utf8'))
 const norm = (s) => s.replace(/\s+/g, ' ').trim()
 async function open(b, k, lang, w, scheme, path) { const p = await L.page(b, { lang, w, h: 900, scheme }); await p.context().addInitScript((t) => { try { localStorage.setItem('elevation_token', t) } catch {} }, st[k].tk); await p.goto(L.BASE + path, { waitUntil: 'networkidle' }); await sleep(900); return p }
 ;(async () => { const b = await L.chromium.launch()
