@@ -52,12 +52,13 @@ const es: PilotCopy = {
   howSeen: 'En todas las pantallas del camino ves en qué paso vas.',
   peekCaption: '«Mi camino», tu pantalla de inicio. Ejemplo: no son datos de nadie.', peekNow: 'En curso', peekPending: 'Pendiente',
   peekTitle: 'Mi camino', peekExample: 'Ejemplo, no son datos de nadie', peekDone: 'Listo', peekTry: 'Probar «Continuar»', peekReset: 'Volver a empezar',
-  peekStep: 'Listo el paso {n}. Ahora: {name}.', peekEnd: 'Terminaste los cuatro primeros pasos del ejemplo. Falta la entrega.',
+  peekStep: 'Listo el paso {n}. Ahora: {name}.', peekEnd: 'Terminaste los cinco pasos del ejemplo.',
   peek: [
     { title: 'Hoja de vida', body: 'Subes tu hoja y confirmas lo que entendimos de ti.' },
     { title: 'Hablar', body: 'Se abre cuando termines el paso 1.' },
     { title: 'Mapa', body: 'Se abre cuando termines de hablar.' },
     { title: 'Dirección', body: 'Se abre cuando tengas tu mapa.' },
+    { title: 'Entrega', body: 'Se abre cuando decidas tu dirección.' },
   ],
   principles: [
     { title: 'Tú confirmas', body: 'Nada pasa al siguiente paso sin que lo confirmes. Puedes corregir o quitar cualquier dato.' },
@@ -109,12 +110,13 @@ const en: PilotCopy = {
   howSeen: 'On every screen of the path you can see which step you are on.',
   peekCaption: '“My path”, your home screen. Example: not anyone’s data.', peekNow: 'In progress', peekPending: 'Not started',
   peekTitle: 'My path', peekExample: 'Example, not anyone’s data', peekDone: 'Done', peekTry: 'Try “Continue”', peekReset: 'Start over',
-  peekStep: 'Step {n} done. Now: {name}.', peekEnd: 'You finished the first four steps of the example. Delivery remains.',
+  peekStep: 'Step {n} done. Now: {name}.', peekEnd: 'You finished all five steps of the example.',
   peek: [
     { title: 'Résumé', body: 'You upload your résumé and confirm what we understood about you.' },
     { title: 'Talk', body: 'Opens when you finish step 1.' },
     { title: 'Map', body: 'Opens when you finish talking.' },
     { title: 'Direction', body: 'Opens when you have your map.' },
+    { title: 'Delivery', body: 'Opens when you settle your direction.' },
   ],
   principles: [
     { title: 'You confirm', body: 'Nothing moves to the next step unless you confirm it. You can correct or remove any item.' },

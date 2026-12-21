@@ -8,6 +8,7 @@ import { STEP_ROUTES } from '../caminoApi'
 import { useLanguage } from '../../i18n/useLanguage'
 import { readDirecciones, skipDirecciones } from '../../skill-map/direccion/direccionApi'
 import { DirectionContext, focusSentence, useDirection, type DirectionInfo } from './directionContext'
+import { v2Copy } from './deliveryV2Copy'
 import { direccionCopy, type DireccionCopy } from '../../skill-map/direccion/direccionCopy'
 
 
@@ -37,15 +38,16 @@ const useCopy = (): { c: DireccionCopy; lang: 'es' | 'en' } => { const { lang } 
 
 /** Mientras no haya decisión, Entrega espera: se muestra esto y no las partes. */
 export function DirectionGate({ children }: { children: ReactNode }) {
-  const { info, skip } = useDirection(); const { c } = useCopy()
+  const { info, skip } = useDirection(); const { c, lang } = useCopy()
   const [busy, setBusy] = useState(false); const [failed, setFailed] = useState(false)
-  if (info.status === 'loading') return <StateMessage kind="loading" title={c.working} />
+  const head = <><p className="cm-eyebrow">{v2Copy[lang].eyebrow}</p><h1 className="cm-h1">{c.gateH1}</h1></> // ES-517: título y «Paso 5 de 5» también mientras Entrega espera
+  if (info.status === 'loading') return <>{head}<StateMessage kind="loading" title={c.working} /></>
   if (info.decided) return <>{children}</>
   return (
-    <StateMessage kind="info" title={c.gateT} actions={<>
+    <>{head}<StateMessage kind="info" title={c.gateT} actions={<>
       <CaminoButton to={STEP_ROUTES.direction}>{c.gateGo}</CaminoButton>
       <CaminoButton variant="secondary" busy={busy} onClick={() => { setBusy(true); setFailed(false); void skip().then(ok => { setBusy(false); setFailed(!ok) }) }}>{c.skipBtn}</CaminoButton>
-    </>}>{c.gateB}{failed ? ` ${c.errB}` : ''}</StateMessage>
+    </>}>{c.gateB}{failed ? ` ${c.errB}` : ''}</StateMessage></>
   )
 }
 

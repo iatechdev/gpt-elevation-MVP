@@ -1,5 +1,5 @@
 // ES-513: textos ES/EN de «Dirección» (paso 4 de 5, entre «Mapa» y «Entrega»). Aprobados por el PO sobre la maqueta v2 (D6, 20-dic-2026), salvo los marcados abajo.
-// Textos nuevos que NO estaban en la maqueta (revisión del PO): skipT, skipBtn, fewB0, gateT, gateB, gateGo, gateT, gateB, gateGo, y {n} dentro de fewB (el número real de respuestas en lugar de «2»).
+// Textos nuevos que NO estaban en la maqueta (revisión del PO): skipT, skipBtn, fewB0, gateT, gateB, gateGo, gateT, gateB, gateGo, y gateH1 (ES-517), y {n} dentro de fewB (el número real de respuestas en lugar de «2»).
 // Las líneas de consentimiento (cRead y pts) son las aprobadas; no cambiarlas sin esa revisión.
 /** Cuántas respuestas suyas lee la IA: igual que READ_LIMIT de «Armar tu mapa» y MAX_ANSWERS de backend/utils/directions.js (se comprueba en test). */
 export const DIRECCION_READ_LIMIT = 20
@@ -68,6 +68,7 @@ export type DireccionCopy = {
   gateT: string
   gateB: string
   gateGo: string
+  gateH1: string // ES-517: texto nuevo, título de «Entrega» mientras falta decidir la dirección
 }
 export const direccionCopy: Record<'es' | 'en', DireccionCopy> = {
   es: {
@@ -140,7 +141,8 @@ export const direccionCopy: Record<'es' | 'en', DireccionCopy> = {
     skipBtn: "Seguir sin dirección",
     gateT: "Antes de armar tu hoja, decide tu dirección",
     gateB: "Elige una de las sugerencias o sigue sin dirección: no te bloquea y puedes cambiarla cuando quieras.",
-    gateGo: "Ir a Dirección"
+    gateGo: "Ir a Dirección",
+    gateH1: "Falta un paso para tu hoja de vida"
   },
   en: {
     eyebrow: "Step 4 of 5 · Direction",
@@ -212,6 +214,7 @@ export const direccionCopy: Record<'es' | 'en', DireccionCopy> = {
     skipBtn: "Go on without a direction",
     gateT: "Before building your résumé, settle your direction",
     gateB: "Pick one of the suggestions or go on without a direction: it does not block you and you can change it any time.",
-    gateGo: "Go to Direction"
+    gateGo: "Go to Direction",
+    gateH1: "One step left for your résumé"
   }
 }
