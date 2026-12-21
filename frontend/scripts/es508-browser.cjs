@@ -1,6 +1,6 @@
 // ES-508: demo tocable de «Mi camino» en la landing (API simulada). Uso: BASE=... OUT=... AXE=<axe.min.js> PLAYWRIGHT_MODULE=<ruta> node scripts/es508-browser.cjs
 const { chromium } = require(process.env.PLAYWRIGHT_MODULE); const axeSource = require('fs').readFileSync(process.env.AXE, 'utf8')
-const T = { es: { try: 'Probar «Continuar»', reset: 'Volver a empezar', badge: 'Ejemplo, no son datos de nadie', now: 'En curso', done: 'Listo', pend: 'Pendiente', l2: 'Listo el paso 2. Ahora: Mapa.', end: 'Terminaste los tres primeros pasos del ejemplo. Falta la entrega.' }, en: { try: 'Try “Continue”', reset: 'Start over', badge: 'Example, not anyone’s data', now: 'In progress', done: 'Done', pend: 'Not started', l2: 'Step 2 done. Now: Map.', end: 'You finished the first three steps of the example. Delivery remains.' } }
+const T = { es: { try: 'Probar «Continuar»', reset: 'Volver a empezar', badge: 'Ejemplo, no son datos de nadie', now: 'En curso', done: 'Listo', pend: 'Pendiente', l2: 'Listo el paso 2. Ahora: Mapa.', end: 'Terminaste los cinco pasos del ejemplo.' }, en: { try: 'Try “Continue”', reset: 'Start over', badge: 'Example, not anyone’s data', now: 'In progress', done: 'Done', pend: 'Not started', l2: 'Step 2 done. Now: Map.', end: 'You finished all five steps of the example.' } }
 let bad = 0, checks = 0; const ok = (c, m) => { checks++; if (!c) { bad++; console.log('FALLA', m) } }
 ;(async () => { const b = await chromium.launch()
   for (const lang of ['es', 'en']) for (const scheme of ['light', 'dark']) for (const w of [390, 768, 1280]) for (const reduce of [false, true]) {
@@ -11,12 +11,12 @@ let bad = 0, checks = 0; const ok = (c, m) => { checks++; if (!c) { bad++; conso
     const st = () => p.locator('.lp-peek__st').allInnerTexts(); const live = () => p.locator('.lp-peek__live').innerText()
     ok(await p.evaluate(() => !document.querySelector('.lp-peek').closest('[aria-hidden="true"]') && !document.querySelector('.lp-peek__list').closest('[aria-hidden="true"]')), `${tag} la demo no está oculta a lectores de pantalla`)
     ok(await p.locator('.lp-peek__ex').innerText() === t.badge, `${tag} insignia`)
-    ok((await st()).join('|') === [t.now, t.pend, t.pend].join('|') && await live() === '', `${tag} estado inicial`)
+    ok((await st()).join('|') === [t.now, t.pend, t.pend, t.pend, t.pend].join('|') && await live() === '', `${tag} estado inicial`)
     const btn = p.getByRole('button', { name: t.try }); const box = await btn.boundingBox(); ok(box && box.height >= 44, `${tag} botón ≥ 44 px (${box && box.height})`)
     await btn.focus(); await p.keyboard.press('Enter'); await p.keyboard.press('Space'); await p.waitForTimeout(500)
-    ok((await st()).join('|') === [t.done, t.done, t.now].join('|') && await live() === t.l2, `${tag} dos pasos con teclado: ${(await st()).join(',')} / ${await live()}`)
-    await p.keyboard.press('Enter'); await p.waitForTimeout(400)
-    ok((await st()).join('|') === [t.done, t.done, t.done].join('|') && await live() === t.end && await p.getByRole('button', { name: t.try }).count() === 0, `${tag} final`)
+    ok((await st()).join('|') === [t.done, t.done, t.now, t.pend, t.pend].join('|') && await live() === t.l2, `${tag} dos pasos con teclado: ${(await st()).join(',')} / ${await live()}`)
+    await p.keyboard.press('Enter'); await p.keyboard.press('Enter'); await p.keyboard.press('Enter'); await p.waitForTimeout(500)
+    ok((await st()).join('|') === [t.done, t.done, t.done, t.done, t.done].join('|') && await live() === t.end && await p.getByRole('button', { name: t.try }).count() === 0, `${tag} final`)
     await p.screenshot({ path: `${process.env.OUT}/final-${lang}-${scheme}-${w}${reduce ? '-reducir' : ''}.png`, clip: await fig.boundingBox().then(x => ({ x: Math.max(0, x.x - 8), y: x.y - 8, width: Math.min(w, x.width + 16), height: x.height + 16 })) }).catch(() => {})
     await p.getByRole('button', { name: t.reset }).click(); await p.waitForTimeout(300)
     ok(await p.evaluate(() => document.activeElement?.textContent) === t.try && (await st())[0] === t.now, `${tag} volver a empezar devuelve el foco`)
