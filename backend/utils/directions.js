@@ -71,9 +71,10 @@ function hasUnknownProperNoun(texts, knownText) {
 // NO intenta detectar todo adjetivo con género (eso daría falsos positivos); lo principal lo hace la guía (tú, formas neutras). Solo mira título y «por qué», nunca las citas de la persona.
 const GENDER_TERMS = Object.freeze({
   esPlural: /\b(juntas|juntos|solas|solos)\b/,
-  esTercera: /\b(ella|la persona|esta persona|la usuaria|el usuario|la candidata|el candidato)\b/,
+  // «la persona» / «the person» solo es tercera persona de QUIEN LEE cuando es el sujeto; no cuando describe a un tercero («atendías a la persona que llegaba», «with the person who…»).
+  esTercera: /\b(ella|la usuaria|la candidata|el candidato)\b|(?<!\b(?:a|con|de|del|para|por|en|sin|ante|hacia|entre|sobre|cada) )\b(?:la persona|esta persona|el usuario)\b(?! (?:que|quien|quienes|cuya|cuyo)\b)/,
   esUsted: /\b(usted|ustedes)\b/,
-  enTercera: /\b(the person|this person|the user|the candidate)\b/,
+  enTercera: /\bthe candidate\b|(?<!\b(?:to|with|for|of|by|from|about|each|every|per) )\b(?:the person|this person|the user)\b(?! (?:who|whom|that|whose)\b)/,
   // Palabras que, dichas de la persona, suponen su género o edad. Solo cuentan si la persona NO las escribió ella misma (ver LOOSE).
   esPersona: /\b(mujer(es)?|hombre(s)?|senora|senor|chica|chico|nina|nino|(como|siendo|ser|eres|fuiste|una?|soy) (madre|padre|esposa|esposo|abuela|abuelo))\b/,
   esEdad: /\b(joven|jovenes|mayor de|jubilad[oa]s?|anos de edad|de tu edad|tu edad)\b/,
@@ -82,7 +83,7 @@ const GENDER_TERMS = Object.freeze({
 });
 const LOOSE = new Set(['esPersona', 'esEdad', 'enPronombre', 'enEdad']);
 // «Eres/estás/te sientes… + adjetivo en -o/-a»: el verbo se busca en el texto ORIGINAL (con tildes) para no confundir «estás» (verbo) con «estas» (demostrativo: «estas tareas»).
-const ES_ATRIBUTO = /(?:^|[^a-záéíóúñ])(eres|estás|te sientes|te ves|te muestras|has sido|fuiste|te volviste|quedaste)\s+(?:(?:muy|más|mas|tan|bastante|siempre)\s+)?(?!(?:una?|el|la|lo|los|las|ahora|todo|toda|cuando|donde|como|para|otra|otro|de|en|con|por|sin)(?![a-záéíóúñ]))[a-záéíóúñ]{3,}(?:os|as|o|a)(?![a-záéíóúñ])/;
+const ES_ATRIBUTO = /(?:^|[^a-záéíóúñ])(eres|estás|te sientes|te ves|te muestras|te volviste|quedaste)\s+(?:(?:muy|más|mas|tan|bastante|siempre)\s+)?(?!(?:una?|el|la|lo|los|las|ahora|todo|toda|cuando|donde|como|para|otra|otro|de|en|con|por|sin|pieza|persona|parte|base|apoyo|ayuda|guia|guía|referencia|figura|voz|columna|puente|gente)(?![a-záéíóúñ]))(?![a-záéíóúñ]*(?:ando|iendo|yendo)(?![a-záéíóúñ]))[a-záéíóúñ]{3,}(?:os|as|o|a)(?![a-záéíóúñ])/;
 const hasGenderOrAgeMark = (text, knownText = '') => {
   if (ES_ATRIBUTO.test(String(text).toLowerCase())) return true;
   const plain = unaccent(text); const known = unaccent(knownText);
