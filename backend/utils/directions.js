@@ -70,17 +70,27 @@ function hasUnknownProperNoun(texts, knownText) {
 // ES-516 · Género, edad y trato: el texto de la IA no debe suponer el género ni la edad de la persona ni hablar de ella en tercera persona o de usted. Filtro por palabras, acotado y que falla cerrado:
 // NO intenta detectar todo adjetivo con género (eso daría falsos positivos); lo principal lo hace la guía (tú, formas neutras). Solo mira título y «por qué», nunca las citas de la persona.
 const GENDER_TERMS = Object.freeze({
-  esPlural: /\b(juntas|juntos|solas|solos|ambas|ambos|nosotras|nosotros|ellas|ellos|todas ustedes)\b/,
+  esPlural: /\b(juntas|juntos|solas|solos)\b/,
   esTercera: /\b(ella|la persona|esta persona|la usuaria|el usuario|la candidata|el candidato)\b/,
-  esUsted: /\b(usted|ustedes|su experiencia como usted)\b/,
-  esAtributo: /\b(eres|estas|te sientes|te ves|te muestras|has sido|fuiste|te volviste|quedaste)\s+(?:(?:muy|mas|tan|bastante|siempre)\s+)?(?!una?\b|el\b|la\b|lo\b|los\b|las\b|ahora\b|todo\b|toda\b|cuando\b|donde\b|como\b|para\b|siempre\b|otra\b|otro\b)[a-zñ]{3,}(os|as|o|a)\b/,
-  esPersona: /\b(mujer(es)?|hombre(s)?|madre|padre|esposa|esposo|senora|senor|chica|chico|nina|nino|abuela|abuelo)\b/,
+  esUsted: /\b(usted|ustedes)\b/,
+  enTercera: /\b(the person|this person|the user|the candidate)\b/,
+  // Palabras que, dichas de la persona, suponen su género o edad. Solo cuentan si la persona NO las escribió ella misma (ver LOOSE).
+  esPersona: /\b(mujer(es)?|hombre(s)?|senora|senor|chica|chico|nina|nino|(como|siendo|ser|eres|fuiste|una?|soy) (madre|padre|esposa|esposo|abuela|abuelo))\b/,
   esEdad: /\b(joven|jovenes|mayor de|jubilad[oa]s?|anos de edad|de tu edad|tu edad)\b/,
   enPronombre: /\b(she|he|her|hers|his|himself|herself|woman|women|man|men|mother|father|wife|husband|girl|boy|lady|gentleman|ladies)\b/,
   enEdad: /\b(young|elderly|older|retired|years old|your age)\b/,
-  enTercera: /\b(the person|this person|the user|the candidate)\b/,
 });
-const hasGenderOrAgeMark = (text) => { const plain = unaccent(text); return Object.values(GENDER_TERMS).some((re) => re.test(plain)); };
+const LOOSE = new Set(['esPersona', 'esEdad', 'enPronombre', 'enEdad']);
+// «Eres/estás/te sientes… + adjetivo en -o/-a»: el verbo se busca en el texto ORIGINAL (con tildes) para no confundir «estás» (verbo) con «estas» (demostrativo: «estas tareas»).
+const ES_ATRIBUTO = /(?:^|[^a-záéíóúñ])(eres|estás|te sientes|te ves|te muestras|has sido|fuiste|te volviste|quedaste)\s+(?:(?:muy|más|mas|tan|bastante|siempre)\s+)?(?!(?:una?|el|la|lo|los|las|ahora|todo|toda|cuando|donde|como|para|otra|otro|de|en|con|por|sin)(?![a-záéíóúñ]))[a-záéíóúñ]{3,}(?:os|as|o|a)(?![a-záéíóúñ])/;
+const hasGenderOrAgeMark = (text, knownText = '') => {
+  if (ES_ATRIBUTO.test(String(text).toLowerCase())) return true;
+  const plain = unaccent(text); const known = unaccent(knownText);
+  return Object.entries(GENDER_TERMS).some(([name, re]) => {
+    if (!LOOSE.has(name)) return re.test(plain);
+    return [...plain.matchAll(new RegExp(re.source, 'g'))].some((m) => !new RegExp('\\b' + m[0].split(' ').pop() + '\\b').test(known)); // lo que la persona escribió ella misma no se filtra
+  });
+};
 
 const directionId = (title) => `d-${sha(unaccent(normalizeText(title)).replace(/\s+/g, ' ').trim()).slice(0, 12)}`;
 
@@ -112,7 +122,7 @@ function validateDirections(output, ctx) {
     }
     if (!quotes.length) { discarded++; continue; } // sin cita verificada no hay sugerencia
     const texts = [title, why];
-    if (!outputIsClean(texts, quotes.map((q) => q.quote).join('\n') + '\n' + ctx.sentText) || hasMarketTerm(texts.join(' | ')) || hasGenderOrAgeMark(texts.join(' | '))) { discarded++; continue; }
+    if (!outputIsClean(texts, quotes.map((q) => q.quote).join('\n') + '\n' + ctx.sentText) || hasMarketTerm(texts.join(' | ')) || hasGenderOrAgeMark(texts.join(' | '), ctx.sentText)) { discarded++; continue; }
     if ([...numbersOf(texts.join(' '))].some((n) => !sourceNumbers.has(n))) { discarded++; continue; } // ningún número que la persona no haya escrito
     if (hasUnknownProperNoun(texts, knownText)) { discarded++; continue; }
     const id = directionId(title);
