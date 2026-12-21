@@ -72,9 +72,9 @@ function hasUnknownProperNoun(texts, knownText) {
 const GENDER_TERMS = Object.freeze({
   esPlural: /\b(juntas|juntos|solas|solos)\b/,
   // «la persona» / «the person» solo es tercera persona de QUIEN LEE cuando es el sujeto; no cuando describe a un tercero («atendías a la persona que llegaba», «with the person who…»).
-  esTercera: /\b(ella|la usuaria|la candidata|el candidato)\b|(?<!\b(?:a|con|de|del|para|por|en|sin|ante|hacia|entre|sobre|cada) )\b(?:la persona|esta persona|el usuario)\b(?! (?:que|quien|quienes|cuya|cuyo)\b)/,
+  esTercera: /\b(ella|la usuaria|la candidata|el candidato)\b|(?<!\b(?:a|con|de|del|para|por|en|sin|ante|hacia|entre|sobre|cada|eres|eras|fuiste|has sido|serás) )\b(?:la persona|esta persona|el usuario)\b(?! (?:que|quien|quienes|cuya|cuyo)\b)/,
   esUsted: /\b(usted|ustedes)\b/,
-  enTercera: /\bthe candidate\b|(?<!\b(?:to|with|for|of|by|from|about|each|every|per) )\b(?:the person|this person|the user)\b(?! (?:who|whom|that|whose)\b)/,
+  enTercera: /\bthe candidate\b|(?<!\b(?:to|with|for|of|by|from|about|each|every|per|are|were|as|be|been) )\b(?:the person|this person|the user)\b(?! (?:who|whom|that|whose)\b)/,
   // Palabras que, dichas de la persona, suponen su género o edad. Solo cuentan si la persona NO las escribió ella misma (ver LOOSE).
   esPersona: /\b(mujer(es)?|hombre(s)?|senora|senor|chica|chico|nina|nino|(como|siendo|ser|eres|fuiste|una?|soy) (madre|padre|esposa|esposo|abuela|abuelo))\b/,
   esEdad: /\b(joven|jovenes|mayor de|jubilad[oa]s?|anos de edad|de tu edad|tu edad)\b/,
@@ -82,10 +82,23 @@ const GENDER_TERMS = Object.freeze({
   enEdad: /\b(young|elderly|older|retired|years old|your age)\b/,
 });
 const LOOSE = new Set(['esPersona', 'esEdad', 'enPronombre', 'enEdad']);
-// «Eres/estás/te sientes… + adjetivo en -o/-a»: el verbo se busca en el texto ORIGINAL (con tildes) para no confundir «estás» (verbo) con «estas» (demostrativo: «estas tareas»).
-const ES_ATRIBUTO = /(?:^|[^a-záéíóúñ])(eres|estás|te sientes|te ves|te muestras|te volviste|quedaste)\s+(?:(?:muy|más|mas|tan|bastante|siempre)\s+)?(?!(?:una?|el|la|lo|los|las|ahora|todo|toda|cuando|donde|como|para|otra|otro|de|en|con|por|sin|pieza|persona|parte|base|apoyo|ayuda|guia|guía|referencia|figura|voz|columna|puente|gente)(?![a-záéíóúñ]))(?![a-záéíóúñ]*(?:ando|iendo|yendo)(?![a-záéíóúñ]))[a-záéíóúñ]{3,}(?:os|as|o|a)(?![a-záéíóúñ])/;
+// ES-518 · «Verbo de atribución + adjetivo o sustantivo con género» sobre el texto ORIGINAL en minúsculas (con tildes, para no confundir «estás» verbo con «estas» demostrativo).
+// En vez de «cualquier palabra en -o/-a» (que rechazaba «eres cimiento», «estás cerca de cerrar»), se vigilan solo ADJETIVOS DE PERSONA reconocibles por su terminación (participios -ado/-ido, -oso, -ivo, -ico, -ero…) y una lista corta de irregulares;
+// los sustantivos neutros («eres cimiento / nexo / respaldo / brújula») y los adverbios («cerca») no entran. Sigue sin ser exhaustivo: lo principal lo hace la guía.
+const W = '[a-záéíóúñ]';
+const VERBO = '(?:eres|estás|fuiste|has sido|pareces|resultaste|te sientes|te ves|te muestras|te volviste|quedaste|sigues siendo|siendo|demostraste ser|te describes como|te consideras|trabajaste como|actuaste como)';
+const INTENSO = '(?:(?:muy|más|mas|tan|bastante|siempre|súper|super|sumamente|realmente|extremadamente|verdaderamente|totalmente|completamente|además|también|ya|todavía|aún)[,\\s]+)*';
+const ADJ_PERSONA = '(?:' + W + '{2,}(?:ad[oa]s?|id[oa]s?|os[oa]s?|iv[oa]s?|ic[oa]s?|ner[oa]s?|buen[oa]s?|mal[oa]s?|list[oa]s?|seri[oa]s?|sincer[oa]s?|segur[oa]s?|abiert[oa]s?|call?ad[oa]s?|tranquil[oa]s?|content[oa]s?|calm[oa]s?|perfeccionista)|buen[oa]s?|mal[oa]s?|list[oa]s?|seri[oa]s?|sincer[oa]s?|segur[oa]s?|abiert[oa]s?|tranquil[oa]s?|content[oa]s?|calm[oa]s?|c[oó]mod[oa]s?|dispuest[oa]s?|cercan[oa]s?|r[aá]pid[oa]s?|sencill[oa]s?|honest[oa]s?)';
+const NO_ADJ = '(?!' + W + '*(?:ando|iendo|yendo)(?!' + W + '))'; // gerundios: «estás trabajando»
+const ES_ATRIBUTO = new RegExp('(?:^|[^a-záéíóúñ])' + VERBO + '[,\\s]+' + INTENSO + NO_ADJ + ADJ_PERSONA + '(?!' + W + ')');
+// «estas muy comprometida» (sin tilde): «estas» + intensificador solo puede ser el verbo; «estas tareas» no.
+const ES_ESTAS = new RegExp('(?:^|[^a-záéíóúñ])estas\\s+(?:muy|tan|bastante|súper|super|sumamente|realmente|extremadamente)\\s+' + ADJ_PERSONA + '(?!' + W + ')');
+// «la más/el más» tras un verbo de atribución marca el género por el artículo; «-dora/-tora/-sora» es femenino; «un/el … coordinador» supone masculino. Sustantivos neutros de la lista no cuentan («un motor del cambio»).
+const ES_ROL = new RegExp('(?:^|[^a-záéíóúñ])(?:eres|fuiste|has sido|siendo|trabajaste como|actuaste como|como)[,\\s]+(?:(?:la|el)\\s+m[aá]s\\b|(?:un|una|el|la|mi|tu)?\\s*(?:' + W + '+\\s+)?' + W + '+(?:dora|tora|sora)\\b|(?:un|el)\\s+(?:' + W + '+\\s+)?(?!(?:motor|mentor|factor|sector|valor|soporte)\\b)' + W + '{3,}(?:dor|tor|sor)\\b)');
+const ES_BARRA = /\p{L}+o\/a\b|\p{L}+a\/o\b|\p{L}+@\b/u; // «organizado/a»
 const hasGenderOrAgeMark = (text, knownText = '') => {
-  if (ES_ATRIBUTO.test(String(text).toLowerCase())) return true;
+  const lower = String(text).toLowerCase();
+  if (ES_ATRIBUTO.test(lower) || ES_ESTAS.test(lower) || ES_ROL.test(lower) || ES_BARRA.test(String(text))) return true;
   const plain = unaccent(text); const known = unaccent(knownText);
   return Object.entries(GENDER_TERMS).some(([name, re]) => {
     if (!LOOSE.has(name)) return re.test(plain);
