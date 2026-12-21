@@ -71,6 +71,34 @@ function profileSentence(lang, { role, organization, years, skills }) {
   const backed = skills && skills.length ? (lang === 'es' ? ` Capacidades con respaldo: ${skills.join(', ')}.` : ` Skills with backing: ${skills.join(', ')}.`) : '';
   return `${role}${where}${when}.${backed}`;
 }
+// ES-520 · El PDF no repite ideas ni mezcla personas gramaticales. Es lectura de lo que la persona ya confirmó: no se reescribe ni se inventa nada, solo se OMITE.
+//  - Una línea de un logro que repite (casi) al título o a una línea anterior se omite (≥ 75 % de las palabras con sentido de la más corta, comparadas por raíz).
+//  - El PDF habla en primera persona (es una hoja de vida): una línea que empieza con una marca CIERTA de tercera persona («Se …», «Ella …», «La persona …», pretérito en -ó, «She/He/The person …») se omite y se cuenta.
+const STOP = new Set(['de', 'la', 'el', 'los', 'las', 'un', 'una', 'y', 'o', 'en', 'a', 'con', 'por', 'para', 'del', 'al', 'que', 'se', 'lo', 'su', 'sus', 'the', 'an', 'and', 'of', 'to', 'in', 'for', 'with', 'my', 'mi', 'mis', 'i', 'yo']);
+const words = (text) => String(text).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').split(/[^a-z0-9]+/).filter((w) => (w.length > 1 || /\d/.test(w)) && !STOP.has(w));
+const stem = (w) => (w.length > 5 ? w.slice(0, 5) : w); // «renegocié»/«renegociación», «pago»/«pagos»: la misma idea
+function nearlySame(a, b) {
+  const x = new Set(words(a).map(stem)); const y = new Set(words(b).map(stem));
+  if (x.size === 0 || y.size === 0) return String(a).trim().toLowerCase() === String(b).trim().toLowerCase();
+  let common = 0; for (const w of x) if (y.has(w)) common += 1;
+  return common / Math.min(x.size, y.size) >= 0.75;
+}
+function isThirdPerson(line) {
+  const t = String(line).trim();
+  if (/^(?:se|ella|su|sus|she|he|they|her|his|their)(?![\p{L}])/iu.test(t)) return true;
+  if (/^(?:la\s+(?:persona|usuaria|candidata)|el\s+(?:usuario|candidato)|the\s+(?:person|user|candidate))(?![\p{L}])/iu.test(t)) return true;
+  const first = (t.match(/^\p{L}+/u) || [''])[0].toLowerCase();
+  return first.length > 3 && first.endsWith('ó'); // pretérito de tercera: «renegoció» (el de primera, «renegocié», no entra)
+}
+function tidyLines(title, lines) {
+  const kept = []; let omittedPerson = 0;
+  for (const line of lines) {
+    if (isThirdPerson(line)) { omittedPerson += 1; continue; }
+    if (nearlySame(title, line) || kept.some((k) => nearlySame(k, line))) continue;
+    kept.push(line);
+  }
+  return { kept, omittedPerson };
+}
 const MAX_CONTRIBUTIONS = 6;
 const PROFILE_TEXT_MAX = 600; // igual a PROFILE_MAX de resumeDelivery (que rechaza con 400 lo que pase de aquí)
 const MAX_PROFILE_SKILLS = 3;
@@ -115,7 +143,8 @@ function buildDocument({ lang, name, facts, backing = null, options = {} }) {
     for (const a of backing.achievements || []) {
       const title = clean(a.title, 160);
       if (!title) continue;
-      stories.push({ kind: 'story', title, lines: (a.lines || []).map((line) => clean(line, 400)).filter(Boolean).slice(0, 8), sources: [{ evidenceId: a.evidenceId, version: a.version, origin: a.origin === 'talk' ? 'talk' : 'map' }] });
+      const tidy = tidyLines(title, (a.lines || []).map((line) => clean(line, 400)).filter(Boolean));
+      stories.push({ kind: 'story', title, lines: tidy.kept.slice(0, 8), sources: [{ evidenceId: a.evidenceId, version: a.version, origin: a.origin === 'talk' ? 'talk' : 'map' }] });
     }
     const own = new Set(skills.map((f) => clean(f.value.name, 60).toLowerCase()));
     for (const k of backing.skills || []) {
@@ -151,11 +180,15 @@ function buildDocument({ lang, name, facts, backing = null, options = {} }) {
   const allowedBackers = new Set();
   const wantContributions = Boolean(backing) && !(options.contributions && options.contributions.include === false);
   if (wantContributions) {
+    // ES-520: una frase de respaldo sale UNA sola vez. Si varias capacidades se respaldan en el mismo logro (o en uno casi igual), comparten tarjeta («A · B») en vez de repetir la frase bajo cada una.
     for (const k of keywords) {
-      if (cards.length >= MAX_CONTRIBUTIONS) break;
       const backer = k.backers.find((x) => clean(x.title, 160));
       if (!backer) continue;
-      cards.push({ kind: 'card', title: k.label, text: clean(backer.title, 160), sources: [{ skillKey: k.skillKey, origin: 'map' }, { evidenceId: backer.evidenceId, version: backer.version, origin: backer.origin === 'talk' ? 'talk' : 'map' }] });
+      const text = clean(backer.title, 160);
+      const same = cards.find((c) => c.sources[1].evidenceId === backer.evidenceId || nearlySame(c.text, text));
+      if (same) { same.title = `${same.title} · ${k.label}`; same.sources.push({ skillKey: k.skillKey, origin: 'map' }); continue; }
+      if (cards.length >= MAX_CONTRIBUTIONS) continue;
+      cards.push({ kind: 'card', title: k.label, text, sources: [{ skillKey: k.skillKey, origin: 'map' }, { evidenceId: backer.evidenceId, version: backer.version, origin: backer.origin === 'talk' ? 'talk' : 'map' }] });
       allowedBackers.add(backer.evidenceId);
     }
     if (cards.length) sections.push({ key: 'contribution', heading: l.sections.contribution, blocks: cards });
