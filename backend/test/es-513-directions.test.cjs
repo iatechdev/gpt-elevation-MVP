@@ -2,7 +2,7 @@
 process.env.JWT_SECRET = process.env.JWT_SECRET || 'x'.repeat(48);
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const { validateDirections, hasMarketTerm, hasUnknownProperNoun, directionId, instructions, MIN_ANSWERS, MAX_ANSWERS } = require('../utils/directions');
+const { MAX_TOKENS, validateDirections, hasMarketTerm, hasGenderOrAgeMark, hasUnknownProperNoun, directionId, instructions, MIN_ANSWERS, MAX_ANSWERS } = require('../utils/directions');
 const { READY_ANSWERS } = require('../utils/guidedTalk');
 
 const T1 = 'Yo llevaba el seguimiento de cada familia y no cerraba el caso hasta confirmar que recibió la ayuda';
@@ -118,4 +118,41 @@ test('el prompt no promete ni pide nada fuera de lo acordado, y los topes coinci
     assert.ok(!/salary of|earn/i.test(p.replace(/NEVER mention[^\n]*/, '')), 'solo menciona sueldos para prohibirlos');
   }
   assert.equal(MIN_ANSWERS, READY_ANSWERS); assert.equal(MAX_ANSWERS, 20);
+});
+
+test('ES-516: el texto no puede suponer género ni edad ni hablar en tercera persona o de usted (ES y EN); las citas de la persona no se filtran', () => {
+  const bad = [
+    'Contaste que llegaron juntas y ordenaste el trabajo.', 'Ella llevaba el seguimiento de cada familia.', 'La persona coordina turnos de un equipo.',
+    'Usted llevaba el seguimiento de cada familia.', 'Eres organizada y llevabas el seguimiento de cada familia.', 'Como mujer, llevabas el seguimiento de cada familia.',
+    'Siendo joven, llevabas el seguimiento de cada familia.', 'You said she followed up with each family.', 'As a mother you followed up with each family.',
+    'You are young and followed up with each family.', 'The person followed up with each family.', 'La persona decide cada semana qué revisar.', 'Eres muy buena coordinando turnos.', 'Estás organizada y cierras los casos.', 'Eres muy cuidadosa con cada caso.',
+  ];
+  for (const why of bad) { assert.equal(hasGenderOrAgeMark(why), true, why); none(good({ why })); }
+  // lo que la persona escribió ella misma no se filtra (p. ej. si dijo «madre» en su relato)
+  const c2 = ctx(); c2.sentText += '\nSiendo madre aprendí a ordenar el tiempo';
+  assert.equal(hasGenderOrAgeMark('Hablaste de ser madre y de ordenar el tiempo.', c2.sentText), false);
+  assert.equal(hasGenderOrAgeMark('Como madre ordenabas el tiempo.', ctx().sentText), true);
+  const fine = ['Estás trabajando en equipo y repartiendo tareas.', 'Has sido pieza clave en el seguimiento de cada caso.', 'Atendías a la persona que llegaba y la orientabas.', 'Fuiste apoyo del equipo cada semana.', 'Eres pieza clave del equipo.', 'You worked with the person who arrived and guided them.', 'Estas tareas muestran que ordenas el trabajo.', 'Estas habilidades salen de lo que contaste.', 'Estas capacidades aparecen en tu mapa.', 'Lo hiciste más de una vez y mas de una semana.', 'Has sido responsable del seguimiento.', 'Eres capaz de coordinar.', 'Un equipo de ellos y ellas trabajaba contigo.', 'Tu casa madre y la oficina de padres de familia.', 'Contaste que llevabas el seguimiento de cada familia hasta cerrar el caso.', 'Dijiste que armaste el cuadro de turnos y lo revisabas cada lunes.', 'Eres una persona que cierra los casos.', 'Estás en un trabajo con personas.', 'Eres muy capaz de coordinar turnos.', 'You said you followed up with each family until the case closed.'];
+  for (const why of fine) assert.equal(hasGenderOrAgeMark(why), false, why);
+  assert.equal(run([good()]).directions.length, 1);
+  // la cita es de la persona y se conserva aunque diga «juntas»
+  const c = ctx(); c.usable.set(14, 'Las dos llegamos juntas y repartimos el trabajo'); c.sentText += '\nLas dos llegamos juntas y repartimos el trabajo';
+  assert.equal(run([good({ quotes: [{ turnId: 14, quote: 'llegamos juntas y repartimos el trabajo' }] })], c).directions.length, 1);
+});
+
+test('ES-516: la guía pide tú/you, sin género ni edad, en ES y EN', () => {
+  for (const loc of ['es', 'en']) { const text = instructions(loc); assert.match(text, /second person/); assert.match(text, /"tú"/); assert.match(text, /gender or age/); assert.match(text, /never "usted"/); }
+});
+
+test('ES-516: MAX_TOKENS = 3000 (el razonamiento del modelo consume parte de la salida) y la reserva de presupuesto del peor caso queda acotada', () => {
+  const { estimateTokens } = require('../utils/aiBudget');
+  const { fenceUntrusted } = require('../utils/promptSafety');
+  assert.equal(MAX_TOKENS, 3000);
+  // peor caso realista: 20 respuestas de 2.000 caracteres y 10 capacidades confirmadas
+  const talk = fenceUntrusted('x', Array.from({ length: MAX_ANSWERS }, (_, i) => `[turn ${i + 1}]\n${'a'.repeat(2000)}`).join('\n\n')).block;
+  const abilities = JSON.stringify(Array.from({ length: 10 }, (_, i) => ({ skillKey: `k${i}`.padEnd(30, 'k'), label: 'L'.repeat(40) })));
+  const prompt = `${instructions('es')}\n\nAllowed abilities (written by the platform, trusted):\n${abilities}\n\n${talk}`;
+  const reserve = estimateTokens({ messages: [{ content: prompt }], max_tokens: MAX_TOKENS });
+  assert.equal(reserve, Math.ceil(prompt.length / 3) + 3000, 'la reserva usa max_tokens completo');
+  assert.ok(reserve > 16000 && reserve < 19000, 'reserva por llamada en el peor caso: ' + reserve);
 });

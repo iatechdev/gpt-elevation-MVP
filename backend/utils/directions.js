@@ -26,7 +26,7 @@ const MAX_RAW_DIRECTIONS = 6; // más que esto no es una respuesta razonable del
 const MAX_QUOTE = 200;
 const MAX_TITLE = 80;
 const MAX_WHY = 400;
-const MAX_TOKENS = 1500;
+const MAX_TOKENS = 3000; // ES-516: con 1500 el razonamiento del modelo (≈870 tokens en una prueba real) dejaba solo 164 de margen para el JSON; el peor caso de reserva por llamada se recalcula en la prueba
 const CLAIM_MS = 90 * 1000; // una generación en curso reserva la fila este tiempo (cubre el timeout de la IA); luego otra puede tomarla
 const LANGUAGE = { es: 'Spanish', en: 'English' };
 const REQUEST_ID = /^[A-Za-z0-9_-]{8,64}$/;
@@ -67,6 +67,32 @@ function hasUnknownProperNoun(texts, knownText) {
   return false;
 }
 
+// ES-516 · Género, edad y trato: el texto de la IA no debe suponer el género ni la edad de la persona ni hablar de ella en tercera persona o de usted. Filtro por palabras, acotado y que falla cerrado:
+// NO intenta detectar todo adjetivo con género (eso daría falsos positivos); lo principal lo hace la guía (tú, formas neutras). Solo mira título y «por qué», nunca las citas de la persona.
+const GENDER_TERMS = Object.freeze({
+  esPlural: /\b(juntas|juntos|solas|solos)\b/,
+  // «la persona» / «the person» solo es tercera persona de QUIEN LEE cuando es el sujeto; no cuando describe a un tercero («atendías a la persona que llegaba», «with the person who…»).
+  esTercera: /\b(ella|la usuaria|la candidata|el candidato)\b|(?<!\b(?:a|con|de|del|para|por|en|sin|ante|hacia|entre|sobre|cada) )\b(?:la persona|esta persona|el usuario)\b(?! (?:que|quien|quienes|cuya|cuyo)\b)/,
+  esUsted: /\b(usted|ustedes)\b/,
+  enTercera: /\bthe candidate\b|(?<!\b(?:to|with|for|of|by|from|about|each|every|per) )\b(?:the person|this person|the user)\b(?! (?:who|whom|that|whose)\b)/,
+  // Palabras que, dichas de la persona, suponen su género o edad. Solo cuentan si la persona NO las escribió ella misma (ver LOOSE).
+  esPersona: /\b(mujer(es)?|hombre(s)?|senora|senor|chica|chico|nina|nino|(como|siendo|ser|eres|fuiste|una?|soy) (madre|padre|esposa|esposo|abuela|abuelo))\b/,
+  esEdad: /\b(joven|jovenes|mayor de|jubilad[oa]s?|anos de edad|de tu edad|tu edad)\b/,
+  enPronombre: /\b(she|he|her|hers|his|himself|herself|woman|women|man|men|mother|father|wife|husband|girl|boy|lady|gentleman|ladies)\b/,
+  enEdad: /\b(young|elderly|older|retired|years old|your age)\b/,
+});
+const LOOSE = new Set(['esPersona', 'esEdad', 'enPronombre', 'enEdad']);
+// «Eres/estás/te sientes… + adjetivo en -o/-a»: el verbo se busca en el texto ORIGINAL (con tildes) para no confundir «estás» (verbo) con «estas» (demostrativo: «estas tareas»).
+const ES_ATRIBUTO = /(?:^|[^a-záéíóúñ])(eres|estás|te sientes|te ves|te muestras|te volviste|quedaste)\s+(?:(?:muy|más|mas|tan|bastante|siempre)\s+)?(?!(?:una?|el|la|lo|los|las|ahora|todo|toda|cuando|donde|como|para|otra|otro|de|en|con|por|sin|pieza|persona|parte|base|apoyo|ayuda|guia|guía|referencia|figura|voz|columna|puente|gente)(?![a-záéíóúñ]))(?![a-záéíóúñ]*(?:ando|iendo|yendo)(?![a-záéíóúñ]))[a-záéíóúñ]{3,}(?:os|as|o|a)(?![a-záéíóúñ])/;
+const hasGenderOrAgeMark = (text, knownText = '') => {
+  if (ES_ATRIBUTO.test(String(text).toLowerCase())) return true;
+  const plain = unaccent(text); const known = unaccent(knownText);
+  return Object.entries(GENDER_TERMS).some(([name, re]) => {
+    if (!LOOSE.has(name)) return re.test(plain);
+    return [...plain.matchAll(new RegExp(re.source, 'g'))].some((m) => !new RegExp('\\b' + m[0].split(' ').pop() + '\\b').test(known)); // lo que la persona escribió ella misma no se filtra
+  });
+};
+
 const directionId = (title) => `d-${sha(unaccent(normalizeText(title)).replace(/\s+/g, ' ').trim()).slice(0, 12)}`;
 
 /**
@@ -97,7 +123,7 @@ function validateDirections(output, ctx) {
     }
     if (!quotes.length) { discarded++; continue; } // sin cita verificada no hay sugerencia
     const texts = [title, why];
-    if (!outputIsClean(texts, quotes.map((q) => q.quote).join('\n') + '\n' + ctx.sentText) || hasMarketTerm(texts.join(' | '))) { discarded++; continue; }
+    if (!outputIsClean(texts, quotes.map((q) => q.quote).join('\n') + '\n' + ctx.sentText) || hasMarketTerm(texts.join(' | ')) || hasGenderOrAgeMark(texts.join(' | '), ctx.sentText)) { discarded++; continue; }
     if ([...numbersOf(texts.join(' '))].some((n) => !sourceNumbers.has(n))) { discarded++; continue; } // ningún número que la persona no haya escrito
     if (hasUnknownProperNoun(texts, knownText)) { discarded++; continue; }
     const id = directionId(title);
@@ -112,6 +138,8 @@ function validateDirections(output, ctx) {
 
 const instructions = (locale) => `You help a person think about which DIRECTION of work their own words point to, so they can decide where to aim their résumé. You only suggest; the person decides.
 Write in ${LANGUAGE[locale]}. Rules, all mandatory:
+- Speak TO the person, in the second person singular and an informal register: in Spanish use "tú" (never "usted", never third person such as "cuenta que", "ella" or "la persona"); in English use "you". Example for "why": "Contaste que llevabas el seguimiento de cada familia" / "You said you followed up with each family".
+- Never assume or mention the person's gender or age (no "woman", "young", "mother", etc.). Avoid words that carry gender when they can be avoided: in Spanish prefer neutral wording ("tu experiencia", "lo que hiciste") over adjectives or participles that end in -o/-a about the person, and never use "juntas"/"juntos", "solas"/"solos" or similar. Do not infer anything about who they are beyond their own words.
 - Use ONLY what the person said in the delimited block. Never invent, embellish, round up or infer facts about them.
 - Suggest 2 or 3 directions, fewer if only one or two are clearly shown by what they said. Each direction is a general AREA of work (for example "coordinating a team's schedules"), not a company, institution, brand, job post or specific title at an employer. Write titles in sentence case: capital letters only for the first word.
 - "why" explains in one or two short sentences why their words point there, using only what they said. No numbers, names or percentages that the person did not write.
@@ -293,6 +321,6 @@ async function revokeForConsent(userId, transaction) {
 }
 
 module.exports = {
-  MAX_ANSWERS, MIN_ANSWERS, MAX_DIRECTIONS, MAX_TOKENS, CLAIM_MS, MARKET_TERMS, instructions, validateDirections, hasMarketTerm, hasUnknownProperNoun, directionId,
+  MAX_ANSWERS, MIN_ANSWERS, MAX_DIRECTIONS, MAX_TOKENS, CLAIM_MS, MARKET_TERMS, instructions, validateDirections, hasMarketTerm, hasGenderOrAgeMark, GENDER_TERMS, hasUnknownProperNoun, directionId,
   readDirections, generateDirections, chooseDirection, skipDirections, deleteDirections, revokeForConsent,
 };
