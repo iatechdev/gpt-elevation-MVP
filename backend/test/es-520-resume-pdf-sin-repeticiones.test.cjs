@@ -58,3 +58,28 @@ test('PDF real ES y EN: cada idea aparece una sola vez como texto y no queda nin
     assert.equal(/Se aseguraba|She made sure/.test(text), false);
   }
 });
+
+test('H1: un título corto (1–2 palabras con sentido) no descarta líneas con detalle; solo la idéntica sobra', () => {
+  const es = build('es', [story(1, 'Cambio de inventario', ['Cambio de inventario de la bodega norte con conteo cíclico', 'Cambio de inventario', 'Registré las diferencias en una hoja compartida'])], []);
+  assert.deepEqual(sec(es, 'achievement')[0].lines, ['Cambio de inventario de la bodega norte con conteo cíclico', 'Registré las diferencias en una hoja compartida']);
+  const en = build('en', [story(1, 'Inventory change', ['Inventory change for the north warehouse using cycle counts', 'Inventory change'])], []);
+  assert.deepEqual(sec(en, 'achievement')[0].lines, ['Inventory change for the north warehouse using cycle counts']);
+});
+
+test('H2: líneas parecidas con cifras u objetos distintos no se fusionan; si se fusionan, queda la más larga', () => {
+  const es = build('es', [story(1, 'Atención en tienda', ['Atendí 20 clientes por turno', 'Atendí 200 clientes por turno', 'Instalé equipos de cómputo en la sede', 'Instalé equipos médicos en la sede'])], []);
+  assert.equal(sec(es, 'achievement')[0].lines.length, 4);
+  const en = build('en', [story(1, 'Store service', ['I served 20 customers per shift', 'I served 200 customers per shift', 'I installed computer equipment at the site', 'I installed medical equipment at the site'])], []);
+  assert.equal(sec(en, 'achievement')[0].lines.length, 4);
+  const largaDespues = build('es', [story(1, 'Cierre', ['Revisé los pagos de proveedores', 'Revisé los pagos de proveedores cada viernes con el área contable'])], []);
+  assert.deepEqual(sec(largaDespues, 'achievement')[0].lines, ['Revisé los pagos de proveedores cada viernes con el área contable']);
+  const enLong = build('en', [story(1, 'Close', ['I reviewed supplier payments', 'I reviewed supplier payments every Friday with accounting'])], []);
+  assert.deepEqual(sec(enLong, 'achievement')[0].lines, ['I reviewed supplier payments every Friday with accounting']);
+});
+
+test('H3: «Se …» / «Su …» con mi/yo o verbo en primera persona es un resultado propio y se conserva; sin ellos se omite (ES y EN)', () => {
+  const es = build('es', [story(1, 'Control de errores', ['Se redujeron los errores de digitación con mi lista de verificación', 'Se aseguraba de que todo saliera a tiempo', 'Su meta era cerrar el mes sin pendientes', 'Su meta era cerrar el mes y lo logré con ayuda del equipo', 'Se revisó el cierre y propuse un cambio'])], []);
+  assert.deepEqual(sec(es, 'achievement')[0].lines, ['Se redujeron los errores de digitación con mi lista de verificación', 'Su meta era cerrar el mes y lo logré con ayuda del equipo', 'Se revisó el cierre y propuse un cambio']);
+  const en = build('en', [story(1, 'Error control', ['Their goal was to close the month without pending items', 'Their goal was to close the month and I reached it with my checklist', 'She made sure everything was on time'])], []);
+  assert.deepEqual(sec(en, 'achievement')[0].lines, ['Their goal was to close the month and I reached it with my checklist']);
+});

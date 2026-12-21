@@ -76,16 +76,36 @@ function profileSentence(lang, { role, organization, years, skills }) {
 //  - El PDF habla en primera persona (es una hoja de vida): una línea que empieza con una marca CIERTA de tercera persona («Se …», «Ella …», «La persona …», pretérito en -ó, «She/He/The person …») se omite y se cuenta.
 const STOP = new Set(['de', 'la', 'el', 'los', 'las', 'un', 'una', 'y', 'o', 'en', 'a', 'con', 'por', 'para', 'del', 'al', 'que', 'se', 'lo', 'su', 'sus', 'the', 'an', 'and', 'of', 'to', 'in', 'for', 'with', 'my', 'mi', 'mis', 'i', 'yo']);
 const words = (text) => String(text).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').split(/[^a-z0-9]+/).filter((w) => (w.length > 1 || /\d/.test(w)) && !STOP.has(w));
-const stem = (w) => (w.length > 5 ? w.slice(0, 5) : w); // «renegocié»/«renegociación», «pago»/«pagos»: la misma idea
-function nearlySame(a, b) {
+const stem = (w) => { const s = w.length > 3 ? w.replace(/s$/, '') : w; return s.length > 5 ? s.slice(0, 5) : s; }; // «renegocié»/«renegociación», «pago»/«pagos»: la misma idea
+const numbersIn = (text) => [...new Set(String(text).match(/\d+(?:[.,]\d+)?/g) || [])].sort().join('|');
+// Misma idea = mismas cifras Y (con ≥ 3 palabras con sentido en la más corta) casi las mismas palabras; con 1–2 palabras solo si son idénticas (no se descarta nada por parecerse a un título corto).
+// `covered`: cuánto de la línea `a` está dentro de `b` (para comparar con el título: la línea solo sobra si NO aporta detalle).
+function overlap(a, b) {
   const x = new Set(words(a).map(stem)); const y = new Set(words(b).map(stem));
-  if (x.size === 0 || y.size === 0) return String(a).trim().toLowerCase() === String(b).trim().toLowerCase();
   let common = 0; for (const w of x) if (y.has(w)) common += 1;
-  return common / Math.min(x.size, y.size) >= 0.75;
+  return { x, y, common };
 }
+function nearlySame(a, b) {
+  if (numbersIn(a) !== numbersIn(b)) return false;
+  const { x, y, common } = overlap(a, b);
+  if (x.size === 0 || y.size === 0) return String(a).trim().toLowerCase() === String(b).trim().toLowerCase();
+  if (Math.min(x.size, y.size) < 3) return x.size === y.size && common === x.size;
+  // La corta debe estar CONTENIDA en la larga (o casi idénticas): «equipos de cómputo» y «equipos médicos» comparten palabras pero ninguna contiene a la otra.
+  return common === Math.min(x.size, y.size) || common / Math.max(x.size, y.size) >= 0.9;
+}
+// La línea repite al título solo si el título tiene ≥ 3 palabras con sentido y la línea no añade nada (casi todas sus palabras están en el título) ni cambia las cifras.
+function repeatsTitle(title, line) {
+  if (String(title).trim().toLowerCase() === String(line).trim().toLowerCase()) return true; // idéntica al título: sobra siempre
+  if (numbersIn(title) !== numbersIn(line)) return false;
+  const { x: t, y: l, common } = overlap(title, line);
+  return t.size >= 3 && l.size > 0 && common / l.size >= 0.75;
+}
+const FIRST_PERSON = /(?:^|[^\p{L}])(?:mi|mis|yo|me|nos|nuestro|nuestra|i|my|me|we|our)(?![\p{L}])|[\p{L}]+(?:[éí]|amos|emos|imos|use|uve|uje)(?![\p{L}])|(?:^|[^\p{L}])(?:fui|hice|dije|pude|tuve|puse|supe|quise|vine|traje)(?![\p{L}])/iu;
 function isThirdPerson(line) {
   const t = String(line).trim();
-  if (/^(?:se|ella|su|sus|she|he|they|her|his|their)(?![\p{L}])/iu.test(t)) return true;
+  if (/^(?:ella|she|he|they)(?![\p{L}])/iu.test(t)) return true;
+  // «Se …», «Su …», «Her/His/Their …» pueden ser un resultado PROPIO («Se redujeron los errores con mi lista de verificación»): solo cuentan como tercera persona si la línea no trae mi/yo/verbo en primera.
+  if (/^(?:se|su|sus|her|his|their)(?![\p{L}])/iu.test(t)) return !FIRST_PERSON.test(t);
   if (/^(?:la\s+(?:persona|usuaria|candidata)|el\s+(?:usuario|candidato)|the\s+(?:person|user|candidate))(?![\p{L}])/iu.test(t)) return true;
   const first = (t.match(/^\p{L}+/u) || [''])[0].toLowerCase();
   return first.length > 3 && first.endsWith('ó'); // pretérito de tercera: «renegoció» (el de primera, «renegocié», no entra)
@@ -94,7 +114,9 @@ function tidyLines(title, lines) {
   const kept = []; let omittedPerson = 0;
   for (const line of lines) {
     if (isThirdPerson(line)) { omittedPerson += 1; continue; }
-    if (nearlySame(title, line) || kept.some((k) => nearlySame(k, line))) continue;
+    if (repeatsTitle(title, line)) continue;
+    const i = kept.findIndex((k) => nearlySame(k, line));
+    if (i >= 0) { if (line.length > kept[i].length) kept[i] = line; continue; } // si repiten, se conserva la más larga (la que trae el detalle)
     kept.push(line);
   }
   return { kept, omittedPerson };
