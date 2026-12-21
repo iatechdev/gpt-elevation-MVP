@@ -1,7 +1,7 @@
 // ES-493: textos de «Entrega v2» (maqueta aprobada Entrega v2.1). ES/EN; pendientes de revisión de tono con la guía Brújula, como los de ES-471.
 // Sin promesas de empleabilidad ni de «pasar filtros»; la traducción es automática y la aprueba la persona.
 const es = {
-  parts: ['Qué entra', 'Competencias clave', 'Vista previa', 'Descargar'], partsLabel: 'Partes de Entrega', partOf: (n: number) => `Parte ${n} de 4`,
+  parts: ['Qué entra', 'Competencias clave', 'Vista previa', 'Descargar'], partsLabel: 'Partes de Entrega',
   eyebrow: 'Paso 5 de 5 · Entrega',
   titles: { in: ['Qué ', 'entra', ' en tu hoja'], kw: ['Competencias ', 'clave', ' que ya demostraste'], pv: ['Vista ', 'previa', ''], dl: ['Descargar tu ', 'hoja', ''], tr: ['Revisar la ', 'traducción', ''] },
   ledes: { in: 'Tu hoja nueva junta lo de tu hoja de vida, lo que confirmaste al hablar y las capacidades de tu mapa. Deja fuera lo que no quieras.', kw: 'Agrupadas por categoría y cada una con su respaldo a la vista. Marca las que quieras en tu hoja.', pv: 'Así queda tu hoja. Revísala antes de descargarla.', dl: 'Un PDF de una sola columna, con texto real. No se guarda en nuestros servidores.', tr: 'Léela línea por línea y corrige lo que no suene bien. Hasta que la apruebes no se puede descargar en inglés.' },
@@ -62,7 +62,7 @@ const es = {
 }
 export type DeliveryV2Copy = typeof es
 const en: DeliveryV2Copy = {
-  parts: ['What goes in', 'Key skills', 'Preview', 'Download'], partsLabel: 'Parts of Delivery', partOf: (n: number) => `Part ${n} of 4`,
+  parts: ['What goes in', 'Key skills', 'Preview', 'Download'], partsLabel: 'Parts of Delivery',
   eyebrow: 'Step 5 of 5 · Delivery',
   titles: { in: ['What goes ', 'into', ' your résumé'], kw: ['Key skills you have ', 'already shown', ''], pv: ['', 'Preview', ''], dl: ['Download your ', 'résumé', ''], tr: ['Review the ', 'translation', ''] },
   ledes: { in: 'Your new résumé brings together what is in your résumé, what you confirmed while talking, and the abilities on your map. Leave out whatever you do not want.', kw: 'Grouped by category, each with its backing in view. Check the ones you want in your résumé.', pv: 'This is how your résumé looks. Check it before downloading.', dl: 'A single-column PDF with real text. It is not saved on our servers.', tr: 'Read it line by line and fix whatever does not sound right. Until you approve it, English cannot be downloaded.' },
