@@ -67,6 +67,21 @@ function hasUnknownProperNoun(texts, knownText) {
   return false;
 }
 
+// ES-516 · Género, edad y trato: el texto de la IA no debe suponer el género ni la edad de la persona ni hablar de ella en tercera persona o de usted. Filtro por palabras, acotado y que falla cerrado:
+// NO intenta detectar todo adjetivo con género (eso daría falsos positivos); lo principal lo hace la guía (tú, formas neutras). Solo mira título y «por qué», nunca las citas de la persona.
+const GENDER_TERMS = Object.freeze({
+  esPlural: /\b(juntas|juntos|solas|solos|ambas|ambos|nosotras|nosotros|ellas|ellos|todas ustedes)\b/,
+  esTercera: /\b(ella|la persona|esta persona|la usuaria|el usuario|la candidata|el candidato)\b/,
+  esUsted: /\b(usted|ustedes|su experiencia como usted)\b/,
+  esAtributo: /\b(eres|estas|te sientes|te ves|te muestras|has sido|fuiste|te volviste|quedaste)\s+(?:(?:muy|mas|tan|bastante|siempre)\s+)?(?!una?\b|el\b|la\b|lo\b|los\b|las\b|ahora\b|todo\b|toda\b|cuando\b|donde\b|como\b|para\b|siempre\b|otra\b|otro\b)[a-zñ]{3,}(os|as|o|a)\b/,
+  esPersona: /\b(mujer(es)?|hombre(s)?|madre|padre|esposa|esposo|senora|senor|chica|chico|nina|nino|abuela|abuelo)\b/,
+  esEdad: /\b(joven|jovenes|mayor de|jubilad[oa]s?|anos de edad|de tu edad|tu edad)\b/,
+  enPronombre: /\b(she|he|her|hers|his|himself|herself|woman|women|man|men|mother|father|wife|husband|girl|boy|lady|gentleman|ladies)\b/,
+  enEdad: /\b(young|elderly|older|retired|years old|your age)\b/,
+  enTercera: /\b(the person|this person|the user|the candidate)\b/,
+});
+const hasGenderOrAgeMark = (text) => { const plain = unaccent(text); return Object.values(GENDER_TERMS).some((re) => re.test(plain)); };
+
 const directionId = (title) => `d-${sha(unaccent(normalizeText(title)).replace(/\s+/g, ' ').trim()).slice(0, 12)}`;
 
 /**
@@ -97,7 +112,7 @@ function validateDirections(output, ctx) {
     }
     if (!quotes.length) { discarded++; continue; } // sin cita verificada no hay sugerencia
     const texts = [title, why];
-    if (!outputIsClean(texts, quotes.map((q) => q.quote).join('\n') + '\n' + ctx.sentText) || hasMarketTerm(texts.join(' | '))) { discarded++; continue; }
+    if (!outputIsClean(texts, quotes.map((q) => q.quote).join('\n') + '\n' + ctx.sentText) || hasMarketTerm(texts.join(' | ')) || hasGenderOrAgeMark(texts.join(' | '))) { discarded++; continue; }
     if ([...numbersOf(texts.join(' '))].some((n) => !sourceNumbers.has(n))) { discarded++; continue; } // ningún número que la persona no haya escrito
     if (hasUnknownProperNoun(texts, knownText)) { discarded++; continue; }
     const id = directionId(title);
@@ -112,6 +127,8 @@ function validateDirections(output, ctx) {
 
 const instructions = (locale) => `You help a person think about which DIRECTION of work their own words point to, so they can decide where to aim their résumé. You only suggest; the person decides.
 Write in ${LANGUAGE[locale]}. Rules, all mandatory:
+- Speak TO the person, in the second person singular and an informal register: in Spanish use "tú" (never "usted", never third person such as "cuenta que", "ella" or "la persona"); in English use "you". Example for "why": "Contaste que llevabas el seguimiento de cada familia" / "You said you followed up with each family".
+- Never assume or mention the person's gender or age (no "woman", "young", "mother", etc.). Avoid words that carry gender when they can be avoided: in Spanish prefer neutral wording ("tu experiencia", "lo que hiciste") over adjectives or participles that end in -o/-a about the person, and never use "juntas"/"juntos", "solas"/"solos" or similar. Do not infer anything about who they are beyond their own words.
 - Use ONLY what the person said in the delimited block. Never invent, embellish, round up or infer facts about them.
 - Suggest 2 or 3 directions, fewer if only one or two are clearly shown by what they said. Each direction is a general AREA of work (for example "coordinating a team's schedules"), not a company, institution, brand, job post or specific title at an employer. Write titles in sentence case: capital letters only for the first word.
 - "why" explains in one or two short sentences why their words point there, using only what they said. No numbers, names or percentages that the person did not write.
@@ -293,6 +310,6 @@ async function revokeForConsent(userId, transaction) {
 }
 
 module.exports = {
-  MAX_ANSWERS, MIN_ANSWERS, MAX_DIRECTIONS, MAX_TOKENS, CLAIM_MS, MARKET_TERMS, instructions, validateDirections, hasMarketTerm, hasUnknownProperNoun, directionId,
+  MAX_ANSWERS, MIN_ANSWERS, MAX_DIRECTIONS, MAX_TOKENS, CLAIM_MS, MARKET_TERMS, instructions, validateDirections, hasMarketTerm, hasGenderOrAgeMark, GENDER_TERMS, hasUnknownProperNoun, directionId,
   readDirections, generateDirections, chooseDirection, skipDirections, deleteDirections, revokeForConsent,
 };
