@@ -69,7 +69,7 @@ async function proposeAssessments(userId, rawBody) {
   }));
   const { block } = fenceUntrusted('confirmed evidence cards written by the person', JSON.stringify(cards));
   const prompt = `${instructions(locale)}\n\nRubrics (written by the platform's client, trusted):\n${JSON.stringify(rubrics)}\n\n${block}`;
-  const output = await askForJson({ userId, kind: 'assessment_proposal', prompt, maxTokens: 2000 });
+  const output = await askForJson({ userId, kind: 'assessment_proposal', prompt, maxTokens: 3000 });
 
   const { valid, rejected } = skillMap.validateAssessmentOutput(output, { skillKeys: new Set(selected.map((s) => s.skillKey)), evidence: new Map(evidence.map((e) => [e.evidenceId, { version: e.version, payload: e.payload }])) });
   if (Array.isArray(output) && output.length > 0 && !valid.length) throw invalidOutput();

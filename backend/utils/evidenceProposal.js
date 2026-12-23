@@ -86,7 +86,7 @@ async function proposeEvidence(userId, rawBody) {
 
   const body = [...usable].map(([id, text]) => `[turn ${id}]\n${redactSecrets(text)}`).join('\n\n');
   const { block } = fenceUntrusted("the person's own messages", body);
-  const output = await askForJson({ userId, kind: 'evidence_proposal', prompt: `${instructions(locale)}\n\n${block}`, maxTokens: 1500 });
+  const output = await askForJson({ userId, kind: 'evidence_proposal', prompt: `${instructions(locale)}\n\n${block}`, maxTokens: 3000 });
 
   const payload = buildPayload(output);
   if (!Array.isArray(output.quotes) || output.quotes.length > 8) throw invalidOutput();
@@ -115,4 +115,4 @@ async function proposeEvidence(userId, rawBody) {
   return { proposal: { payload, origins }, usedTurns: usable.size, warnings, token: signed.token, expiresAt: signed.expiresAt };
 }
 
-module.exports = { proposeEvidence, buildPayload };
+module.exports = { proposeEvidence, buildPayload, instructions };

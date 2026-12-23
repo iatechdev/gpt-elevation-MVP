@@ -168,7 +168,7 @@ async function proposeInsights(userId, rawBody) {
   const skillKeys = new Set(skills.map((s) => s.key));
   const body = ['chat', 'diary', 'resume'].flatMap((source) => [...texts[source]].map(([id, text]) => `[${source} ${id}]\n${redactSecrets(text)}`)).join('\n\n');
   const { block } = fenceUntrusted("the person's own messages, diary entries and résumé", body);
-  const output = await askForJson({ userId, kind: 'insight_proposal', prompt: `${instructions(parsed.locale, skills)}\n\n${block}`, maxTokens: 2000 });
+  const output = await askForJson({ userId, kind: 'insight_proposal', prompt: `${instructions(parsed.locale, skills)}\n\n${block}`, maxTokens: 3000 });
   if (!Array.isArray(output) || output.length > MAX_INSIGHTS * 2) throw invalidOutput();
 
   const insights = [];

@@ -5,7 +5,7 @@
 
 const anthropic = require('./anthropic');
 const { callClaude, AiBudgetNotConfiguredError, AiBudgetExhaustedError } = require('./aiClient');
-const { textOf } = require('./claudeText');
+const { textOf, diagnoseOutput } = require('./claudeText');
 const { normalizeText } = require('./promptSafety');
 
 class ProposalError extends Error {
@@ -18,14 +18,20 @@ class ProposalError extends Error {
 }
 const invalidOutput = () => new ProposalError(502, 'invalid_model_output', 'La propuesta no es válida. Inténtalo de nuevo.', 'The proposal is not valid. Try again.');
 
+// ES-524: el razonamiento del modelo cuenta contra max_tokens (una prueba real gastó ≈870 de 1.336 de salida en razonamiento). Esfuerzo bajo = razonamiento corto, igual que el chat y las recomendaciones (ES43-QA-01).
+const JSON_OUTPUT_CONFIG = { effort: 'low' };
+
 // Llama a Claude y devuelve el JSON de la respuesta. Un JSON roto es una salida inválida (502 reintentable), nunca un 500.
+// La salida inválida deja un log distinguible SIN contenido: empty | truncated | bad_json, con stop_reason y tokens.
 async function askForJson({ userId, kind, prompt, maxTokens }) {
   const message = await callClaude({
-    userId, kind, body: { model: anthropic.MODEL, max_tokens: maxTokens, messages: [{ role: 'user', content: prompt }] },
+    userId, kind, body: { model: anthropic.MODEL, max_tokens: maxTokens, output_config: JSON_OUTPUT_CONFIG, messages: [{ role: 'user', content: prompt }] },
   });
+  const raw = textOf(message);
   try {
-    return JSON.parse(textOf(message).replace(/```json|```/g, '').trim());
+    return JSON.parse(raw.replace(/```json|```/g, '').trim());
   } catch {
+    console.error('Propuesta de IA: salida inválida', JSON.stringify({ kind, ...diagnoseOutput(message, raw, maxTokens) }));
     throw invalidOutput();
   }
 }
