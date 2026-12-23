@@ -1,4 +1,5 @@
 // [QA-Claude-5] #456: mutaciones propias de utils/operatorLink.js y utils/adminAudit.js (copia de trabajo de QA, restaurada con git). Cada una rehace la base y corre qa/qa5-456.cjs.
+require('./qa5-guard.cjs').local() // solo bucle local (ver qa5-guard.cjs)
 const fs = require('fs'); const cp = require('child_process'); const B = (process.env.QA_TOOLS || '.') + '/qa5/main/backend'; const OL = B + '/utils/operatorLink.js', AA = B + '/utils/adminAudit.js'
 const PW = fs.readFileSync((process.env.QA_TOOLS || '.') + '/qa5/pw.txt', 'utf8').trim()
 const M = [

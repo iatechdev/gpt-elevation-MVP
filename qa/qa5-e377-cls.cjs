@@ -2,6 +2,7 @@
 //  (A) CARGA de la ruta «Plan» con un plan aceptado (10 corridas, el método de los PR anteriores) y
 //  (B) la interacción de GUARDAR con el servidor lento: la decisión del experimento (acción que ya existía en `main`) frente a «Confirmar plan» (nueva en el PR), para ver si el desplazamiento del aviso «Guardando…» es del PR o previo.
 // Uso: PLAYWRIGHT_MODULE=... PR=http://127.0.0.1:4361 MAIN=http://127.0.0.1:4362 API=http://127.0.0.1:8197 FRONT=<t2/frontend> node qa/e377-cls.cjs
+require('./qa5-guard.cjs').local() // solo bucle local (ver qa5-guard.cjs)
 const fs = require('fs'); const path = require('path'); const { chromium } = require(process.env.PLAYWRIGHT_MODULE); const API = process.env.API || 'http://127.0.0.1:8197'; const PR = process.env.PR, MAIN = process.env.MAIN
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms)); const med = (a) => [...a].sort((x, y) => x - y)[Math.floor(a.length / 2)]
 const src = fs.readFileSync(path.join(process.env.FRONT, 'scripts', 'es237-2b-check.cjs'), 'utf8'); const x = new Function(src.slice(src.indexOf('const T = {'), src.indexOf('const newPersona')) + '; return T')().es

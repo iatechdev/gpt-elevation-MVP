@@ -1,5 +1,6 @@
 // [QA-Claude-5] PR #393 (ES-329): lógica de semana/tendencia de «Mi panel» contra un ORÁCULO independiente (aritmética de días enteros, sin Date para el calendario).
 // Uso: FRONT=<pr393/frontend> node qa/qa5-393-logic.mjs   (se relanza a sí mismo con TZ distinta por cada zona)
+import './qa5-guard-local.cjs' // destinos permitidos (ver qa5-guard.cjs): debe ser la primera importación
 import { spawnSync } from 'node:child_process'
 import { pathToFileURL } from 'node:url'
 import path from 'node:path'

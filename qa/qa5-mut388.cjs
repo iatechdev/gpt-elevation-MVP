@@ -1,4 +1,5 @@
 // Mutaciones de #388 sobre la copia tools/qa5/mut (solo local). Uso: node qa5-mut388.cjs K1..K7
+require('./qa5-guard.cjs').local() // solo bucle local (ver qa5-guard.cjs)
 const fs = require('fs'); const F = (process.env.QA_TOOLS || '.') + '/qa5/mut/backend/routes/landingContent.js'
 const CHECK = "if (!publishableKeys.has(key))"
 const muts = {

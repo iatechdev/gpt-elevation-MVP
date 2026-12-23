@@ -1,6 +1,7 @@
 // QA-Claude-5 · PR #390 (ES-110 PR1). Harness propio (derivado del patrón de es-110-postgres.cjs, sin modificar el código de la app).
 //   QA_BACKEND=<ruta a backend/ del PR o de main> QA_PG=postgres://...@127.0.0.1:54361/postgres QA_OUT=<archivo json> node qa/qa5-390.cjs
 // Imprime resultados por caso (OK/FALLA) y escribe un resumen determinista (sin ids ni fechas) para comparar PR vs main.
+require('./qa5-guard.cjs').local() // solo bucle local (ver qa5-guard.cjs)
 const crypto = require('node:crypto');
 const { once } = require('node:events');
 const path = require('node:path');

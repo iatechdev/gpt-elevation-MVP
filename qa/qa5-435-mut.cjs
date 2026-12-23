@@ -1,5 +1,6 @@
 // [QA-Claude-5] #435: mutaciones propias sobre listShares (copia de trabajo de QA; se restaura con git). Corre la prueba NUEVA (es-303-postgres de la PR) y la ANTERIOR (main) contra cada mutante.
 // Uso: ES303_TEST_DATABASE_URL=postgres://...@127.0.0.1:PUERTO/postgres node qa/qa5-435-mut.cjs   (cwd: backend/ del worktree de la PR; es-303-old.cjs = archivo de main)
+require('./qa5-guard.cjs').local() // solo bucle local (ver qa5-guard.cjs)
 const fs = require('fs'); const cp = require('child_process'); const F = 'utils/reviews.js'; const orig = fs.readFileSync(F, 'utf8')
 const A = "reviewerName: names.get(row.reviewerId) ?? null"
 const M = {

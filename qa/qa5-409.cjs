@@ -1,5 +1,6 @@
 // [QA-Claude-5] PR #409 (E45-1 / ES-182): Manifiesto ético con versión en inglés (contentEn). Backend REAL (roles reales, PostgreSQL desechable) + build fresco + Chromium. Datos sintéticos, 0 IA.
 // Uso: PLAYWRIGHT_MODULE=... AXE=... BASE=http://127.0.0.1:4402 API=http://127.0.0.1:8402 CRED=<cred409.json> DATABASE_URL=<pg> NODE_PATH=<backend/node_modules> node qa/qa5-409.cjs
+require('./qa5-guard.cjs').local() // solo bucle local (ver qa5-guard.cjs)
 const fs = require('fs'); const { chromium } = require(process.env.PLAYWRIGHT_MODULE); const axeSource = fs.readFileSync(process.env.AXE, 'utf8'); const { Client } = require('pg')
 const BASE = process.env.BASE, API = process.env.API, CRED = JSON.parse(fs.readFileSync(process.env.CRED, 'utf8'))
 let ok = 0, bad = 0; const check = (l, c, ev) => { if (c) { ok++; console.log('OK    ' + l) } else { bad++; console.log('FALLA ' + l + (ev !== undefined ? ' · ' + String(ev).slice(0, 400) : '')) } }

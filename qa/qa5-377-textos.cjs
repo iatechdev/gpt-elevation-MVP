@@ -1,5 +1,6 @@
 // QA-Claude-5 · #377: los 3 textos nuevos del paso 3 coinciden LITERALMENTE con los aprobados (ES-237, comentario 12710) y no hay otro texto nuevo en copy.ts respecto a main.
 // Uso: node qa/qa5-377-textos.cjs <ruta copy.ts del PR> <ruta copy.ts de main>
+require('./qa5-guard.cjs').local() // solo bucle local (ver qa5-guard.cjs)
 const fs = require('fs'); const [pr, main] = process.argv.slice(2).map(p => fs.readFileSync(p, 'utf8'))
 const approved = {
   availability: ['Disponibilidad semanal confirmada', 'Confirmed weekly availability'], resource: ['Recursos del catálogo', 'Catalog resources'],

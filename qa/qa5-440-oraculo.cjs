@@ -1,4 +1,5 @@
 // [QA-Claude-5] #440 F1/F2/F5: oráculo estático. Compara la tabla «Mapa de claves i18n» del diseño aprobado (commit f77a22ee, docs/ux/es-revision-copies/index.html) con shared/landing-content.json del PR y de main.
+require('./qa5-guard.cjs').local() // solo bucle local (ver qa5-guard.cjs)
 const fs = require('fs'); const vm = require('vm'); const html = fs.readFileSync((process.env.QA_TOOLS || '.') + '/qa5/out/design-440.html', 'utf8')
 const a = html.indexOf('const K = ['); const m = /\r?\n\]\r?\nconst KM/.exec(html.slice(a)); const K = vm.runInNewContext(html.slice(a, a + m.index + m[0].indexOf("]") + 1) + '; K')
 const norm = (s) => String(s).replace(/\s+/g, ' ').trim()

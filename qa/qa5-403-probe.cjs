@@ -1,4 +1,5 @@
 // [QA-Claude-5] sonda: superadmin a 390 px, Menú → «Manifiesto ético»: ¿dónde se aterriza?
+require('./qa5-guard.cjs').local() // solo bucle local (ver qa5-guard.cjs)
 const fs=require('fs');const {chromium}=require(process.env.PLAYWRIGHT_MODULE);const CRED=JSON.parse(fs.readFileSync(process.env.CRED,'utf8'))
 ;(async()=>{const br=await chromium.launch();const s=await (await fetch(process.env.API+'/api/login',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({email:CRED.super,password:CRED.pass})})).json()
 for(const lang of ['es','en']){const ctx=await br.newContext({viewport:{width:390,height:844}});const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message))

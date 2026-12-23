@@ -1,5 +1,6 @@
 // [QA-Claude-5] Regresión local sobre main: PUERTA DE ALCANZABILIDAD POR ROL. Un perfil (ROLE) × ES/EN × 1360/390 × cada ruta estática: acceso esperado (tabla access.ts) vs observado, axe, desborde, errores de JS, y los enlaces del menú (barra lateral / cajón) contra navGroups. Backend real + PG desechable + build fresco. Datos sintéticos.
 // Uso: ROLE=user|therapist|admin|superadmin|board PLAYWRIGHT_MODULE=... AXE=... BASE=http://127.0.0.1:4402 node qa/qa5-reg-gate.cjs  (cred-reg.json de qa5-reg-seed.cjs)
+require('./qa5-guard.cjs').local() // solo bucle local (ver qa5-guard.cjs)
 const fs = require('fs'); const { chromium } = require(process.env.PLAYWRIGHT_MODULE); const axeSource = fs.readFileSync(process.env.AXE, 'utf8')
 const BASE = process.env.BASE; const ROLE = process.env.ROLE; const U = JSON.parse(fs.readFileSync((process.env.QA_TOOLS || '.') + '/qa5/cred-reg.json', 'utf8')).users[ROLE]
 const ZONES = { person: ['user', 'superadmin'], professional: ['therapist', 'superadmin'], admin: ['admin', 'superadmin'], board: ['board', 'superadmin'], member: ['user', 'admin', 'superadmin', 'therapist', 'board'] }

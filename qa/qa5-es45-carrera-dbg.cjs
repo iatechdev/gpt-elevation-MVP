@@ -1,4 +1,5 @@
 // [QA-Claude-5] ES-45 Fase 0: depuración del tramo rutas → experimento → plan (UI). Uso: TOKEN_=... LANG_=es node qa/qa5-es45-carrera-dbg.cjs
+require('./qa5-guard.cjs').local() // solo bucle local (ver qa5-guard.cjs)
 const { chromium } = require(process.env.PLAYWRIGHT_MODULE); const BASE = process.env.BASE; const lang = process.env.LANG_ || 'es'
 const dump = async (page, tag) => console.log('>>', tag, JSON.stringify(await page.evaluate(() => ({ url: location.pathname, status: [...document.querySelectorAll('[role=status],[role=alert]')].map((e) => e.textContent.trim().slice(0, 140)).filter(Boolean), btns: [...document.querySelectorAll('main button')].filter((b) => b.offsetParent).map((b) => (b.disabled ? '(x)' : '') + b.textContent.trim().slice(0, 45)), h: [...document.querySelectorAll('main h2,main h3')].map((e) => e.textContent.trim().slice(0, 50)), t: document.querySelector('main').textContent.replace(/\s+/g, ' ').slice(0, 700) }))))
 ;(async () => {

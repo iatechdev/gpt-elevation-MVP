@@ -1,5 +1,6 @@
 // [QA-Claude-5] PR #430 (ES-359 B3: /admin/content con 403 sin «Reintentar») vs main (control). Backend REAL + PG desechable + builds frescos + Chromium. Datos sintéticos.
 // Uso: PR=http://127.0.0.1:4405 MAIN=http://127.0.0.1:4403 (resto como las demás) node qa/qa5-430.cjs
+require('./qa5-guard.cjs').local() // solo bucle local (ver qa5-guard.cjs)
 const fs = require('fs'); const { chromium } = require(process.env.PLAYWRIGHT_MODULE); const axeSource = fs.readFileSync(process.env.AXE, 'utf8'); const PR = process.env.PR, MAIN = process.env.MAIN
 const CR = JSON.parse(fs.readFileSync((process.env.QA_TOOLS || '.') + '/qa5/cred-reg.json', 'utf8')); const U = CR.users; let ok = 0, bad = 0; const check = (l, c, ev) => { if (c) { ok++; console.log('OK    ' + l) } else { bad++; console.log('FALLA ' + l + (ev !== undefined ? ' · ' + String(ev).slice(0, 420) : '')) } }
 const info = (...a) => console.log('INFO ', ...a)

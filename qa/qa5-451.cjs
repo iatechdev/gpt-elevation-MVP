@@ -1,5 +1,6 @@
 // [QA-Claude-5] PR #451 (ES-381): /manifiesto CLS A/B INTERCALADO (PR vs main), CPU×4, con y sin fuente retrasada, anchos 320..1360, ES/EN claro/oscuro; texto idéntico; estados cargando/error/vacío/corto; teclado; axe.
 // Uso: PR=http://127.0.0.1:4511 MAIN=http://127.0.0.1:4512 PLAYWRIGHT_MODULE=... AXE=... node qa/qa5-451.cjs   (sin backend: /api simulado con page.route)
+require('./qa5-guard.cjs').local() // solo bucle local (ver qa5-guard.cjs)
 const fs = require('fs'); const { chromium } = require(process.env.PLAYWRIGHT_MODULE); const axeSource = fs.readFileSync(process.env.AXE, 'utf8')
 const PR = process.env.PR, MAIN = process.env.MAIN; let ok = 0, bad = 0
 const check = (l, c, ev) => { if (c) { ok++; console.log('OK    ' + l) } else { bad++; console.log('FALLA ' + l + (ev !== undefined ? ' · ' + String(ev).slice(0, 400) : '')) } }

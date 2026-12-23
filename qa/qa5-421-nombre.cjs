@@ -1,4 +1,5 @@
 // [QA-Claude-5] #421 cabeza 46c4814f: «Mis autorizaciones» con el nombre de la persona revisora (campo reviewerName que aún no envía el servidor: se simula SOLO esa respuesta). Nombre hostil y largo como TEXTO, sin desborde, axe 0; sin nombre → «Persona revisora».
+require('./qa5-guard.cjs').local() // solo bucle local (ver qa5-guard.cjs)
 const fs = require('fs'); const { chromium } = require(process.env.PLAYWRIGHT_MODULE); const axeSource = fs.readFileSync(process.env.AXE, 'utf8')
 const BASE = process.env.BASE; const U = JSON.parse(fs.readFileSync((process.env.QA_TOOLS || '.') + '/qa5/cred421.json', 'utf8')).users; let ok = 0, bad = 0; const check = (l, c, ev) => { if (c) { ok++; console.log('OK    ' + l) } else { bad++; console.log('FALLA ' + l + (ev !== undefined ? ' · ' + String(ev).slice(0, 400) : '')) } }
 const NAME = '<img src=x onerror="window.__xss=1"> Ana de las Nieves Fernández-Villaverde y Montenegro-Echeverría de la Santísima Trinidad'

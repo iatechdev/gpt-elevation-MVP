@@ -1,5 +1,6 @@
 // [QA-Claude-5] PR #437 (ES-372 / O428-1): «Mi contexto» en Mi panel solo para quien entra a /app/onboarding. PR vs main (control). Backend REAL + PG desechable + builds frescos + Chromium. Datos sintéticos.
 // Uso: PR=http://127.0.0.1:4402 MAIN=http://127.0.0.1:4403 PLAYWRIGHT_MODULE=... AXE=... node qa/qa5-437.cjs   (cred-reg.json de qa5-reg-seed.cjs; MUT=1 para la corrida de mutaciones: solo flujo de enlace)
+require('./qa5-guard.cjs').local() // solo bucle local (ver qa5-guard.cjs)
 const fs = require('fs'); const { chromium } = require(process.env.PLAYWRIGHT_MODULE); const axeSource = fs.readFileSync(process.env.AXE, 'utf8'); const PR = process.env.PR, MAIN = process.env.MAIN
 const U = JSON.parse(fs.readFileSync((process.env.QA_TOOLS || '.') + '/qa5/cred-reg.json', 'utf8')).users; let ok = 0, bad = 0; const check = (l, c, ev) => { if (c) { ok++; console.log('OK    ' + l) } else { bad++; console.log('FALLA ' + l + (ev !== undefined ? ' · ' + String(ev).slice(0, 380) : '')) } }
 const info = (...a) => console.log('INFO ', ...a)

@@ -1,5 +1,6 @@
 // [QA-Claude-5] Regresión sobre main: CLS absoluto (gate ≤ 0,1) a 390 px y 1360 px, CPU×4, latencia añadida a /api/*, en las pantallas principales de cada perfil (ES y EN). Backend real + PG desechable.
 // Uso: PLAYWRIGHT_MODULE=... BASE=http://127.0.0.1:4402 RUNS=3 DELAYS=150,900 node qa/qa5-reg-cls.cjs
+require('./qa5-guard.cjs').local() // solo bucle local (ver qa5-guard.cjs)
 const fs = require('fs'); const { chromium } = require(process.env.PLAYWRIGHT_MODULE); const BASE = process.env.BASE; const RUNS = Number(process.env.RUNS || 3); const DELAYS = (process.env.DELAYS || '150,900').split(',').map(Number)
 const U = JSON.parse(fs.readFileSync((process.env.QA_TOOLS || '.') + '/qa5/cred-reg.json', 'utf8')).users
 const PAGES = [[null, '/'], [null, '/login'], [null, '/login?mode=register'], [null, '/manifiesto'], ['user', '/app/dashboard'], ['user', '/app/checkin'], ['user', '/app/chat'], ['user', '/app/diary'], ['user', '/app/evidence'], ['user', '/app/plan'], ['user', '/app/data'], ['user', '/app/professional-reviews'], ['therapist', '/therapist/dashboard'], ['therapist', '/app/professional-reviews'], ['admin', '/admin/dashboard'], ['admin', '/admin/users'], ['superadmin', '/admin/metrics'], ['board', '/manifiesto']]

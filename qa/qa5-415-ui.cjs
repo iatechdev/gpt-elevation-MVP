@@ -1,5 +1,6 @@
 // [QA-Claude-5] PR #415 (ES-364): marcador de altura (.ac-hold) mientras «verificando». Backend real (token alterado = 401 real; válido = 200 real; «no disponible» = 503 simulado; lento = respuesta retenida). Datos sintéticos, 0 IA.
 // Uso: PLAYWRIGHT_MODULE=... AXE=... BASE=http://127.0.0.1:4402 API=http://127.0.0.1:8402 DATABASE_URL=... node qa/qa5-415-ui.cjs
+require('./qa5-guard.cjs').local() // solo bucle local (ver qa5-guard.cjs)
 const fs = require('fs'); const crypto = require('crypto'); const { chromium } = require(process.env.PLAYWRIGHT_MODULE); const axeSource = fs.readFileSync(process.env.AXE, 'utf8'); const { Client } = require('pg')
 const BASE = process.env.BASE, API = process.env.API; let ok = 0, bad = 0; const check = (l, c, ev) => { if (c) { ok++; console.log('OK    ' + l) } else { bad++; console.log('FALLA ' + l + (ev !== undefined ? ' · ' + String(ev).slice(0, 400) : '')) } }
 const info = (...a) => console.log('INFO ', ...a)

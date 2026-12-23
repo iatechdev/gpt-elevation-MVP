@@ -1,6 +1,7 @@
 // [QA-Claude-5] PR #404 (ES-286): El Puente muestra mensaje propio ante source_consent_required / source_consent_revoked.
 // Backend REAL (403 reales de /api/career-context/preview y /confirm) + build fresco. Solo la PROPUESTA de IA va simulada (page.route a /api/insights/proposals): 0 IA real. Datos sintéticos.
 // Uso: PLAYWRIGHT_MODULE=... AXE=... BASE=http://127.0.0.1:4402 API=http://127.0.0.1:8402 CRED=<cred404.json> node qa/qa5-404-ui.cjs
+require('./qa5-guard.cjs').local() // solo bucle local (ver qa5-guard.cjs)
 const fs = require('fs'); const { chromium } = require(process.env.PLAYWRIGHT_MODULE); const axeSource = fs.readFileSync(process.env.AXE, 'utf8')
 const BASE = process.env.BASE, API = process.env.API, CRED = JSON.parse(fs.readFileSync(process.env.CRED, 'utf8'))
 let ok = 0, bad = 0; const check = (l, c, ev) => { if (c) { ok++; console.log('OK    ' + l) } else { bad++; console.log('FALLA ' + l + (ev !== undefined ? ' · ' + String(ev).slice(0, 400) : '')) } }

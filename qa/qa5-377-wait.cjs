@@ -1,6 +1,7 @@
 // [QA-Claude-5] PR #377 (cabeza 1e609cd9…): el plan «en espera» al pulsar «Confirmar plan». Mide el CLS con la respuesta del servidor retrasada (0,6 s y 1,5 s) a 390 px con CPU×4, la ruta de rechazo (422 con retraso),
 // y LO QUE DICE LA PANTALLA mientras espera (no debe afirmar «aceptado» antes de que el servidor lo confirme).
 // Uso: PLAYWRIGHT_MODULE=... BASE=http://127.0.0.1:4365 API=http://127.0.0.1:8199 FRONT=<pr377/frontend> OUT=<carpeta> [RUNS=5] node qa/qa5-377-wait.cjs
+require('./qa5-guard.cjs').local() // solo bucle local (ver qa5-guard.cjs)
 const fs = require('fs'); const path = require('path')
 const src = fs.readFileSync(path.join(__dirname, 'qa5-e377-real.cjs'), 'utf8'); const head = src.slice(0, src.indexOf(';(async () => { BR = await chromium.launch()'))
 const lib = new Function('require', 'process', '__dirname', head + '\n; return { toDecided, jf, waitText, ymd, T, setBR: (b) => { BR = b }, newPersona }')(require, process, __dirname)

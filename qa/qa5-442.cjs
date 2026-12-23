@@ -1,5 +1,6 @@
 // [QA-Claude-5] PR #442 (ES-378 / H440-1): refresco de textos públicos sembrados. PostgreSQL REAL desechable (qa5_442) + backend real (HTTP público) + el script REAL por línea de comandos. Datos sintéticos.
 // Uso: DATABASE_URL=postgres://...qa5_442 API=http://127.0.0.1:8402 BACKEND=$QA_TOOLS/qa5/main/backend NODE_PATH=... node qa/qa5-442.cjs
+require('./qa5-guard.cjs').local() // solo bucle local (ver qa5-guard.cjs)
 const { Client } = require('pg'); const cp = require('child_process'); const crypto = require('crypto'); const API = process.env.API, BACKEND = process.env.BACKEND
 let ok = 0, bad = 0; const check = (l, c, ev) => { if (c) { ok++; console.log('OK    ' + l) } else { bad++; console.log('FALLA ' + l + (ev !== undefined ? ' · ' + String(ev).slice(0, 400) : '')) } }
 const info = (...a) => console.log('INFO ', ...a)

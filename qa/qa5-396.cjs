@@ -1,5 +1,6 @@
 // [QA-Claude-5] PR #396 (ES-303 PR A): invitación de revisor con código de un solo uso. Pruebas ADVERSARIAS propias (no las de Dev) con HTTP REAL contra el server.js real y PostgreSQL real (migraciones reales).
 // Uso: QA_BACKEND=<backend del PR> QA_396_DB=postgres://...@127.0.0.1:54361/postgres node --test qa/qa5-396.cjs
+require('./qa5-guard.cjs').local() // solo bucle local (ver qa5-guard.cjs)
 const { test } = require('node:test'); const assert = require('node:assert/strict'); const crypto = require('node:crypto'); const path = require('node:path')
 const BE = path.resolve(process.env.QA_BACKEND); process.env.QA_396_ENV = process.env.QA_396_DB
 const { startRealApi } = require(path.join(BE, 'test/support/realApi.cjs'))

@@ -1,6 +1,7 @@
 // QA-Claude-5 (reutiliza guion de QA-Claude-2) — PR #377 (ES-237 paso 3): axe (wcag2a/2aa/21a/21aa/22aa) = 0, un h1, un «Saltar», sin desborde, sin emoji, objetivos >= 24 px y CLS a 390 px con CPU×4 en las pantallas NUEVAS del plan con servidor real:
 // selector de experimento (plan vacío), propuesta sin aceptar (disponibilidad y recursos del servidor) y plan aceptado (con «recordatorios pendientes»); ES/EN × 1360/390/320 × claro/oscuro.
 // Uso: PLAYWRIGHT_MODULE=... AXE=<axe.min.js> BASE=http://127.0.0.1:4361 API=http://127.0.0.1:8197 FRONT=<t2/frontend> [WIDTHS=1360,390,320] [LANGS=es,en] [SCHEMES=light,dark] node qa/e377-axe.cjs
+require('./qa5-guard.cjs').local() // solo bucle local (ver qa5-guard.cjs)
 const fs = require('fs'); const path = require('path')
 const helperSrc = fs.readFileSync(path.join(__dirname, 'qa5-e377-api.cjs'), 'utf8'); const cut = helperSrc.indexOf(';(async () => { BR = await chromium.launch()'); const head = helperSrc.slice(0, cut)
   .replace("viewport: { width: 1360, height: 1000 }, reducedMotion: 'reduce' }); const page = await c.newPage()", "viewport: { width: W, height: 1000 }, colorScheme: SCHEME, reducedMotion: 'reduce' }); const page = await c.newPage(); await page.addInitScript(() => { window.__cls = 0; new PerformanceObserver((l) => { for (const e of l.getEntries()) if (!e.hadRecentInput) window.__cls += e.value }).observe({ type: 'layout-shift', buffered: true }) })")
