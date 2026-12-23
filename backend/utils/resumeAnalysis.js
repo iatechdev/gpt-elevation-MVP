@@ -16,8 +16,8 @@ class ResumeAnalysisError extends Error {
 const KIND = 'resume_context'; // ≤ 24 caracteres (AiUsage.kind)
 // ES-524: con 3000 y razonamiento por defecto, una hoja de vida de ~2 páginas (≈3.700 tokens de entrada) usó 2.587 de salida en una prueba real (≈1.300 de razonamiento + ≈1.300 de JSON):
 // solo 413 de margen, y una de 3 páginas lo agota → JSON cortado o vacío → 502 «invalid_output». Esfuerzo bajo (igual que el chat y las recomendaciones, ES43-QA-01) acota el razonamiento y
-// 6000 deja margen para el JSON completo (hasta 15 experiencias, 15 estudios y 40 habilidades). La reserva de presupuesto por llamada sube con max_tokens (≈ entrada/3 + 6000 ≈ 9.000–10.000 frente al tope de 300.000 por persona).
-const MAX_TOKENS = 6000;
+// 10000 deja margen para el JSON completo (hasta 15 experiencias, 15 estudios y 40 habilidades). La reserva de presupuesto por llamada sube con max_tokens (≈ entrada/3 + 10000 ≈ 13.000–14.000 frente al tope de 300.000 por persona).
+const MAX_TOKENS = 10000; // ES-524 (staging): hojas reales de ≈9.300 tokens de entrada cortaban a 3000 (5 de 5); con 6000 aún podía cortarse. A ≈300 tok/s medidos, 10000 son ≈33 s < AI_CALL_TIMEOUT_MS (45 s)
 const OUTPUT_CONFIG = { effort: 'low' };
 
 const SYSTEM = [
