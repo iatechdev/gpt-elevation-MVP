@@ -11,15 +11,14 @@ import '../context/register.ts' // ES-232: catálogo de textos de esta pantalla 
 import './progressCopy.ts' // ES-254: «N de 5», palabras del ánimo y categorías de las recomendaciones (mismos textos que /app/progress)
 import './dashboardCopy.ts' // ES-329: textos de esta pantalla
 import './dashboardEvidence.css'
+import './dashboardV7.css'
 import { CARD_HEADING, INITIAL_READS, cardStateOf, failedReads, type Card, type Read, type ReadState } from './dashboardReads.ts' // ES-332: estado de cada lectura (lógica pura, con pruebas)
 import { entriesThisWeek, lastSevenDays, todayKey } from './dashboardWeek.ts' // fechas de la semana y de la tendencia (todas con el mismo día, el de los registros)
 import { useState, useEffect, useRef, useCallback } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { copy } from '../space/copy'
-import { PersonScreen } from '../space/PersonScreen'
-import { Button, Chip, LinkButton, ScaleField } from '../cartografia/controls'
-import { Dialog } from '../cartografia/interactive'
-import { Banner, ItemList } from '../cartografia/pieces'
+import { PersonV7Screen } from '../space/personV7'
+import { Banner, Button, Chip, Dialog, ItemList, LinkButton, ScaleField } from '../space/v7kit'
 import { signOut } from '../access/signOut'
 import { useLanguage } from '../i18n/useLanguage'
 import { registerLeaveGuard } from '../shell/leaveGuard'
@@ -329,15 +328,15 @@ export function UserDashboard() {
   const recCategory = (category: string) => t(`pr_rec_cat_${REC_CATEGORIES.includes(category) ? category : 'other'}`)
 
   return (
-    <PersonScreen title={t('dash_title')} wide>
+    <PersonV7Screen title={t('dash_title')}>
       <div className="pc-stack">
         {isParticipant && (
-          <section className="cg-card pg-card dawn-evidence-start" aria-labelledby="dash-evidence-start">
+          <section className="pv-card v7k-card pg-card dawn-evidence-start" aria-labelledby="dash-evidence-start">
             <div>
               <h2 id="dash-evidence-start">{t('dash_evidence_start_title')}</h2>
               <p>{t('dash_evidence_start_help')}</p>
             </div>
-            <Link className="cg-btn" to="/app/evidence/new">{t('evidence.new')}</Link>
+            <Link className="pv-b" to="/app/evidence/new">{t('evidence.new')}</Link>
           </section>
         )}
         <div className="pc-grid">
@@ -349,7 +348,7 @@ export function UserDashboard() {
           {/* ── COLUMNA IZQUIERDA ── */}
           <div className="pc-stack">
             {/* Estado emocional */}
-            <section className="cg-card pg-card" aria-labelledby="dash-mood">
+            <section className="pv-card v7k-card pg-card" aria-labelledby="dash-mood">
               <h2 id="dash-mood">{t('dash_mood_title')}</h2>
               {checkedIn ? (
                 <>
@@ -369,7 +368,7 @@ export function UserDashboard() {
             </section>
 
             {/* Tu progreso */}
-            <section className={`cg-card pg-card${progressState === 'ok' ? '' : ' pc-hold-progress'}`} aria-labelledby="dash-progress">
+            <section className={`pv-card v7k-card pg-card${progressState === 'ok' ? '' : ' pc-hold-progress'}`} aria-labelledby="dash-progress">
               <h2 id="dash-progress" tabIndex={-1}>{t('dash_progress')}</h2>
               {progressState === 'loading' ? <p className="cg-hint" role="status">{t('loading')}</p>
                 : progressState === 'error' ? cardError('progress', t('pr_error'))
@@ -392,7 +391,7 @@ export function UserDashboard() {
           {/* ── COLUMNA DERECHA ── */}
           <div className="pc-stack">
             {/* Próxima sesión — HU-067 */}
-            <section className={`cg-card pg-card${sessionState === 'ok' ? '' : ' pc-hold-session'}`} aria-labelledby="dash-session">
+            <section className={`pv-card v7k-card pg-card${sessionState === 'ok' ? '' : ' pc-hold-session'}`} aria-labelledby="dash-session">
               <h2 id="dash-session" tabIndex={-1}>{sessionIsLive ? t('dash_live') : t('dash_upcoming')}</h2>
               {sessionState === 'loading' ? <p className="cg-hint" role="status">{t('loading')}</p>
                 : sessionState === 'error' ? cardError('session', t('dash_err_session'))
@@ -417,7 +416,7 @@ export function UserDashboard() {
             </section>
 
             {/* Acceso a la conversación (ES-123: la conversación vive en /app/chat, a pantalla completa) */}
-            <section className="cg-card pg-card" aria-labelledby="dash-chat">
+            <section className="pv-card v7k-card pg-card" aria-labelledby="dash-chat">
               <h2 id="dash-chat">{copy[lang].chatLink}</h2>
               <ExerciseTools />
               {!checkedIn ? (
@@ -425,13 +424,13 @@ export function UserDashboard() {
               ) : (
                 <>
                   <p>{copy[lang].chatLinkHint}</p>
-                  <div className="pg-actions"><Link className="cg-btn" to="/app/chat">{copy[lang].chatLink}</Link></div>
+                  <div className="pg-actions"><Link className="pv-b" to="/app/chat">{copy[lang].chatLink}</Link></div>
                 </>
               )}
             </section>
 
             {/* Mi plan (HU-077): el mismo contenido de antes, sin color fijo ni emoji (adenda 12328). El plan completo sigue en /app/plan. */}
-            <section className={`cg-card pg-card${planState === 'ok' ? '' : ' pc-hold-plan'}`} aria-labelledby="dash-plan">
+            <section className={`pv-card v7k-card pg-card${planState === 'ok' ? '' : ' pc-hold-plan'}`} aria-labelledby="dash-plan">
               <div className="pc-line">
                 <h2 id="dash-plan" className="pc-flush" tabIndex={-1}>{t('dash_plan')}</h2>
                 {planState === 'ok' && <Chip>{planName}</Chip>}
@@ -464,7 +463,7 @@ export function UserDashboard() {
         </div>
 
         {/* ── RECOMENDACIONES ── */}
-        <section className={`cg-card pg-card${recsState === 'ok' ? '' : ' pc-hold-recs'}`} aria-labelledby="dash-recs">
+        <section className={`pv-card v7k-card pg-card${recsState === 'ok' ? '' : ' pc-hold-recs'}`} aria-labelledby="dash-recs">
           <div className="pc-line">
             <h2 id="dash-recs" className="pc-flush" tabIndex={-1}>{t('dash_recs')}</h2>
             <Button variant="ghost" onClick={() => void handleGenerateRecs()} disabled={loadingRecs} aria-busy={loadingRecs}>{t('dash_recs_generate')}</Button>
@@ -472,11 +471,11 @@ export function UserDashboard() {
           {recsState === 'loading' ? <p className="cg-hint" role="status">{t('loading')}</p>
             : recsState === 'error' ? cardError('recs', t('dash_err_recs'))
             : recommendations.length === 0 ? (
-            <p className="cg-muted">{t('dash_recs_empty')}</p>
+            <p className="cg-hint">{t('dash_recs_empty')}</p>
           ) : (
             <ItemList items={recommendations.map(rec => ({
               id: String(rec.id),
-              top: <span className="cg-tag">{recCategory(rec.category)}</span>,
+              top: <span className="pv-hint">{recCategory(rec.category)}</span>,
               body: <>
                 <p>{rec.content.length > 100 ? rec.content.slice(0, 100) + '...' : rec.content}</p>
                 <div className="pg-actions"><LinkButton onClick={() => setExpandedRec(rec)}>{t('dash_explore')}</LinkButton></div>
@@ -519,6 +518,6 @@ export function UserDashboard() {
 
       {/* ── EMPAREJAMIENTO ── */}
       <ProgressMatching open={showMatching} onClose={handleMatchingClose} />
-    </PersonScreen>
+    </PersonV7Screen>
   )
 }
