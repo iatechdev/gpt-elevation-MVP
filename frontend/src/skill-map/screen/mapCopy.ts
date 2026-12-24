@@ -3,7 +3,7 @@
 const es = {
   step: 'Paso', of: 'de', map: 'Mapa', title1: 'Tu', title2: 'mapa',
   lede: 'Aquí ves qué capacidades ya puedes respaldar con lo que viviste. El nivel no certifica nada: solo muestra cuánto respaldo confirmado hay.',
-  drawn: 'Tu mapa dibujado', viewAria: 'Cómo ver tu mapa', radar: 'Radar', relief: 'Relieve',
+  drawn: 'Tu mapa dibujado', building: 'En construcción', buildingNote: 'Se completa a medida que confirmas más respaldos.', viewAria: 'Cómo ver tu mapa', radar: 'Radar', relief: 'Relieve',
   keyBackedRadar: 'Con respaldo: más lejos del centro, más respaldo (anillos 1 a 4).', keyNoneRadar: 'Sin evidencia todavía: sin punto. No es cero.',
   keyBackedRelief: 'Con respaldo: más alto, más respaldo. Cada línea punteada es un nivel, de 1 (abajo) a 4 (arriba).', keyNoneRelief: 'Sin evidencia todavía: terreno llano, sin marca de altura. No es un déficit.',
   drawingAria: 'Dibujo de tu mapa. Toda la información también está en la lista de capacidades.',
@@ -29,7 +29,7 @@ const es = {
 const en: typeof es = {
   step: 'Step', of: 'of', map: 'Map', title1: 'Your', title2: 'map',
   lede: 'Here you see which abilities you can already back up with what you lived. The level certifies nothing: it only shows how much confirmed backing there is.',
-  drawn: 'Your map, drawn', viewAria: 'How to view your map', radar: 'Radar', relief: 'Relief',
+  drawn: 'Your map, drawn', building: 'In progress', buildingNote: 'It fills in as you confirm more backings.', viewAria: 'How to view your map', radar: 'Radar', relief: 'Relief',
   keyBackedRadar: 'Backed: further from the centre, more backing (rings 1 to 4).', keyNoneRadar: 'No evidence yet: no point. It is not zero.',
   keyBackedRelief: 'Backed: higher means more backing. Each dotted line is a level, from 1 (bottom) to 4 (top).', keyNoneRelief: 'No evidence yet: flat ground, no height mark. It is not a deficit.',
   drawingAria: 'Drawing of your map. All the information is also in the list of abilities.',
