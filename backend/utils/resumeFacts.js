@@ -11,6 +11,7 @@ const { Transaction, Op } = require('sequelize');
 const { sequelize } = require('../database');
 const User = require('../User');
 const ResumeFact = require('../ResumeFact');
+const ParticipantContext = require('../ParticipantContext');
 const { encriptarV2, desencriptar } = require('./crypto');
 const { normalizeText } = require('./promptSafety');
 const { containsContact } = require('./resumeSanitizer');
@@ -157,30 +158,63 @@ async function addFact(userId, body) {
   });
 }
 
-// ES-525: lo que la persona ESCRIBE en su perfil («Tu punto de partida», «Llenar a mano») es suyo: entra como dato confirmado «Lo dijiste tú», igual que addFact.
-// Sin esto el perfil escrito a mano nunca llegaba a ResumeFacts y el camino decía «sin datos confirmados». Reglas: no duplica (misma huella), no resucita lo que la persona
-// quitó o ya tiene en su lista (sugerido, confirmado o corregido: ahí manda lo que decidió en «Lo que entendimos»), no confirma habilidades que aún llevan la marca de una hoja
-// (resumeVersion), omite lo que no valida o lleva datos de contacto, respeta MAX_FACTS. Idempotente. Se llama con la transacción de quien guarda (el dueño ya está bloqueado).
-async function syncManualFromContext(userId, context, { transaction } = {}) {
-  if (!object(context)) return { added: 0 };
+// ES-525: lo que la persona ESCRIBE y GUARDA en su perfil («Tu punto de partida», «Llenar a mano») es suyo: entra como dato confirmado «Lo dijiste tú», igual que addFact.
+// Sin esto el perfil escrito a mano nunca llegaba a ResumeFacts y el camino decía «sin datos confirmados». Reglas:
+//  - Solo lo guardado con «continuar» (nunca un borrador) y nunca habilidades que aún llevan la marca de una hoja (resumeVersion): lo sugerido sigue necesitando confirmación.
+//  - Marca de origen: requestId = 'ctx-' + huella (56 car.). Sirve para que editar o quitar el dato EN EL PERFIL se refleje aquí (prune): lo que ya no está en el perfil y sigue tal cual se escribió
+//    pasa a «quitado» (requestId 'ctxrm-…'); si la persona lo vuelve a escribir, se reactiva. Lo que la persona editó o quitó en «Lo que entendimos» manda ella: no se toca ni se resucita.
+//  - No duplica (misma huella), omite lo que no valida o lleva datos de contacto y respeta MAX_FACTS. Idempotente; corre en la transacción de quien guarda (dueño ya bloqueado).
+const CTX = 'ctx-'; const CTX_REMOVED = 'ctxrm-';
+const mark = (prefix, fp) => prefix + fp.slice(0, 56);
+async function syncManualFromContext(userId, context, { transaction, prune = false } = {}) {
+  if (!object(context)) return { added: 0, removed: 0 };
   const items = [];
   const push = (kind, list, map) => { for (const raw of Array.isArray(list) ? list : []) { try { const value = VALIDATE[kind](map(raw)); items.push({ kind, value, fp: fingerprint(kind, value) }); } catch { /* lo que no valida no se guarda */ } } };
   push('experience', context.experience, (e) => e);
   push('education', context.education, (e) => e);
   push('skill', (Array.isArray(context.declaredSkills) ? context.declaredSkills : []).filter((s) => object(s) && (s.resumeVersion === null || s.resumeVersion === undefined)), (s) => ({ name: s.name, support: s.support ?? null }));
   push('language', context.languages, (l) => l);
-  if (items.length === 0) return { added: 0 };
   const run = async (tx) => {
-    const existing = new Set((await ResumeFact.findAll({ where: { UserId: userId }, attributes: ['fingerprint'], transaction: tx })).map((r) => r.fingerprint));
-    let room = MAX_FACTS - existing.size; let added = 0;
+    const rows = await ResumeFact.findAll({ where: { UserId: userId }, attributes: ['id', 'fingerprint', 'status', 'requestId', 'version', 'payload'], transaction: tx });
+    const byFp = new Map(rows.map((r) => [r.fingerprint, r]));
+    const wanted = new Set(items.map((i) => i.fp));
+    let room = MAX_FACTS - rows.length; let added = 0; let removed = 0;
     for (const { kind, value, fp } of items) {
-      if (existing.has(fp) || room <= 0) continue;
-      await ResumeFact.create({ UserId: userId, kind, origin: 'person', status: 'confirmed', fingerprint: fp, payload: encode(value), original: null, resumeVersion: null }, { transaction: tx });
-      existing.add(fp); room -= 1; added += 1;
+      const row = byFp.get(fp);
+      if (row) { // lo quitado AL EDITAR EL PERFIL vuelve si la persona lo escribe otra vez; lo quitado en «Lo que entendimos» no
+        if (row.status === 'removed' && typeof row.requestId === 'string' && row.requestId.startsWith(CTX_REMOVED)) { await row.update({ status: 'confirmed', requestId: mark(CTX, fp), version: row.version + 1 }, { transaction: tx }); added += 1; }
+        // mismo dato (misma identidad) con otro detalle (p. ej. el nivel de un idioma) y todavía tal cual lo escribió: se actualiza al valor que guardó ahora
+        if (row.status === 'confirmed' && row.requestId === mark(CTX, fp) && JSON.stringify(decode(row.payload)) !== JSON.stringify(value)) await row.update({ payload: encode(value), version: row.version + 1 }, { transaction: tx });
+        continue;
+      }
+      if (room <= 0) continue;
+      await ResumeFact.create({ UserId: userId, kind, origin: 'person', status: 'confirmed', fingerprint: fp, payload: encode(value), original: null, resumeVersion: null, requestId: mark(CTX, fp) }, { transaction: tx });
+      byFp.set(fp, { fingerprint: fp }); room -= 1; added += 1;
     }
-    return { added };
+    if (prune) {
+      for (const row of rows) {
+        if (typeof row.requestId !== 'string' || !row.requestId.startsWith(CTX) || !PASSES.includes(row.status) || wanted.has(row.fingerprint)) continue;
+        if (row.requestId !== mark(CTX, row.fingerprint)) continue; // la persona lo editó después en «Lo que entendimos»: ya es otro dato, no se toca
+        await row.update({ status: 'removed', requestId: mark(CTX_REMOVED, row.fingerprint), version: row.version + 1 }, { transaction: tx }); removed += 1;
+      }
+    }
+    return { added, removed };
   };
   return transaction ? run(transaction) : sequelize.transaction(async (tx) => { if (!(await lockOwner(userId, tx))) throw new ResumeFactsError(403, 'resume_forbidden', 'Acceso no permitido.', 'Access not allowed.'); return run(tx); });
+}
+
+// ES-525: cuentas que guardaron su perfil con «continuar» ANTES de este arreglo: la primera vez que se consulta el camino se confirma lo que escribieron. Solo suma (no quita), lee el perfil
+// DENTRO de la transacción con el dueño bloqueado (serializa con un guardado simultáneo), exige dueño activo y perfil guardado (completedAt), y no resucita lo quitado (misma huella = no se toca).
+async function adoptSavedProfile(userId) {
+  try {
+    return await sequelize.transaction(async (transaction) => {
+      if (!(await lockOwner(userId, transaction))) return false;
+      const row = await ParticipantContext.findOne({ where: { UserId: userId }, attributes: ['content', 'completedAt'], transaction });
+      if (!row || !row.completedAt) return false;
+      await syncManualFromContext(userId, JSON.parse(desencriptar(row.content)), { transaction });
+      return (await getConfirmedFacts(userId, { transaction })).length > 0;
+    });
+  } catch { return false; }
 }
 
 const ACTIONS = ['confirm', 'correct', 'remove', 'reset'];
@@ -239,4 +273,4 @@ async function releaseForResume(userId, resumeVersion, transaction) {
   return marked;
 }
 
-module.exports = { ResumeFactsError, KINDS, MAX_FACTS, listFacts, getConfirmedFacts, getFactCounts, recordSuggestions, addFact, syncManualFromContext, changeFact, reviewFacts, releaseForResume };
+module.exports = { ResumeFactsError, KINDS, MAX_FACTS, listFacts, getConfirmedFacts, getFactCounts, recordSuggestions, addFact, syncManualFromContext, adoptSavedProfile, changeFact, reviewFacts, releaseForResume };

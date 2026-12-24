@@ -50,7 +50,7 @@ async function ownContext(req, res, write) {
         row = await row.update(values, { transaction });
         await DerivedInvalidation.create({ UserId: owner.id, sourceType: 'participant_context', sourceId: row.id, reason: 'edited' }, { transaction });
       } else row = await ParticipantContext.create({ ...values, UserId: owner.id }, { transaction });
-      await syncManualFromContext(owner.id, req.validContext, { transaction }); // ES-525: lo escrito a mano cuenta como dato confirmado
+      if (req.body.action === 'continue') await syncManualFromContext(owner.id, req.validContext, { transaction, prune: true }); // ES-525: lo GUARDADO a mano cuenta como dato confirmado (un borrador no)
     }
     const result = present(row);
     await transaction.commit();

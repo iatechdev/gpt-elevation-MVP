@@ -102,14 +102,48 @@ test('ES-525 PostgreSQL + HTTP: el perfil escrito a mano confirma datos y el pas
     assert.equal((await facts.getConfirmedFacts(A.id)).length, 4);
   });
 
-  await t.test('guardar otra vez no duplica ni resucita lo que la persona quitó', async () => {
+  await t.test('un BORRADOR no confirma nada; solo «continuar» (guardado explícito)', async () => {
+    const E = await mkUser();
+    const res = await save(E, handMade, 0, 'save_draft'); assert.equal(res.status, 200, res.text);
+    assert.deepEqual((await list(E)).facts, []);
+    assert.equal((await step1(E)).state, 'now', 'un borrador no mueve el camino ni siquiera por la recuperación de cuentas antiguas');
+    assert.equal((await save(E, handMade, 1)).status, 200);
+    assert.equal((await list(E)).facts.length, 4);
+  });
+
+  await t.test('guardar otra vez no duplica ni resucita lo que la persona quitó en «Lo que entendimos»', async () => {
     const before = (await list(A)).facts;
     const skill = before.find((f) => f.value.name === 'Power BI');
     const gone = await call(A, 'PATCH', `/api/user/resume-facts/${skill.id}`, { action: 'remove', expectedVersion: skill.version }); assert.equal(gone.status, 200, gone.text);
-    const res = await save(A, handMade, 1, 'save_draft'); assert.equal(res.status, 200, res.text);
+    const res = await save(A, handMade, 1); assert.equal(res.status, 200, res.text);
     const after = (await list(A)).facts;
     assert.equal(after.length, before.length - 1, 'no se duplica y lo quitado sigue quitado');
     assert.equal(after.some((f) => f.value.name === 'Power BI'), false);
+  });
+
+  await t.test('editar o quitar en el PERFIL se refleja en los datos de origen manual (sin huérfanos); volver a escribirlo lo reactiva', async () => {
+    const F = await mkUser();
+    assert.equal((await save(F, handMade, 0)).status, 200);
+    assert.equal((await list(F)).facts.length, 4);
+    assert.equal((await save(F, { ...handMade, languages: [{ name: 'Español', level: 'avanzado' }], education: [] }, 1)).status, 200);
+    let l = (await list(F)).facts;
+    assert.equal(l.some((x) => x.kind === 'education'), false, 'quitada del perfil → ya no es un dato confirmado');
+    assert.equal(l.find((x) => x.kind === 'language').value.level, 'avanzado', 'el detalle editado se actualiza');
+    assert.equal(l.length, 3);
+    assert.equal((await save(F, { ...handMade, education: [{ kind: 'education', title: 'Otra formación', institution: null, year: null }] }, 2)).status, 200);
+    l = (await list(F)).facts; assert.equal(l.some((x) => x.value.title === 'Diseño Industrial'), false); assert.ok(l.some((x) => x.value.title === 'Otra formación'));
+    assert.equal((await save(F, handMade, 3)).status, 200);
+    l = (await list(F)).facts; assert.ok(l.some((x) => x.value.title === 'Diseño Industrial'), 'vuelve al escribirlo otra vez'); assert.equal(l.some((x) => x.value.title === 'Otra formación'), false);
+    assert.equal(l.filter((x) => x.kind === 'education').length, 1);
+  });
+
+  await t.test('lo que la persona editó en «Lo que entendimos» no lo toca el perfil', async () => {
+    const G = await mkUser();
+    assert.equal((await save(G, handMade, 0)).status, 200);
+    const exp = (await list(G)).facts.find((x) => x.kind === 'experience');
+    const fixed = await call(G, 'PATCH', `/api/user/resume-facts/${exp.id}`, { action: 'correct', expectedVersion: exp.version, value: { ...exp.value, role: 'Directora de diseño' } }); assert.equal(fixed.status, 200, fixed.text);
+    assert.equal((await save(G, { ...handMade, experience: [] }, 1)).status, 200);
+    assert.ok((await list(G)).facts.some((x) => x.value.role === 'Directora de diseño'), 'su corrección sigue ahí aunque el perfil ya no lo liste');
   });
 
   await t.test('lo escrito por una persona no aparece en otra', async () => {
@@ -117,13 +151,31 @@ test('ES-525 PostgreSQL + HTTP: el perfil escrito a mano confirma datos y el pas
     assert.equal((await step1(B)).state, 'now');
   });
 
-  await t.test('cuenta anterior a la corrección (perfil guardado, sin datos): el paso 1 se recupera al consultar el camino', async () => {
+  await t.test('cuenta anterior a la corrección (perfil guardado, sin datos): el paso 1 se recupera al consultar el camino, con consultas y guardado simultáneos sin duplicar', async () => {
     const C = await mkUser();
     const ParticipantContext = require('../../ParticipantContext'); const { encriptarV2 } = require('../../utils/crypto');
     await ParticipantContext.create({ UserId: C.id, version: 1, completedAt: new Date(), content: encriptarV2(JSON.stringify(handMade)) });
     assert.deepEqual((await list(C)).facts, []);
-    assert.deepEqual(await step1(C), { key: 'resume', state: 'done', reason: null });
-    assert.equal((await list(C)).facts.length, 4);
+    const results = await Promise.all([step1(C), step1(C), step1(C), save(C, handMade, 1)]);
+    assert.deepEqual(results[0], { key: 'resume', state: 'done', reason: null }); assert.equal(results[3].status, 200, results[3].text);
+    const l = (await list(C)).facts; assert.equal(l.length, 4, 'sin duplicados');
+    assert.equal((await q('SELECT count(*)::int AS n FROM "ResumeFacts" WHERE "UserId"=$1', [C.id]))[0].n, 4);
+  });
+
+  await t.test('cuenta antigua: un perfil sin guardar con «continuar» no se adopta', async () => {
+    const H = await mkUser();
+    const ParticipantContext = require('../../ParticipantContext'); const { encriptarV2 } = require('../../utils/crypto');
+    await ParticipantContext.create({ UserId: H.id, version: 1, completedAt: null, content: encriptarV2(JSON.stringify(handMade)) });
+    assert.equal((await step1(H)).state, 'now'); assert.deepEqual((await list(H)).facts, []);
+  });
+
+  await t.test('exportación y eliminación de cuenta cubren los datos de origen manual', async () => {
+    const I = await mkUser(); assert.equal((await save(I, handMade, 0)).status, 200);
+    const { personalData } = require('../../utils/personalData');
+    const exported = await app.transaction(async (transaction) => personalData(await app.models.User.findByPk(I.id, { transaction }), 'es', transaction));
+    assert.equal(exported.resumeFacts.length, 4); assert.ok(exported.resumeFacts.every((x) => x.origin === 'person' && x.status === 'confirmed' && x.payload && typeof x.payload === 'object'));
+    await q('DELETE FROM "Users" WHERE id=$1', [I.id]);
+    assert.equal((await q('SELECT count(*)::int AS n FROM "ResumeFacts" WHERE "UserId"=$1', [I.id]))[0].n, 0);
   });
 
   await t.test('datos de contacto escritos a mano no se vuelven datos confirmados', async () => {

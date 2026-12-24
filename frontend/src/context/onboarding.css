@@ -35,6 +35,7 @@
 .participant-context-scope.ob7 .elv-btn:disabled { opacity: .62; cursor: not-allowed; }
 .ob7 .context-confirmed { gap: 1.2rem; padding: 1.4rem 1.2rem; border: 1px solid var(--v7-line); border-top-color: var(--v7-gold); background: var(--v7-card); border-radius: 1.5rem; box-shadow: var(--v7-shadow); }
 .ob7 .context-next { border-top-color: var(--v7-line); }
+.ob7 .context-needs { margin: 0; padding: .75rem .95rem; border: 1.5px solid var(--v7-gold); border-radius: 1rem; background: var(--v7-card); color: var(--v7-ink); } /* ES-525: aviso de qué falta */
 .ob7 .context-next h3 { font: 700 1.05rem / 1.3 var(--v7-font-body); }
 /* hoja de vida (ES-109), solo aquí */
 .participant-context-scope.ob7 .rs-card, .participant-context-scope.ob7 .rs-card details { background: var(--v7-card); border-color: var(--v7-line); color: var(--v7-ink); }
