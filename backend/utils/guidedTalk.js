@@ -1,6 +1,7 @@
 // ES-469 · Paso 2 «Hablar»: conversación guiada sobre el trabajo, a partir de lo que la persona confirmó en «Lo que entendimos».
 //  - Al modelo solo llega lo de getConfirmedFacts (releído en cada turno), acotado y dentro de fenceUntrusted.
 //  - El avance y lo que pasa adelante se calculan releyendo los turnos con detectRisk: NO se guarda ninguna marca de crisis (mismo criterio que evidencias e insights).
+const { Op } = require('sequelize');
 const ChatTurn = require('../ChatTurn');
 const Message = require('../message');
 const { desencriptar } = require('./crypto');
@@ -17,6 +18,24 @@ const SKIP_TEXT = { es: 'Prefiero saltar esta pregunta.', en: 'I would rather sk
 const OPENING_TURN = '(The person opened the conversation. Ask your first question.)';
 // Cuántas respuestas de la persona hacen falta para decir «ya tenemos suficiente para armar tu mapa». Punto de partida, sin base empírica (ES-469, comentario 13232, punto B).
 const READY_ANSWERS = 3;
+// ES-526 · «Hablar» no puede quedarse sin fin en un empleo ni gastar toda la bolsa de IA antes de Mapa y Dirección:
+//  - Tope de respuestas (con IA) por persona y rotación del foco por experiencia calculada AQUÍ, en el servidor (cada FOCUS_EVERY respuestas toca la siguiente experiencia confirmada).
+//  - Piso de presupuesto: con menos de TALK_RESERVE_TOKENS por gastar en el periodo, «Hablar» ya no llama a la IA (esa reserva es para Mapa, Dirección y Entrega).
+// Al llegar a cualquiera de los dos, la respuesta es un mensaje fijo ES/EN SIN IA que lleva al Mapa. Lo ya escrito se conserva.
+const MAX_TALK_ANSWERS = 12;
+const FOCUS_EVERY = 3;
+const DEFAULT_TALK_RESERVE_TOKENS = 60000;
+const talkReserveTokens = (env = process.env) => { const raw = String(env.AI_TALK_RESERVE_TOKENS ?? '').trim(); const n = /^\d{1,8}$/.test(raw) ? Number(raw) : NaN; return Number.isInteger(n) && n <= 10000000 ? n : DEFAULT_TALK_RESERVE_TOKENS; };
+const LIMIT_REPLY = {
+  cap: {
+    es: 'Ya conversamos lo suficiente por ahora: con lo que me contaste podemos armar tu mapa. Lo que escribiste queda guardado. Sigue con «Ir al mapa».',
+    en: 'We have talked enough for now: with what you told me we can build your map. What you wrote is saved. Continue with “Go to the map”.',
+  },
+  reserved: {
+    es: 'Para que puedas armar tu mapa y ver tu dirección, dejo de hacerte más preguntas por ahora. Lo que escribiste queda guardado. Sigue con «Ir al mapa».',
+    en: 'So that you can build your map and see your direction, I will stop asking more questions for now. What you wrote is saved. Continue with “Go to the map”.',
+  },
+};
 const SCAN_LIMIT = 200;
 const MAX_FACTS_CHARS = 12000;
 
@@ -41,15 +60,24 @@ const GUIDED_PROMPT = [
 // Lo que puede ir al modelo: confirmado o corregido y sin pendiente de revisión. Un dato cuya hoja se borró o cuyo permiso de lectura se retiró espera a que la persona lo revise (QA H5).
 const usableFacts = async (userId) => (await getConfirmedFacts(userId)).filter((fact) => !fact.needsReview);
 
+// Experiencia que toca preguntar ahora: las confirmadas, en orden estable de id; cambia cada FOCUS_EVERY respuestas. null si no hay experiencias (el modelo sigue con lo demás).
+function focusExperience(facts, answers) {
+  const jobs = facts.filter((fact) => fact.kind === 'experience').sort((a, b) => a.id - b.id);
+  return jobs.length ? jobs[Math.floor(Math.max(0, answers) / FOCUS_EVERY) % jobs.length] : null;
+}
+
 const describeFacts = (facts) => capText(facts.map(({ kind, value }) => JSON.stringify({ kind, ...value })).join('\n'), MAX_FACTS_CHARS);
 
 /** Prompt de sistema sin los límites finales (chat.js añade idioma y COMPANION_LIMITS al final). null = no hay nada confirmado: no se llama al proveedor. */
-async function composeGuidedPrompt(userId, manifest) {
+async function composeGuidedPrompt(userId, manifest, answers = 0, { replyNumber = answers + 1 } = {}) {
   const facts = await usableFacts(userId);
   if (facts.length === 0) return null;
   const { block } = fenceUntrusted('work history items the person confirmed', redactSecrets(normalizeText(describeFacts(facts))));
   const ethics = manifest ? `\n\n---\nETHICS MANIFEST (Elevation Ethics Board — binding guidelines):\n${manifest}\n---` : '';
-  return `${GUIDED_PROMPT}${ethics}\n\n---\n${block}\n---`;
+  // ES-526: el servidor elige de qué experiencia confirmada se pregunta ahora; es un dato, no una orden de la persona.
+  const focus = focusExperience(facts, answers);
+  const focusBlock = focus ? `\n\n---\nFOCUS FOR THIS QUESTION (chosen by the platform, rotates through the confirmed jobs): ask about the item below, not about the one you asked about before. If the person already said everything about it, ask one short open question about it and let them move on.${replyNumber % FOCUS_EVERY === 0 ? ' THIS IS THE THIRD EXCHANGE ABOUT THIS JOB: do not ask a new question about it. In one or two sentences summarize only what the person actually said (no diagnosis, no praise, no promises about jobs), then offer two options: talk about the next confirmed job, or go to the map.' : ''}\n${fenceUntrusted('the confirmed job to ask about now', redactSecrets(normalizeText(JSON.stringify({ kind: focus.kind, ...focus.value })))).block}\n---` : '';
+  return `${GUIDED_PROMPT}${ethics}\n\n---\n${block}\n---${focusBlock}`;
 }
 
 const readText = (turn) => normalizeForRisk(desencriptar(turn.userContent), normalizeText);
@@ -75,6 +103,20 @@ async function talkProgress(userId) {
 }
 
 /**
+ * ES-526 · Respuestas con IA dadas en «Hablar» (contador «n de 12», tope y rotación del foco). A diferencia de talkProgress NO se reinicia con un mensaje de riesgo:
+ * cuenta cada turno guiado completado (sin saltos ni pausas), de modo que el número no delata una crisis y el tope no se evade. Solo lee los turnos propios.
+ */
+// QA 2 (B1/C1): con `beforeTurnId` se cuentan los turnos ANTERIORES a ese (por id) que ya respondieron o siguen en curso (pendientes recientes): cada solicitud, aunque llegue en paralelo,
+// ocupa un lugar propio y solo la que cabe en el tope llama a la IA, sin candados ni esperas. Un turno fallido libera su lugar; uno pendiente que murió lo libera tras PENDING_WINDOW_MS.
+const PENDING_WINDOW_MS = 120000;
+async function talkCount(userId, beforeTurnId = null) {
+  const where = { UserId: userId, mode: MODE, [Op.or]: [{ status: 'completed' }, { status: 'pending', updatedAt: { [Op.gt]: new Date(Date.now() - PENDING_WINDOW_MS) } }] };
+  if (beforeTurnId !== null) where.id = { [Op.lt]: beforeTurnId };
+  const turns = await ChatTurn.findAll({ where, attributes: ['userContent'] });
+  return turns.filter((turn) => { const text = readText(turn); return text && !isFixed(text) && !explicitPauseLanguage(text); }).length;
+}
+
+/**
  * Lo que la persona contó en «Hablar» y puede pasar adelante (ES-470: proponer respaldos). Es la única lectura hacia el motor profesional:
  * solo turnos guiados respondidos, sin saltos ni pausas, y sin ningún mensaje en el que el detector vea riesgo.
  */
@@ -89,16 +131,18 @@ async function getTalkAnswers(userId) {
 
 /** Lo que necesita la pantalla: lo confirmado, la conversación guiada propia y si ya se puede ofrecer el mapa. */
 async function readTalk(userId) {
-  const [facts, rows, progress] = await Promise.all([
+  const [facts, rows, progress, count] = await Promise.all([
     usableFacts(userId),
     Message.findAll({ where: { UserId: userId, mode: MODE }, order: [['createdAt', 'ASC'], ['id', 'ASC']] }),
     talkProgress(userId),
+    talkCount(userId),
   ]);
   return {
     facts: facts.map(({ id, kind, value }) => ({ id, kind, value })),
     messages: rows.map((m) => ({ role: m.role === 'assistant' ? 'bot' : 'user', text: desencriptar(m.content), ...(m.truncated ? { truncated: true } : {}) })),
     ready: facts.length > 0 && progress.ready,
+    answers: Math.min(count, MAX_TALK_ANSWERS), maxAnswers: MAX_TALK_ANSWERS, // ES-526: el contador «n de 12»
   };
 }
 
-module.exports = { GUIDED_PROMPT, usableFacts, describeFacts, MODE, ACTIONS, START_REQUEST_ID, START_TEXT, SKIP_TEXT, OPENING_TURN, READY_ANSWERS, composeGuidedPrompt, talkProgress, getTalkAnswers, readTalk };
+module.exports = { GUIDED_PROMPT, usableFacts, describeFacts, MODE, ACTIONS, START_REQUEST_ID, START_TEXT, SKIP_TEXT, OPENING_TURN, READY_ANSWERS, MAX_TALK_ANSWERS, FOCUS_EVERY, LIMIT_REPLY, talkReserveTokens, focusExperience, composeGuidedPrompt, talkProgress, talkCount, getTalkAnswers, readTalk };

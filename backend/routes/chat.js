@@ -18,6 +18,7 @@ const ChatTurn = require('../ChatTurn');
 const DiaryEntry = require('../DiaryEntry');
 const anthropic  = require('../utils/anthropic');
 const { callClaude, AiBudgetNotConfiguredError, AiBudgetExhaustedError } = require('../utils/aiClient');
+const { personUsage } = require('../utils/aiBudget'); // ES-526: el piso de presupuesto de «Hablar»
 const { textOf } = require('../utils/claudeText');
 const { encriptar, encriptarV2, desencriptar } = require('../utils/crypto');
 const { getActivePrompt }         = require('../promptVault');
@@ -225,7 +226,24 @@ router.post('/chat', guidedAction, validateBody({
     let systemPrompt;
     if (guided) {
       // ES-469: se comprueba DESPUÉS del detector de crisis: sin nada confirmado, un mensaje de riesgo igual recibe la respuesta de seguridad.
-      systemPrompt = await guidedTalk.composeGuidedPrompt(userId, manifest);
+      // ES-526 (QA 2, B1/C1): el turno existe SIEMPRE en «Hablar» (con un id del servidor si falta requestId) y ocupa un lugar propio: se cuentan los turnos anteriores a él (completos o en curso),
+      // así el tope vale sin requestId y con envíos en paralelo, sin candados ni esperas (la crisis nunca se retrasa: se resolvió arriba). Un turno fallido libera su lugar.
+      if (!turn) {
+        try { turn = await ChatTurn.create({ UserId: userId, requestId: `srv-${randomUUID()}`, mode, status: 'pending', userContent: encriptarV2(mensajeUsuario) }); } catch (error) { console.error('⚠️ No se pudo crear el turno:', error && error.name); }
+      }
+      const answered = await guidedTalk.talkCount(userId, turn ? turn.id : null); // no se reinicia con un mensaje de riesgo
+      systemPrompt = await guidedTalk.composeGuidedPrompt(userId, manifest, answered);
+      if (systemPrompt !== null && req.body.action !== 'start') {
+        // ES-526: tope de respuestas y piso de presupuesto: sin IA, mensaje fijo con salida al Mapa. Un malestar de riesgo medio recibe además la nota de apoyo.
+        const usage = await personUsage(userId);
+        const limit = answered >= guidedTalk.MAX_TALK_ANSWERS ? 'cap' : usage.configured && usage.remaining < guidedTalk.talkReserveTokens() ? 'reserved' : null;
+        if (limit) {
+          const notice = guidedTalk.LIMIT_REPLY[limit][lang] ?? guidedTalk.LIMIT_REPLY[limit].es;
+          const reply = risk.level === 'medium' ? `${notice}\n\n${buildSupportNote({ lang, country, registry: await loadSafetyRegistry() })}` : notice;
+          await confirmTurn(reply);
+          return res.json({ reply, ...(requestId ? { requestId } : {}), limit: limit === 'cap' ? 'talk_cap' : 'talk_reserved' });
+        }
+      }
       if (systemPrompt === null) {
         // QA H4: con riesgo medio la nota de ayuda se entrega igual, sin llamar a la IA.
         if (risk.level === 'medium') {

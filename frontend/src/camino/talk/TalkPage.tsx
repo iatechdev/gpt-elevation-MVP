@@ -20,9 +20,11 @@ export function TalkPage() {
   const token = useSpaceToken()
   const [facts, setFacts] = useState<TalkFact[]>([])
   const [ready, setReady] = useState(false)
+  const [count, setCount] = useState<{ answers: number; max: number } | null>(null) // ES-526: «n de 12»
   const load = useCallback(async (session: string) => {
     const talk = await readTalk(session)
     setFacts(talk.facts); setReady(talk.ready)
+    setCount(talk.answers !== null && talk.maxAnswers ? { answers: talk.answers, max: talk.maxAnswers } : null)
     return talk.messages
   }, [])
   const chat = usePersonalChat(lang, true, 'guided', load)
@@ -74,6 +76,7 @@ export function TalkPage() {
   // ES-478: «no disponible» solo si fue el arranque de la conversación el que lo dijo; un envío rechazado después no quita la caja (la persona debe poder pedir ayuda).
   const off = action.status === 'error' && action.code === 'ai_budget_not_configured'
   const blocked = (loaded && facts.length === 0) || code === 'nothing_confirmed'
+  const atLimit = count !== null && count.answers >= count.max // ES-526: al tope el servidor ya no llama a la IA; la caja se cierra y la salida es el mapa
   const locked = busy || !loaded // ES-478: un envío anterior sin confirmar NO cierra la caja
   const submit = () => {
     if (locked || !chat.input.trim()) return
@@ -122,9 +125,10 @@ export function TalkPage() {
                 <div className="cm-field">
                   <label htmlFor="cm-talk-answer">{l.answer}</label>
                   <div className="cm-composer">
-                    <textarea id="cm-talk-answer" ref={field} className="cm-input" rows={2} maxLength={4000} value={chat.input} disabled={locked} onChange={event => chat.setInput(event.target.value)} />
-                    <CaminoButton type="submit" variant={ready ? 'secondary' : 'primary'} disabled={locked || !chat.input.trim()}>{l.send}</CaminoButton>
+                    <textarea id="cm-talk-answer" ref={field} className="cm-input" rows={2} maxLength={4000} value={chat.input} disabled={locked || atLimit} onChange={event => chat.setInput(event.target.value)} />
+                    <CaminoButton type="submit" variant={ready ? 'secondary' : 'primary'} disabled={locked || atLimit || !chat.input.trim()}>{l.send}</CaminoButton>
                   </div>
+                  {count && <p className="cm-field__hint" aria-live="polite">{atLimit ? l.limitReached : l.counter.replace('{n}', String(count.answers)).replace('{max}', String(count.max))}</p>}
                 </div>
               </form>
               <div className="cm-actions">

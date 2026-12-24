@@ -56,3 +56,18 @@ test('un dato para revisión se muestra por revisar y no cuenta hasta que la per
   assert.deepEqual(counts([fact], { 1: { action: 'confirm' } }), { passing: 1, toReview: 0 })
   assert.deepEqual(changesOf([fact], { 1: { action: 'confirm' } }), [{ id: 1, expectedVersion: 2, action: 'confirm' }])
 })
+
+// ES-526: contador «n de 12» y tope. La pantalla solo muestra lo que dice el servidor; sin esos datos (servidor anterior) no hay contador.
+test('ES-526: talkApi lee answers/maxAnswers como enteros no negativos y los tolera ausentes (servidor anterior: sin contador)', () => {
+  const api = readFileSync(new URL('../src/camino/talk/talkApi.ts', import.meta.url), 'utf8') // talkApi importa módulos sin extensión: se comprueba el contrato en el código
+  assert.match(api, /answers: number \| null; maxAnswers: number \| null/)
+  assert.match(api, /Number\.isSafeInteger\(n\) && \(n as number\) >= 0 \? \(n as number\) : null/)
+})
+test('ES-526: textos del contador y del tope ES/EN, con los mismos marcadores', () => {
+  for (const lang of ['es', 'en']) {
+    const l = talkCopy[lang]
+    assert.match(l.counter, /\{n\}.*\{max\}/); assert.ok(l.limitReached.length > 20)
+  }
+  const page = readFileSync(new URL('../src/camino/talk/TalkPage.tsx', import.meta.url), 'utf8')
+  assert.match(page, /atLimit/); assert.match(page, /l\.counter\.replace\('\{n\}'/)
+})

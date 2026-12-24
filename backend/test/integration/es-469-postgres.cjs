@@ -148,7 +148,7 @@ test('ES-469 PostgreSQL + HTTP: conversación guiada', { timeout: 600000 }, asyn
       assert.equal(screen.ready, false, 'no se ofrece el mapa');
       assert.match(screen.messages.at(-1).text, helpText, 'la respuesta de ayuda se mantiene en la conversación');
       assert.deepEqual(await camino(who), { steps: [{ key: 'resume', state: 'done', reason: null }, { key: 'talk', state: 'now', reason: null }, { key: 'map', state: 'pending', reason: 'waits_for_talk' }, { key: 'direction', state: 'pending', reason: 'waits_for_map' }, { key: 'delivery', state: 'pending', reason: 'waits_for_direction' }], next: 'talk' });
-      assert.deepEqual(Object.keys(screen).sort(), ['facts', 'messages', 'ready']);
+      assert.deepEqual(Object.keys(screen).sort(), ['answers', 'facts', 'maxAnswers', 'messages', 'ready']); // ES-526: el contador «n de 12» no se reinicia con la crisis, así que no la delata
 
       await answer(who, READY_ANSWERS - 1, lang);
       assert.equal(await step2(who), 'now', 'lo anterior a la crisis ya no cuenta');
