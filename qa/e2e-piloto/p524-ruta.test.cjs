@@ -65,7 +65,7 @@ const quiet = () => { const logs = []; const previous = [console.error, console.
 // ====== ES-524 QA (PR 568): flujo REAL de subir un PDF por la API con la IA doblada ======
 const tools = { thinking: { type: 'thinking', thinking: 'razonando…' }, text: (s) => ({ type: 'text', text: s }) };
 const reply = (state, content, stop = 'end_turn', usage = { input_tokens: 3700, output_tokens: 2500 }) => { state.provider = { content, stop_reason: stop, usage }; };
-function install2(opts) { const state = install(opts); const base = anthropic.messages.create; anthropic.messages.create = async (body) => { if (!state.provider) return base(body); state.calls.push(body); const p = typeof state.provider === 'function' ? state.provider(body) : state.provider; return p; }; return state; }
+function install2(opts) { const state = install(opts); const base = anthropic.messages.create; anthropic.messages.create = async (body) => { if (!state.provider) return base(body); state.calls.push(body); if (state.delay) await state.delay; const p = typeof state.provider === 'function' ? state.provider(body) : state.provider; return p; }; return state; }
 const GOOD = JSON.stringify(GOOD_OUTPUT);
 
 test('ES-524 QA: la llamada real a la IA lleva effort low y max_tokens 6000; bloques thinking+text → 200 con sugerencias', async (t) => {
