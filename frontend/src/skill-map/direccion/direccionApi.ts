@@ -26,7 +26,7 @@ export function failureOf(status: number, code: string): DireccionFailure {
   if (status === 404) return 'not_found'
   if (status === 409) return 'busy'
   if (status === 410) return 'gone'
-  if (status === 429) return 'budget'
+  if (status === 429 && code === 'ai_budget_exhausted') return 'budget' // un 429 rate_limited NO es el límite de análisis: no habla de renovación (error genérico con reintento)
   if (status === 422 && (code === 'no_talk_answers' || code === 'too_few_answers')) return 'few'
   if (status === 422 && code === 'no_capacities') return 'no_capacities'
   if (status === 503) return 'unavailable'
@@ -66,7 +66,7 @@ async function call(path: string, { baseUrl, token, signal, fetcher = fetch }: O
     })
   } catch (error) { if (signal?.aborted) throw error; throw new DireccionError('network') }
   const value: unknown = await response.json().catch(() => null)
-  if (!response.ok) throw new DireccionError(failureOf(response.status, object(value) && typeof value.code === 'string' ? value.code : ''), response.status === 429 ? readResetsAt(value) : null)
+  if (!response.ok) throw new DireccionError(failureOf(response.status, object(value) && typeof value.code === 'string' ? value.code : ''), response.status === 429 && object(value) && value.code === 'ai_budget_exhausted' ? readResetsAt(value) : null)
   return value
 }
 

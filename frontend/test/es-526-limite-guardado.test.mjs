@@ -3,6 +3,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { readResetsAt, renewalText } from '../src/skill-map/limitReset.ts'
+import { failureOf } from '../src/skill-map/direccion/direccionApi.ts'
 import { direccionCopy } from '../src/skill-map/direccion/direccionCopy.ts'
 import { armarCopy } from '../src/skill-map/armar/armarCopy.ts'
 
@@ -28,9 +29,14 @@ test('textos ES/EN: lo confirmado sigue guardado y hay frase de renovación con 
 })
 
 test('las pantallas pasan resetsAt del 429 y «Seguir sin dirección» es la acción principal del aviso de límite', () => {
-  assert.match(read('../src/skill-map/direccion/direccionApi.ts'), /response\.status === 429 \? readResetsAt\(value\) : null/)
+  assert.match(read('../src/skill-map/direccion/direccionApi.ts'), /value\.code === 'ai_budget_exhausted' \? readResetsAt\(value\) : null/)
   assert.match(read('../src/skill-map/armar/armarApi.ts'), /response\.status === 429 \? readResetsAt\(value\) : null/)
   assert.match(read('../src/skill-map/direccion/DireccionPage.tsx'), /title=\{c\.budT\} actions=\{<CaminoButton onClick=\{\(\) => void skip\(\)\}[^>]*>\{c\.skipBtn\}/)
   assert.match(read('../src/skill-map/direccion/DireccionPage.tsx'), /renewalText\(resetsAt, lang, c\.budReset\)/)
   assert.match(read('../src/skill-map/armar/ArmarPage.tsx'), /renewalText\(.*c\.budgetReset\)/)
+})
+
+test('Dirección: un 429 rate_limited no es el límite de análisis (no habla de renovación); ai_budget_exhausted sí', () => {
+  assert.equal(failureOf(429, 'ai_budget_exhausted'), 'budget')
+  assert.notEqual(failureOf(429, 'rate_limited'), 'budget'); assert.notEqual(failureOf(429, ''), 'budget')
 })
