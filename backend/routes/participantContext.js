@@ -5,6 +5,7 @@ const DerivedInvalidation = require('../DerivedInvalidation');
 const { sequelize } = require('../database');
 const { encriptarV2, desencriptar } = require('../utils/crypto');
 const { SCHEMA_VERSION, upgradeContext, validateContextRequest } = require('../utils/participantContext');
+const { syncManualFromContext } = require('../utils/resumeFacts');
 
 const present = row => row ? {
   schemaVersion: SCHEMA_VERSION, version: row.version, context: upgradeContext(JSON.parse(desencriptar(row.content))), // ES-109: un contexto v1 sale como v2 con lo nuevo vacío
@@ -49,6 +50,7 @@ async function ownContext(req, res, write) {
         row = await row.update(values, { transaction });
         await DerivedInvalidation.create({ UserId: owner.id, sourceType: 'participant_context', sourceId: row.id, reason: 'edited' }, { transaction });
       } else row = await ParticipantContext.create({ ...values, UserId: owner.id }, { transaction });
+      await syncManualFromContext(owner.id, req.validContext, { transaction }); // ES-525: lo escrito a mano cuenta como dato confirmado
     }
     const result = present(row);
     await transaction.commit();

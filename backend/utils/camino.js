@@ -5,15 +5,27 @@ const { talkProgress } = require('./guidedTalk');
 const SkillAssessment = require('../SkillAssessment');
 const ResumeDelivery = require('../ResumeDelivery');
 const DirectionSuggestion = require('../DirectionSuggestion');
-const { getConfirmedFacts } = require('./resumeFacts');
+const { getConfirmedFacts, syncManualFromContext } = require('./resumeFacts');
+const ParticipantContext = require('../ParticipantContext');
+const { desencriptar } = require('./crypto');
 const { Op } = require('sequelize');
 
 const exists = async (Model, where) => (await Model.findOne({ where, attributes: ['id'] })) !== null;
+
+// ES-525: cuentas que guardaron su perfil a mano ANTES de que guardar confirmara datos: se confirma lo que escribieron (solo lo suyo, idempotente) la primera vez que se consulta el camino.
+async function adoptSavedProfile(userId) {
+  const row = await ParticipantContext.findOne({ where: { UserId: userId }, attributes: ['content'] });
+  if (!row) return false;
+  let context; try { context = JSON.parse(desencriptar(row.content)); } catch { return false; }
+  try { await syncManualFromContext(userId, context); } catch { return false; }
+  return (await getConfirmedFacts(userId)).length > 0;
+}
 
 // Paso 1 · Hoja de vida. Devuelve 'none' | 'nothing_confirmed' | 'done'. ES-468: listo SOLO con al menos un dato confirmado o corregido (getConfirmedFacts, la única lectura
 // hacia adelante; lo que la persona confirmó se conserva aunque borre la hoja); con hoja y nada confirmado → 'nothing_confirmed'; sin hoja ni datos → 'none'.
 async function resumeStepSignal(userId) {
   if ((await getConfirmedFacts(userId)).length > 0) return 'done';
+  if (await adoptSavedProfile(userId)) return 'done'; // ES-525
   return (await exists(ParticipantResume, { UserId: userId })) ? 'nothing_confirmed' : 'none';
 }
 

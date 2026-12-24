@@ -157,6 +157,32 @@ async function addFact(userId, body) {
   });
 }
 
+// ES-525: lo que la persona ESCRIBE en su perfil («Tu punto de partida», «Llenar a mano») es suyo: entra como dato confirmado «Lo dijiste tú», igual que addFact.
+// Sin esto el perfil escrito a mano nunca llegaba a ResumeFacts y el camino decía «sin datos confirmados». Reglas: no duplica (misma huella), no resucita lo que la persona
+// quitó o ya tiene en su lista (sugerido, confirmado o corregido: ahí manda lo que decidió en «Lo que entendimos»), no confirma habilidades que aún llevan la marca de una hoja
+// (resumeVersion), omite lo que no valida o lleva datos de contacto, respeta MAX_FACTS. Idempotente. Se llama con la transacción de quien guarda (el dueño ya está bloqueado).
+async function syncManualFromContext(userId, context, { transaction } = {}) {
+  if (!object(context)) return { added: 0 };
+  const items = [];
+  const push = (kind, list, map) => { for (const raw of Array.isArray(list) ? list : []) { try { const value = VALIDATE[kind](map(raw)); items.push({ kind, value, fp: fingerprint(kind, value) }); } catch { /* lo que no valida no se guarda */ } } };
+  push('experience', context.experience, (e) => e);
+  push('education', context.education, (e) => e);
+  push('skill', (Array.isArray(context.declaredSkills) ? context.declaredSkills : []).filter((s) => object(s) && (s.resumeVersion === null || s.resumeVersion === undefined)), (s) => ({ name: s.name, support: s.support ?? null }));
+  push('language', context.languages, (l) => l);
+  if (items.length === 0) return { added: 0 };
+  const run = async (tx) => {
+    const existing = new Set((await ResumeFact.findAll({ where: { UserId: userId }, attributes: ['fingerprint'], transaction: tx })).map((r) => r.fingerprint));
+    let room = MAX_FACTS - existing.size; let added = 0;
+    for (const { kind, value, fp } of items) {
+      if (existing.has(fp) || room <= 0) continue;
+      await ResumeFact.create({ UserId: userId, kind, origin: 'person', status: 'confirmed', fingerprint: fp, payload: encode(value), original: null, resumeVersion: null }, { transaction: tx });
+      existing.add(fp); room -= 1; added += 1;
+    }
+    return { added };
+  };
+  return transaction ? run(transaction) : sequelize.transaction(async (tx) => { if (!(await lockOwner(userId, tx))) throw new ResumeFactsError(403, 'resume_forbidden', 'Acceso no permitido.', 'Access not allowed.'); return run(tx); });
+}
+
 const ACTIONS = ['confirm', 'correct', 'remove', 'reset'];
 // action: confirm | correct (con value) | remove | reset (vuelve a «por revisar», con lo que decía la hoja). expectedVersion es obligatorio.
 const validChange = (id, body) => Number.isSafeInteger(id) && id >= 1 && object(body) && ACTIONS.includes(body.action) && Number.isSafeInteger(body.expectedVersion) && body.expectedVersion >= 1;
@@ -213,4 +239,4 @@ async function releaseForResume(userId, resumeVersion, transaction) {
   return marked;
 }
 
-module.exports = { ResumeFactsError, KINDS, MAX_FACTS, listFacts, getConfirmedFacts, getFactCounts, recordSuggestions, addFact, changeFact, reviewFacts, releaseForResume };
+module.exports = { ResumeFactsError, KINDS, MAX_FACTS, listFacts, getConfirmedFacts, getFactCounts, recordSuggestions, addFact, syncManualFromContext, changeFact, reviewFacts, releaseForResume };
