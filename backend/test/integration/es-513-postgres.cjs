@@ -391,14 +391,16 @@ test('ES-513 sugerencias de dirección: PostgreSQL + HTTP', { timeout: 900000 },
     assert.equal((await wipe(other)).body.deleted, true); assert.equal((await path(other)).steps[3].state, 'now');
   });
 
-  await t.test('retirar el permiso borra el CONTENIDO pero conserva la decisión: el paso sigue hecho y Entrega no se bloquea (sin elección)', async () => {
+  await t.test('retirar el permiso borra el CONTENIDO pero conserva la decisión; Entrega no se bloquea (sin elección). ES-527: el mapa derivado deja de contar, así que el paso 4 se ve pendiente hasta rehacer el 3 (la decisión se conserva)', async () => {
     const who = await withMap(); script.directions = async () => JSON.stringify(await goodOutput(who));
     const d = (await ask(who)).body.directions[0]; assert.equal((await choose(who, d.id)).status, 200);
     assert.equal((await consent(who, 'revoked')).status, 200);
     const [row] = await rows(who);
     assert.ok(row && row.payload === null && row.sourceHash === null && row.chosenId === null && row.lastRequestId === null && row.generatedAt === null && row.version === 0 && row.decidedAt !== null, 'solo queda la decisión');
     const view = (await read(who)).body; assert.equal(view.state, 'none'); assert.deepEqual(view.directions, []); assert.equal(view.chosen, null); assert.equal(view.decided, true);
-    assert.equal((await path(who)).steps[3].state, 'done');
+    const after = (await path(who)).steps.map((step) => `${step.key}:${step.state}`);
+    assert.deepEqual(after, ['resume:done', 'talk:done', 'map:now', 'direction:pending', 'delivery:pending']); // ES-527: 4 solo «hecho» con 1–3 hechos
+    assert.equal((await rows(who))[0].decidedAt !== null, true, 'la decisión sigue guardada');
   });
 
   await t.test('una generación fallida no borra la decisión ya tomada (seguir sin dirección + pedir sugerencias que falla)', async () => {

@@ -58,9 +58,17 @@ function buildSteps(signals) {
   return { steps, next: current === -1 ? null : KEYS[current] };
 }
 
-async function getCamino(userId) {
-  const [resume, talk, map, direction, delivery] = await Promise.all([resumeStepSignal(userId), talkStepSignal(userId), mapStepSignal(userId), directionStepSignal(userId), deliveryStepSignal(userId)]);
-  return buildSteps({ resume, talk, map, direction, delivery });
+// ES-527 · «Dirección» solo cuenta como hecha si Hoja de vida, Hablar y Mapa lo están. Elegir una dirección o «Seguir sin dirección» guarda la decisión (decidedAt) aunque falten esos pasos,
+// y sin esta regla el paso 4 aparecía completado con los 1–3 por hacer. La decisión NO se borra: al completar los pasos anteriores el 4 vuelve a verse hecho. Entrega no depende de esto
+// (su ruta no consulta el camino) y, si ya existe una entrega, sigue «hecha» como siempre.
+function gateDirection(signals) {
+  const before = signals.resume === 'done' && signals.talk === 'done' && signals.map === 'done';
+  return signals.direction === 'done' && !before ? { ...signals, direction: 'none' } : signals;
 }
 
-module.exports = { KEYS, buildSteps, getCamino };
+async function getCamino(userId) {
+  const [resume, talk, map, direction, delivery] = await Promise.all([resumeStepSignal(userId), talkStepSignal(userId), mapStepSignal(userId), directionStepSignal(userId), deliveryStepSignal(userId)]);
+  return buildSteps(gateDirection({ resume, talk, map, direction, delivery }));
+}
+
+module.exports = { KEYS, buildSteps, gateDirection, getCamino };
