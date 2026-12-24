@@ -226,7 +226,12 @@ router.post('/chat', guidedAction, validateBody({
     let systemPrompt;
     if (guided) {
       // ES-469: se comprueba DESPUÉS del detector de crisis: sin nada confirmado, un mensaje de riesgo igual recibe la respuesta de seguridad.
-      const answered = await guidedTalk.talkCount(userId); // ES-526: respuestas dadas hasta ahora (tope, rotación del foco; no se reinicia con un mensaje de riesgo)
+      // ES-526 (QA 2, B1/C1): el turno existe SIEMPRE en «Hablar» (con un id del servidor si falta requestId) y ocupa un lugar propio: se cuentan los turnos anteriores a él (completos o en curso),
+      // así el tope vale sin requestId y con envíos en paralelo, sin candados ni esperas (la crisis nunca se retrasa: se resolvió arriba). Un turno fallido libera su lugar.
+      if (!turn) {
+        try { turn = await ChatTurn.create({ UserId: userId, requestId: `srv-${randomUUID()}`, mode, status: 'pending', userContent: encriptarV2(mensajeUsuario) }); } catch (error) { console.error('⚠️ No se pudo crear el turno:', error && error.name); }
+      }
+      const answered = await guidedTalk.talkCount(userId, turn ? turn.id : null); // no se reinicia con un mensaje de riesgo
       systemPrompt = await guidedTalk.composeGuidedPrompt(userId, manifest, answered);
       if (systemPrompt !== null && req.body.action !== 'start') {
         // ES-526: tope de respuestas y piso de presupuesto: sin IA, mensaje fijo con salida al Mapa. Un malestar de riesgo medio recibe además la nota de apoyo.

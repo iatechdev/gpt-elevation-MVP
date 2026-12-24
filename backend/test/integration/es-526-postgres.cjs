@@ -80,6 +80,37 @@ test('ES-526 Hablar: tope, foco y piso (PostgreSQL + HTTP)', { timeout: 600000 }
     assert.equal((await talk(who)).answers, 12);
   });
 
+  await t.test('QA B1: sin requestId el tope también vale (16 envíos → 12 llamadas a la IA) y el contador sube', async () => {
+    const who = await person(); const calls = provider.calls;
+    for (let i = 0; i < 16; i += 1) assert.equal((await http(who, 'POST', '/api/chat', { mode: 'guided', lang: 'es', message: `Sin id ${i}` })).status, 200);
+    assert.equal(provider.calls - calls, MAX_TALK_ANSWERS); assert.equal((await talk(who)).answers, 12);
+  });
+
+  await t.test('QA C1: 8 envíos en paralelo con 11 hechos → exactamente 1 llamada a la IA; los demás reciben el mensaje fijo', async () => {
+    const who = await person();
+    for (let i = 0; i < 11; i += 1) await say(who, `Respuesta ${i}`);
+    const calls = provider.calls;
+    const outs = await Promise.all(Array.from({ length: 8 }, (_, i) => say(who, `Paralelo ${i}`)));
+    assert.ok(outs.every((o) => o.status === 200), JSON.stringify(outs.map((o) => o.status)));
+    assert.equal(provider.calls - calls, 1); assert.equal(outs.filter((o) => o.body.limit === 'talk_cap').length, 7);
+    assert.equal((await talk(who)).answers, 12);
+  });
+
+  await t.test('C1: una llamada fallida no deja la cuenta bloqueada (libera su lugar)', async () => {
+    const who = await person();
+    for (let i = 0; i < 11; i += 1) await say(who, `Respuesta ${i}`);
+    const prior = provider.reply; provider.reply = () => { throw new Error('caída sintética'); };
+    const failed = await say(who, 'Esta falla'); assert.ok([502, 503].includes(failed.status), String(failed.status));
+    provider.reply = prior;
+    const ok = await say(who, 'Esta sí'); assert.equal(ok.status, 200); assert.equal(ok.body.limit, undefined);
+  });
+
+  await t.test('HU-02: la 3.ª respuesta de cada experiencia pide resumir y ofrecer la siguiente o el mapa; las demás no', async () => {
+    const who = await person(); const flags = [];
+    for (let i = 0; i < 6; i += 1) { await say(who, `Respuesta ${i}`); flags.push(last().system.includes('THIRD EXCHANGE')); }
+    assert.deepEqual(flags, [false, false, true, false, false, true]);
+  });
+
   await t.test('propietario: el tope y el piso son por persona (otra persona no se ve afectada)', async () => {
     const a = await person(); const b = await person();
     for (let i = 0; i < MAX_TALK_ANSWERS; i += 1) await say(a, `Respuesta ${i}`);

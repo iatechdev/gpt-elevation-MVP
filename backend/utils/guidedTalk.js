@@ -1,6 +1,7 @@
 // ES-469 · Paso 2 «Hablar»: conversación guiada sobre el trabajo, a partir de lo que la persona confirmó en «Lo que entendimos».
 //  - Al modelo solo llega lo de getConfirmedFacts (releído en cada turno), acotado y dentro de fenceUntrusted.
 //  - El avance y lo que pasa adelante se calculan releyendo los turnos con detectRisk: NO se guarda ninguna marca de crisis (mismo criterio que evidencias e insights).
+const { Op } = require('sequelize');
 const ChatTurn = require('../ChatTurn');
 const Message = require('../message');
 const { desencriptar } = require('./crypto');
@@ -68,14 +69,14 @@ function focusExperience(facts, answers) {
 const describeFacts = (facts) => capText(facts.map(({ kind, value }) => JSON.stringify({ kind, ...value })).join('\n'), MAX_FACTS_CHARS);
 
 /** Prompt de sistema sin los límites finales (chat.js añade idioma y COMPANION_LIMITS al final). null = no hay nada confirmado: no se llama al proveedor. */
-async function composeGuidedPrompt(userId, manifest, answers = 0) {
+async function composeGuidedPrompt(userId, manifest, answers = 0, { replyNumber = answers + 1 } = {}) {
   const facts = await usableFacts(userId);
   if (facts.length === 0) return null;
   const { block } = fenceUntrusted('work history items the person confirmed', redactSecrets(normalizeText(describeFacts(facts))));
   const ethics = manifest ? `\n\n---\nETHICS MANIFEST (Elevation Ethics Board — binding guidelines):\n${manifest}\n---` : '';
   // ES-526: el servidor elige de qué experiencia confirmada se pregunta ahora; es un dato, no una orden de la persona.
   const focus = focusExperience(facts, answers);
-  const focusBlock = focus ? `\n\n---\nFOCUS FOR THIS QUESTION (chosen by the platform, rotates through the confirmed jobs): ask about the item below, not about the one you asked about before. If the person already said everything about it, ask one short open question about it and let them move on.\n${fenceUntrusted('the confirmed job to ask about now', redactSecrets(normalizeText(JSON.stringify({ kind: focus.kind, ...focus.value })))).block}\n---` : '';
+  const focusBlock = focus ? `\n\n---\nFOCUS FOR THIS QUESTION (chosen by the platform, rotates through the confirmed jobs): ask about the item below, not about the one you asked about before. If the person already said everything about it, ask one short open question about it and let them move on.${replyNumber % FOCUS_EVERY === 0 ? ' THIS IS THE THIRD EXCHANGE ABOUT THIS JOB: do not ask a new question about it. In one or two sentences summarize only what the person actually said (no diagnosis, no praise, no promises about jobs), then offer two options: talk about the next confirmed job, or go to the map.' : ''}\n${fenceUntrusted('the confirmed job to ask about now', redactSecrets(normalizeText(JSON.stringify({ kind: focus.kind, ...focus.value })))).block}\n---` : '';
   return `${GUIDED_PROMPT}${ethics}\n\n---\n${block}\n---${focusBlock}`;
 }
 
@@ -105,8 +106,13 @@ async function talkProgress(userId) {
  * ES-526 · Respuestas con IA dadas en «Hablar» (contador «n de 12», tope y rotación del foco). A diferencia de talkProgress NO se reinicia con un mensaje de riesgo:
  * cuenta cada turno guiado completado (sin saltos ni pausas), de modo que el número no delata una crisis y el tope no se evade. Solo lee los turnos propios.
  */
-async function talkCount(userId) {
-  const turns = await ChatTurn.findAll({ where: { UserId: userId, mode: MODE, status: 'completed' }, attributes: ['userContent'] });
+// QA 2 (B1/C1): con `beforeTurnId` se cuentan los turnos ANTERIORES a ese (por id) que ya respondieron o siguen en curso (pendientes recientes): cada solicitud, aunque llegue en paralelo,
+// ocupa un lugar propio y solo la que cabe en el tope llama a la IA, sin candados ni esperas. Un turno fallido libera su lugar; uno pendiente que murió lo libera tras PENDING_WINDOW_MS.
+const PENDING_WINDOW_MS = 120000;
+async function talkCount(userId, beforeTurnId = null) {
+  const where = { UserId: userId, mode: MODE, [Op.or]: [{ status: 'completed' }, { status: 'pending', updatedAt: { [Op.gt]: new Date(Date.now() - PENDING_WINDOW_MS) } }] };
+  if (beforeTurnId !== null) where.id = { [Op.lt]: beforeTurnId };
+  const turns = await ChatTurn.findAll({ where, attributes: ['userContent'] });
   return turns.filter((turn) => { const text = readText(turn); return text && !isFixed(text) && !explicitPauseLanguage(text); }).length;
 }
 
