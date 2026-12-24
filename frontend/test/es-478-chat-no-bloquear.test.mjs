@@ -41,5 +41,6 @@ test('ES-478: Hablar no cierra la caja ni la pantalla por un envío fallido (sol
   assert.match(talk, /const locked = busy \|\| !loaded/)
   assert.doesNotMatch(talk, /const locked = [^\n]*chat\.intent/)
   assert.match(talk, /const off = action\.status === 'error' && action\.code === 'ai_budget_not_configured'/)
-  assert.match(talk, /disabled=\{locked\} onChange/)
+  assert.match(talk, /disabled=\{locked \|\| atLimit\} onChange/) // ES-526: solo el tope de respuestas (dato del servidor) cierra la caja además de lo anterior
+  assert.doesNotMatch(talk, /const atLimit = [^\n]*chat\.intent/)
 })
