@@ -164,16 +164,23 @@ async function addFact(userId, body) {
 //  - Marca de origen: requestId = 'ctx-' + huella (56 car.). Sirve para que editar o quitar el dato EN EL PERFIL se refleje aquí (prune): lo que ya no está en el perfil y sigue tal cual se escribió
 //    pasa a «quitado» (requestId 'ctxrm-…'); si la persona lo vuelve a escribir, se reactiva. Lo que la persona editó o quitó en «Lo que entendimos» manda ella: no se toca ni se resucita.
 //  - No duplica (misma huella), omite lo que no valida o lleva datos de contacto y respeta MAX_FACTS. Idempotente; corre en la transacción de quien guarda (dueño ya bloqueado).
-const CTX = 'ctx-'; const CTX_REMOVED = 'ctxrm-';
-const mark = (prefix, fp) => prefix + fp.slice(0, 56);
-async function syncManualFromContext(userId, context, { transaction, prune = false } = {}) {
-  if (!object(context)) return { added: 0, removed: 0 };
+
+// Datos que el perfil guardado declara a mano (validados, con su huella). Lo usan la sincronización y la liberación de una hoja borrada.
+function manualItems(context) {
   const items = [];
   const push = (kind, list, map) => { for (const raw of Array.isArray(list) ? list : []) { try { const value = VALIDATE[kind](map(raw)); items.push({ kind, value, fp: fingerprint(kind, value) }); } catch { /* lo que no valida no se guarda */ } } };
   push('experience', context.experience, (e) => e);
   push('education', context.education, (e) => e);
   push('skill', (Array.isArray(context.declaredSkills) ? context.declaredSkills : []).filter((s) => object(s) && (s.resumeVersion === null || s.resumeVersion === undefined)), (s) => ({ name: s.name, support: s.support ?? null }));
   push('language', context.languages, (l) => l);
+  return items;
+}
+
+const CTX = 'ctx-'; const CTX_REMOVED = 'ctxrm-';
+const mark = (prefix, fp) => prefix + fp.slice(0, 56);
+async function syncManualFromContext(userId, context, { transaction, prune = false } = {}) {
+  if (!object(context)) return { added: 0, removed: 0 };
+  const items = manualItems(context);
   const run = async (tx) => {
     const rows = await ResumeFact.findAll({ where: { UserId: userId }, attributes: ['id', 'fingerprint', 'status', 'requestId', 'version', 'payload'], transaction: tx });
     const byFp = new Map(rows.map((r) => [r.fingerprint, r]));
@@ -268,7 +275,11 @@ async function applyChange(userId, id, body, transaction) {
 // Lo sugerido o descartado de esa versión es solo derivado del documento: se borra. Lo que la persona confirmó o corrigió se conserva, marcado «para revisión»
 // (mismo criterio que ES-110: nada de lo que ella respaldó desaparece sin que ella lo decida). Dentro de la transacción que borra la hoja.
 async function releaseForResume(userId, resumeVersion, transaction) {
-  await ResumeFact.destroy({ where: { UserId: userId, origin: 'resume', resumeVersion, status: ['suggested', 'removed'] }, transaction });
+  await ResumeFact.destroy({ where: { UserId: userId, origin: 'resume', resumeVersion, status: 'suggested' }, transaction });
+  // ES-525 (Q2): lo «quitado» de esa hoja se borra, SALVO el dato que la persona también declaró en su perfil: esa decisión de quitar se conserva para que no reaparezca como «Lo dijiste tú».
+  let keep = [];
+  try { const row = await ParticipantContext.findOne({ where: { UserId: userId }, attributes: ['content'], transaction }); if (row) keep = manualItems(JSON.parse(desencriptar(row.content))).map((item) => item.fp); } catch { keep = []; }
+  await ResumeFact.destroy({ where: { UserId: userId, origin: 'resume', resumeVersion, status: 'removed', ...(keep.length ? { fingerprint: { [Op.notIn]: keep } } : {}) }, transaction });
   const [marked] = await ResumeFact.update({ sourceRevokedAt: new Date() }, { where: { UserId: userId, origin: 'resume', resumeVersion, status: PASSES, sourceRevokedAt: null }, transaction });
   return marked;
 }

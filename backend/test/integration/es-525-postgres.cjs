@@ -169,6 +169,19 @@ test('ES-525 PostgreSQL + HTTP: el perfil escrito a mano confirma datos y el pas
     assert.equal((await step1(H)).state, 'now'); assert.deepEqual((await list(H)).facts, []);
   });
 
+await t.test('Q2: borrar la hoja no destruye lo «quitado» por la persona, así que el dato del perfil no reaparece', async () => {
+    const J = await mkUser();
+    assert.equal((await save(J, handMade, 0)).status, 200);
+    const exp = (await list(J)).facts.find((x) => x.kind === 'experience');
+    // el mismo dato lo sugirió además una hoja (versión 5) y la persona lo quitó en «Lo que entendimos»
+    const gone = await call(J, 'PATCH', `/api/user/resume-facts/${exp.id}`, { action: 'remove', expectedVersion: exp.version }); assert.equal(gone.status, 200, gone.text);
+    await q('UPDATE "ResumeFacts" SET origin=\'resume\', "resumeVersion"=5, "requestId"=NULL WHERE id=$1', [exp.id]);
+    await facts.releaseForResume(J.id, 5);
+    assert.equal((await q('SELECT count(*)::int AS n FROM "ResumeFacts" WHERE id=$1 AND status=\'removed\'', [exp.id]))[0].n, 1, 'la fila quitada se conserva');
+    assert.equal((await save(J, handMade, 1)).status, 200); await step1(J);
+    assert.equal((await list(J)).facts.some((x) => x.kind === 'experience'), false, 'no reaparece como «Lo dijiste tú»');
+  });
+
   await t.test('exportación y eliminación de cuenta cubren los datos de origen manual', async () => {
     const I = await mkUser(); assert.equal((await save(I, handMade, 0)).status, 200);
     const { personalData } = require('../../utils/personalData');

@@ -15,3 +15,10 @@ test('ES-525: el aviso solo sale cuando no hay experiencia, formación, habilida
   assert.match(form, /draft\.experience\.length \+ draft\.education\.length \+ draft\.declaredSkills\.length \+ draft\.languages\.length === 0 && <p role="note" className="context-needs">/)
   assert.match(css, /\.ob7 \.context-needs \{[^}]*var\(--v7-gold\)[^}]*var\(--v7-card\)/)
 })
+test('ES-525 (QA Q3/Q4): sin datos no se sale a ciegas ni se dice «ya puedes ver tu mapa»; el camino usa texto neutro', () => {
+  assert.match(form, /entry === 'personal' && hasItems\) \{ navigate\('\/app\/dashboard'\)/)
+  assert.match(form, /\{\(draft\.experience\.length \+ draft\.education\.length \+ draft\.declaredSkills\.length \+ draft\.languages\.length > 0\) && <section className="context-next"/)
+  const camino = fs.readFileSync(new URL('../src/camino/copy.ts', import.meta.url), 'utf8')
+  assert.match(camino, /doneResume: 'Tus datos de partida están confirmados\.'/); assert.match(camino, /doneResume: 'Your starting data is confirmed\.'/)
+  assert.doesNotMatch(camino, /Subiste tu hoja de vida|You uploaded your résumé/)
+})
