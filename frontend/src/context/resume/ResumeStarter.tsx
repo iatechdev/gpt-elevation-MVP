@@ -124,10 +124,11 @@ export function ResumeStarter({ t, disabled, historyPath, onResult, onManual, mo
           {saved && error !== 'resume_limit' && <p className="rs-help">{t('resume_kept_saved')}</p>}
         </div>
         <div className="rs-actions">
-          {error === 'resume_limit' ? <Link className="elv-btn elv-btn-primary" to={historyPath}>{t('resume_manage')}</Link>
-            : <button type="button" className="elv-btn elv-btn-primary" onClick={() => (error === 'provider_unavailable' || error === 'network' || error === 'request_already_processed' || error === 'internal_error') && file && !fileProblem ? setStage('picked') : reset()}>
+          {/* HU-01: si falla el análisis o el archivo no sirve, el botón principal es seguir a mano; reintentar o elegir otro archivo queda como secundario. */}
+          <button type="button" className="elv-btn elv-btn-primary" onClick={() => { reset(); onManual() }}>{t('resume_err_hand')}</button>
+          {error === 'resume_limit' ? <Link className="elv-btn" to={historyPath}>{t('resume_manage')}</Link>
+            : <button type="button" className="elv-btn" onClick={() => (error === 'provider_unavailable' || error === 'network' || error === 'request_already_processed' || error === 'internal_error') && file && !fileProblem ? setStage('picked') : reset()}>
               {(error === 'provider_unavailable' || error === 'network' || error === 'request_already_processed' || error === 'internal_error') && file && !fileProblem ? t('resume_err_retry') : t('resume_err_other')}</button>}
-          <button type="button" className="elv-btn" onClick={() => { reset(); onManual() }}>{t('resume_err_hand')}</button>
         </div>
       </>}
 
