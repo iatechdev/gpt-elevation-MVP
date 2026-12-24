@@ -17,7 +17,7 @@ test('ES-307: las dos pantallas usan Cartografía y ya no usan SpaceShell, Space
     assert.doesNotMatch(source, /SpaceShell|SpaceDialog|className="[^"]*\b(elv-|space-)|style=\{\{|#[0-9a-fA-F]{3,6}\b/, file)
   }
   assert.match(read('../src/space/DataPage.tsx'), /<Dialog open=\{open\}/); assert.match(read('../src/space/DataPage.tsx'), /<Button variant="danger"/)
-  assert.match(read('../src/space/PlanPage.tsx'), /className="pg-grid"/)
+  assert.match(read('../src/space/PlanPage.tsx'), /className="pl7-grid"/) // ES-528: «Mi plan» en v7
   assert.doesNotMatch(read('../src/cartografia/pages.css'), /#[0-9a-fA-F]{3,6}\b|rgb\(/) // solo tokens --cg-*
 })
 
