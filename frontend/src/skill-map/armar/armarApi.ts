@@ -1,9 +1,11 @@
 // ES-509: pide al servidor los respaldos propuestos desde «Hablar» (`POST /api/skill-map/backing/proposals`). El servidor guarda el borrador (7 días) y exige el permiso
 // `insights_chat`; aquí solo se manda el idioma (nunca un id de persona) y se valida la forma de la respuesta. Nada de esto se confirma: eso es «Confirmar respaldos».
+import { readResetsAt } from '../limitReset.ts'
 export type ArmarFailure = 'expired' | 'consent' | 'budget' | 'no_talk' | 'unavailable' | 'provider' | 'invalid_output' | 'uncertain' | 'network' | 'error'
 export class ArmarError extends Error {
   readonly kind: ArmarFailure
-  constructor(kind: ArmarFailure) { super(kind); this.kind = kind }
+  readonly resetsAt: string | null
+  constructor(kind: ArmarFailure, resetsAt: string | null = null) { super(kind); this.kind = kind; this.resetsAt = resetsAt }
 }
 export const PROPOSE_TIMEOUT_MS = 60000
 
@@ -34,7 +36,7 @@ export async function proposeBackings({ baseUrl, token, locale, signal, fetcher 
     })
   } catch (error) { if (signal?.aborted) throw error; throw new ArmarError('network') }
   const value: unknown = await response.json().catch(() => null)
-  if (!response.ok) throw new ArmarError(failureOf(response.status, object(value) && typeof value.code === 'string' ? value.code : ''))
+  if (!response.ok) throw new ArmarError(failureOf(response.status, object(value) && typeof value.code === 'string' ? value.code : ''), response.status === 429 ? readResetsAt(value) : null)
   if (!object(value) || !Array.isArray(value.proposals)) throw new ArmarError('error')
   return value.proposals.length
 }

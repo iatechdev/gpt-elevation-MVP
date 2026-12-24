@@ -57,7 +57,7 @@ test('ES-513: el servidor responde en la forma esperada; cualquier otra es error
 
 test('ES-513: cada código del servidor se explica con su propio aviso', () => {
   const cases = [[401, '', 'expired'], [403, 'source_consent_required', 'consent'], [403, 'otra', 'error'], [404, 'direction_not_found', 'not_found'], [409, 'in_progress', 'busy'], [410, 'suggestions_gone', 'gone'],
-    [429, '', 'budget'], [422, 'too_few_answers', 'few'], [422, 'no_talk_answers', 'few'], [422, 'no_capacities', 'no_capacities'], [503, '', 'unavailable'], [502, '', 'provider'], [500, '', 'error']]
+    [429, 'ai_budget_exhausted', 'budget'], [429, 'rate_limited', 'error'], [422, 'too_few_answers', 'few'], [422, 'no_talk_answers', 'few'], [422, 'no_capacities', 'no_capacities'], [503, '', 'unavailable'], [502, '', 'provider'], [500, '', 'error']]
   for (const [status, code, kind] of cases) assert.equal(failureOf(status, code), kind, `${status} ${code}`)
 })
 

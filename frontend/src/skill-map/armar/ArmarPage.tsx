@@ -8,6 +8,7 @@ import { useLanguage } from '../../i18n/useLanguage'
 import { listPermissions, grantPermission } from './armarConsent'
 import { readDraft, readSkills } from '../backings/backingsApi'
 import { trackView, type Skill } from '../model'
+import { renewalText } from '../limitReset.ts'
 import { ArmarError, nextStep, proposeBackings, type ArmarFailure } from './armarApi'
 import { armarCopy } from './armarCopy'
 import '../backings/backings.css'
@@ -17,7 +18,7 @@ const readToken = () => { try { return localStorage.getItem('elevation_token') ?
 const backend = import.meta.env?.VITE_BACKEND_URL || ''
 const hasLevel = (skill: Skill) => (skill.backingCount ?? 0) > 0 || trackView(skill.review).level !== null || trackView(skill.self).level !== null
 
-type View = 'checking' | 'consent' | 'saving' | 'working' | 'none' | 'later' | { error: ArmarFailure | 'consent_save' }
+type View = 'checking' | 'consent' | 'saving' | 'working' | 'none' | 'later' | { error: ArmarFailure | 'consent_save'; resetsAt?: string | null }
 
 export function ArmarPage() {
   const { lang: appLang } = useLanguage(); const lang = appLang === 'en' ? 'en' : 'es'; const c = armarCopy[lang]
@@ -44,7 +45,7 @@ export function ArmarPage() {
       if (!alive.current) return
       if (count > 0) navigate(MAP_CONFIRM_ROUTE, { replace: true }); else setView('none')
     } catch (error) {
-      if (alive.current) setView({ error: error instanceof ArmarError ? error.kind : 'error' })
+      if (alive.current) setView({ error: error instanceof ArmarError ? error.kind : 'error', resetsAt: error instanceof ArmarError ? error.resetsAt : null })
     } finally { busy.current = false }
   }, [lang, navigate])
 
@@ -100,7 +101,7 @@ export function ArmarPage() {
           {failure === 'no_talk' && <StateMessage kind="info" title={c.noTalkTitle} actions={<CaminoButton to={STEP_ROUTES.talk}>{c.toTalk}</CaminoButton>}>{c.noTalkBody}</StateMessage>}
           {failure === 'consent' && <StateMessage kind="info" title={c.goneTitle} actions={<><CaminoButton onClick={() => void authorize()}>{c.authorize}</CaminoButton>{toMap(c.notNow)}</>}>{c.goneBody}</StateMessage>}
           {failure === 'network' && <StateMessage kind="error" title={c.netTitle} actions={<>{retry}{toMap(c.backToMap)}</>}>{c.netBody}</StateMessage>}
-          {failure === 'budget' && <StateMessage kind="error" title={c.budgetTitle} actions={toMap(c.backToMap)}>{c.budgetBody}</StateMessage>}
+          {failure === 'budget' && <StateMessage kind="error" title={c.budgetTitle} actions={toMap(c.backToMap)}>{[c.budgetBody, renewalText(typeof view === 'object' ? view.resetsAt : null, lang, c.budgetReset)].filter(Boolean).join(' ')}</StateMessage>}
           {failure === 'expired' && <StateMessage kind="error" title={c.errorTitle} actions={toMap(c.backToMap)}>{c.expiredBody}</StateMessage>}
           {failure && !['consent_save', 'no_talk', 'consent', 'network', 'budget', 'expired'].includes(failure) && <StateMessage kind="error" title={c.errorTitle} actions={<>{retry}{toMap(c.backToMap)}</>}>{c.errorBody}</StateMessage>}
         </div>

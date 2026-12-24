@@ -42,6 +42,7 @@ export type DireccionCopy = {
   netB: string
   budT: string
   budB: string
+  budReset: string
   busyT: string
   busyB: string
   noneT: string
@@ -115,7 +116,8 @@ export const direccionCopy: Record<'es' | 'en', DireccionCopy> = {
     netT: "No pudimos conectar",
     netB: "Revisa tu conexión y reintenta. No se guardó nada.",
     budT: "No pudimos generar las sugerencias",
-    budB: "Llegaste al límite de análisis de este periodo. Podrás volver a intentarlo más adelante.",
+    budB: "Llegaste al límite de análisis de este periodo. Lo que confirmaste y lo que escribiste siguen guardados. Puedes seguir a Entrega ahora, sin dirección, o pedir las sugerencias cuando se renueve el límite.",
+    budReset: "El límite se renueva el {date}.",
     busyT: "Ya hay una búsqueda en curso",
     busyB: "Espera unos segundos y vuelve a abrir esta pantalla: no se gastará otra consulta.",
     noneT: "No encontramos direcciones bien respaldadas",
@@ -188,7 +190,8 @@ export const direccionCopy: Record<'es' | 'en', DireccionCopy> = {
     netT: "We couldn’t connect",
     netB: "Check your connection and try again. Nothing was saved.",
     budT: "We couldn’t generate the suggestions",
-    budB: "You reached the analysis limit for this period. You can try again later.",
+    budB: "You reached the analysis limit for this period. What you confirmed and wrote stays saved. You can continue to Delivery now, without a direction, or ask for the suggestions when the limit renews.",
+    budReset: "The limit renews on {date}.",
     busyT: "A search is already running",
     busyB: "Wait a few seconds and reopen this screen: no extra request will be spent.",
     noneT: "We found no well-backed directions",
