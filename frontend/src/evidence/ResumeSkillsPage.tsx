@@ -3,8 +3,8 @@ import './register.ts' // ES-232: catálogo de textos de esta pantalla (ya no va
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useLanguage } from '../i18n/useLanguage'
-import { Banner, Button, CheckField, Chip, Dialog, ItemList } from '../cartografia'
-import { Notice, PersonScreen } from '../space/PersonScreen'
+import { Banner, Button, CheckField, Chip, Dialog, ItemList } from '../space/v7kit'
+import { Notice, PersonV7Screen } from '../space/personV7'
 import { formatDate, resumeSkillsApi, selectable, whyNot, SkillsError, type Declared, type Orphaned } from './resumeSkills'
 import { readEvidenceToken, useEvidenceToken } from './session'
 
@@ -49,12 +49,12 @@ export function ResumeSkillsPage() {
   const sourceDate = (skill: Declared) => formatDate(skill.resume.createdAt, lang)
 
   const ready = !!token && token === readEvidenceToken() && phase === 'ready' && skills.length > 0
-  return <PersonScreen title={l('rs_title')} lead={l('rs_intro')}>
-    {!token || token !== readEvidenceToken() ? <Banner kind="error" title={l('expired')}><div className="pg-actions"><Link className="cg-linkbtn" to="/login">{l('signin')}</Link></div></Banner>
-      : phase === 'loading' ? <div className="cg-screen-loading" role="status" aria-busy="true"><i aria-hidden="true" /><i aria-hidden="true" /><i aria-hidden="true" /><span className="cg-sr">{l('rs_loading')}</span></div>
+  return <PersonV7Screen title={l('rs_title')} lead={l('rs_intro')}>
+    {!token || token !== readEvidenceToken() ? <Banner kind="error" title={l('expired')}><div className="pg-actions"><Link className="v7k-lb" to="/login">{l('signin')}</Link></div></Banner>
+      : phase === 'loading' ? <div className="v7k-loading" role="status" aria-busy="true"><i aria-hidden="true" /><i aria-hidden="true" /><i aria-hidden="true" /><span className="cg-sr">{l('rs_loading')}</span></div>
         : phase === 'error' ? <Banner kind="error" title={`${status === 401 ? l('expired') : l('rs_load_error')} ${status !== 401 ? l('rs_intact') : ''}`.trim()}>
-          <div className="pg-actions">{status === 401 ? <Link className="cg-linkbtn" to="/login">{l('signin')}</Link> : <Button variant="ghost" onClick={() => { setPhase('loading'); load() }}>{l('retry')}</Button>}</div></Banner>
-          : !skills.length && !orphaned.length ? <section className="cg-card pg-card"><h2>{l('rs_empty')}</h2><p>{l('rs_empty_why')}</p><div className="pg-actions"><Link className="cg-btn" to="/app/context/resumes">{l('rs_see_resumes')}</Link></div></section>
+          <div className="pg-actions">{status === 401 ? <Link className="v7k-lb" to="/login">{l('signin')}</Link> : <Button variant="ghost" onClick={() => { setPhase('loading'); load() }}>{l('retry')}</Button>}</div></Banner>
+          : !skills.length && !orphaned.length ? <section className="pv-card v7k-card pg-card"><h2>{l('rs_empty')}</h2><p>{l('rs_empty_why')}</p><div className="pg-actions"><Link className="pv-b" to="/app/context/resumes">{l('rs_see_resumes')}</Link></div></section>
             : <>
               {skills.length > 0 && <>
               <div className="pg-pick__chips"><Chip symbol="○">{l('rs_declared')}</Chip><Chip tone="ok" symbol="✓">{l('rs_backed')}</Chip></div>
@@ -93,8 +93,8 @@ export function ResumeSkillsPage() {
         <p className="cg-hint" role="status" aria-live="polite">{saving ? l('saving') : ''}</p>
       </div>
     </Dialog>}
-    <p><Link className="cg-linkbtn" to="/app/evidence">{l('list')}</Link></p>
-  </PersonScreen>
+    <p><Link className="v7k-lb" to="/app/evidence">{l('list')}</Link></p>
+  </PersonV7Screen>
 }
 
 // E398-2: las habilidades cuya versión de origen se borró siguen en el contexto pero no se pueden añadir (ya no hay hoja que las respalde). Se muestran con su origen, sin casilla y sin explicaciones falsas.

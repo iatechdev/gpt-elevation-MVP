@@ -1,0 +1,62 @@
+/* ES-528: piezas v7 para «Mis evidencias» y «Brújula profesional». Solo tokens --v7-* y --elv-*. Mapea también las clases heredadas del marcado (pg y cg, dentro de .pv) para no cambiar la estructura. */
+.pv .v7k-lb { background: none; border: 0; padding: 0; min-height: var(--elv-touch); display: inline-flex; align-items: center; color: var(--v7-ind); font: 700 1rem var(--v7-font-body); text-decoration: underline; text-underline-offset: .2em; cursor: pointer; }
+.pv .v7k-lb:disabled { opacity: .62; cursor: not-allowed; }
+.pv .v7k-lb:focus-visible, .pv a.v7k-lb:focus-visible { outline: 3px solid var(--v7-ind); outline-offset: 3px; }
+.pv .v7k-ta { min-height: 7rem; resize: vertical; font-family: var(--v7-font-body); }
+.pv select.pv-inp { appearance: auto; }
+.pv .v7k-err { margin: 0; color: var(--v7-coral); font-weight: 700; font-size: .92rem; }
+.pv .v7k-ck { display: flex; align-items: flex-start; gap: .7rem; min-height: var(--elv-touch); cursor: pointer; padding-block: .35rem; overflow-wrap: anywhere; }
+.pv .v7k-ck input { flex: none; width: 1.5rem; height: 1.5rem; margin: 0; accent-color: var(--v7-ind); cursor: pointer; }
+.pv .v7k-ck:has(input:disabled) { opacity: .62; cursor: not-allowed; }
+.pv .v7k-fs { border: 0; padding: 0; margin: 0; min-width: 0; display: grid; gap: .5rem; }
+.pv .v7k-fs > legend { padding: 0; margin: 0 0 .5rem; font: 700 .95rem / 1.35 var(--v7-font-body); color: var(--v7-ink); }
+.pv .v7k-fs:disabled { opacity: .72; }
+.pv .v7k-seg { display: flex; flex-wrap: wrap; gap: .5rem; }
+.pv .v7k-seg label { position: relative; display: inline-flex; align-items: center; min-height: var(--elv-touch); padding: 0 1.05rem; border: 2px solid var(--v7-ind); border-radius: 999px; cursor: pointer; font: 700 .92rem var(--v7-font-body); color: var(--v7-ind); }
+.pv .v7k-seg input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.pv .v7k-seg label:has(input:checked) { background: var(--v7-ind); color: var(--v7-on-ind); }
+.pv .v7k-seg label:has(input:checked) span::before { content: '✓ '; }
+.pv .v7k-seg label:has(input:disabled) { cursor: not-allowed; }
+.pv .v7k-seg label:has(input:focus-visible) { outline: 3px solid var(--v7-ind); outline-offset: 3px; }
+.pv .v7k-bn { align-items: flex-start; }
+.pv .v7k-bn__b { display: grid; gap: .4rem; min-width: 0; } .pv .v7k-bn__b p, .pv .v7k-bn__b ul { margin: 0; } .pv .v7k-bn__b ul { padding-inline-start: 1.2rem; }
+.pv .v7k-items { list-style: none; margin: 0; padding: 0; display: grid; gap: .7rem; }
+.pv .v7k-item { display: grid; gap: .3rem; border: 1px solid var(--v7-line); border-radius: 1.1rem; padding: .8rem .9rem; background: var(--v7-bg); min-width: 0; }
+.pv .v7k-item__top { display: flex; gap: .6rem; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+.pv .v7k-card { min-width: 0; overflow-wrap: anywhere; }
+.pv .v7k-card h3 { margin: .2rem 0; font: 700 1.1rem / 1.25 var(--v7-font-body); }
+.pv .v7k-card ul { margin: .4rem 0; padding-inline-start: 1.2rem; }
+/* clases heredadas del marcado */
+.pv .pg-actions { display: flex; gap: .75rem; flex-wrap: wrap; align-items: center; margin-top: .6rem; }
+.pv .pg-nav { display: flex; flex-wrap: wrap; gap: .2rem 1.4rem; margin: 0; }
+.pv .pg-focus:focus { outline: none; } .pv .pg-focus:focus-visible { outline: 3px solid var(--v7-ind); outline-offset: 3px; }
+.pv .pg-count { margin: 0; color: var(--v7-muted); }
+.pv .pg-block { display: block; margin-top: .2rem; }
+.pv .pg-meta-list { display: grid; gap: .25rem; } .pv .pg-meta-list p { margin: 0; }
+.pv .pg-chips, .pv .pg-pick__chips { display: flex; flex-wrap: wrap; gap: .4rem; }
+.pv .pg-origin { display: grid; gap: .5rem; margin: .4rem 0; }
+.pv .pg-card-review { border-color: var(--v7-gold); border-width: 2px; }
+.pv .pg-quote { margin: .4rem 0; padding: .5rem .8rem; border-left: 3px solid var(--v7-ind); background: var(--v7-bg); color: var(--v7-muted); overflow-wrap: anywhere; border-radius: 0 .6rem .6rem 0; }
+.pv .pg-editor { display: grid; gap: 1rem; min-width: 0; }
+.pv .pg-form { display: grid; gap: 1rem; }
+.pv .pg-array { display: grid; gap: .5rem; border: 1px solid var(--v7-line); border-radius: 1.1rem; padding: .9rem; min-width: 0; }
+.pv .pg-content { display: grid; gap: .9rem; margin: .4rem 0; overflow-wrap: anywhere; min-width: 0; }
+.pv .pg-content p, .pv .pg-content li { white-space: pre-wrap; margin: .2rem 0; } .pv .pg-content ul { padding-inline-start: 1.2rem; margin: .2rem 0; }
+.pv .pg-grid3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr)); gap: .8rem; }
+.pv .pg-grid3 > div { border: 1px solid var(--v7-line); border-radius: 1rem; padding: .8rem; min-width: 0; }
+.pv .pg-details summary { cursor: pointer; min-height: var(--elv-touch); display: flex; align-items: center; font-weight: 700; }
+.pv .pg-history { border: 1px solid var(--v7-line); border-radius: 1.1rem; padding: .8rem; margin-block: .5rem; }
+.pv .pg-itemtop, .pv .pg-meta { display: flex; justify-content: space-between; gap: .4rem .8rem; flex-wrap: wrap; align-items: baseline; }
+.pv .pg-pick { display: flex; align-items: flex-start; gap: .7rem; min-width: 0; } .pv .pg-pick__info { display: grid; gap: .25rem; min-width: 0; }
+.pv .pg-pick__info q { color: var(--v7-muted); quotes: "«" "»"; }
+.pv .pg-sticky { position: sticky; bottom: 0; z-index: 1; display: flex; flex-wrap: wrap; gap: .6rem 1rem; align-items: center; justify-content: space-between; padding: .8rem 0; background: var(--v7-bg); border-top: 1.5px solid var(--v7-line); }
+.pv .pg-sticky p { margin: 0; }
+.pv .pg-live:empty { display: none; }
+.pv .cg-hint { margin: 0; font-size: .92rem; color: var(--v7-muted); }
+.pv .cg-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.pv .cg-error { margin: 0; color: var(--v7-coral); font-weight: 700; }
+.pv .pg-dialog ul { margin: .4rem 0 1rem; padding-inline-start: 1.2rem; }
+@media (max-width: 480px) { .pv .pg-actions > .pv-b, .pv .pg-sticky .pv-b { width: 100%; justify-content: center; } }
+.pv .v7k-loading { display: grid; gap: .6rem; } .pv .v7k-loading i { display: block; height: 3.2rem; border-radius: 1rem; background: var(--v7-line); opacity: .6; }
+.pv a.pv-b { text-decoration: none; }
+.pv .v7k-card + .v7k-card { margin-top: 1rem; }

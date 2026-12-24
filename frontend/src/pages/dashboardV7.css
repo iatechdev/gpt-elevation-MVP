@@ -1,0 +1,47 @@
+/* ES-528 · «Mi panel» en v7. Solo presentación: tokens --v7-* y piezas pv-* de personV7; mapea las clases pc-* del marcado y las de las tarjetas incrustadas (mapa, ruta, ejercicios) dentro de .pv.
+   Ningún texto ni flujo nuevo. */
+.pv .pc-stack { display: grid; gap: 1rem; min-width: 0; align-content: start; } .pv .pc-stack > * { min-width: 0; }
+.pv .pc-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; align-items: start; } .pv .pc-grid > * { min-width: 0; }
+@media (max-width: 900px) { .pv .pc-grid { grid-template-columns: minmax(0, 1fr); } }
+.pv .pc-line { display: flex; justify-content: space-between; gap: .4rem .8rem; flex-wrap: wrap; align-items: baseline; }
+.pv .pc-flush { margin: 0 !important; }
+.pv .pc-big { font: 400 1.9rem / 1.1 var(--v7-font-display); margin: 0; }
+.pv .pc-price { font: 400 1.6rem / 1.2 var(--v7-font-display); margin: .3rem 0; }
+.pv .pc-dl { margin: .4rem 0; display: grid; gap: .25rem; } .pv .pc-dl dt { font: 700 .85rem var(--v7-font-body); color: var(--v7-muted); } .pv .pc-dl dd { margin: 0; overflow-wrap: anywhere; }
+.pv .pc-feats { list-style: none; padding: 0; margin: 0 0 .4rem; display: grid; gap: .25rem; }
+.pv .pc-links { display: flex; flex-wrap: wrap; gap: .2rem 1.4rem; }
+.pv .pc-link, .pv a.pc-link { color: var(--v7-ind); font-weight: 700; text-decoration: underline; text-underline-offset: .2em; display: inline-flex; align-items: center; min-height: var(--elv-touch); }
+.pv .pc-region { overflow-x: auto; max-width: 100%; } .pv .pc-region:focus-visible { outline: 3px solid var(--v7-ind); outline-offset: 3px; }
+.pv .pc-trend { border-collapse: collapse; width: 100%; min-width: 26rem; }
+.pv .pc-trend caption { text-align: left; caption-side: top; margin: 0 0 .3rem; }
+.pv .pc-trend th, .pv .pc-trend td { border: 1px solid var(--v7-line); padding: .4rem .6rem; text-align: left; font-size: .9rem; }
+.pv .pc-trend th { font-weight: 700; color: var(--v7-muted); }
+.pv .pc-hold-progress { min-height: 13.75rem; } .pv .pc-hold-session { min-height: 11rem; } .pv .pc-hold-plan { min-height: 15.25rem; } .pv .pc-hold-recs { min-height: 14rem; }
+.pv .pc-warn { color: var(--v7-coral); }
+/* tarjeta de empezar una evidencia (antes con degradado propio «dawn»): ahora tarjeta v7 en fila */
+.pv .dawn-evidence-start { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .8rem 1.2rem; }
+.pv .dawn-evidence-start h2 { margin: 0 0 .3rem; }
+/* tarjetas incrustadas (MapAccessCard, CareerEntry, ExerciseTools): sus clases heredadas se leen como v7 solo dentro de .pv */
+.pv .cg-card { background: var(--v7-card); border: 1px solid var(--v7-line); border-top-color: var(--v7-gold); border-radius: 1.5rem; box-shadow: var(--v7-shadow); padding: 1.2rem 1.1rem; display: grid; gap: .7rem; align-content: start; min-width: 0; }
+.pv .cg-card h2 { font: 400 1.45rem / 1.15 var(--v7-font-display); margin: 0; text-transform: none; letter-spacing: 0; }
+.pv .cg-card h3 { font: 700 1.1rem / 1.25 var(--v7-font-body); margin: .2rem 0; text-transform: none; letter-spacing: 0; }
+.pv .cg-card p { margin: 0; }
+.pv .cg-btn { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 3rem; padding: .5rem 1.3rem; border-radius: 999px; border: 2px solid var(--v7-ind); background: var(--v7-ind); color: var(--v7-on-ind); font: 700 1rem var(--v7-font-body); text-decoration: none; cursor: pointer; }
+.pv .cg-btn--ghost { background: transparent; color: var(--v7-ind); }
+.pv .cg-btn:disabled { opacity: .62; cursor: not-allowed; }
+.pv .cg-muted { color: var(--v7-muted); }
+.pv .cg-row { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; }
+.pv .cg-tag { color: var(--v7-muted); font-weight: 700; font-size: .85rem; margin: 0; }
+.pv .map-guide, .pv .map-access-cta, .pv .exercise-tools { color: var(--v7-ink); }
+@media (max-width: 480px) { .pv .dawn-evidence-start .pv-b { width: 100%; } }
+/* especificidad mayor que las reglas heredadas (.pg-card h2 de Cartografía y .cg .dawn-evidence-start) */
+.pv.pv .pg-card h2, .pv.pv .pg-card h3, .pv.pv .cg-card h2, .pv.pv .cg-card h3 { text-transform: none; letter-spacing: 0; }
+.pv.pv .pg-card h2, .pv.pv .cg-card h2 { font: 400 1.45rem / 1.15 var(--v7-font-display); }
+.pv.pv .pg-card h3, .pv.pv .cg-card h3 { font: 700 1.1rem / 1.25 var(--v7-font-body); }
+.pv.pv .dawn-evidence-start { background: var(--v7-card); color: var(--v7-ink); border: 1px solid var(--v7-line); border-top-color: var(--v7-gold); border-radius: 1.5rem; }
+.pv.pv .dawn-evidence-start p { color: var(--v7-muted); }
+.pv.pv .map-access-cta, .pv.pv .map-guide { font: 700 1rem var(--v7-font-body); text-transform: none; letter-spacing: 0; }
+.pv.pv .cg-btn, .pv.pv .pv-b { text-transform: none; letter-spacing: 0; }
+/* QA2-577-B1: una tarjeta sola en la rejilla ocupa la fila (sin hueco a la derecha) */
+.pv .pc-grid:has(> :only-child) { grid-template-columns: minmax(0, 1fr); }
+.pv.pv .pc-dl dt, .pv.pv .pc-trend th { font: 700 .85rem var(--v7-font-body); text-transform: none; letter-spacing: 0; }
