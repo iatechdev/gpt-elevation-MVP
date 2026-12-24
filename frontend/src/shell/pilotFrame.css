@@ -55,6 +55,8 @@
 .cg-frame--pilot .cg-header .cg-menubtn:hover { background: var(--v7-soft-ind); color: var(--v7-ind); border-color: var(--v7-ind); }
 .cg-frame--pilot .cg-header .cg-menubtn__icon { display: none; }
 @media (max-width: 380px) { .cg-frame--pilot .cg-header[data-compact] .cg-brand { font-size: 1.35rem; } .cg-frame--pilot .cg-header[data-compact] { padding-left: .8rem; } }
+/* ES-514: a 320 px marca + ES/EN + «Menú» sumaban 7 px más que la pantalla; se compacta la cabecera (hueco, relleno del botón y marca) para que quepa sin tocar el tamaño táctil (≥ 44 px). */
+@media (max-width: 340px) { .cg-frame--pilot .cg-header[data-compact] { column-gap: .4rem; padding-right: .4rem; } .cg-frame--pilot .cg-header .cg-menubtn { padding: 0 .7rem; } .cg-frame--pilot .cg-header[data-compact] .cg-brand { font-size: 1.25rem; } }
 
 /* ---- Cajón: 5 pasos + menú de usuario ---- */
 .cg-frame--pilot .cg-drawer { border: 0; border-radius: 0 1.25rem 1.25rem 0; background: var(--v7-card); color: var(--v7-ink); font-family: var(--v7-font-body); box-shadow: var(--v7-shadow); }
