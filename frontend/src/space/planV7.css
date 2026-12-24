@@ -1,0 +1,12 @@
+/* ES-528 · «Mi plan» en v7: solo presentación con tokens --v7-* y las piezas pv-* de personV7. Ningún texto ni flujo nuevo. */
+.pl7 { display: grid; gap: 1rem; min-width: 0; }
+.pl7, .pl7 * { overflow-wrap: anywhere; }
+.pl7 p { margin: .4rem 0; }
+.pl7 ul { margin: .4rem 0; padding-inline-start: 1.25rem; list-style: disc; display: grid; gap: .25rem; }
+.pl7 .pl7-hint { color: var(--v7-muted, var(--v7-ink)); font-size: .95rem; }
+.pl7 .pl7-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr)); gap: 1rem; margin-top: 1rem; }
+.pl7 .pl7-plan { display: flex; flex-direction: column; gap: .5rem; min-width: 0; }
+.pl7 .pl7-plan h3 { margin: 0; font: 700 1.15rem / 1.25 var(--v7-font-body); }
+.pl7 .pl7-plan .pv-b { margin-top: auto; align-self: flex-start; }
+.pl7 .pl7-price { margin: 0; font: 700 1.5rem / 1.2 var(--v7-font-display, var(--v7-font-body)); }
+.pl7 .pl7-actions { display: flex; gap: .75rem; flex-wrap: wrap; align-items: center; margin-top: .9rem; }

@@ -35,7 +35,7 @@ test('ES-484: el contacto del piloto solo es un correo o una dirección https; s
   assert.equal(pilotContact('a@b'), null); assert.equal(pilotContact('x'.repeat(300) + '@b.co'), null)
   assert.deepEqual(pilotContact('piloto@ejemplo.org'), { href: 'mailto:piloto@ejemplo.org', label: 'piloto@ejemplo.org' })
   assert.deepEqual(pilotContact(' https://ejemplo.org/ayuda '), { href: 'https://ejemplo.org/ayuda', label: 'ejemplo.org' })
-  assert.match(page, /import\.meta\.env\.VITE_PILOT_CONTACT/); assert.doesNotMatch(page, /@[a-z0-9-]+\.(com|co|org|dk)/i)
+  assert.match(read('../src/legal/contact.ts'), /import\.meta\.env\?\.VITE_PILOT_CONTACT/); assert.doesNotMatch(page, /@[a-z0-9-]+\.(com|co|org|dk)/i)
 })
 
 test('ES-484: «Seguir en mi camino» solo con token y rol de persona, leído del almacenamiento (sin red) y sin romperse si está bloqueado', () => {

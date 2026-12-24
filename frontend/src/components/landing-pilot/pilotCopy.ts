@@ -144,14 +144,8 @@ const en: PilotCopy = {
 
 export const PILOT_COPY: Record<PilotLang, PilotCopy> = { es, en }
 
-/** Contacto del piloto para pedir el borrado: lo da el equipo por VITE_PILOT_CONTACT (correo o https). Sin valor válido, la landing no muestra contacto: nunca se inventa. */
-export function pilotContact(raw: unknown): { href: string; label: string } | null {
-  const value = typeof raw === 'string' ? raw.trim() : ''
-  if (!value || value.length > 200) return null
-  if (/^[^\s@<>"']+@[^\s@<>"']+\.[^\s@<>"']{2,}$/.test(value)) return { href: `mailto:${value}`, label: value }
-  try { const url = new URL(value); if (url.protocol === 'https:') return { href: url.toString(), label: url.host } } catch { /* no es una dirección */ }
-  return null
-}
+// ES-528/HU-04: la validación y el valor viven en legal/contact.ts (fuente única); se reexporta para no cambiar los imports.
+export { pilotContact } from '../../legal/contact.ts'
 
 /** Con sesión de persona (token guardado y rol «user») la entrada pasa a «Seguir en mi camino»: se lee del almacenamiento, sin red, para no demorar la carga. */
 export function hasPersonSession(read: (key: string) => string | null): boolean {
