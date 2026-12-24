@@ -102,7 +102,7 @@ export function MapBody({ map, extras: given = {}, c, lang, initialView = 'radar
     <>
       {example && <p className="cm-muted">{c.example}</p>}
       {pending > 0 && <StateMessage kind="info" title={pendingText(c, pending)} actions={<CaminoButton to={MAP_ROUTES.confirm} variant="secondary">{c.pendingGo}</CaminoButton>}>{c.pendingBody}</StateMessage>}
-      {backed.length === 0 && <StateMessage kind="empty" title={c.allNoneTitle} actions={<CaminoButton to={MAP_ROUTES.tell}>{c.allNoneGo}</CaminoButton>}>{c.allNoneBody}</StateMessage>}
+      {backed.length === 0 && <StateMessage kind="empty" title={c.allNoneTitle} actions={<><CaminoButton to={MAP_ROUTES.build}>{c.allNoneGo}</CaminoButton><CaminoButton variant="secondary" to={MAP_ROUTES.tell}>{c.allNoneTell}</CaminoButton></>}>{c.allNoneBody}</StateMessage>}
       <section className="cm-card" aria-labelledby="ms-drawn">
         <h2 className="ms-h2" id="ms-drawn">{c.drawn}</h2>
         <div className="ms-mapbox">

@@ -64,3 +64,18 @@ test('nunca hay más de un paso en curso', () => {
     assert.ok(states(run(a, b, c, d, e)).filter((s) => s === 'now').length <= 1);
   }
 });
+
+// ES-527: «Dirección» no aparece hecha si faltan Hoja de vida, Hablar o Mapa (aunque haya una decisión guardada); Entrega no se bloquea.
+const { gateDirection } = require('../utils/camino');
+test('ES-527: la decisión de dirección solo cuenta con los pasos 1–3 hechos', () => {
+  const sig = (resume, talk, map, direction, delivery = 'none') => ({ resume, talk, map, direction, delivery });
+  for (const [r, t, m] of [['none', 'none', 'none'], ['done', 'none', 'none'], ['done', 'done', 'none'], ['nothing_confirmed', 'none', 'none'], ['none', 'done', 'done']]) {
+    const out = buildSteps(gateDirection(sig(r, t, m, 'done')));
+    assert.notEqual(out.steps[3].state, 'done', [r, t, m].join()); assert.notEqual(out.next, 'delivery');
+  }
+  const ok = buildSteps(gateDirection(sig('done', 'done', 'done', 'done')));
+  assert.deepEqual(ok.steps.map((s) => s.state), ['done', 'done', 'done', 'done', 'now']); assert.equal(ok.next, 'delivery');
+  // sin decisión no cambia nada, y una entrega ya hecha se conserva
+  assert.deepEqual(gateDirection(sig('done', 'none', 'none', 'none')), sig('done', 'none', 'none', 'none'));
+  assert.equal(buildSteps(gateDirection(sig('done', 'none', 'none', 'done', 'done'))).steps[4].state, 'done');
+});

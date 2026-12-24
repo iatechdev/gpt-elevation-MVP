@@ -23,7 +23,7 @@ const es = {
   expiredTitle: 'Tu sesión venció', expiredBody: 'Inicia sesión para ver tu mapa.', signin: 'Iniciar sesión',
   forbiddenTitle: 'No tienes acceso a este mapa', unavailableTitle: 'Tu mapa aún no está disponible', unavailableBody: 'El catálogo de capacidades todavía no está disponible. Inténtalo más tarde.',
   emptyTitle: 'Todavía no hay capacidades para mostrar', emptyBody: 'Cuando el catálogo esté disponible, verás aquí tus capacidades.',
-  allNoneTitle: 'Aún no hay evidencia confirmada', allNoneBody: 'Tu mapa empieza cuando confirmas un respaldo. Sin evidencia todavía no es un cero ni una falta: solo cuenta lo que confirmas tú.', allNoneGo: 'Contar una experiencia',
+  allNoneTitle: 'Tu mapa aún no está armado', allNoneBody: 'Tu mapa aparece cuando lo armas: das tu permiso, la IA propone respaldos con lo que confirmaste y tú decides cuáles se quedan. Si la IA no está disponible o llegaste al límite de análisis de este periodo, «Armar» te lo dirá y lo que ya confirmaste sigue guardado. Sin evidencia todavía no es un cero ni una falta: solo cuenta lo que confirmas tú.', allNoneGo: 'Armar mi mapa', allNoneTell: 'Contar una experiencia',
   example: 'Ejemplo con datos inventados.',
 }
 const en: typeof es = {
@@ -49,7 +49,7 @@ const en: typeof es = {
   expiredTitle: 'Your session expired', expiredBody: 'Sign in to see your map.', signin: 'Sign in',
   forbiddenTitle: 'You do not have access to this map', unavailableTitle: 'Your map is not available yet', unavailableBody: 'The catalogue of abilities is not available yet. Try again later.',
   emptyTitle: 'There are no abilities to show yet', emptyBody: 'When the catalogue is available, you will see your abilities here.',
-  allNoneTitle: 'There is no confirmed evidence yet', allNoneBody: 'Your map starts when you confirm a backing. No evidence yet is not a zero or a failing: only what you confirm counts.', allNoneGo: 'Tell an experience',
+  allNoneTitle: 'Your map is not built yet', allNoneBody: 'Your map appears once you build it: you give your permission, the AI proposes backings from what you confirmed and you decide which ones stay. If the AI is unavailable or you reached this period’s analysis limit, “Build” will tell you and what you already confirmed stays saved. No evidence yet is not a zero or a failing: only what you confirm counts.', allNoneGo: 'Build my map', allNoneTell: 'Tell an experience',
   example: 'Example with made-up data.',
 }
 export const mapCopy = { es, en }
