@@ -41,6 +41,7 @@ test('ES-14 PostgreSQL: additive migration, encrypted ownership, concurrency and
   });
   const Context = require('../../ParticipantContext');
   await require('../../DerivedInvalidation').sync(); await require('../../DeletionRequest').sync();
+  await require('../../ResumeFact').sync(); // ES-525: guardar el perfil con «continuar» también sincroniza ResumeFacts (en producción la crea su migración)
   await require('../../RevokedToken').sync(); await require('../../AuthRevocation').sync();
   const express = require('express');
   const app = express(); app.use(express.json());
