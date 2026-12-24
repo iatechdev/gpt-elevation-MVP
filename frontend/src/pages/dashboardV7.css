@@ -42,3 +42,6 @@
 .pv.pv .dawn-evidence-start p { color: var(--v7-muted); }
 .pv.pv .map-access-cta, .pv.pv .map-guide { font: 700 1rem var(--v7-font-body); text-transform: none; letter-spacing: 0; }
 .pv.pv .cg-btn, .pv.pv .pv-b { text-transform: none; letter-spacing: 0; }
+/* QA2-577-B1: una tarjeta sola en la rejilla ocupa la fila (sin hueco a la derecha) */
+.pv .pc-grid:has(> :only-child) { grid-template-columns: minmax(0, 1fr); }
+.pv.pv .pc-dl dt, .pv.pv .pc-trend th { font: 700 .85rem var(--v7-font-body); text-transform: none; letter-spacing: 0; }

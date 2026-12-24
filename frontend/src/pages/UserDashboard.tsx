@@ -328,7 +328,7 @@ export function UserDashboard() {
   const recCategory = (category: string) => t(`pr_rec_cat_${REC_CATEGORIES.includes(category) ? category : 'other'}`)
 
   return (
-    <PersonV7Screen title={t('dash_title')}>
+    <PersonV7Screen title={t('dash_title')} wide>
       <div className="pc-stack">
         {isParticipant && (
           <section className="pv-card v7k-card pg-card dawn-evidence-start" aria-labelledby="dash-evidence-start">
