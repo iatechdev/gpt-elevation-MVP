@@ -5,7 +5,7 @@ const { talkProgress } = require('./guidedTalk');
 const SkillAssessment = require('../SkillAssessment');
 const ResumeDelivery = require('../ResumeDelivery');
 const DirectionSuggestion = require('../DirectionSuggestion');
-const { getConfirmedFacts } = require('./resumeFacts');
+const { getConfirmedFacts, adoptSavedProfile } = require('./resumeFacts');
 const { Op } = require('sequelize');
 
 const exists = async (Model, where) => (await Model.findOne({ where, attributes: ['id'] })) !== null;
@@ -14,6 +14,7 @@ const exists = async (Model, where) => (await Model.findOne({ where, attributes:
 // hacia adelante; lo que la persona confirmó se conserva aunque borre la hoja); con hoja y nada confirmado → 'nothing_confirmed'; sin hoja ni datos → 'none'.
 async function resumeStepSignal(userId) {
   if ((await getConfirmedFacts(userId)).length > 0) return 'done';
+  if (await adoptSavedProfile(userId)) return 'done'; // ES-525
   return (await exists(ParticipantResume, { UserId: userId })) ? 'nothing_confirmed' : 'none';
 }
 

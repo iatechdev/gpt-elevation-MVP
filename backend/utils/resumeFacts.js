@@ -11,6 +11,7 @@ const { Transaction, Op } = require('sequelize');
 const { sequelize } = require('../database');
 const User = require('../User');
 const ResumeFact = require('../ResumeFact');
+const ParticipantContext = require('../ParticipantContext');
 const { encriptarV2, desencriptar } = require('./crypto');
 const { normalizeText } = require('./promptSafety');
 const { containsContact } = require('./resumeSanitizer');
@@ -157,6 +158,72 @@ async function addFact(userId, body) {
   });
 }
 
+// ES-525: lo que la persona ESCRIBE y GUARDA en su perfil («Tu punto de partida», «Llenar a mano») es suyo: entra como dato confirmado «Lo dijiste tú», igual que addFact.
+// Sin esto el perfil escrito a mano nunca llegaba a ResumeFacts y el camino decía «sin datos confirmados». Reglas:
+//  - Solo lo guardado con «continuar» (nunca un borrador) y nunca habilidades que aún llevan la marca de una hoja (resumeVersion): lo sugerido sigue necesitando confirmación.
+//  - Marca de origen: requestId = 'ctx-' + huella (56 car.). Sirve para que editar o quitar el dato EN EL PERFIL se refleje aquí (prune): lo que ya no está en el perfil y sigue tal cual se escribió
+//    pasa a «quitado» (requestId 'ctxrm-…'); si la persona lo vuelve a escribir, se reactiva. Lo que la persona editó o quitó en «Lo que entendimos» manda ella: no se toca ni se resucita.
+//  - No duplica (misma huella), omite lo que no valida o lleva datos de contacto y respeta MAX_FACTS. Idempotente; corre en la transacción de quien guarda (dueño ya bloqueado).
+
+// Datos que el perfil guardado declara a mano (validados, con su huella). Lo usan la sincronización y la liberación de una hoja borrada.
+function manualItems(context) {
+  const items = [];
+  const push = (kind, list, map) => { for (const raw of Array.isArray(list) ? list : []) { try { const value = VALIDATE[kind](map(raw)); items.push({ kind, value, fp: fingerprint(kind, value) }); } catch { /* lo que no valida no se guarda */ } } };
+  push('experience', context.experience, (e) => e);
+  push('education', context.education, (e) => e);
+  push('skill', (Array.isArray(context.declaredSkills) ? context.declaredSkills : []).filter((s) => object(s) && (s.resumeVersion === null || s.resumeVersion === undefined)), (s) => ({ name: s.name, support: s.support ?? null }));
+  push('language', context.languages, (l) => l);
+  return items;
+}
+
+const CTX = 'ctx-'; const CTX_REMOVED = 'ctxrm-';
+const mark = (prefix, fp) => prefix + fp.slice(0, 56);
+async function syncManualFromContext(userId, context, { transaction, prune = false } = {}) {
+  if (!object(context)) return { added: 0, removed: 0 };
+  const items = manualItems(context);
+  const run = async (tx) => {
+    const rows = await ResumeFact.findAll({ where: { UserId: userId }, attributes: ['id', 'fingerprint', 'status', 'requestId', 'version', 'payload'], transaction: tx });
+    const byFp = new Map(rows.map((r) => [r.fingerprint, r]));
+    const wanted = new Set(items.map((i) => i.fp));
+    let room = MAX_FACTS - rows.length; let added = 0; let removed = 0;
+    for (const { kind, value, fp } of items) {
+      const row = byFp.get(fp);
+      if (row) { // lo quitado AL EDITAR EL PERFIL vuelve si la persona lo escribe otra vez; lo quitado en «Lo que entendimos» no
+        if (row.status === 'removed' && typeof row.requestId === 'string' && row.requestId.startsWith(CTX_REMOVED)) { await row.update({ status: 'confirmed', requestId: mark(CTX, fp), version: row.version + 1 }, { transaction: tx }); added += 1; }
+        // mismo dato (misma identidad) con otro detalle (p. ej. el nivel de un idioma) y todavía tal cual lo escribió: se actualiza al valor que guardó ahora
+        if (row.status === 'confirmed' && row.requestId === mark(CTX, fp) && JSON.stringify(decode(row.payload)) !== JSON.stringify(value)) await row.update({ payload: encode(value), version: row.version + 1 }, { transaction: tx });
+        continue;
+      }
+      if (room <= 0) continue;
+      await ResumeFact.create({ UserId: userId, kind, origin: 'person', status: 'confirmed', fingerprint: fp, payload: encode(value), original: null, resumeVersion: null, requestId: mark(CTX, fp) }, { transaction: tx });
+      byFp.set(fp, { fingerprint: fp }); room -= 1; added += 1;
+    }
+    if (prune) {
+      for (const row of rows) {
+        if (typeof row.requestId !== 'string' || !row.requestId.startsWith(CTX) || !PASSES.includes(row.status) || wanted.has(row.fingerprint)) continue;
+        if (row.requestId !== mark(CTX, row.fingerprint)) continue; // la persona lo editó después en «Lo que entendimos»: ya es otro dato, no se toca
+        await row.update({ status: 'removed', requestId: mark(CTX_REMOVED, row.fingerprint), version: row.version + 1 }, { transaction: tx }); removed += 1;
+      }
+    }
+    return { added, removed };
+  };
+  return transaction ? run(transaction) : sequelize.transaction(async (tx) => { if (!(await lockOwner(userId, tx))) throw new ResumeFactsError(403, 'resume_forbidden', 'Acceso no permitido.', 'Access not allowed.'); return run(tx); });
+}
+
+// ES-525: cuentas que guardaron su perfil con «continuar» ANTES de este arreglo: la primera vez que se consulta el camino se confirma lo que escribieron. Solo suma (no quita), lee el perfil
+// DENTRO de la transacción con el dueño bloqueado (serializa con un guardado simultáneo), exige dueño activo y perfil guardado (completedAt), y no resucita lo quitado (misma huella = no se toca).
+async function adoptSavedProfile(userId) {
+  try {
+    return await sequelize.transaction(async (transaction) => {
+      if (!(await lockOwner(userId, transaction))) return false;
+      const row = await ParticipantContext.findOne({ where: { UserId: userId }, attributes: ['content', 'completedAt'], transaction });
+      if (!row || !row.completedAt) return false;
+      await syncManualFromContext(userId, JSON.parse(desencriptar(row.content)), { transaction });
+      return (await getConfirmedFacts(userId, { transaction })).length > 0;
+    });
+  } catch { return false; }
+}
+
 const ACTIONS = ['confirm', 'correct', 'remove', 'reset'];
 // action: confirm | correct (con value) | remove | reset (vuelve a «por revisar», con lo que decía la hoja). expectedVersion es obligatorio.
 const validChange = (id, body) => Number.isSafeInteger(id) && id >= 1 && object(body) && ACTIONS.includes(body.action) && Number.isSafeInteger(body.expectedVersion) && body.expectedVersion >= 1;
@@ -208,9 +275,13 @@ async function applyChange(userId, id, body, transaction) {
 // Lo sugerido o descartado de esa versión es solo derivado del documento: se borra. Lo que la persona confirmó o corrigió se conserva, marcado «para revisión»
 // (mismo criterio que ES-110: nada de lo que ella respaldó desaparece sin que ella lo decida). Dentro de la transacción que borra la hoja.
 async function releaseForResume(userId, resumeVersion, transaction) {
-  await ResumeFact.destroy({ where: { UserId: userId, origin: 'resume', resumeVersion, status: ['suggested', 'removed'] }, transaction });
+  await ResumeFact.destroy({ where: { UserId: userId, origin: 'resume', resumeVersion, status: 'suggested' }, transaction });
+  // ES-525 (Q2): lo «quitado» de esa hoja se borra, SALVO el dato que la persona también declaró en su perfil: esa decisión de quitar se conserva para que no reaparezca como «Lo dijiste tú».
+  let keep = [];
+  try { const row = await ParticipantContext.findOne({ where: { UserId: userId }, attributes: ['content'], transaction }); if (row) keep = manualItems(JSON.parse(desencriptar(row.content))).map((item) => item.fp); } catch { keep = []; }
+  await ResumeFact.destroy({ where: { UserId: userId, origin: 'resume', resumeVersion, status: 'removed', ...(keep.length ? { fingerprint: { [Op.notIn]: keep } } : {}) }, transaction });
   const [marked] = await ResumeFact.update({ sourceRevokedAt: new Date() }, { where: { UserId: userId, origin: 'resume', resumeVersion, status: PASSES, sourceRevokedAt: null }, transaction });
   return marked;
 }
 
-module.exports = { ResumeFactsError, KINDS, MAX_FACTS, listFacts, getConfirmedFacts, getFactCounts, recordSuggestions, addFact, changeFact, reviewFacts, releaseForResume };
+module.exports = { ResumeFactsError, KINDS, MAX_FACTS, listFacts, getConfirmedFacts, getFactCounts, recordSuggestions, addFact, syncManualFromContext, adoptSavedProfile, changeFact, reviewFacts, releaseForResume };

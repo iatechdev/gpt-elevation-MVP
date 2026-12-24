@@ -11,6 +11,7 @@ function setup() {
   const calls = [];
   const invalidations = [];
   models.DerivedInvalidation.create = async values => { invalidations.push(values); return values; };
+  models.ResumeFact.findAll = async () => []; models.ResumeFact.create = async values => values; // ES-525: guardar con «continuar» también sincroniza lo escrito a mano (sin base: no hay datos previos)
   database.sequelize.transaction = async () => ({ LOCK: { UPDATE: 'UPDATE' }, async commit() {}, async rollback() {} });
   models.User.findOne = async options => {
     calls.push(options);

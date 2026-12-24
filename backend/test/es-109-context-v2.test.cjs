@@ -85,6 +85,7 @@ test('ES-109: upgradeContext presenta un contexto v1 como v2 sin inventar nada',
 test('ES-109 ruta: GET presenta v1 como v2; PUT v1 responde 400 schema_outdated y no guarda; PUT v2 guarda y devuelve lo nuevo', async t => {
   const rows = new Map(); const users = new Map([[101, { id: 101, active: true, role: 'user' }]]);
   models.DerivedInvalidation.create = async values => values;
+  models.ResumeFact.findAll = async () => []; models.ResumeFact.create = async values => values; // ES-525: guardar el perfil también confirma lo escrito a mano (sin base: no hay datos previos)
   models.User.findOne = async ({ where }) => { const u = users.get(where.id); return u && u.active === where.active && u.role === where.role ? record({ id: u.id }) : null; };
   models.ParticipantContext.findOne = async ({ where }) => rows.get(where.UserId) ?? null;
   models.ParticipantContext.create = async values => { const row = record({ id: 1, createdAt: new Date(), updatedAt: new Date(), ...values }); row.update = async next => { Object.assign(row, next, { updatedAt: new Date() }); return row; }; rows.set(values.UserId, row); return row; };

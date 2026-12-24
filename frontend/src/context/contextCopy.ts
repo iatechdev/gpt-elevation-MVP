@@ -28,6 +28,7 @@ export const contextEs = {
   context_language_required: 'Confirma tu idioma preferido.', context_entry_required: 'Elige por dónde quieres empezar.',
   context_next_title: 'Siguiente paso',
   context_next_text: 'Con tu contexto guardado, ya puedes ver tu mapa de competencias y empezar a reunir evidencia.',
+  context_needs_items: 'Falta un paso para tu camino: con solo profesión e intereses aún no tenemos datos tuyos. Agrega al menos una experiencia, un estudio, una habilidad o un idioma y vuelve a guardar.', // ES-525 (texto nuevo)
   context_next_map: 'Abrir mi mapa',
   context_next_home: 'Volver al inicio',
 }
@@ -61,6 +62,7 @@ export const contextEn: Record<keyof typeof contextEs, string> = {
   context_language_required: 'Confirm your preferred language.', context_entry_required: 'Choose where you would like to start.',
   context_next_title: 'Next step',
   context_next_text: 'With your context saved, you can see your skills map and start gathering evidence.',
+  context_needs_items: 'One step left for your path: with only a profession and interests we do not have anything from you yet. Add at least one experience, a study, a skill or a language and save again.', // ES-525 (new text)
   context_next_map: 'Open my map',
   context_next_home: 'Back to dashboard',
 }
