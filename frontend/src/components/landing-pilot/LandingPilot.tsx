@@ -11,7 +11,8 @@ import { useReducedMotion } from '../amanecer/hooks'
 import { FooterV7 } from '../portada-v7/FooterV7'
 import { landingV7Text } from '../../content/landingV7Content'
 import type { LandingLanguage, LandingValues } from '../../content/landingContent'
-import { PILOT_COPY, deletionParts, hasPersonSession, pilotContact } from './pilotCopy'
+import { PILOT_COPY, deletionParts, hasPersonSession } from './pilotCopy'
+import { configuredContact } from '../../legal/contact.ts'
 import { PilotScene } from './PilotScene'
 import { motionOn, splitAtSentences } from './pilotUi'
 import '../portada-v7/landing-v7.css'
@@ -65,7 +66,7 @@ function EntryButtons({ c, signedIn, className = '' }: { c: (typeof PILOT_COPY)[
     : <div className={`v7-actions ${className}`}><Link className="v7-btn" to="/login?mode=register">{c.create}</Link><Link className="v7-btn v7-btn--ghost" to="/login">{c.signIn}</Link></div>
 }
 
-function DeletionText({ c, contact }: { c: (typeof PILOT_COPY)['es']; contact: ReturnType<typeof pilotContact> }) {
+function DeletionText({ c, contact }: { c: (typeof PILOT_COPY)['es']; contact: ReturnType<typeof configuredContact> }) {
   const part = deletionParts(c, contact)
   return <>{part.before}{part.link && <a href={part.link.href}>{part.link.label}</a>}{part.after}</>
 }
@@ -73,7 +74,7 @@ function DeletionText({ c, contact }: { c: (typeof PILOT_COPY)['es']; contact: R
 export default function LandingPilot({ lang, values }: { lang: LandingLanguage; values: LandingValues | null }) {
   const c = PILOT_COPY[lang]
   const signedIn = useSignedIn()
-  const contact = pilotContact(import.meta.env.VITE_PILOT_CONTACT)
+  const contact = configuredContact()
   const [paused, setPaused] = useState(false)
   const reducedMotion = useReducedMotion()
   const moving = motionOn(paused, reducedMotion)

@@ -2,6 +2,7 @@
 // El texto describe SOLO lo que la plataforma hace hoy (comparación de ES-451): no promete purga automática, permisos de IA por función ni de ánimo, borrado de notas profesionales ni reaceptación.
 // Los datos de empresa (razón social, identificación, domicilio, ley aplicable) se completan antes de producción. `**x**` es negrita.
 import { TERMS_VERSION } from './version.ts'
+import { legalContactEmail } from './contact.ts'
 
 export type Lang = 'es' | 'en'
 export type LegalDoc = 'privacy' | 'terms'
@@ -9,7 +10,7 @@ export type LegalSection = { heading?: string; paragraphs?: string[]; bullets?: 
 export type LegalContent = { title: string; draft: string; updated?: string; sections: LegalSection[]; also: string; alsoLink: string; backToRegister: string; newTab: string }
 
 /** Contacto autorizado para el piloto. */
-const CONTACT = 'mauricio.roldan@iatech.com.co'
+const CONTACT = legalContactEmail() // ES-528/HU-04: fuente única en ./contact
 /** «piloto-0.1» se lee «Versión piloto 0.1». */
 const VERSION_NUMBER = TERMS_VERSION.replace('piloto-', '')
 
