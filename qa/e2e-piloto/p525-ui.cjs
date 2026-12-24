@@ -2,7 +2,7 @@
 process.env.BASE_URL = process.env.BASE_URL || 'http://127.0.0.1:8570'
 const L = require('./lib.cjs'); const { ck, sleep, info } = L; const crypto = require('crypto'); const fs = require('fs')
 const mk = (n) => ({ name: 'Sintética ' + n, email: `qa570-${n}-${Date.now()}@example.test`, password: 'Qa!' + crypto.randomBytes(9).toString('base64url') + '9a' })
-async function fill(p, { prof, handMade, lang0 = 'es' }) {
+async function fill(p, { prof, handMade, lang0 = 'es', draft = false }) {
   await p.goto(L.BASE + '/app/onboarding', { waitUntil: 'networkidle' }); await p.locator('button', { hasText: /llenarlo a mano|fill it in myself/i }).first().click(); await sleep(400)
   await p.getByText(/Contexto profesional|Career context/).first().click(); await sleep(500)
   await p.locator('input[name=entry]').first().check({ force: true }); await p.selectOption('#preferredLanguage', lang0); await p.fill('#profession', prof)
@@ -14,7 +14,7 @@ async function fill(p, { prof, handMade, lang0 = 'es' }) {
     await p.locator('button', { hasText: /Añadir idioma|Add language/ }).click(); await sleep(200); await p.fill('#lang-name-0', 'Español'); await p.fill('#lang-level-0', 'nativo')
   }
   const done = p.waitForResponse((r) => /\/api\/user\/context/.test(r.url()) && r.request().method() === 'PUT', { timeout: 8000 }).catch(() => null)
-  await p.locator('button[type=submit]').click(); const r = await done; await sleep(1500); if (!r) { console.log('SIN PUT. inválidos:', await p.evaluate(() => [...document.querySelectorAll('[aria-invalid=true]')].map(e => e.id + ':' + (document.getElementById(e.getAttribute('aria-describedby')||'')||{}).innerText).join(' ; '))); console.log((await L.view(p, 3000)).replace(/\n/g, ' | ').slice(-700)); await p.screenshot({ path: 'C:/Users/Usuario/tools/qa570/out/nosave.png', fullPage: true }) } return r ? r.status() : 0
+  await (draft ? p.locator('button', { hasText: /Guardar avance|Save progress/ }).first() : p.locator('button[type=submit]')).click(); const r = await done; await sleep(1500); if (!r) { console.log('SIN PUT. inválidos:', await p.evaluate(() => [...document.querySelectorAll('[aria-invalid=true]')].map(e => e.id + ':' + (document.getElementById(e.getAttribute('aria-describedby')||'')||{}).innerText).join(' ; '))); console.log((await L.view(p, 3000)).replace(/\n/g, ' | ').slice(-700)); await p.screenshot({ path: 'C:/Users/Usuario/tools/qa570/out/nosave.png', fullPage: true }) } return r ? r.status() : 0
 }
 ;(async () => { const b = await L.chromium.launch(); const out = {}
   for (const lang of ['es', 'en']) {
@@ -32,9 +32,11 @@ async function fill(p, { prof, handMade, lang0 = 'es' }) {
     await p.goto(L.BASE + '/app/context/resumes/review', { waitUntil: 'networkidle' }); await sleep(1500); const rev = await L.view(p, 1500); info(lang, 'LO QUE ENTENDIMOS:', rev.replace(/\n/g, ' | ').slice(0, 520))
     ck(`[${lang}] «Lo que entendimos» muestra lo escrito a mano con su marca de origen`, /Estudio Norte/.test(rev) && /Power BI/.test(rev) && (lang === 'es' ? /Lo dijiste tú/ : /You told us|You said/i).test(rev), '')
     await p.screenshot({ path: `C:/Users/Usuario/tools/qa570/out/entendimos-${lang}.png`, fullPage: true }); await p.context().close() }
+  { const p = await L.page(b, { lang: 'es' }); const c = mk('borrador'); await L.uiRegister(p, c); await L.uiLogin(p, c); const st = await fill(p, { prof: 'Diseñadora', handMade: true, lang0: 'es', draft: true }); ck('[es] «Guardar avance» (borrador) → 200', st === 200, st)
+    const api = await p.evaluate(async () => (await (await fetch('/api/user/camino', { headers: { Authorization: 'Bearer ' + localStorage.getItem('elevation_token') } })).json())); ck('[es] borrador: el paso 1 NO avanza', api.steps[0].state === 'now', JSON.stringify(api.steps[0])); await p.context().close() }
   // solo profesión: no avanza y el mensaje es claro
   for (const lang of ['es', 'en']) { const p = await L.page(b, { lang }); const c = mk('solo-' + lang); await L.uiRegister(p, c); await L.uiLogin(p, c)
-    const st = await fill(p, { prof: 'Diseñadora', handMade: false, lang0: lang }); ck(`[${lang}] solo profesión: guardar → 200`, st === 200, st)
+    const st = await fill(p, { prof: 'Diseñadora', handMade: false, lang0: lang }); ck(`[${lang}] solo profesión: guardar → 200`, st === 200, st); const savedView = await L.view(p, 2500); ck(`[${lang}] solo profesión: la pantalla dice qué falta`, (lang === 'es' ? /Falta un paso para tu camino[\s\S]*experiencia[\s\S]*idioma/ : /One step left for your path[\s\S]*experience[\s\S]*language/).test(savedView), savedView.replace(/\n/g, ' | ').slice(0, 260)); await p.screenshot({ path: `C:/Users/Usuario/tools/qa570/out/falta-${lang}.png`, fullPage: true }); const saved = await L.view(p, 2500); ck(`[${lang}] solo profesión: la pantalla dice qué falta`, (lang === 'es' ? /Falta un paso para tu camino[\s\S]*experiencia[\s\S]*idioma/ : /One step left for your path[\s\S]*experience[\s\S]*language/).test(saved), saved.replace(/\n/g, ' | ').slice(0, 260)); await p.screenshot({ path: `C:/Users/Usuario/tools/qa570/out/falta-${lang}.png`, fullPage: true })
     await p.goto(L.BASE + '/app/camino', { waitUntil: 'networkidle' }); await sleep(1200); const v = await L.view(p, 700); info(lang, 'SOLO PROFESIÓN camino:', v.replace(/\n/g, ' | ').slice(0, 330)); await p.screenshot({ path: `C:/Users/Usuario/tools/qa570/out/solo-${lang}.png` })
     const api = await p.evaluate(async () => (await (await fetch('/api/user/camino', { headers: { Authorization: 'Bearer ' + localStorage.getItem('elevation_token') } })).json())); ck(`[${lang}] solo profesión: el paso 1 sigue en curso (sin datos que confirmar)`, api.steps[0].state === 'now', JSON.stringify(api.steps[0]))
     await p.context().close() }
