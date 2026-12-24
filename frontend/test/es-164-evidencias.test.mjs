@@ -11,10 +11,10 @@ test('ES-164: filtro por estado con radios nativos, fieldset/legend y conteo en 
   // ES-308 (PR 2): el grupo de radios nativos con fieldset/legend es el <ScaleField> de Cartografía (segmentos; aprobado en 12029/12030): misma leyenda, mismo name, mismos tres valores.
   assert.match(page, /<ScaleField legend=\{t\('evidence\.filter_status'\)\} name="evidence-status" value=\{filter\}/)
   assert.match(page, /\(\['all', 'draft', 'confirmed'\] as const\)\.map\(value => \(\{ value, label: t\(value === 'all'/)
-  assert.match(readFileSync(new URL('../src/cartografia/controls.tsx', import.meta.url), 'utf8'), /<legend className="cg-label">\{legend\}<\/legend>[\s\S]*<input type="radio" name=\{name\}/)
+  assert.match(readFileSync(new URL('../src/space/v7kit.tsx', import.meta.url), 'utf8'), /<legend>\{legend\}<\/legend>[\s\S]*<input type="radio" name=\{name\}/) // ES-528: ScaleField v7
   assert.match(page, /<p role="status" aria-live="polite" className="pg-count">/)
   assert.match(page, /state\.rows\.filter\(row => filter === 'all' \|\| row\.status === filter\)/)
-  assert.match(page, /\{t\('evidence\.filter_none'\)\} <button type="button" className="cg-linkbtn" onClick=\{\(\) => \{ setFilter\('all'\)(; setFocusAll\(true\))? \}\}>/)
+  assert.match(page, /\{t\('evidence\.filter_none'\)\} <button type="button" className="v7k-lb" onClick=\{\(\) => \{ setFilter\('all'\)(; setFocusAll\(true\))? \}\}>/)
   // el filtro no cambia las llamadas al servidor
   assert.ok(!/api\.list\([^)]*filter/.test(page))
 })

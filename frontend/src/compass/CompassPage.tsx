@@ -2,8 +2,8 @@ import './register.ts' // ES-232: catálogo de textos de esta pantalla (ya no va
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Navigate, useNavigate } from 'react-router-dom'
 import { useLanguage } from '../i18n/useLanguage'
-import { Banner, Button, Card, CheckField, Chip, Dialog, LinkButton, SelectField, TextAreaField } from '../cartografia'
-import { PersonScreen } from '../space/PersonScreen'
+import { Banner, Button, Card, CheckField, Chip, Dialog, LinkButton, SelectField, TextAreaField } from '../space/v7kit'
+import { PersonV7Screen } from '../space/personV7'
 import { compassApi, CompassError } from './api'
 import { fieldKeys, selectedFields, type CareerContext, type ContextVersion, type DirectField, type DraftField, type Preview } from './model'
 import { registerCompassGuard } from './navigationGuard'
@@ -162,15 +162,15 @@ function CompassSession({ token }: { token: string }) {
   }
   const confirmActions = unsure ? <><Button variant="ghost" disabled={!!busy} onClick={() => void check()}>{tr('check')}</Button><Button disabled={!authorized || !!busy} onClick={() => void confirm()}>{tr('retry')}</Button></> : <Button disabled={!authorized || !!busy} onClick={() => void confirm()}>{tr('confirm')}</Button>
   // ES-308 (PR 3): la Brújula va dentro del marco de persona (PersonLayout, ES-153): el encabezado, el idioma, el tema y «Saltar al contenido» los pone el marco. Aquí queda la cabecera de pantalla y el contenido, con las piezas de Cartografía. Ningún texto cambia.
-  return <PersonScreen title={tr('title')} lead={`${tr('intro')} ${tr('privacy')}`}>
+  return <PersonV7Screen title={tr('title')} lead={`${tr('intro')} ${tr('privacy')}`}>
     <nav className="pg-nav"><LinkButton disabled={!!busy} onClick={leave}>{tr('back')}</LinkButton></nav>
     <p className="cg-hint">{tr('caution')}</p>
     <div ref={noticeRef} tabIndex={-1} role={failed ? 'alert' : 'status'} aria-live="polite" className={`pg-focus ${notice ? `cg-banner${failed ? ' cg-banner--error' : ''}` : 'pg-live'}`}>{notice && <span className="cg-banner__title">{tr(notice)}</span>}</div>
     {busy && <p className="cg-hint" role="status">{tr(busy)}</p>}
     {!ready && !busy && <div className="pg-actions"><Button variant="ghost" onClick={() => void retryRead()}>{tr('retry')}</Button></div>}
-    {notice === 'session' && <p><a className="cg-linkbtn" href="/login">{t('nav_login')}</a></p>}
+    {notice === 'session' && <p><a className="v7k-lb" href="/login">{t('nav_login')}</a></p>}
     {ready && context && <>
-      <section className="cg-card pg-card" aria-labelledby="current-heading"><h2 id="current-heading">{tr('current')}</h2>
+      <section className="pv-card v7k-card pg-card" aria-labelledby="current-heading"><h2 id="current-heading">{tr('current')}</h2>
         {context.active ? <><p className="pg-itemtop"><span>{tr('version')} {context.active.version}</span><Chip tone="ok" symbol="✓">{tr('active')}</Chip></p>{fields(context.active)}
           {context.active.needsReview && <Banner title={`${tr('needs_review')}. ${tr('source_changed')}`} />}
           <div className="pg-actions"><Button variant="ghost" disabled={!!busy} onClick={() => setWithdrawOpen(true)}>{tr('withdraw')}</Button></div></> : <p>{tr('empty')}</p>}
@@ -179,10 +179,10 @@ function CompassSession({ token }: { token: string }) {
       <Card as="details" className="pg-card pg-details"><summary>{tr('history')} ({context.versions.length})</summary>
         {context.versions.map(version => <article className="pg-history" key={version.version}><h3>{tr('version')} {version.version} · {tr(version.status)}</h3><time className="cg-hint" dateTime={version.approvedAt}>{new Date(version.approvedAt).toLocaleString(lang)}</time>{fields(version)}</article>)}
       </Card>
-      <section className="cg-card pg-card" aria-labelledby="new-heading"><h2 id="new-heading">{tr('new')}</h2><p>{tr('limit')}</p>{context.active && <Banner title={tr('replaces')} />}
+      <section className="pv-card v7k-card pg-card" aria-labelledby="new-heading"><h2 id="new-heading">{tr('new')}</h2><p>{tr('limit')}</p>{context.active && <Banner title={tr('replaces')} />}
         {!review ? <form className="pg-form" onSubmit={event => { event.preventDefault(); void preview() }}>
           <fieldset className="compass-bare" disabled={!!busy}>
-            {rows.map((row, index) => <fieldset className="pg-array" key={row.id}><legend className="cg-label">{index + 1} · {tr('unconfirmed')}</legend>
+            {rows.map((row, index) => <fieldset className="pg-array" key={row.id}><legend>{index + 1} · {tr('unconfirmed')}</legend>
               <SelectField id={`category-${row.id}`} label={tr('category')} value={row.key} aria-invalid={invalid.includes(row.id) || undefined} onChange={event => update(row.id, { key: event.target.value as DraftField['key'] })}><option value="">{tr('category')}</option>{fieldKeys.map(key => <option key={key} value={key}>{tr(key)}</option>)}</SelectField>
               <TextAreaField id={`text-${row.id}`} label={tr('text')} value={row.text} maxLength={500} rows={4} aria-invalid={invalid.includes(row.id) || undefined} hint={`${row.text.length}/500`} error={invalid.includes(row.id) ? tr('invalid') : undefined} onChange={event => update(row.id, { text: event.target.value })} />
               <CheckField label={tr('select')} checked={row.selected} onChange={event => update(row.id, { selected: event.target.checked })} />
@@ -190,7 +190,7 @@ function CompassSession({ token }: { token: string }) {
             </fieldset>)}
             <div className="pg-actions"><Button variant="ghost" disabled={rows.length >= 12} onClick={() => { edit(); setRows(old => [...old, blank()]) }}>{tr('add')}</Button><Button type="submit">{tr('preview')}</Button></div>
           </fieldset>
-        </form> : <section className="cg-card pg-card pg-card-review" aria-labelledby="preview-heading"><h3 id="preview-heading">{tr('preview')}</h3>
+        </form> : <section className="pv-card v7k-card pg-card pg-card-review" aria-labelledby="preview-heading"><h3 id="preview-heading">{tr('preview')}</h3>
           <dl className="compass-fields">{review.preview.representation.map((field, index) => <div key={index}><dt>{tr(field.key)}</dt><dd>{field.text}</dd></div>)}</dl>
           <p>{tr('expires')}: <time dateTime={review.preview.expiresAt}>{new Date(review.preview.expiresAt).toLocaleTimeString(lang)}</time></p>
           {expired && <p className="cg-error" role="alert">{tr('expired')}</p>}
@@ -204,5 +204,5 @@ function CompassSession({ token }: { token: string }) {
       actions={<><Button variant="ghost" onClick={() => setWithdrawOpen(false)}>{tr('cancel')}</Button><Button variant="danger" onClick={() => void withdraw()}>{tr('withdraw_confirm')}</Button></>}>
       <div className="pg-dialog"><p>{tr('withdraw_help')}</p></div>
     </Dialog>
-  </PersonScreen>
+  </PersonV7Screen>
 }

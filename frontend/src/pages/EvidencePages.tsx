@@ -7,8 +7,8 @@ import { OriginBlock } from '../evidence/ResumeOrigin'
 import { formatDate, resumeSkillsApi, selectable } from '../evidence/resumeSkills'
 import { blankDraft, draftFromPayload, draftPayload, type Draft, type Payload, type Evidence, type Detail } from '../evidence/model'
 import { EvidenceShell } from '../evidence/Shell'
-import { Banner, Button, Card, CheckField, Chip, Dialog, ScaleField } from '../cartografia'
-import { Notice } from '../space/PersonScreen'
+import { Banner, Button, Card, CheckField, Chip, Dialog, ScaleField } from '../space/v7kit'
+import { Notice } from '../space/personV7'
 import { EvidenceContent } from '../evidence/EvidenceContent'
 import { EvidenceFormFields } from '../evidence/FormFields'
 import { registerEvidenceGuard } from '../evidence/navigationGuard'
@@ -22,7 +22,7 @@ function ReadError({ status, retry }: { status: number; retry?: () => void }) {
   useEffect(() => { ref.current?.focus() }, [status])
   return <div tabIndex={-1} ref={ref} className="pg-focus">
     <Banner kind="error" title={t(`evidence.${status === 401 ? 'expired' : status === 403 ? 'forbidden' : status === 404 ? 'not_found' : 'load_error'}`)}>
-      <div className="pg-actions">{status === 401 ? <Link className="cg-btn" to="/login">{t('evidence.signin')}</Link> : retry && <Button variant="ghost" onClick={retry}>{t('evidence.retry')}</Button>}</div>
+      <div className="pg-actions">{status === 401 ? <Link className="pv-b" to="/login">{t('evidence.signin')}</Link> : retry && <Button variant="ghost" onClick={retry}>{t('evidence.retry')}</Button>}</div>
     </Banner>
   </div>
 }
@@ -69,11 +69,11 @@ export function EvidenceListPage() {
   const shown = state.rows ? state.rows.filter(row => filter === 'all' || row.status === filter) : []
   const asking = state.rows?.find(row => row.id === confirmId)
   return <EvidenceShell title={t('evidence.title')} lead={t('evidence.intro')}>
-    <div className="pg-actions"><Link className="cg-btn" to="/app/evidence/new">{t('evidence.new')}</Link></div>
+    <div className="pg-actions"><Link className="pv-b" to="/app/evidence/new">{t('evidence.new')}</Link></div>
     {added > 0 && <Notice text={t('evidence.rs_added_ok').replace('{n}', String(added))}><small className="cg-hint pg-block">{t('evidence.rs_added_help')}</small></Notice>}
     <Notice text={notice} />
     {toReview > 0 && <Banner title={t('evidence.rs_banner_title')}><p>{t('evidence.rs_banner_body')}</p>
-      <div className="pg-actions"><Link className="cg-btn" to="/app/evidence/resume-skills">{t('evidence.rs_banner_cta')}</Link></div></Banner>}
+      <div className="pg-actions"><Link className="pv-b" to="/app/evidence/resume-skills">{t('evidence.rs_banner_cta')}</Link></div></Banner>}
     {!token || token !== readEvidenceToken() ? <ReadError status={401} /> : same && state.error ? <ReadError status={state.error} retry={retry} />
       : same && state.rows ? state.rows.length ? <>
       <div ref={filterBox}><ScaleField legend={t('evidence.filter_status')} name="evidence-status" value={filter} onChange={value => setFilter(value as typeof filter)}
@@ -87,12 +87,12 @@ export function EvidenceListPage() {
           <p><strong>{t('evidence.observedEffect')}: </strong>{row.payload.observedEffect ? row.payload.observedEffect.known ? row.payload.observedEffect.claim.text : t('evidence.unknown') : t('evidence.not_indicated')}</p>
           {row.origin && row.payload.artifactRefs?.[0]?.kind === 'text' && <blockquote className="pg-quote">{row.payload.artifactRefs[0].excerpt}</blockquote>}
           <div className="pg-actions">
-            <Link className="cg-linkbtn" to={'/app/evidence/' + row.id}>{t('evidence.detail')}</Link>
-            {!row.fromChat && <Link className="cg-btn" aria-label={t('evidence.action_edit') + ': ' + row.payload.title} to={'/app/evidence/' + row.id + '/edit'}>{t('evidence.action_edit')}</Link>}
+            <Link className="v7k-lb" to={'/app/evidence/' + row.id}>{t('evidence.detail')}</Link>
+            {!row.fromChat && <Link className="pv-b" aria-label={t('evidence.action_edit') + ': ' + row.payload.title} to={'/app/evidence/' + row.id + '/edit'}>{t('evidence.action_edit')}</Link>}
             <Button variant="ghost" disabled={busy} aria-label={t('evidence.action_delete') + ': ' + row.payload.title} onClick={() => ask(row.id)}>{t('evidence.action_delete')}</Button>
           </div>
         </Card>)}
-      </div> : <p>{t('evidence.filter_none')} <button type="button" className="cg-linkbtn" onClick={() => { setFilter('all'); setFocusAll(true) }}>{t('evidence.filter_show_all')}</button></p>}</> : <p role="status">{t('evidence.empty')}</p> : <p className="cg-hint" role="status">{t('evidence.loading')}</p>}
+      </div> : <p>{t('evidence.filter_none')} <button type="button" className="v7k-lb" onClick={() => { setFilter('all'); setFocusAll(true) }}>{t('evidence.filter_show_all')}</button></p>}</> : <p role="status">{t('evidence.empty')}</p> : <p className="cg-hint" role="status">{t('evidence.loading')}</p>}
     {/* Fuera de la lista: el diálogo sigue montado mientras se recarga tras borrar. */}
     <Dialog open={confirmId !== null} onClose={cancel} title={t('evidence.delete_title')}
       actions={<>
@@ -122,7 +122,7 @@ export function EvidenceDetailPage() {
     {!token || token !== readEvidenceToken() ? <ReadError status={401} /> : same && state.error ? <ReadError status={state.error} retry={() => { setState({}); setAttempt(v => v + 1) }} />
       : data ? <>
         {data.versions[0].fromChat ? <Banner title={t('evidence.edit_chat_only')} />
-          : <div className="pg-actions"><Link className="cg-btn" to={'/app/evidence/' + data.id + '/edit'}>{t('evidence.action_edit')}</Link></div>}
+          : <div className="pg-actions"><Link className="pv-b" to={'/app/evidence/' + data.id + '/edit'}>{t('evidence.action_edit')}</Link></div>}
         <Card as="article" className="pg-card"><h2>{t('evidence.current')}</h2>
           <Metadata row={data.versions[0]} /><OriginBlock row={data.versions[0]} /><EvidenceContent payload={data.versions[0].payload} />
         </Card>
@@ -199,7 +199,7 @@ function EvidenceEditor({ token, edit }: { token: string; edit?: EditTarget }) {
     {!token || token !== readEvidenceToken() || authError ? <ReadError status={authError || 401} /> : <div className="pg-editor">
       {edit && <p className="cg-hint">{l('edit_new_version')}</p>}
       {message && <div ref={ref} tabIndex={-1} className="pg-focus"><Banner kind="error" title={l(message)}>
-        {errors.length > 0 && <ul>{errors.map(key => <li key={key}>{key === 'draft_minimum' ? l(key) : <a href={`#${key}`} className="cg-linkbtn">{l(key === 'title' ? 'field_title' : key)}</a>}</li>)}</ul>}
+        {errors.length > 0 && <ul>{errors.map(key => <li key={key}>{key === 'draft_minimum' ? l(key) : <a href={`#${key}`} className="v7k-lb">{l(key === 'title' ? 'field_title' : key)}</a>}</li>)}</ul>}
       </Banner></div>}
       {phase === 'editing' && <form noValidate onSubmit={event => { event.preventDefault(); review() }}>
         <Card className="pg-card pg-form"><EvidenceFormFields draft={draft} change={change} errors={errors} />
@@ -221,7 +221,7 @@ function EvidenceEditor({ token, edit }: { token: string; edit?: EditTarget }) {
       </Card>}
       {phase === 'saved' && saved && <Card className="pg-card">
         <div role="status"><h2 ref={heading} tabIndex={-1}>{l(saved.current && saved.row.status === 'confirmed' ? 'confirmed_saved' : saved.current && saved.row.status === 'draft' ? 'draft_saved' : 'saved_version')}</h2></div>
-        <Metadata row={saved.row} /><EvidenceContent payload={saved.row.payload} /><p><Link className="cg-linkbtn" to={`/app/evidence/${saved.row.id}`}>{l('detail')}</Link></p>
+        <Metadata row={saved.row} /><EvidenceContent payload={saved.row.payload} /><p><Link className="v7k-lb" to={`/app/evidence/${saved.row.id}`}>{l('detail')}</Link></p>
       </Card>}
     </div>}
   </EvidenceShell>
@@ -246,6 +246,6 @@ export function EvidenceEditPage() {
   if (!token || token !== readEvidenceToken()) return <EvidenceShell title={t('evidence.edit_title')}><ReadError status={401} /></EvidenceShell>
   if (state.id === id && state.error) return <EvidenceShell title={t('evidence.edit_title')}><ReadError status={state.error} retry={() => { setState({}); setAttempt(v => v + 1) }} /></EvidenceShell>
   if (!target || !current) return <EvidenceShell title={t('evidence.edit_title')}><p className="cg-hint" role="status">{t('evidence.loading')}</p></EvidenceShell>
-  if (current.fromChat) return <EvidenceShell title={t('evidence.edit_title')}><Banner title={t('evidence.edit_chat_only')} /><p><Link className="cg-linkbtn" to={'/app/evidence/' + id}>{t('evidence.detail')}</Link></p></EvidenceShell>
+  if (current.fromChat) return <EvidenceShell title={t('evidence.edit_title')}><Banner title={t('evidence.edit_chat_only')} /><p><Link className="v7k-lb" to={'/app/evidence/' + id}>{t('evidence.detail')}</Link></p></EvidenceShell>
   return <EvidenceEditor key={id + '-' + target.baseVersion} token={token} edit={target} />
 }

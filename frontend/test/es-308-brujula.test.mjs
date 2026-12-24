@@ -18,9 +18,9 @@ test('ES-308 PR 3: /app/compass está registrada como migrada (tema claro/oscuro
 })
 
 test('ES-308 PR 3: la pantalla usa PersonScreen y piezas de Cartografía; no dibuja encabezado, idioma, «Saltar» ni main propios, ni clases elv-*, ni estilos en línea', () => {
-  assert.match(page, /import \{ PersonScreen \} from '\.\.\/space\/PersonScreen'/)
-  assert.match(page, /<PersonScreen title=\{tr\('title'\)\}/)
-  assert.match(page, /import \{[^}]*\bDialog\b[^}]*\} from '\.\.\/cartografia'/)
+  assert.match(page, /import \{ PersonV7Screen \} from '\.\.\/space\/personV7'/) // ES-528: marco v7
+  assert.match(page, /<PersonV7Screen title=\{tr\('title'\)\}/)
+  assert.match(page, /import \{[^}]*\bDialog\b[^}]*\} from '\.\.\/space\/v7kit'/)
   assert.doesNotMatch(page, /elv-|compass-scope|compass-skip|compass-main|<main\b|<header\b|style=\{\{/)
   assert.doesNotMatch(page, /setLang|tr\('skip'\)|tr\('language'\)/) // el idioma y «Saltar al contenido» los pone el marco (PersonLayout)
   assert.doesNotMatch(page, /<dialog\b|showModal|dialog\.current/) // el diálogo es el <Dialog> de Cartografía (foco, Tab atrapado, Esc, foco devuelto)
@@ -75,7 +75,7 @@ test('E340-1: el aviso «esta autorización reemplaza la versión activa complet
   // solo si hay versión activa (sin ella no hay nada que reemplazar), dentro de la tarjeta «Nuevo contexto directo», justo tras el límite
   assert.match(page, /<h2 id="new-heading">\{tr\('new'\)\}<\/h2><p>\{tr\('limit'\)\}<\/p>\{context\.active && <Banner title=\{tr\('replaces'\)\} \/>\}/)
   assert.equal((page.match(/tr\('replaces'\)/g) || []).length, 1) // un solo lugar: no se duplica ni se muestra sin condición
-  assert.match(page, /import \{[^}]*\bBanner\b[^}]*\} from '\.\.\/cartografia'/)
+  assert.match(page, /import \{[^}]*\bBanner\b[^}]*\} from '\.\.\/space\/v7kit'/)
   // el texto (ES y EN) dice que la nueva versión sustituye a la activa completa y que lo no seleccionado queda fuera: no promete conservar nada
   assert.equal(compassEs['compass.replaces'], 'Esta autorización reemplaza la versión activa completa. Los campos no seleccionados no estarán en la nueva versión.')
   assert.equal(compassEn['compass.replaces'], 'This authorization replaces the entire active version. Unselected fields will not be in the new version.')

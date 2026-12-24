@@ -2,7 +2,7 @@
 // ES-308 (PR 2): las insignias son `Chip` de Cartografía: «declarada» lleva ○ y «respaldada» lleva ✓ (el símbolo reemplaza el borde punteado frente al relleno).
 import './register.ts' // ES-232: catálogo de textos de esta pantalla (ya no va en el arranque)
 import { useLanguage } from '../i18n/useLanguage'
-import { Banner, Chip } from '../cartografia'
+import { Banner, Chip } from '../space/v7kit'
 import type { Evidence } from './model'
 import { formatDate } from './resumeSkills'
 
