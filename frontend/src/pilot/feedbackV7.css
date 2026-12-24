@@ -1,0 +1,29 @@
+/* ES-528: «Comentarios» (/app/feedback) en v7. Solo presentación: tokens --v7-* y las piezas de personV7 (pv-*); ningún texto ni flujo nuevo. Las opciones sí/no/no sé son un radiogroup nativo en píldora
+   (el elegido va relleno y con ✓, no solo color) y las casillas de «qué te ayudó» usan casilla nativa de 1.5rem; ambos con objetivo táctil ≥ 44 px (--elv-touch) y foco visible. */
+.fb7 { display: grid; gap: 1rem; align-content: start; min-width: 0; }
+.fb7, .fb7 * { overflow-wrap: anywhere; }
+.fb7 > *, .fb7 .prg-question > * { min-width: 0; }
+.fb7 p { margin: 0; }
+.fb7 .fb7-muted { color: var(--v7-muted, var(--v7-ink)); font-size: .95rem; }
+.fb7 .prg-form { display: grid; gap: 1rem; }
+.fb7 .prg-question { display: grid; gap: .8rem; align-content: start; }
+.fb7 .prg-question h2 { margin: 0; font: 700 1.1rem / 1.3 var(--v7-font-body); }
+.fb7 .prg-grant-h { margin: .4rem 0 0; font: 700 1rem / 1.3 var(--v7-font-body); }
+.fb7 .prg-grant-list { margin: 0; padding-inline-start: 1.25rem; list-style: disc; display: grid; gap: .3rem; }
+.fb7 .prg-permission { display: grid; gap: .5rem; justify-items: start; }
+.fb7 .prg-actions { display: flex; gap: .75rem; flex-wrap: wrap; align-items: center; }
+.fb7 .prg-status { min-height: 1.6em; }
+.fb7 fieldset { border: 0; padding: 0; margin: 0; min-width: 0; display: grid; gap: .6rem; }
+.fb7 legend { padding: 0; margin: 0 0 .6rem; font: 700 1.02rem / 1.35 var(--v7-font-body); color: var(--v7-ink); }
+.fb7 fieldset:disabled { opacity: .72; }
+.fb7 .fb7-seg { display: flex; flex-wrap: wrap; gap: .5rem; }
+.fb7 .fb7-seg label { position: relative; display: inline-flex; align-items: center; min-height: var(--elv-touch, 2.75rem); padding: 0 1.1rem; border: 2px solid var(--v7-ind); border-radius: 999px; cursor: pointer; font: 700 .95rem var(--v7-font-body); color: var(--v7-ind); background: transparent; }
+.fb7 .fb7-seg input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.fb7 .fb7-seg label:has(input:checked) { background: var(--v7-ind); color: var(--v7-on-ind); }
+.fb7 .fb7-seg label:has(input:checked) span::before { content: '✓ '; }
+.fb7 .fb7-seg label:has(input:disabled) { cursor: not-allowed; }
+.fb7 .fb7-seg label:has(input:focus-visible) { outline: 3px solid var(--v7-ind); outline-offset: 3px; }
+.fb7 .fb7-ck { display: flex; align-items: center; gap: .7rem; min-height: var(--elv-touch, 2.75rem); cursor: pointer; }
+.fb7 .fb7-ck input { flex: none; width: 1.5rem; height: 1.5rem; margin: 0; accent-color: var(--v7-ind); cursor: pointer; }
+.fb7 .fb7-ck:has(input:disabled), .fb7 .fb7-ck:has(input:disabled) input { cursor: not-allowed; }
+@media (max-width: 480px) { .fb7 .prg-actions > .pv-b { width: 100%; justify-content: center; } }

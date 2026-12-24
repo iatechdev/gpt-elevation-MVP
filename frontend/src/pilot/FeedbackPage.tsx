@@ -2,12 +2,8 @@
 //  · simulación (por defecto, VITE_ENABLE_PILOT_FEEDBACK_PREVIEW): fixtures en memoria, franja «Vista de revisión · datos ficticios», NADA se envía a un servidor;
 //  · REAL (VITE_ENABLE_PILOT_FEEDBACK_LIVE, APAGADA por defecto hasta que Mauricio firme el contrato real, decisión 10): servidor real, sin franja de «ficticios», textos verdaderos.
 // Texto legal del permiso: lo define Alejo (pendiente; no se inventa aquí).
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import { Link } from 'react-router-dom'
-import { Button, CheckField, ScaleField } from '../cartografia/controls'
-import { Banner, Card } from '../cartografia/pieces'
-import { Dialog } from '../cartografia/interactive'
-import { PersonScreen } from '../space/PersonScreen'
+import { useCallback, useEffect, useMemo, useRef, useState, type ChangeEvent, type ReactNode } from 'react'
+import { Button, ButtonLink, Dialog, Notice, PersonV7Screen } from '../space/personV7'
 import { useLanguage } from '../i18n/useLanguage'
 import { copy } from './copy'
 import { canSave, emptyAnswers, hasAnswers, makeIntent, previewEnabled, sameAnswers } from './model'
@@ -15,7 +11,7 @@ import type { Answers, Feedback, Intent } from './model'
 import { createFixtureRepository, FixtureError, scenario } from './fixtures'
 import { createLiveRepository, liveEnabled } from './liveRepository'
 import { usePilotGuard, usePilotToken } from './hooks'
-import '../progress/progress.css'
+import './feedbackV7.css'
 
 type Notice = 'loadError' | 'saveError' | 'unknown' | 'conflict' | 'saved' | 'removed' | 'noConsent' | 'granted' | 'revoked'
 type Dialogs = 'answer' | 'permission' | null
@@ -23,15 +19,22 @@ const API = import.meta.env.VITE_BACKEND_URL ?? (import.meta.env.DEV ? 'http://l
 const isLive = () => liveEnabled(import.meta.env.VITE_ENABLE_PILOT_FEEDBACK_LIVE)
 type Key = 'initialValue' | 'listened' | 'respected' | 'professionalClarity' | 'valueArea'
 const SKIP = 'skip'
+// ES-528: piezas v7 locales (solo presentación). Aviso = Notice v7 (con icono, nunca solo color); tarjeta de pregunta = pv-card; opciones = píldora nativa; casillas nativas.
+const Banner = ({ kind = 'note', title, children }: { kind?: 'note' | 'error'; title: string; children?: ReactNode }) => <Notice error={kind === 'error'} text={title}>{children}</Notice>
+const Card = ({ children }: { as?: 'div'; className?: string; children: ReactNode }) => <div className="pv-card prg-question">{children}</div>
+function ScaleField({ legend, name, options, value, onChange, disabled }: { legend: string; name: string; options: { value: string; label: string }[]; value?: string; onChange?: (value: string) => void; disabled?: boolean }) {
+  return <fieldset disabled={disabled}><legend>{legend}</legend><div className="fb7-seg">{options.map(option => <label key={option.value}><input type="radio" name={name} value={option.value} checked={value === option.value} onChange={() => onChange?.(option.value)} /><span>{option.label}</span></label>)}</div></fieldset>
+}
+const CheckField = ({ label, ...rest }: { label: ReactNode; checked: boolean; onChange: (event: ChangeEvent<HTMLInputElement>) => void }) => <label className="fb7-ck"><input type="checkbox" {...rest} /><span>{label}</span></label>
 
 function Shell({ children }: { children?: ReactNode }) {
   const { lang } = useLanguage(); const c = copy[lang]; const live = isLive(); const enabled = live || previewEnabled(import.meta.env.VITE_ENABLE_PILOT_FEEDBACK_PREVIEW)
   return (
-    <PersonScreen title={c.title} lead={c.optional}>
-      <div className="prg prg-main">
+    <PersonV7Screen title={c.title} lead={c.optional}>
+      <div className="fb7">
         {enabled ? (live ? children : <><Banner title={c.preview}><p>{c.local}</p></Banner>{children}</>) : <p role="status">{c.disabled}</p>}
       </div>
-    </PersonScreen>
+    </PersonV7Screen>
   )
 }
 
@@ -114,25 +117,25 @@ function FeedbackSession({ token, live }: { token: string; live: boolean }) {
       </Card>
     )
   }
-  if (!token) return <Banner kind="error" title={c.session}><div className="cg-row"><Link className="cg-btn" to="/login">{c.login}</Link></div></Banner>
+  if (!token) return <Banner kind="error" title={c.session}><ButtonLink to="/login">{c.login}</ButtonLink></Banner>
   const status = loading ? c.loading : busy ? tx('saving') : notice ? tx(notice) : dirty ? c.dirty : saved?.answers ? tx('saved') : tx('empty')
   const failure = notice === 'noConsent' || notice === 'loadError' || notice === 'saveError' || notice === 'unknown' || notice === 'conflict'
   return <>
-    <p className="cg-muted">{tx('permission')}</p>
-    <p className="cg-muted cg-small">{tx('window')}</p>
+    <p className="fb7-muted">{tx('permission')}</p>
+    <p className="fb7-muted">{tx('window')}</p>
     {failure ? <Banner kind="error" title={status} /> : <p role="status" aria-live="polite" className="prg-status">{status}</p>}
     {notice === 'loadError' && <div className="prg-actions"><Button onClick={() => { void load(true) }}>{c.retry}</Button></div>}
     {live && !loading && saved && (saved.permission === 'missing'
-      ? <Card as="div" className="prg-question"><h2 className="cg-h2">{c.grantTitle}</h2><p>{c.grantText}</p>
+      ? <Card as="div" className="prg-question"><h2>{c.grantTitle}</h2><p>{c.grantText}</p>
         <h3 className="prg-grant-h">{c.grantIfTitle}</h3><ul className="prg-grant-list">{[c.grantIf1, c.grantIf2, c.grantIf3, c.grantIf4, c.grantIf5].map(item => <li key={item}>{item}</li>)}</ul>
         <h3 className="prg-grant-h">{c.grantAfterTitle}</h3><ul className="prg-grant-list">{[c.grantAfter1, c.grantAfter2, c.grantAfter3].map(item => <li key={item}>{item}</li>)}</ul>
-        <p>{c.grantNote}</p><p className="cg-muted cg-small">{c.grantDraft}</p>
+        <p>{c.grantNote}</p><p className="fb7-muted">{c.grantDraft}</p>
         <div className="prg-actions"><Button disabled={busy} onClick={() => void changePermission(true)}>{c.grant}</Button></div></Card>
-      : <div className="prg-permission"><span className="cg-muted cg-small">{c.permissionActive}</span><Button variant="ghost" disabled={busy || !!intent} onClick={() => setDialog('permission')}>{c.revokePermission}</Button></div>)}
+      : <div className="prg-permission"><span className="fb7-muted">{c.permissionActive}</span><Button variant="ghost" disabled={busy || !!intent} onClick={() => setDialog('permission')}>{c.revokePermission}</Button></div>)}
     {!loading && saved && <form className="prg-form" onSubmit={event => { event.preventDefault(); void send() }}>
       {group('initialValue')}{draft.initialValue === 'yes' && group('valueArea')}{group('listened')}{group('respected')}{group('professionalClarity')}
       <Card as="div" className="prg-question">
-        <fieldset className="prg-checks" disabled={locked}><legend className="cg-label">{c.helpedBy}</legend>
+        <fieldset disabled={locked}><legend>{c.helpedBy}</legend>
           {(['ideas', 'experience', 'next_step', 'other'] as const).map(value => <CheckField key={value} label={c[value]} checked={draft.helpedBy.includes(value)} onChange={event => set('helpedBy', event.target.checked ? [...draft.helpedBy, value] : draft.helpedBy.filter(v => v !== value))} />)}
         </fieldset>
       </Card>
@@ -140,7 +143,7 @@ function FeedbackSession({ token, live }: { token: string; live: boolean }) {
     </form>}
     {intent && <div className="prg-actions"><Button variant="ghost" disabled={busy} onClick={() => void check()}>{c.check}</Button>{retryable && <Button variant="ghost" disabled={busy} onClick={() => void send(intent)}>{c.retrySave}</Button>}</div>}
     {notice === 'conflict' && <div className="prg-actions"><Button variant="ghost" onClick={() => { void load() }}>{tx('review')}</Button></div>}
-    {!loading && <div className="prg-actions"><Link className="cg-btn cg-btn--ghost" to="/app/dashboard">{c.leave}</Link>{saved?.answers && <Button variant="ghost" disabled={busy || !!intent} onClick={() => setDialog('answer')}>{tx('withdraw')}</Button>}</div>}
+    {!loading && <div className="prg-actions"><ButtonLink variant="ghost" to="/app/camino">{c.leave}</ButtonLink>{saved?.answers && <Button variant="ghost" disabled={busy || !!intent} onClick={() => setDialog('answer')}>{tx('withdraw')}</Button>}</div>}
     <Dialog open={dialog === 'answer'} onClose={() => setDialog(null)} title={tx('withdraw')} actions={<><Button variant="ghost" onClick={() => setDialog(null)}>{c.cancelled}</Button><Button variant="danger" onClick={() => void withdraw()}>{c.confirm}</Button></>}>
       <p>{tx('withdrawText')}</p>
     </Dialog>

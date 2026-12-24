@@ -20,7 +20,7 @@ test('ES-329 (E311-2): las cuatro rutas siguen en MIGRATED_PERSON_PATHS (y sus s
 test('ES-329 (E311-2): cada pantalla usa PersonScreen y NO vuelve a dibujar su cabecera, selector de idioma, «Saltar al contenido» ni «Volver»', () => {
   for (const [path, file] of Object.entries(SCREENS)) {
     const source = read(file).replace(/\/\/.*$/gm, '').replace(/\/\*[\s\S]*?\*\//g, '')
-    assert.match(source, /<PersonScreen\b/, `${path} usa PersonScreen`)
+    assert.match(source, path === '/app/feedback' ? /<PersonV7Screen\b/ : /<PersonScreen\b/, `${path} usa PersonScreen (ES-528: «Comentarios» usa PersonV7Screen)`)
     for (const forbidden of [/CartografiaRoot/, /LangSwitch/, /<header\b/, /cg-skip/, /Saltar al contenido|Skip to content/, /\bVolver\b|\bBack\b(?! to)/, /class(?:Name)?="cg cg(?:f|p)\b/]) assert.doesNotMatch(source, forbidden, `${path}: ${forbidden}`)
   }
 })
