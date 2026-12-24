@@ -19,7 +19,7 @@ export function PartHeader({ part, title, l }: { part: number | null; title: Tit
   const [a, b, c] = l.titles[title]
   return (
     <>
-      <p className="cm-eyebrow">{l.eyebrow}{part ? ` · ${l.partOf(part)}` : ''}</p>
+      <p className="cm-eyebrow">{l.eyebrow}</p>{/* ES-519: un solo contador («Paso 5 de 5»); la parte actual la marca la fila de partes (aria-current) */}
       <h1 className="cm-h1">{a}<em>{b}</em>{c}</h1>
       <ol className="dl-parts" aria-label={l.partsLabel}>
         {l.parts.map((name, i) => (
