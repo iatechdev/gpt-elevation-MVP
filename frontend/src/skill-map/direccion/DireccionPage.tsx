@@ -7,6 +7,7 @@ import { CaminoButton, CaminoScope, StateMessage } from '../../camino/components
 import { STEP_ROUTES } from '../../camino/caminoApi'
 import { useLanguage } from '../../i18n/useLanguage'
 import { grantPermission } from '../armar/armarConsent'
+import { renewalText } from '../limitReset.ts'
 import { askDirecciones, chooseDireccion, DireccionError, newRequestId, readDirecciones, skipDirecciones, type Direccion, type DireccionFailure, type DireccionState } from './direccionApi'
 import { direccionCopy, type DireccionCopy } from './direccionCopy'
 import '../backings/backings.css'
@@ -44,6 +45,7 @@ export function DireccionPage() {
   const [loadFailed, setLoadFailed] = useState(false)
   const [phase, setPhase] = useState<'idle' | 'consenting' | 'asking' | 'saving'>('idle')
   const [failure, setFailure] = useState<DireccionFailure | null>(null)
+  const [resetsAt, setResetsAt] = useState<string | null>(null) // fecha de renovación del límite, solo si el servidor la mandó
   const [granted, setGranted] = useState(false) // acaba de autorizar en esta pantalla
   const [dismissed, setDismissed] = useState<string[]>([]) // «No me representa»: solo oculta en esta pantalla, no se guarda
   const alive = useRef(true); const busy = useRef(false); const requestId = useRef<string | null>(null); const first = useRef(false)
@@ -67,7 +69,7 @@ export function DireccionPage() {
     } catch (error) {
       const kind = error instanceof DireccionError ? error.kind : 'error'
       if (kind !== 'network' && kind !== 'provider' && kind !== 'error' && kind !== 'unavailable') requestId.current = null // un reintento tras corte o fallo reutiliza el mismo requestId
-      if (alive.current) { setFailure(kind); if (kind === 'gone' || kind === 'consent') await load() }
+      if (alive.current) { setFailure(kind); setResetsAt(error instanceof DireccionError ? error.resetsAt : null); if (kind === 'gone' || kind === 'consent') await load() }
     } finally { busy.current = false; if (alive.current) setPhase('idle') }
   }, [lang, load])
 
@@ -118,7 +120,7 @@ export function DireccionPage() {
     const list = data.directions.filter(item => !dismissed.includes(item.id))
     const chosen = list.find(item => item.id === data.chosenId) ?? null
     const fail = failure && (
-      failure === 'budget' ? <StateMessage kind="error" title={c.budT} actions={<>{skipButton()}</>}>{c.budB}</StateMessage>
+      failure === 'budget' ? <StateMessage kind="error" title={c.budT} actions={<CaminoButton onClick={() => void skip()} busy={phase === 'saving'}>{c.skipBtn}</CaminoButton>}>{[c.budB, renewalText(resetsAt, lang, c.budReset)].filter(Boolean).join(' ')}</StateMessage>
       : failure === 'busy' ? <StateMessage kind="info" title={c.busyT}>{c.busyB}</StateMessage>
       : failure === 'gone' || failure === 'consent' ? <StateMessage kind="info" title={c.goneT} actions={<>{<CaminoButton onClick={() => void authorize()}>{c.allow}</CaminoButton>}{skipButton()}</>}>{c.goneB}</StateMessage>
       : failure === 'no_capacities' ? <StateMessage kind="info" title={c.nocapT} actions={<>{toMap}{skipButton()}</>}>{c.nocapB}</StateMessage>

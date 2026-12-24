@@ -1,9 +1,11 @@
 // ES-513: cliente de «Dirección» (paso 4). Solo habla con /api/skill-map/directions*; nunca manda un id de persona. Valida la forma de lo que llega y traduce los errores
 // del servidor a tipos que la pantalla sabe explicar. Pedir sugerencias es la ÚNICA llamada que gasta IA; las demás no.
+import { readResetsAt } from '../limitReset.ts'
 export type DireccionFailure = 'expired' | 'consent' | 'budget' | 'few' | 'no_capacities' | 'busy' | 'gone' | 'unavailable' | 'provider' | 'not_found' | 'network' | 'error'
 export class DireccionError extends Error {
   readonly kind: DireccionFailure
-  constructor(kind: DireccionFailure) { super(kind); this.kind = kind }
+  readonly resetsAt: string | null
+  constructor(kind: DireccionFailure, resetsAt: string | null = null) { super(kind); this.kind = kind; this.resetsAt = resetsAt }
 }
 export const ASK_TIMEOUT_MS = 60000
 
@@ -64,7 +66,7 @@ async function call(path: string, { baseUrl, token, signal, fetcher = fetch }: O
     })
   } catch (error) { if (signal?.aborted) throw error; throw new DireccionError('network') }
   const value: unknown = await response.json().catch(() => null)
-  if (!response.ok) throw new DireccionError(failureOf(response.status, object(value) && typeof value.code === 'string' ? value.code : ''))
+  if (!response.ok) throw new DireccionError(failureOf(response.status, object(value) && typeof value.code === 'string' ? value.code : ''), response.status === 429 ? readResetsAt(value) : null)
   return value
 }
 
