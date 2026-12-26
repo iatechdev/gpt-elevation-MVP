@@ -11,8 +11,8 @@ const page = read('../src/components/landing-pilot/LandingPilot.tsx')
 const scene = read('../src/components/landing-pilot/PilotScene.tsx')
 const css = read('../src/components/landing-pilot/pilot.css')
 
-// Huella (sha256) de los textos que la v2 NO puede cambiar, tomada de main antes de esta rama: privacidad, límites de cada paso, ayuda, «lo que no es», principios y cierre.
-const FIXED = { es: 'e912ee9aa8ba5ba7184c30e2814d9c5aac710a89bbb9860982c04e4379537602', en: '56770a2bb1e30656ef5227c034d07a27f9672b19d9941db6e6a877921cf1fe19' }
+// ES-535: huella actualizada a propósito (quitar «respaldo» de los pasos 2 y 3, ES y EN; antes/después en el ticket ES-535). Huella (sha256) de los textos que la v2 NO puede cambiar, tomada de main antes de esta rama: privacidad, límites de cada paso, ayuda, «lo que no es», principios y cierre.
+const FIXED = { es: '1c5ca9696f98fbf7c07ecfe39d10d440f585fd9f1ec0e5610d718054727f4b4b', en: '8d698d6c5841de574ec3f6824e6411cdca7fa5c2a1edb760f43da58327014eae' }
 const fixedPart = c => ({ pilotTitle: c.pilotTitle, pilotBody: c.pilotBody, stepsLede: c.stepsLede, steps: c.steps.filter(step => step.title !== 'Dirección' && step.title !== 'Direction').map(({ title, does, gets, limit }, i) => ({ n: i + 1, title, does, gets, limit })) /* ES-513: sin el paso nuevo «Dirección», los cuatro de siempre no cambiaron */, priv: c.priv, deletionContact: c.deletionContact, deletionNoContact: c.deletionNoContact, helpTitle: c.helpTitle, helpBody: c.helpBody, notTitle: c.notTitle, notItems: c.notItems, principles: c.principles, chips: c.chips, peek: c.peek.filter(item => !['Dirección', 'Direction', 'Entrega', 'Delivery'].includes(item.title)) /* ES-517: sin la fila nueva «Entrega» de la demo */, finalTitle: c.finalTitle, finalBody: c.finalBody })
 
 test('ES-492: las frases de privacidad, límites, ayuda y cierre no cambiaron ni una palabra (ES y EN)', () => {

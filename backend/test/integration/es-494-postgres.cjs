@@ -93,10 +93,10 @@ test('ES-494 PostgreSQL + HTTP: exclude por línea y selection', { timeout: 6000
     assert.ok(!res.body.document.sections.find((s) => s.key === 'profile').blocks[0].text.includes('Comunicación'));
     const both = await get(A, `&exclude=e${e1.id},e${e2.id}`);
     const text0 = all(both);
-    assert.ok(!text0.includes('Comunicación') && !text0.includes('Organización') && !text0.includes('Capacidades con respaldo'), 'sin ningún respaldo no hay frase de capacidades');
+    assert.ok(!text0.includes('Comunicación') && !text0.includes('Organización') && !text0.includes('Capacidades:'), 'sin ningún respaldo no hay frase de capacidades');
     assert.equal(both.body.document.sections.some((s) => s.key === 'contribution'), false);
     const pdfBody = await text((await pdf(A, { lang: 'es', enriched: true, exclude: [`e${e1.id}`, `e${e2.id}`] })).buf);
-    assert.ok(!pdfBody.includes('Comunicación') && !pdfBody.includes('Capacidades con respaldo') && pdfBody.includes('Excel'));
+    assert.ok(!pdfBody.includes('Comunicación') && !pdfBody.includes('Capacidades:') && pdfBody.includes('Excel'));
     // selection sigue mostrando todo (con lo excluido marcado) para que la persona pueda volver a incluirlo
     assert.equal(both.body.selection.keywords.length, 2);
     // QA2-542-05: el servidor la marca; withoutBacking distingue «sin respaldo» de «la quitó la persona»

@@ -233,7 +233,7 @@ test('ES-489 PostgreSQL + HTTP: logros y palabras clave solo con respaldo confir
   await t.test('ES-491: perfil y «Qué puedo aportar» por HTTP: frase fija, edición de la persona, opcionales, entrada inválida y PDF', async () => {
     const res = await preview2(A);
     const profile = sec(res, 'profile')[0];
-    assert.equal(profile.text, 'Auxiliar administrativa con experiencia en Logística Ñuñoa (2019 – Actual). Capacidades con respaldo: Comunicación, Organización.');
+    assert.equal(profile.text, 'Auxiliar administrativa con experiencia en Logística Ñuñoa (2019 – Actual). Capacidades: Comunicación, Organización.');
     assert.deepEqual(res.body.document.profile, { proposed: profile.text, edited: false });
     assert.deepEqual(sec(res, 'contribution').map((b) => [b.title, b.text]), [['Comunicación', 'Ordené el archivo del área'], ['Organización', 'Coordiné el pedido']]);
     for (const b of sec(res, 'contribution')) assert.ok(b.sources.some((x) => x.evidenceId) && !JSON.stringify(b).includes('level'));
@@ -245,7 +245,7 @@ test('ES-489 PostgreSQL + HTTP: logros y palabras clave solo con respaldo confir
     const got = await pdf(A, ENRICHED({ profile: { text: 'Mi propio perfil, con mis palabras.' } }));
     assert.equal(got.status, 200);
     const body = (await lines(got.buf)).join('\n');
-    assert.ok(body.includes('Perfil profesional') && body.includes('Mi propio perfil, con mis palabras.') && body.includes('Qué puedo aportar') && !body.includes('Capacidades con respaldo'));
+    assert.ok(body.includes('Perfil profesional') && body.includes('Mi propio perfil, con mis palabras.') && body.includes('Qué puedo aportar') && !body.includes('Capacidades:'));
     const bare = (await lines((await pdf(A, ENRICHED({ profile: { include: false }, contributions: { include: false } }))).buf)).join('\n');
     assert.ok(!bare.includes('Perfil profesional') && !bare.includes('Qué puedo aportar'));
     for (const bad of [{ profile: 'x' }, { profile: { include: 'si' } }, { profile: { text: 5 } }, { profile: { extra: 1 } }, { contributions: { include: 1 } }, { contributions: [] }, { profile: { text: 'x'.repeat(2500) } }, { profile: { text: 'x'.repeat(601) } }]) {
