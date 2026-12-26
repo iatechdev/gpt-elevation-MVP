@@ -16,7 +16,8 @@ function Body({ d }: { d: Ready }) {
       const base = d.document
       return s.outLang === 'en' && s.tr.proposal && s.trState !== 'stale' ? applyTexts(base, textsOf(s.tr.proposal, s.tr.edits)) : base
     }, [d.document, s.outLang, s.tr.proposal, s.tr.edits, s.trState])
-    const left = d.selection ? d.selection.facts.filter(x => x.excluded).length + d.selection.stories.filter(x => x.excluded).length + d.selection.keywords.filter(x => x.excluded && !x.withoutBacking).length : 0
+    // ES-530 (QA B1): los logros que quedan fuera los cuenta el aviso «Incluimos x de n logros»; aquí solo datos y palabras clave, para no repetir el aviso.
+    const left = d.selection ? d.selection.facts.filter(x => x.excluded).length + d.selection.keywords.filter(x => x.excluded && !x.withoutBacking).length : 0
     const sections = new Set(doc.sections.map(x => x.key))
     return <>
       <p className="cm-lede">{l.ledes.pv}</p>
@@ -25,6 +26,8 @@ function Body({ d }: { d: Ready }) {
       {s.outLang === 'en' && (s.trState === 'pending') && <StateMessage kind="info" title={l.unreviewedTitle} actions={<CaminoButton to={`${BASE}/traduccion`} variant="secondary">{l.reviewIt}</CaminoButton>}>{l.unreviewedBody}</StateMessage>}
       {s.outLang === 'en' && (s.trState === 'none' || s.trState === 'failed' || s.trState === 'busy') && <StateMessage kind="info" title={l.notTranslatedTitle} actions={<CaminoButton to={`${BASE}/descargar`} variant="secondary">{l.translateBtn}</CaminoButton>}>{l.notTranslatedBody}</StateMessage>}
       {s.outLang === 'en' && s.trState === 'stale' && <StateMessage kind="info" title={l.staleTitle} actions={<CaminoButton to={`${BASE}/descargar`} variant="secondary">{l.translateAgain}</CaminoButton>}>{l.staleBody}</StateMessage>}
+      {d.selection && d.selection.stories.some(x => x.excluded) && <StateMessage kind="info" title={l.achievementsIncluded(d.selection.stories.filter(x => !x.excluded).length, d.selection.stories.length)}>{l.leftOutBody}</StateMessage>}
+      {typeof d.pages === 'number' && d.pages > 2 && <StateMessage kind="info" title={l.pagesNotice(d.pages)} />}
       {left > 0 && <StateMessage kind="info" title={l.leftOut(left)}>{l.leftOutBody}</StateMessage>}
       {doc.omitted > 0 && <StateMessage kind="info" title={l.omittedTitle}>{l.omittedBody}</StateMessage>}
       <div className="dl-split">

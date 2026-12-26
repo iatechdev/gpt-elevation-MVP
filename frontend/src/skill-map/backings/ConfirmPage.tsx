@@ -24,6 +24,8 @@ export function ConfirmPage() {
   const [busy, setBusy] = useState(false)
   const [asking, setAsking] = useState(false)
   const [notice, setNotice] = useState<Notice | null>(null)
+  const [edits, setEdits] = useState<Readonly<Record<string, string>>>({}) // ES-530: frases editadas antes de confirmar (solo en pantalla hasta confirmar)
+  const [editing, setEditing] = useState<{ key: string; text: string } | null>(null)
   const requestId = useRef<string | null>(null) // el mismo siempre (también si cambia la selección): el servidor deriva cada respaldo de requestId + capacidad, así reintentar nunca duplica
   const noticeRef = useRef<HTMLDivElement>(null)
   useEffect(() => { if (notice) noticeRef.current?.focus() }, [notice])
@@ -65,7 +67,7 @@ export function ConfirmPage() {
     if (selected.length === 0) return
     requestId.current ??= newRequestId()
     setBusy(true); setNotice(null)
-    try { await confirmDraft(readToken(), selected, requestId.current); navigate(MAP_ROUTE) }
+    try { await confirmDraft(readToken(), selected, requestId.current, edits); navigate(MAP_ROUTE) }
     catch (error) {
       if (error instanceof SpaceError && error.status === 410) { setRead({ status: 'ready', draft: { proposals: [], expiresAt: null }, catalog }); setNotice({ kind: 'off', title: c.draftEmptyTitle, body: c.draftGone }) }
       else if (error instanceof SpaceError && error.status === 403) setNotice({ kind: 'error', title: c.consentTitle, body: c.consentBody, consent: true })
@@ -103,14 +105,27 @@ export function ConfirmPage() {
               <fieldset className="bk-opts" disabled={busy}>
                 <legend className="cm-sr">{c.confirmTitle1} {c.confirmTitle2}</legend>
                 {draft.proposals.map(item => (
-                  <label key={item.skillKey} className="bk-opt">
+                  <div key={item.skillKey}>
+                  <label className="bk-opt">
                     <input type="checkbox" checked={chosen.has(item.skillKey)} onChange={() => toggle(item.skillKey)} />
                     <span>
                       <b>{proposalName(item, catalog, lang)}</b>
-                      <span className="bk-sentence">{item.sentence}</span>
+                      <span className="bk-sentence">{edits[item.skillKey] ?? item.sentence}</span>
                       {item.quote && <span className="bk-quote">«{item.quote}»</span>}
                     </span>
                   </label>
+                  {editing?.key === item.skillKey
+                    ? <div className="bk-fix">
+                        <label className="bk-fix__label" htmlFor={`bk-edit-${item.skillKey}`}>{c.editLabel}</label>
+                        <textarea id={`bk-edit-${item.skillKey}`} className="cm-input" rows={3} maxLength={1000} autoFocus value={editing.text} aria-invalid={editing.text.trim() === ''} onChange={event => setEditing({ key: item.skillKey, text: event.target.value })} />
+                        <p className="cm-muted bk-fix__hint">{editing.text.trim() === '' ? c.editEmpty : c.editHint}</p>
+                        <div className="cm-actions">
+                          <CaminoButton disabled={editing.text.trim() === ''} onClick={() => { setEdits(prev => ({ ...prev, [item.skillKey]: editing.text.replace(/\s+/g, ' ').trim() })); setEditing(null) }}>{c.editSave}</CaminoButton>
+                          <CaminoButton variant="quiet" onClick={() => setEditing(null)}>{c.correctCancel}</CaminoButton>
+                        </div>
+                      </div>
+                    : <div className="cm-actions"><CaminoButton variant="quiet" disabled={busy} aria-label={fill(c.editDraftOf, { name: proposalName(item, catalog, lang) })} onClick={() => setEditing({ key: item.skillKey, text: edits[item.skillKey] ?? item.sentence })}>{c.editDraft}</CaminoButton></div>}
+                  </div>
                 ))}
               </fieldset>
               {asking && (

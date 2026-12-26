@@ -121,6 +121,30 @@ function tidyLines(title, lines) {
   }
   return { kept, omittedPerson };
 }
+// ES-530: viñetas de logro. Texto confirmado por la persona, sin reescribir; nunca se corta una frase a la mitad (se quitan frases completas del final; una sola frase larga se deja entera).
+const BULLET_SOFT_MAX = 320;
+function wholeSentences(text, max = BULLET_SOFT_MAX) {
+  if (text.length <= max) return text;
+  const sentences = text.split(/(?<=[.!?…])\s+/);
+  let out = '';
+  for (const sentence of sentences) {
+    const next = out ? `${out} ${sentence}` : sentence;
+    if (next.length > max) break;
+    out = next;
+  }
+  return out || sentences[0];
+}
+const MAX_ACTION_BULLETS = 2;
+/** Viñetas de un logro: las acciones (máx. 2; si no hay, lo que le tocaba) y UNA de resultado solo si la persona lo dijo. Sin resultado, queda cualitativo. */
+function achievementBullets(a, clean) {
+  const parts = a.parts;
+  if (!parts) return (a.lines || []).map((line) => clean(line, 400)).filter(Boolean);
+  const done = (parts.actions.length ? parts.actions.slice(0, MAX_ACTION_BULLETS) : (parts.responsibility ? [parts.responsibility] : [])).map((line) => wholeSentences(clean(line, 1000))).filter(Boolean);
+  // ES-530 (QA M1): el resultado es el primer candidato (efecto observado conocido, luego lo entregado) que sobrevive a la limpieza: no en 3.ª persona, no repite el título ni una acción. Ninguno válido = queda cualitativo (nada inventado).
+  const title = clean(a.title, 160);
+  const result = (parts.results || []).map((line) => wholeSentences(clean(line, 1000))).find((line) => line && !isThirdPerson(line) && !repeatsTitle(title, line) && !done.some((d) => nearlySame(d, line)));
+  return result ? [...done, result] : done;
+}
 const MAX_CONTRIBUTIONS = 6;
 const PROFILE_TEXT_MAX = 600; // igual a PROFILE_MAX de resumeDelivery (que rechaza con 400 lo que pase de aquí)
 const MAX_PROFILE_SKILLS = 3;
@@ -165,8 +189,8 @@ function buildDocument({ lang, name, facts, backing = null, options = {} }) {
     for (const a of backing.achievements || []) {
       const title = clean(a.title, 160);
       if (!title) continue;
-      const tidy = tidyLines(title, (a.lines || []).map((line) => clean(line, 400)).filter(Boolean));
-      stories.push({ kind: 'story', title, lines: tidy.kept.slice(0, 8), sources: [{ evidenceId: a.evidenceId, version: a.version, origin: a.origin === 'talk' ? 'talk' : 'map' }] });
+      const tidy = tidyLines(title, achievementBullets(a, clean));
+      stories.push({ kind: 'story', title, lines: tidy.kept.slice(0, a.parts ? 3 : 8), sources: [{ evidenceId: a.evidenceId, version: a.version, origin: a.origin === 'talk' ? 'talk' : 'map' }] });
     }
     const own = new Set(skills.map((f) => clean(f.value.name, 60).toLowerCase()));
     for (const k of backing.skills || []) {
@@ -283,4 +307,4 @@ function normalizeContact(input) {
 }
 const contactLine = (contact) => (contact ? [contact.city, contact.email, contact.phone, contact.link].filter(Boolean).join(' · ') : '');
 
-module.exports = { DeliveryError, LANGS, LABELS, SECTION_ORDER, profileSentence, isLang, yearsLabel, buildDocument, normalizeContact, contactLine, clean };
+module.exports = { wholeSentences, achievementBullets, DeliveryError, LANGS, LABELS, SECTION_ORDER, profileSentence, isLang, yearsLabel, buildDocument, normalizeContact, contactLine, clean };
