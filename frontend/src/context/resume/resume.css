@@ -61,3 +61,12 @@
   .participant-context-scope .rs-actions .elv-btn { width: 100%; }
 }
 .participant-context-scope .rs-extras-title { font: 500 1.1rem 'Playfair Display', serif; margin: 28px 0 0; }
+
+/* ES-531 (HU-05): selector de idioma de la hoja y aviso de idioma detectado. */
+.participant-context-scope .rs-lang { display: flex; flex-direction: column; gap: 8px; }
+.participant-context-scope .rs-lang-title { margin: 0; font-weight: 700; }
+.participant-context-scope .rs-lang-seg { display: inline-flex; gap: 8px; flex-wrap: wrap; }
+.participant-context-scope .rs-lang-seg .elv-btn { min-height: 44px; min-width: 44px; }
+.participant-context-scope .rs-lang-seg .elv-btn[aria-pressed="true"] { background: #1f3a2e; color: #fff; border-color: #1f3a2e; }
+.participant-context-scope .rs-lang-notice { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 10px 12px; border-radius: .75rem; background: #fff; border: 1px solid #b9c9b1; color: #1f2a24; min-width: 0; overflow-wrap: anywhere; }
+.participant-context-scope .rs-lang-notice .elv-btn { color: #1f3a2e; max-width: 100%; white-space: normal; min-width: 0; text-align: left; }

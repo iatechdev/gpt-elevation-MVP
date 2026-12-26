@@ -6,6 +6,7 @@ import { en } from './en'
 import { getCatalog, loadCatalog, subscribeCatalog } from './catalog'
 import { interpolate, type Params } from './format'
 import { lazyText } from './lazyCopy'
+import { markLanguageChosen } from '../context/resume/languageChosen'
 
 const translations: Record<string, Record<string, string>> = { es, en }
 
@@ -25,7 +26,8 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     document.documentElement.lang = lang
   }, [lang])
 
-  const setLang = (l: Lang) => {
+  const setLang = (l: Lang, source?: 'auto') => {
+    if (source !== 'auto') markLanguageChosen() // el selector del encabezado, el de la hoja y «Idioma preferido» cuentan igual como elección de la persona
     setLangState(l)
     saveLang(l)
   }

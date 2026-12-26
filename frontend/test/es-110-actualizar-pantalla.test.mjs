@@ -17,7 +17,7 @@ test('los 13 textos aprobados (ES/EN) están tal cual y el del tope de 40 lleva 
     resume_changes_title: ['Cambios frente a tu contexto actual', 'Changes compared with your current context'], resume_new_skills: ['Habilidades nuevas', 'New skills'],
     resume_still_skills: ['Siguen en tu hoja de vida', 'Still in your résumé'], resume_gone_skills: ['Ya no aparecen en esta versión', 'No longer in this version'],
     resume_link_version: ['Vincular a la versión {n}', 'Link to version {n}'], resume_keep: ['Mantener en mi contexto', 'Keep in my context'], resume_quit: ['Quitar de mi contexto', 'Remove from my context'],
-    resume_confirmed_same: ['Tu evidencia confirmada no cambia.', 'Your confirmed evidence does not change.'], resume_no_change: ['Tu hoja no cambió las habilidades.', 'Your résumé did not change your skills.'],
+    resume_confirmed_same: ['Tu logro confirmado no cambia.', 'Your confirmed achievements do not change.'], resume_no_change: ['Tu hoja no cambió las habilidades.', 'Your résumé did not change your skills.'],
   }
   for (const [key, [spanish, english]] of Object.entries(approved)) { assert.equal(resumeEs[key], spanish, key); assert.equal(resumeEn[key], english, key) }
   assert.deepEqual([evidenceEs['evidence.rs_origin_deleted'], evidenceEn['evidence.rs_origin_deleted']], ['Origen: versión borrada', 'Source: deleted version'])

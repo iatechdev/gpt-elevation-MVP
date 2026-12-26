@@ -5,6 +5,9 @@ import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { analyzeResume, checkFile, checkResumeConsent, setResumeConsent, type AnalyzeResult, type ErrorCode } from './resumeApi'
 import { fill } from './resumeCopy'
+import { useLanguage } from '../../i18n/useLanguage'
+import { LanguageChoice } from './LanguageChoice'
+import { markLanguageChosen, languageChosen } from './languageChosen'
 
 type Stage = 'idle' | 'picked' | 'analyzing' | 'error' | 'done'
 type Ok = Extract<AnalyzeResult, { status: 'ok' }>
@@ -14,6 +17,8 @@ type Props = {
   historyPath: string
   onResult: (result: Ok) => void
   onManual: () => void
+  /** ES-531: avisa al formulario del idioma que quedó activo para que «Idioma preferido» no se contradiga con la plataforma. */
+  onLanguage?: (lang: 'es' | 'en') => void
   /** ES-110: «update» = actualizar la hoja de vida desde «Mis hojas de vida»: sin insignia ni introducción de «empieza desde cero» y sin «Llenar a mano» al inicio. */
   mode?: 'start' | 'update'
 }
@@ -21,7 +26,7 @@ const clock = (seconds: number) => `${Math.floor(seconds / 60)}:${String(seconds
 const FILE_ERRORS: ErrorCode[] = ['empty', 'not_pdf', 'too_large']
 const newId = () => (typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID() : '00000000-0000-4000-8000-000000000000'.replace(/0/g, () => Math.floor(Math.random() * 16).toString(16)))
 
-export function ResumeStarter({ t, disabled, historyPath, onResult, onManual, mode = 'start' }: Props) {
+export function ResumeStarter({ t, disabled, historyPath, onResult, onManual, onLanguage, mode = 'start' }: Props) {
   const updating = mode === 'update'
   const [stage, setStage] = useState<Stage>('idle')
   const [file, setFile] = useState<File | null>(null)
@@ -31,6 +36,8 @@ export function ResumeStarter({ t, disabled, historyPath, onResult, onManual, mo
   const [seconds, setSeconds] = useState(0)
   const [live, setLive] = useState('')
   const [dragging, setDragging] = useState(false)
+  const { lang, setLang } = useLanguage()
+  const [langNotice, setLangNotice] = useState<{ from: 'es' | 'en'; to: 'es' | 'en' } | null>(null)
   const input = useRef<HTMLInputElement>(null)
   const heading = useRef<HTMLHeadingElement>(null)
   const abort = useRef<AbortController | null>(null)
@@ -50,6 +57,8 @@ export function ResumeStarter({ t, disabled, historyPath, onResult, onManual, mo
     if (problem) { setError(problem); setStage('error'); return }
     setError(null); setStage('picked')
   }
+  // ES-531: la persona manda. Si usó el selector o «Volver…», un análisis nuevo no le cambia el idioma otra vez.
+  function chooseLang(next: 'es' | 'en') { markLanguageChosen(); setLangNotice(null); setLang(next); onLanguage?.(next) }
   function reset() { abort.current?.abort(); setFile(null); setError(null); setStage('idle'); if (input.current) input.current.value = '' }
 
   async function run() {
@@ -62,7 +71,12 @@ export function ResumeStarter({ t, disabled, historyPath, onResult, onManual, mo
     if (allowed !== 'ok') { if (mounted.current) { setError(allowed === 'uncertain' ? 'network' : 'consent_required'); setStage('error') } return }
     const result = await analyzeResume(file, newId(), controller.signal)
     if (!mounted.current) return
-    if (result.status === 'ok') { setSaved(true); setStage('done'); setFile(null); if (input.current) input.current.value = ''; onResult(result); return }
+    if (result.status === 'ok') {
+      const detected = result.detectedLanguage; const current = lang === 'en' ? 'en' : 'es'
+      setSaved(true); setStage('done'); setFile(null); if (input.current) input.current.value = ''; onResult(result)
+      // ES-531: después de entregar lo sugerido (el formulario rehace su borrador con ello), se fija el idioma.
+      if (detected && detected !== current && !languageChosen()) { setLang(detected, 'auto'); onLanguage?.(detected); setLangNotice({ from: current, to: detected }) }
+      return }
     if (result.code === 'cancelled') { setLive(t('resume_cancelled_live')); setStage('picked'); return }
     setSaved(Boolean(result.resume)); setError(result.code); setStage('error')
   }
@@ -71,6 +85,8 @@ export function ResumeStarter({ t, disabled, historyPath, onResult, onManual, mo
   return (
     <section className="rs-card rs-tint" aria-labelledby="rs-heading" aria-busy={stage === 'analyzing'}>
       <div className="rs-live" role="status" aria-live="polite">{live}</div>
+      <LanguageChoice t={t} lang={lang === 'en' ? 'en' : 'es'} disabled={stage === 'analyzing'} onChoose={chooseLang} notice={langNotice} />
+      {!updating && (stage === 'idle' || stage === 'picked') && <p className="rs-help" id="rs-deliverable">{t('resume_deliverable')}</p>}
       {stage === 'idle' && <>
         {!updating && <span className="rs-badge rs-badge-sage">{t('resume_badge')}</span>}
         <h2 id="rs-heading" ref={heading} tabIndex={-1}>{t(updating ? 'resume_update' : 'resume_title')}</h2>

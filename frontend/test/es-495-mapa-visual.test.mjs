@@ -67,11 +67,11 @@ test('ES-495 extras del servidor de respaldos: solo se usan si llegan; needsLead
 })
 test('ES-495 textos de nivel: singular/plural, «sin evidencia todavía», aria de cada marcador', () => {
   const c = mapCopy.es, rows = view.mapRows(example, 'es')
-  assert.equal(view.backingsText(c, 1), '1 respaldo'); assert.equal(view.backingsText(c, 3), '3 respaldos')
+  assert.equal(view.backingsText(c, 1), '1 ejemplo'); assert.equal(view.backingsText(c, 3), '3 ejemplos')
   assert.equal(view.rowAria(c, rows[0]), 'Organización: Nivel 4 de 4'); assert.equal(view.rowAria(c, rows[5]), 'Hojas de cálculo: Sin evidencia todavía')
   assert.equal(view.noneCountText(c, 1), '1 capacidad sin evidencia todavía'); assert.equal(view.noneCountText(c, 2), '2 capacidades sin evidencia todavía')
   assert.equal(view.rowAria(mapCopy.en, view.mapRows(example, 'en')[2]), 'N2: Level 2 of 4')
-  assert.equal(view.pendingText(c, 1), 'Tienes 1 respaldo por confirmar'); assert.equal(view.pendingText(c, 2), 'Tienes 2 respaldos por confirmar')
+  assert.equal(view.pendingText(c, 1), 'Tienes 1 ejemplo de tu trabajo por confirmar'); assert.equal(view.pendingText(c, 2), 'Tienes 2 ejemplos de tu trabajo por confirmar')
   assert.equal(view.showNames(rows), true); assert.equal(view.showNames(Array(13).fill(rows[0])), false)
 })
 test('ES-495 textos: ES y EN con las mismas claves, ninguna vacía; sin porcentajes, sin «puntos fuertes» ni «punto a mejorar», sin promesas', () => {

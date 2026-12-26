@@ -56,7 +56,7 @@ test('ES-470: textos ES y EN con las mismas claves, sin huecos y sin lenguaje cl
     assert.doesNotMatch(value, /diagn[oó]stic|terap[ií]a cl|prescrib|te garantiz|garantiza|guarantee|diagnos/i, `${lang}.${key}`)
     assert.deepEqual([...value.matchAll(/\{(\w+)\}/g)].map(m => m[1]).filter(name => !['n', 'name', 'level', 'date', 'total'].includes(name)), [], `${lang}.${key}: marcador desconocido`)
   }
-  assert.equal(confirmLabel(backingsCopy.es, 1), 'Confirmar 1 respaldo'); assert.equal(confirmLabel(backingsCopy.en, 3), 'Confirm 3 backings')
+  assert.equal(confirmLabel(backingsCopy.es, 1), 'Confirmar 1 ejemplo de tu trabajo'); assert.equal(confirmLabel(backingsCopy.en, 3), 'Confirm 3 examples of your work')
 })
 
 test('ES-470: nombres y fechas en el idioma activo; sin etiqueta no se inventa una', () => {
