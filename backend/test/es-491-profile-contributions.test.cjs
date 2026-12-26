@@ -26,12 +26,12 @@ test('los nombres de los territorios salen del archivo compartido, ES y EN, en s
 test('perfil: frase fija en ES y EN con el cargo más reciente, su organización, los años y hasta 3 capacidades con respaldo; sin nivel ni cifras inventadas', () => {
   const skills = ['a', 'b', 'c', 'd'].map((k, i) => key(k, `Cap ${i + 1}`, `Skill ${i + 1}`, [], [backer(i + 1, `Logro ${i + 1}`)]));
   const es = buildDocument({ lang: 'es', name: 'Ana', facts: [exp], backing: backing(skills) });
-  assert.equal(sec(es, 'profile')[0].text, 'Auxiliar administrativa con experiencia en Logística Andina S.A.S. (2022 – Actual). Capacidades con respaldo: Cap 1, Cap 2, Cap 3.');
+  assert.equal(sec(es, 'profile')[0].text, 'Auxiliar administrativa con experiencia en Logística Andina S.A.S. (2022 – Actual). Capacidades: Cap 1, Cap 2, Cap 3.');
   assert.equal(es.sections[0].key, 'profile');
   assert.equal(es.sections[0].heading, 'Perfil profesional');
   assert.deepEqual(es.profile, { proposed: sec(es, 'profile')[0].text, edited: false });
   const en = buildDocument({ lang: 'en', name: 'Ana', facts: [exp], backing: backing(skills) });
-  assert.equal(sec(en, 'profile')[0].text, 'Auxiliar administrativa with experience at Logística Andina S.A.S. (2022 – Present). Skills with backing: Skill 1, Skill 2, Skill 3.');
+  assert.equal(sec(en, 'profile')[0].text, 'Auxiliar administrativa with experience at Logística Andina S.A.S. (2022 – Present). Skills: Skill 1, Skill 2, Skill 3.');
   assert.equal(profileSentence('es', { role: 'Cargo', organization: '', years: '', skills: [] }), 'Cargo.');
 });
 
@@ -78,7 +78,7 @@ test('la traducción revisada actualiza el perfil generado y las frases de las t
   const items = T.collectItems(gen);
   const id = (needle) => items.find((i) => i.text.includes(needle)).id;
   const out = T.applyTexts(gen, new Map([[id('Auxiliar'), 'Administrative assistant'], [id('calendario'), 'I built a calendar']]));
-  assert.equal(sec(out, 'profile')[0].text, 'Administrative assistant with experience at Logística Andina S.A.S. (2022 – Present). Skills with backing: Communication.');
+  assert.equal(sec(out, 'profile')[0].text, 'Administrative assistant with experience at Logística Andina S.A.S. (2022 – Present). Skills: Communication.');
   assert.equal(sec(out, 'contribution')[0].text, 'I built a calendar');
   const mine = buildDocument({ lang: 'en', name: 'Ana', facts: [exp], backing: withStory, options: { profile: { text: 'Texto mío' } } });
   assert.equal(sec(T.applyTexts(mine, new Map([[id('Auxiliar'), 'Administrative assistant']])), 'profile')[0].text, 'Texto mío');

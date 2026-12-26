@@ -71,7 +71,7 @@ const blockId = (b: Block) => { const s = b.sources[0] as { factId?: number; evi
 export function profileSentence(lang: DeliveryLang, { role, organization, years, skills }: ProfileParts): string {
   const where = organization ? (lang === 'es' ? ` con experiencia en ${organization}` : ` with experience at ${organization}`) : ''
   const when = years ? ` (${years})` : ''
-  const backed = skills && skills.length ? (lang === 'es' ? ` Capacidades con respaldo: ${skills.join(', ')}.` : ` Skills with backing: ${skills.join(', ')}.`) : ''
+  const backed = skills && skills.length ? (lang === 'es' ? ` Capacidades: ${skills.join(', ')}.` : ` Skills: ${skills.join(', ')}.`) : ''
   return `${role}${where}${when}.${backed}`
 }
 /** Copia del documento con los textos (id → texto) aplicados. Lo que no esté en el mapa queda en su idioma original. */

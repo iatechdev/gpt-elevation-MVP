@@ -87,7 +87,7 @@ test('ES-493: el texto traducido llega a títulos, líneas, titular, tarjetas y 
   assert.equal(find('contribution').text, 'I built a calendar')
   assert.equal(find('profile').text, 'Assistant with experience at X (2022).')
   assert.equal(doc.sections[1].blocks[0].title, 'Auxiliar') // el original no se toca
-  assert.equal(profileSentence('es', { role: 'A', organization: '', years: '', skills: ['B', 'C'] }), 'A. Capacidades con respaldo: B, C.')
+  assert.equal(profileSentence('es', { role: 'A', organization: '', years: '', skills: ['B', 'C'] }), 'A. Capacidades: B, C.')
   assert.equal(textsOf(proposal, { a: 'I made', b: '' }).size, 1)
 })
 test('ES-493: la selección de ES-494 se lee estricta y el cuerpo del PDF solo suma lo de la v2 cuando es enriquecido', () => {
