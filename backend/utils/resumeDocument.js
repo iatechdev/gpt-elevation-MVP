@@ -139,8 +139,11 @@ const MAX_ACTION_BULLETS = 2;
 function achievementBullets(a, clean) {
   const parts = a.parts;
   if (!parts) return (a.lines || []).map((line) => clean(line, 400)).filter(Boolean);
-  const done = parts.actions.length ? parts.actions.slice(0, MAX_ACTION_BULLETS) : (parts.responsibility ? [parts.responsibility] : []);
-  return [...done, parts.result].map((line) => wholeSentences(clean(line, 1000))).filter(Boolean);
+  const done = (parts.actions.length ? parts.actions.slice(0, MAX_ACTION_BULLETS) : (parts.responsibility ? [parts.responsibility] : [])).map((line) => wholeSentences(clean(line, 1000))).filter(Boolean);
+  // ES-530 (QA M1): el resultado es el primer candidato (efecto observado conocido, luego lo entregado) que sobrevive a la limpieza: no en 3.ª persona, no repite el título ni una acción. Ninguno válido = queda cualitativo (nada inventado).
+  const title = clean(a.title, 160);
+  const result = (parts.results || []).map((line) => wholeSentences(clean(line, 1000))).find((line) => line && !isThirdPerson(line) && !repeatsTitle(title, line) && !done.some((d) => nearlySame(d, line)));
+  return result ? [...done, result] : done;
 }
 const MAX_CONTRIBUTIONS = 6;
 const PROFILE_TEXT_MAX = 600; // igual a PROFILE_MAX de resumeDelivery (que rechaza con 400 lo que pase de aquí)

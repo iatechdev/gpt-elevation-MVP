@@ -13,7 +13,7 @@ const storiesOf = (doc) => doc.sections.find((s) => s.key === 'achievement').blo
 
 test('storyOf separa acciones, responsabilidad y resultado; la meta no es parte del logro', () => {
   const { parts } = storyOf({ title: 'Cierre', goal: 'Cerrar en 3 días', responsibility: { text: 'Coordiné el cierre' }, actions: [{ text: 'Armé el calendario' }], delivered: { text: 'Cerramos en 4 días' } });
-  assert.deepEqual(parts, { actions: ['Armé el calendario'], responsibility: 'Coordiné el cierre', result: 'Cerramos en 4 días' });
+  assert.deepEqual(parts, { actions: ['Armé el calendario'], responsibility: 'Coordiné el cierre', results: ['Cerramos en 4 días'] });
   assert.ok(!JSON.stringify(parts).includes('3 días'));
 });
 
@@ -41,7 +41,7 @@ test('las viñetas nunca cortan una frase a la mitad', () => {
   assert.ok(long.startsWith(out));
   const single = `Una sola frase larguísima ${'sin punto intermedio '.repeat(30)}que termina aquí.`;
   assert.equal(wholeSentences(single), single); // no se corta: se deja entera
-  const bullets = achievementBullets({ parts: { actions: [long], responsibility: '', result: '' } }, (v) => v);
+  const bullets = achievementBullets({ parts: { actions: [long], responsibility: '', results: [] } }, (v) => v);
   assert.ok(bullets[0].endsWith('.'));
 });
 
@@ -65,4 +65,19 @@ test('countPages cuenta las páginas del PDF: pocas viñetas = 1; muchos logros 
   assert.ok((await countPages(docWith(...mk(6)))) <= 2, 'con los 6 logros por defecto la hoja cabe en 2 páginas');
   assert.ok((await countPages(docWith(...mk(20)))) > 2);
   assert.equal(await countPages(null), null); // un modelo inválido no rompe: no se avisa
+});
+
+test('QA M1: el efecto observado conocido entra y va primero; si el elegido se descarta por la limpieza se prueba el otro; sin ninguno válido, cualitativo', () => {
+  const mk = (payload, id) => evidenceOf({ title: 'Archivo del área', actions: [{ text: 'Ordené cada carpeta' }], ...payload }, id);
+  // efecto conocido + entregado válidos: el efecto va como resultado
+  assert.deepEqual(storiesOf(docWith(mk({ delivered: { text: 'Quedé con todo clasificado.' }, observedEffect: { known: true, claim: { text: 'Buscar un papel pasó de una hora a minutos' } } }, 20)))[0].lines,
+    ['Ordené cada carpeta', 'Buscar un papel pasó de una hora a minutos']);
+  // entregado en 3.ª persona (se descartaría) y efecto válido: entra el efecto
+  assert.deepEqual(storiesOf(docWith(mk({ delivered: { text: 'Quedó todo clasificado.' }, observedEffect: { known: true, claim: { text: 'Los clientes dejaron de esperar en fila' } } }, 21)))[0].lines,
+    ['Ordené cada carpeta', 'Los clientes dejaron de esperar en fila']);
+  // efecto en 3.ª persona y entregado válido: se prueba el otro
+  assert.deepEqual(storiesOf(docWith(mk({ delivered: { text: 'Clasifiqué todo el archivo.' }, observedEffect: { known: true, claim: { text: 'Ella quedó satisfecha.' } } }, 22)))[0].lines,
+    ['Ordené cada carpeta', 'Clasifiqué todo el archivo.']);
+  // ninguno válido: cualitativo, sin resultado inventado; efecto desconocido no entra
+  assert.deepEqual(storiesOf(docWith(mk({ delivered: { text: 'Quedó ordenado.' }, observedEffect: { known: false, claim: { text: 'NO-DEBE-SALIR' } } }, 23)))[0].lines, ['Ordené cada carpeta']);
 });

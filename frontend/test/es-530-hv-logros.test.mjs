@@ -43,3 +43,9 @@ test('Confirmar: «Editar» la frase antes de confirmar manda `edits` solo de lo
   const page = read('../src/skill-map/backings/ConfirmPage.tsx')
   assert.match(page, /confirmDraft\(readToken\(\), selected, requestId\.current, edits\)/)
 })
+
+test('QA B1: los logros fuera se avisan una sola vez («Incluimos x de n»); «Dejaste n cosas fuera» ya no los cuenta', () => {
+  const page = read('../src/camino/delivery/parts/PreviewPage.tsx')
+  assert.match(page, /const left = d\.selection \? d\.selection\.facts\.filter\(x => x\.excluded\)\.length \+ d\.selection\.keywords/)
+  assert.ok(!/stories\.filter\(x => x\.excluded\)\.length \+/.test(page))
+})

@@ -16,7 +16,8 @@ function Body({ d }: { d: Ready }) {
       const base = d.document
       return s.outLang === 'en' && s.tr.proposal && s.trState !== 'stale' ? applyTexts(base, textsOf(s.tr.proposal, s.tr.edits)) : base
     }, [d.document, s.outLang, s.tr.proposal, s.tr.edits, s.trState])
-    const left = d.selection ? d.selection.facts.filter(x => x.excluded).length + d.selection.stories.filter(x => x.excluded).length + d.selection.keywords.filter(x => x.excluded && !x.withoutBacking).length : 0
+    // ES-530 (QA B1): los logros que quedan fuera los cuenta el aviso «Incluimos x de n logros»; aquí solo datos y palabras clave, para no repetir el aviso.
+    const left = d.selection ? d.selection.facts.filter(x => x.excluded).length + d.selection.keywords.filter(x => x.excluded && !x.withoutBacking).length : 0
     const sections = new Set(doc.sections.map(x => x.key))
     return <>
       <p className="cm-lede">{l.ledes.pv}</p>

@@ -28,7 +28,8 @@ function storyOf(payload) {
   const parts = {
     actions: (Array.isArray(p.actions) ? p.actions.map(textOf) : []).map((line) => line.trim()).filter(Boolean),
     responsibility: textOf(p.responsibility).trim(),
-    result: textOf(p.delivered).trim() || (p.observedEffect && p.observedEffect.known === true ? textOf(p.observedEffect.claim).trim() : ''),
+    // Candidatos a viñeta de resultado, en orden: primero el efecto observado conocido, luego lo entregado. El documento usa el primero que pase la limpieza.
+    results: [p.observedEffect && p.observedEffect.known === true ? textOf(p.observedEffect.claim).trim() : '', textOf(p.delivered).trim()].filter(Boolean),
   };
   return { title: textOf(p.title).trim(), lines, parts };
 }

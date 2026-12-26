@@ -98,7 +98,7 @@ test('ES-489 PostgreSQL + HTTP: logros y palabras clave solo con respaldo confir
   await catalog.upsertSkill(draft.id, 'sin_respaldo', def('CANARIO-SinRespaldo', 'CANARY-NoBacking'));
   await catalog.publish(draft.id, 1);
 
-  const payload = (title, extra = {}) => ({ title, situation: `Situación de ${title}`, responsibility: { text: `Me encargué de ${title}` }, actions: [{ text: `Acción de ${title}` }], delivered: { text: `Entregué ${title}` }, observedEffect: { known: false }, ...extra });
+  const payload = (title, extra = {}) => ({ title, situation: `Situación de ${title}`, responsibility: { text: `Me encargué de ${title}` }, actions: [{ text: `Seguimiento semanal de ${title} con el equipo de trabajo` }], delivered: { text: `Entregué ${title} a tiempo y sin errores` }, observedEffect: { known: false }, ...extra });
   const newEvidence = async (who, title, status = 'confirmed') => {
     const out = await evidence.create(who.id, { payload: payload(title), status, requestId: `es489-${crypto.randomUUID().slice(0, 12)}` });
     return { id: out.id, version: out.version };
@@ -133,7 +133,7 @@ test('ES-489 PostgreSQL + HTTP: logros y palabras clave solo con respaldo confir
     assert.equal(res.status, 200, JSON.stringify(res.body));
     const achievements = sec(res, 'achievement');
     assert.deepEqual(achievements.map((b) => b.title), ['Ordené el archivo del área', 'Coordiné el pedido']);
-    assert.deepEqual(achievements[0].lines, ['Situación de Ordené el archivo del área', 'Me encargué de Ordené el archivo del área', 'Acción de Ordené el archivo del área', 'Entregué Ordené el archivo del área']);
+    assert.deepEqual(achievements[0].lines, ['Seguimiento semanal de Ordené el archivo del área con el equipo de trabajo', 'Entregué Ordené el archivo del área a tiempo y sin errores']); // ES-530: acciones (máx. 2) + resultado; sin situación ni responsabilidad si hay acciones
     assert.deepEqual(achievements[0].sources, [{ evidenceId: aMap.id, version: aMap.version, origin: 'map' }]);
     assert.deepEqual(sec(res, 'skill').map((b) => b.text), ['Excel', 'Comunicación · Organización']);
     assert.deepEqual(res.body.document.counts, { confirmed: 2, achievements: 2, achievementsOmitted: 0, skills: 2, contributions: 2 });
@@ -146,7 +146,7 @@ test('ES-489 PostgreSQL + HTTP: logros y palabras clave solo con respaldo confir
     const got = await pdf(A, ENRICHED());
     assert.equal(got.status, 200);
     const text = (await lines(got.buf)).join('\n');
-    for (const yes of ['Ordené el archivo del área', 'Acción de Coordiné el pedido', 'Comunicación · Organización']) assert.ok(text.includes(yes), yes);
+    for (const yes of ['Ordené el archivo del área', 'Seguimiento semanal de Coordiné el pedido', 'Comunicación · Organización']) assert.ok(text.includes(yes), yes);
     for (const no of ['CANARIO', 'Beto']) assert.ok(!text.includes(no), no);
   });
 
