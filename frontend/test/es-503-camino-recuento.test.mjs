@@ -10,8 +10,8 @@ const hook = readFileSync(new URL('../src/camino/useDraftCount.ts', import.meta.
 
 test('ES-503: textos ES/EN con singular y plural, sin cifra fija', () => {
   for (const lang of ['es', 'en']) { const c = caminoCopy[lang]; assert.ok(c.pendingBackings1); assert.match(c.pendingBackingsN, /\{n\}/) }
-  assert.equal(caminoCopy.es.pendingBackings1, 'Tienes 1 respaldo por confirmar')
-  assert.equal(caminoCopy.en.pendingBackingsN.replace('{n}', '3'), 'You have 3 backings to confirm')
+  assert.equal(caminoCopy.es.pendingBackings1, 'Tienes 1 ejemplo de tu trabajo por confirmar')
+  assert.equal(caminoCopy.en.pendingBackingsN.replace('{n}', '3'), 'You have 3 examples of your work to confirm')
 })
 
 test('ES-503: el aviso solo sale en el paso 3 en curso y con más de 0; se pide solo entonces', () => {

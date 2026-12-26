@@ -14,7 +14,7 @@ export type FileProblem = 'empty' | 'too_large' | 'not_pdf'
 export type ErrorCode = FileProblem | 'encrypted' | 'corrupt' | 'too_many_pages' | 'no_text' | 'timeout' | 'sanitize_failed' | 'provider_unavailable'
   | 'ai_budget_exhausted' | 'ai_budget_not_configured' | 'consent_required' | 'resume_limit' | 'rate_limited' | 'analysis_in_progress' | 'request_already_processed' | 'network' | 'cancelled' | 'internal_error'
 export type AnalyzeResult =
-  | { status: 'ok'; resume: ResumeMeta; reused: boolean; suggestions: Suggestions; discarded: number }
+  | { status: 'ok'; resume: ResumeMeta; reused: boolean; suggestions: Suggestions; discarded: number; detectedLanguage: 'es' | 'en' | null } // ES-531: idioma detectado en el servidor, sin IA
   | { status: 'error'; code: ErrorCode; http: number; retryable: boolean; resume?: ResumeMeta }
 
 const KNOWN: ErrorCode[] = ['empty', 'too_large', 'not_pdf', 'encrypted', 'corrupt', 'too_many_pages', 'no_text', 'timeout', 'sanitize_failed', 'provider_unavailable', 'ai_budget_exhausted',
@@ -43,7 +43,7 @@ export async function analyzeResume(file: File, requestId: string, signal?: Abor
     const response = await fetch(`${backend}/api/user/resumes/analyze`, { method: 'POST', headers: auth(), body: data, signal, cache: 'no-store' })
     const body = await json(response)
     if (response.ok && body && body.suggestions && asMeta(body.resume)) {
-      return { status: 'ok', resume: asMeta(body.resume)!, reused: body.reused === true, suggestions: body.suggestions as Suggestions, discarded: Number(body.discarded) || 0 }
+      return { status: 'ok', resume: asMeta(body.resume)!, reused: body.reused === true, suggestions: body.suggestions as Suggestions, discarded: Number(body.discarded) || 0, detectedLanguage: body.detectedLanguage === 'es' || body.detectedLanguage === 'en' ? body.detectedLanguage : null }
     }
     const code = KNOWN.includes(body?.code as ErrorCode) ? body!.code as ErrorCode : 'internal_error'
     return { status: 'error', code, http: response.status, retryable: body?.retryable === true, resume: asMeta(body?.resume) }

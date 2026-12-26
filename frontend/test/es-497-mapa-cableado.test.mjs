@@ -49,7 +49,7 @@ test('ES-497 filas: los respaldos salen de backingCount; «falta declarar» solo
   const rows = view.mapRows(map, 'es', { perSkill: { a: { needsLead: true, distinct: 3 }, b: { needsLead: true } } })
   assert.deepEqual(rows.map(r => r.backings), [3, 1, 0])
   assert.deepEqual(rows.map(r => r.needsLead), [true, false, false])
-  assert.match(view.levelMeaning(mapCopy.es, rows[0]), /3 respaldos distintos/)
+  assert.match(view.levelMeaning(mapCopy.es, rows[0]), /3 ejemplos distintos/)
   assert.doesNotMatch(view.levelMeaning(mapCopy.es, rows[1]), /distintos, que alcanzan/)
 })
 
