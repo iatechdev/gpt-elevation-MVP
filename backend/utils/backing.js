@@ -160,9 +160,20 @@ async function replayConfirmed(userId, requestId, accept) {
   return settle(userId, requestId, { saved, created: false });
 }
 
+function parseEdits(value, accept) {
+  const out = new Map();
+  if (value === undefined) return out;
+  if (!isPlain(value) || Object.keys(value).length > MAX_PROPOSALS) throw bad();
+  for (const [skillKey, sentence] of Object.entries(value)) {
+    if (!accept.includes(skillKey)) throw bad();
+    out.set(skillKey, skillBackings.cleanSentence(sentence));
+  }
+  return out;
+}
+
 /** Confirma desde el borrador guardado (sin volver a llamar a la IA): { fromDraft: true, accept, requestId }. */
 async function confirmFromDraft(userId, rawBody) {
-  if (!isPlain(rawBody) || !Object.keys(rawBody).every((k) => ['fromDraft', 'requestId', 'accept'].includes(k)) || rawBody.fromDraft !== true) throw bad();
+  if (!isPlain(rawBody) || !Object.keys(rawBody).every((k) => ['fromDraft', 'requestId', 'accept', 'edits'].includes(k)) || rawBody.fromDraft !== true) throw bad();
   if (typeof rawBody.requestId !== 'string' || !REQUEST_ID.test(rawBody.requestId)) throw bad();
   const accept = rawBody.accept;
   if (!Array.isArray(accept) || accept.length < 1 || accept.length > MAX_PROPOSALS || !accept.every((k) => typeof k === 'string') || new Set(accept).size !== accept.length) throw bad();
@@ -172,7 +183,9 @@ async function confirmFromDraft(userId, rawBody) {
     if (again) return again;
   }
   if (!draft) throw new ProposalError(410, 'draft_not_found', 'No hay respaldos por confirmar o ya vencieron.', 'There are no backings to confirm, or they expired.');
-  const byKey = new Map(draft.proposals.map((p) => [p.skillKey, p]));
+  // ES-530: la persona puede editar la frase de cada propuesta ANTES de confirmar. Solo claves aceptadas y del propio borrador; misma limpieza y reglas que corregir un respaldo.
+  const edits = parseEdits(rawBody.edits, accept);
+  const byKey = new Map(draft.proposals.map((p) => [p.skillKey, edits.has(p.skillKey) ? { ...p, payload: skillBackings.applySentence(p.payload, edits.get(p.skillKey)) } : p]));
   const result = await settle(userId, rawBody.requestId, await saveAccepted(userId, rawBody.requestId, byKey, accept));
   await skillBackings.dropFromDraft(userId, accept); // lo último: si algo falló antes, el borrador sigue y reintentar lo completa
   return result;

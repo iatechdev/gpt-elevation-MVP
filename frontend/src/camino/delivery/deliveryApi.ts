@@ -24,7 +24,7 @@ export type SelFact = { key: string; section: string; label: string; excluded: b
 export type SelStory = { key: string; title: string; origin: 'talk' | 'map'; excluded: boolean }
 export type SelKeyword = { key: string; label: string; territory: { id: string; label: string } | null; backers: { key: string; title: string; origin: 'talk' | 'map' }[]; backerCount: number; level: number | null; excluded: boolean; withoutBacking: boolean }
 export type Selection = { facts: SelFact[]; stories: SelStory[]; keywords: SelKeyword[]; storiesOmitted: number }
-export type Delivery = { state: 'ready'; document: DeliveryDocument; counts: DeliveryCounts; selection: Selection | null } | { state: 'blocked'; document: null; counts: DeliveryCounts; selection: null }
+export type Delivery = { state: 'ready'; pages?: number | null; document: DeliveryDocument; counts: DeliveryCounts; selection: Selection | null } | { state: 'blocked'; document: null; counts: DeliveryCounts; selection: null }
 export type Contact = { city: string; email: string; phone: string; link: string }
 export const EMPTY_CONTACT: Contact = { city: '', email: '', phone: '', link: '' }
 
@@ -107,7 +107,9 @@ export function parseDelivery(value: unknown, lang: DeliveryLang, { enriched = f
     if (!s || !isText(s.key) || !isText(s.heading) || !Array.isArray(s.blocks)) throw new SpaceError(502)
     return { key: s.key as string, heading: s.heading as string, blocks: s.blocks.map(b => parseBlock(b, enriched)) }
   })
-  return { state: 'ready', counts, selection: enriched ? parseSelection((body as { selection?: unknown }).selection) : null, document: { lang, header: { name: d.header.name as string, headline: headline ? { text: headline.text as string, sources: headline.sources as Source[] } : null }, sections, counts: parseDocCounts(d.counts, counts.confirmed, enriched), omitted: (d.omitted as number | undefined) ?? 0 } }
+  const rawPages = (body as { pages?: unknown }).pages
+  const pages = enriched && typeof rawPages === 'number' && Number.isInteger(rawPages) && rawPages > 0 ? rawPages : null // ES-530: null = el servidor no pudo calcularlo; no se avisa
+  return { state: 'ready', pages, counts, selection: enriched ? parseSelection((body as { selection?: unknown }).selection) : null, document: { lang, header: { name: d.header.name as string, headline: headline ? { text: headline.text as string, sources: headline.sources as Source[] } : null }, sections, counts: parseDocCounts(d.counts, counts.confirmed, enriched), omitted: (d.omitted as number | undefined) ?? 0 } }
 }
 
 export const tokenOf = () => { try { return localStorage.getItem('elevation_token') ?? '' } catch { return '' } }

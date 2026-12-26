@@ -131,6 +131,21 @@ async function removeBacking(userId, skillKey, evidenceId) {
   return publicView(await viewOf(userId, skillKey));
 }
 
+// ES-530: la misma regla de edición para corregir un respaldo ya guardado y para editar la propuesta ANTES de confirmarla. Devuelve una copia; no toca la entrada.
+function cleanSentence(value) {
+  if (typeof value !== 'string') throw bad();
+  const sentence = value.normalize('NFC').replace(/\s+/g, ' ').trim();
+  if (sentence.length < 1 || sentence.length > 1000) throw bad();
+  return sentence;
+}
+function applySentence(payload, sentence) {
+  const next = { ...payload };
+  if (next.delivered && next.delivered.text) next.delivered = { text: sentence, source: 'self_report' };
+  else if (next.responsibility && next.responsibility.text) next.responsibility = { text: sentence, source: 'self_report' };
+  else { if (sentence.length > 120) throw bad(); next.title = sentence; }
+  return next;
+}
+
 /** Corregir la frase de un respaldo (la corrige la persona; queda como escrita por ella). Crea una versión nueva de la evidencia y recalcula; nada llama a la IA. */
 async function correctBacking(userId, skillKey, evidenceId, body) {
   await requireSkill(skillKey);
@@ -138,15 +153,11 @@ async function correctBacking(userId, skillKey, evidenceId, body) {
   if (!Number.isSafeInteger(id) || id < 1) throw evidenceNotFound();
   if (!isPlain(body) || !Object.keys(body).every((k) => ['sentence', 'requestId'].includes(k)) || typeof body.sentence !== 'string'
     || typeof body.requestId !== 'string' || !REQUEST_ID.test(body.requestId)) throw bad();
-  const sentence = body.sentence.normalize('NFC').replace(/\s+/g, ' ').trim();
-  if (sentence.length < 1 || sentence.length > 1000) throw bad();
+  const sentence = cleanSentence(body.sentence);
   const view = await viewOf(userId, skillKey);
   const target = view.cited.find((e) => e.evidenceId === id);
   if (!target) throw evidenceNotFound(); // ajeno, borrado o de otra habilidad: misma respuesta
-  const payload = { ...target.payload };
-  if (payload.delivered && payload.delivered.text) payload.delivered = { text: sentence, source: 'self_report' };
-  else if (payload.responsibility && payload.responsibility.text) payload.responsibility = { text: sentence, source: 'self_report' };
-  else { if (sentence.length > 120) throw bad(); payload.title = sentence; }
+  const payload = applySentence(target.payload, sentence);
   const row = await EvidenceVersion.findOne({ where: { UserId: userId, EvidenceId: id, version: target.version } });
   const origins = (Array.isArray(row && row.origins) ? row.origins : []).filter((o) => o && o.type === 'chat_turn').map((o) => ({ type: 'chat_turn', id: o.id }));
   await evidence.update(userId, id, { payload, status: 'confirmed', baseVersion: target.version, requestId: derivedId('fix', body.requestId, String(id)), origins },
@@ -210,5 +221,5 @@ async function dropFromDraft(userId, skillKeys) {
 }
 
 module.exports = {
-  listBackings, recalculate, recalculateRoute, setLeadership, removeBacking, correctBacking, linkBacking, saveDraft, loadDraft, readDraft, deleteDraft, dropFromDraft, DRAFT_DAYS,
+  listBackings, recalculate, recalculateRoute, setLeadership, removeBacking, correctBacking, cleanSentence, applySentence, linkBacking, saveDraft, loadDraft, readDraft, deleteDraft, dropFromDraft, DRAFT_DAYS,
 };
