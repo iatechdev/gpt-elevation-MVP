@@ -14,7 +14,9 @@ test('ES-534 selección de la hoja: PostgreSQL + HTTP', { timeout: 600000 }, asy
   const payload = (title) => ({ title, situation: `Situación de ${title}`, responsibility: { text: `Me encargué de ${title}` }, actions: [{ text: `Acción de ${title}` }], delivered: { text: `Entregué ${title}` }, observedEffect: { known: false } });
   const logro = async (who, title) => (await evidence.create(who.id, { payload: payload(title), status: 'confirmed', requestId: rid() })).id;
   const get = (who) => http(who, 'GET', '/api/user/delivery/selection');
-  const put = (who, body) => http(who, 'PUT', '/api/user/delivery/selection', body);
+  // `seen` lo manda la pantalla (los logros que mostró). Por defecto: todos los de la persona hoy (lo que vería una pantalla al día); las pruebas de pantalla vieja lo pasan a mano.
+  const seenOf = async (who) => (await q('SELECT id FROM "Evidence" WHERE "UserId"=$1', [who.id])).map((r) => `e${r.id}`);
+  const put = async (who, body) => http(who, 'PUT', '/api/user/delivery/selection', body && typeof body === 'object' && !Array.isArray(body) && 'exclude' in body && !('seen' in body) && !('UserId' in body) && !('extra' in body) ? { ...body, seen: await seenOf(who) } : body);
   const rows = (who) => q('SELECT * FROM "DeliverySelections" WHERE "UserId"=$1', [who.id]);
 
   const A = await mkUser('user', 'Ana Selecciona'); const B = await mkUser('user', 'Beto Ajeno'); const C = await mkUser('user', 'Carla Nueva');
@@ -69,6 +71,28 @@ test('ES-534 selección de la hoja: PostgreSQL + HTTP', { timeout: 600000 }, asy
     const otro = await logro(A, 'Logro 10 de Ana');
     const r2 = await get(A);
     assert.ok(!r2.body.exclude.includes(`e${otro}`), 'con 3 incluidos, el nuevo entra');
+  });
+
+  await t.test('QA2-534-M1: `seen` es lo que la pantalla mostró; un logro que apareció después (6→7) sigue la regla de «nuevo» y no entra solo', async () => {
+    const D = await mkUser('user', 'Dora Seis');
+    const six = []; for (let i = 1; i <= 6; i += 1) six.push(await logro(D, `Logro ${i} de Dora`));
+    assert.equal((await put(D, { exclude: [] })).status, 200); // 6 incluidos, la pantalla vio los 6
+    const septimo = await logro(D, 'Logro 7 de Dora'); // aparece (otra pestaña, Hablar) con la pantalla ya abierta
+    // la pantalla vieja guarda un cambio sin saber del séptimo: manda lo que tenía
+    assert.equal((await put(D, { exclude: [], seen: keys(six) })).status, 200);
+    const [row] = await rows(D);
+    assert.deepEqual(JSON.parse(row.seen).sort(), keys(six).sort(), 'el séptimo no se marca como visto');
+    const r = await get(D);
+    assert.ok(r.body.exclude.includes(`e${septimo}`), 'con 6 incluidos, el séptimo queda fuera');
+    assert.equal(r.body.exclude.length, 1);
+    // una pantalla que sí lo vio y lo incluyó (7) conserva su elección
+    assert.equal((await put(D, { exclude: [], seen: keys([...six, septimo]) })).status, 200);
+    assert.deepEqual((await get(D)).body.exclude, []);
+    // claves ajenas, viejas o repetidas en `seen` se ignoran; mal formadas dan 400
+    assert.equal((await put(D, { exclude: [], seen: [...keys(six), `e${bId}`, 'e999999991', `e${six[0]}`] })).status, 200);
+    assert.deepEqual(JSON.parse((await rows(D))[0].seen).sort(), keys(six).sort());
+    for (const bad of [['f1'], ['x'], [5], 'e1', null]) assert.equal((await put(D, { exclude: [], seen: bad })).status, 400, JSON.stringify(bad));
+    assert.equal((await put(D, { exclude: [] , seen: undefined })).status, 400, 'seen es obligatorio');
   });
 
   await t.test('un logro que ya no existe se ignora al leer y se poda al guardar', async () => {

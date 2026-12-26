@@ -27,7 +27,8 @@ function useDeliveryState() {
   const [selLoad, setSelLoad] = useState<SelectionLoad>('loading')
   const [selAttempt, setSelAttempt] = useState(0)
   const [saveState, setSaveState] = useState<SaveState>('idle')
-  const dirty = useRef(false); const excludeRef = useRef<string[]>([]); const selLoadRef = useRef<SelectionLoad>('loading')
+  const dirty = useRef(false); const excludeRef = useRef<string[]>([]); const seenRef = useRef<string[]>([]); // seenRef: los logros que la pantalla mostró (ES-534)
+  const selLoadRef = useRef<SelectionLoad>('loading')
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null); const saveChain = useRef<Promise<void>>(Promise.resolve())
   const touched = useRef(false) // ES-530: la persona ya eligió qué entra; el valor por defecto de 6 logros no vuelve a tocar su selección
   const [profileOn, setProfileOn] = useState(true)
@@ -45,6 +46,7 @@ function useDeliveryState() {
   const excludeKey = [...exclude].sort().join(',')
   useEffect(() => { excludeRef.current = exclude }, [exclude])
   useEffect(() => { selLoadRef.current = selLoad }, [selLoad])
+  useEffect(() => { if (read.status === 'ready' && read.delivery.state === 'ready' && read.delivery.selection) seenRef.current = read.delivery.selection.stories.map(x => x.key) }, [read])
 
   useEffect(() => {
     const controller = new AbortController()
@@ -60,8 +62,8 @@ function useDeliveryState() {
     if (selLoadRef.current !== 'ready' || !dirty.current) return Promise.resolve()
     saveChain.current = saveChain.current.then(async () => {
       if (!dirty.current) return
-      const sent = excludeRef.current; dirty.current = false
-      try { await saveSelection(sent, undefined, keepalive); setSaveState(dirty.current ? 'saving' : 'saved') } catch { dirty.current = true; setSaveState('error') }
+      const sent = excludeRef.current; const shown = seenRef.current; dirty.current = false
+      try { await saveSelection(sent, shown, undefined, keepalive); setSaveState(dirty.current ? 'saving' : 'saved') } catch { dirty.current = true; setSaveState('error') }
     })
     return saveChain.current
   }, [])

@@ -27,7 +27,13 @@ test('el último cambio no se pierde al salir: debounce de 600 ms, keepalive al 
   assert.match(store, /void doSave\(true\)/)
   const api = read('../src/camino/delivery/deliveryApi.ts')
   assert.match(api, /method: 'PUT', keepalive/)
-  assert.match(api, /body: JSON\.stringify\(\{ exclude: \[\.\.\.exclude\]\.sort\(\) \}\)/) // solo claves, nunca texto ni ids de persona
+  assert.match(api, /body: JSON\.stringify\(\{ exclude: \[\.\.\.exclude\]\.sort\(\), seen: \[\.\.\.seen\]\.sort\(\) \}\)/) // solo claves, nunca texto ni ids de persona
+})
+
+test('QA2-534-M1: al guardar manda los logros que la pantalla mostró (de la vista previa leída), no «todos los de hoy»', () => {
+  const store = read('../src/camino/delivery/deliveryStore.tsx')
+  assert.match(store, /seenRef\.current = read\.delivery\.selection\.stories\.map\(x => x\.key\)/)
+  assert.match(store, /saveSelection\(sent, shown, undefined, keepalive\)/)
 })
 
 test('la respuesta del servidor se valida: claves con la forma esperada o 502', () => {

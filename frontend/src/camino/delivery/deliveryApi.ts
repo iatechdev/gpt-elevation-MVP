@@ -187,8 +187,9 @@ export async function readSelection(signal: AbortSignal): Promise<SavedSelection
   return parseSaved(await response.json().catch(() => null))
 }
 /** Reemplazo completo (idempotente). `keepalive` deja que el último cambio llegue aunque la persona cierre o salga de la pantalla. */
-export async function saveSelection(exclude: string[], signal?: AbortSignal, keepalive = false): Promise<SavedSelection> {
-  const response = await timed(`${backend}/api/user/delivery/selection`, { method: 'PUT', keepalive, headers: { Authorization: `Bearer ${tokenOf()}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ exclude: [...exclude].sort() }) }, signal, 15000)
+/** `seen` = las claves de logro que la pantalla mostró: el servidor las valida contra los logros de la persona (un logro que no vio sigue la regla de «nuevo»). */
+export async function saveSelection(exclude: string[], seen: string[], signal?: AbortSignal, keepalive = false): Promise<SavedSelection> {
+  const response = await timed(`${backend}/api/user/delivery/selection`, { method: 'PUT', keepalive, headers: { Authorization: `Bearer ${tokenOf()}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ exclude: [...exclude].sort(), seen: [...seen].sort() }) }, signal, 15000)
   if (!response.ok) throw new SpaceError(response.status, await codeOf(response))
   return parseSaved(await response.json().catch(() => null))
 }
