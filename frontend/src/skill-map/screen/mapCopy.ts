@@ -2,7 +2,7 @@
 // El nivel nunca se presenta como certificación ni como déficit; «sin evidencia todavía» no es un cero. Sin «puntos fuertes» ni «punto a mejorar».
 const es = {
   step: 'Paso', of: 'de', map: 'Mapa', title1: 'Tu', title2: 'mapa',
-  lede: 'Aquí ves qué capacidades ya puedes respaldar con lo que viviste. El nivel no certifica nada: solo muestra cuántos ejemplos confirmados hay.',
+  lede: 'Aquí ves qué capacidades ya puedes mostrar con lo que viviste. El nivel no certifica nada: solo muestra cuántos ejemplos confirmados hay.',
   drawn: 'Tu mapa dibujado', building: 'En construcción', buildingNote: 'Se completa a medida que confirmas más ejemplos.', viewAria: 'Cómo ver tu mapa', radar: 'Radar', relief: 'Relieve',
   keyBackedRadar: 'Con ejemplos: más lejos del centro, más ejemplos (anillos 1 a 4).', keyNoneRadar: 'Sin evidencia todavía: sin punto. No es cero.',
   keyBackedRelief: 'Con ejemplos: más alto, más ejemplos. Cada línea punteada es un nivel, de 1 (abajo) a 4 (arriba).', keyNoneRelief: 'Sin evidencia todavía: terreno llano, sin marca de altura. No es un déficit.',
@@ -28,7 +28,7 @@ const es = {
 }
 const en: typeof es = {
   step: 'Step', of: 'of', map: 'Map', title1: 'Your', title2: 'map',
-  lede: 'Here you see which abilities you can already back up with what you lived. The level certifies nothing: it only shows how many confirmed examples there are.',
+  lede: 'Here you see which abilities you can already show with what you lived. The level certifies nothing: it only shows how many confirmed examples there are.',
   drawn: 'Your map, drawn', building: 'In progress', buildingNote: 'It fills in as you confirm more examples.', viewAria: 'How to view your map', radar: 'Radar', relief: 'Relief',
   keyBackedRadar: 'With examples: further from the centre, more examples (rings 1 to 4).', keyNoneRadar: 'No evidence yet: no point. It is not zero.',
   keyBackedRelief: 'With examples: higher means more examples. Each dotted line is a level, from 1 (bottom) to 4 (top).', keyNoneRelief: 'No evidence yet: flat ground, no height mark. It is not a deficit.',
