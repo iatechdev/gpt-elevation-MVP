@@ -1,8 +1,9 @@
 // ES-468: «Lo que entendimos» (diseño aprobado en ES-466, pantalla 3). La persona confirma, corrige o quita cada dato leído de su hoja; lo decidido se guarda todo junto
 // (todo o nada en el servidor) con «Seguir con lo confirmado». Solo lo confirmado y lo corregido pasan al siguiente paso.
 import { useCallback, useEffect, useId, useRef, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { CaminoButton, CaminoScope, StateMessage } from '../components'
+import { NewExperienceForm } from './NewExperienceForm'
 import { useLanguage } from '../../i18n/useLanguage'
 import { readFacts, saveReview, type SaveResult } from './understoodApi'
 import { understoodCopy, type UnderstoodCopy } from './understoodCopy'
@@ -47,7 +48,7 @@ function Item({ l, fact, decision, editing, disabled, onDecide, onEdit }: {
   const about = (label: string) => `${label}: ${text}`
   const chip = shown.status === 'suggested' ? 'cm-chip cm-chip--now' : shown.status === 'removed' ? 'cm-chip cm-chip--off' : 'cm-chip cm-chip--ok'
   return (
-    <li className="cm-item" ref={root}>
+    <li className="cm-item" ref={root} data-fact={fact.id} tabIndex={-1}>
       <p className="cm-item__kind" id={`${id}-kind`}>{l.kinds[fact.kind]}</p>
       {editing ? <form onSubmit={event => { event.preventDefault(); save() }} noValidate>
         <div className="cm-field">
@@ -93,6 +94,13 @@ export function UnderstoodPage() {
   const [saving, setSaving] = useState(false)
   const [problem, setProblem] = useState<Problem>(null)
   const [savedNone, setSavedNone] = useState(false)
+  // ES-532: «Agregar nueva experiencia». El formulario puede abrirse desde el camino con ?agregar=experiencia.
+  const [params] = useSearchParams()
+  const [adding, setAdding] = useState(params.get('agregar') === 'experiencia')
+  const [added, setAdded] = useState<{ id: number; role: string } | null>(null)
+  const addButton = useRef<HTMLButtonElement>(null)
+  const addedItem = useRef<HTMLUListElement>(null)
+  const refocusAdd = useRef(false)
   useEffect(() => {
     const controller = new AbortController()
     readFacts(controller.signal).then(
@@ -128,7 +136,7 @@ export function UnderstoodPage() {
   const changes = changesOf(facts, decisions)
   // Con cero datos que pasen solo se puede guardar si la persona está retirando algo que antes había confirmado.
   const savedPassing = facts.some(fact => fact.status !== 'suggested')
-  const blocked = editing.size > 0 || problem === 'changed' || (passing === 0 && !(changes.length > 0 && savedPassing))
+  const blocked = editing.size > 0 || adding || problem === 'changed' || (passing === 0 && !(changes.length > 0 && savedPassing))
 
   async function go() {
     if (blocked || saving) return
@@ -142,6 +150,15 @@ export function UnderstoodPage() {
   }
 
   const empty = read.status === 'ready' && facts.length === 0
+  const onAdded = (fact: Fact) => {
+    // Se suma a la lista sin recargarla: lo que la persona ya decidió y aún no guardó no se pierde.
+    setRead(current => current.status === 'ready' ? { status: 'ready', facts: [...current.facts, fact] } : current)
+    setAdding(false); setSavedNone(false); setAdded({ id: fact.id, role: mainText(fact.kind, fact.value) })
+  }
+  const closeAdd = () => { refocusAdd.current = true; setAdding(false) }
+  // El foco se mueve cuando la pantalla ya cambió: al ítem nuevo tras agregar, o al botón al cerrar el formulario.
+  useEffect(() => { if (added) (addedItem.current?.querySelector(`[data-fact="${added.id}"]`) as HTMLElement | null)?.focus() }, [added])
+  useEffect(() => { if (!adding && refocusAdd.current) { refocusAdd.current = false; addButton.current?.focus() } }, [adding])
   const info = editing.size > 0 ? l.barEditing : problem && problem !== 'changed' ? fill(l.barUnsaved, { passing }) : passing === 0 ? l.barNone : fill(l.barCounts, { passing, review: toReview })
   return (
     <CaminoScope>
@@ -158,13 +175,18 @@ export function UnderstoodPage() {
             <span className="cm-chip cm-chip--ok">{l.flowConfirmed}</span><span className="cm-flow__ar">→</span>
             <span className="cm-chip">{l.flowNext}</span>
           </div>
+          <div className="cm-add">
+            {!adding && <button ref={addButton} type="button" className="cm-btn cm-btn--s" disabled={saving || problem === 'changed'} onClick={() => { setAdded(null); setAdding(true) }}>{l.addButton}</button>}
+          </div>
+          {adding && <NewExperienceForm l={l} onAdded={onAdded} onClose={closeAdd} />}
+          {added && <div className="cm-add"><p role="status">{l.addedLive.replace('{role}', added.role)}</p><CaminoButton variant="secondary" to="/app/talk">{l.addedTell}</CaminoButton></div>}
           {saving && <StateMessage kind="info" title={l.savingTitle}>{l.savingBody}</StateMessage>}
           {savedNone && <StateMessage kind="saved">{l.savedNone}</StateMessage>}
           {problem === 'changed' && <StateMessage kind="error" title={l.changedTitle} actions={<CaminoButton onClick={reload}>{l.changedAction}</CaminoButton>}>{l.changedBody}</StateMessage>}
           {problem && problem !== 'changed' && <StateMessage kind="error" title={l.saveErrorTitle} actions={problem === 'error' ? <CaminoButton variant="secondary" disabled={saving} onClick={() => void go()}>{l.retry}</CaminoButton> : undefined}>
             {problem === 'contact' ? l.contactBody : problem === 'duplicate' ? l.duplicateBody : l.saveErrorBody}
           </StateMessage>}
-          <ul className="cm-card cm-items">
+          <ul className="cm-card cm-items" ref={addedItem}>
             {facts.map(fact => <Item key={`${fact.id}-${fact.version}`} l={l} fact={fact} decision={decisions[fact.id]} editing={editing.has(fact.id)} disabled={saving || problem === 'changed'}
               onDecide={decision => decide(fact.id, decision)} onEdit={open => edit(fact.id, open)} />)}
           </ul>

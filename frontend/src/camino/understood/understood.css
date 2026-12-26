@@ -16,3 +16,12 @@ textarea.cm-input.cm-input--edit { min-height: 5.5rem; }
   background: var(--v7-bg); border-top: 1px solid var(--v7-line); }
 .cm-bottom__info { flex: 1 1 12rem; font-size: .9rem; color: var(--v7-ink); }
 @media (max-width: 30rem) { .cm-bottom .cm-btn { flex: 1 1 100%; } }
+
+/* ES-532 (HU-09): «Agregar nueva experiencia». Solo lo propio; campos, botones y avisos son los de la base visual. */
+.cm-newexp { display: grid; gap: .2rem; margin-bottom: 1rem; }
+.cm-newexp__title { font-size: 1.1rem; margin: 0 0 .4rem; }
+.cm-newexp__years { display: grid; gap: 0 .8rem; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 30rem) { .cm-newexp__years { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.cm-newexp__check { display: flex; align-items: center; gap: .6rem; min-height: var(--elv-touch); margin: 0 0 .6rem; }
+.cm-newexp__check input { width: 1.4rem; height: 1.4rem; accent-color: var(--v7-ind); }
+.cm-add { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; margin: 0 0 1rem; }

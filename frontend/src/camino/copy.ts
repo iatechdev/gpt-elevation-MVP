@@ -39,6 +39,7 @@ const es = {
   pathResume: 'Hoja de vida', pathTalk: 'Hablar', pathMap: 'Mapa', pathDirection: 'Dirección', pathDelivery: 'Entrega',
   confirmBackings: 'Confirmar ejemplos de tu trabajo', pendingBackings1: 'Tienes 1 ejemplo de tu trabajo por confirmar', pendingBackingsN: 'Tienes {n} ejemplos de tu trabajo por confirmar', backToMap: 'Volver a mi mapa',
   ongoingMapTitle: 'Seguimos con tu mapa', ongoingMapEm: 'tu mapa', directionTitle: 'Siguiente: tu dirección', directionEm: 'tu dirección', lastStepTitle: 'Último paso: Entrega', lastStepEm: 'Entrega',
+  addExperience: 'Agregar una experiencia nueva', // ES-532 (texto nuevo)
   continue: 'Continuar', reviewAgain: 'Volver a revisar', seeResume: 'Ver mi hoja de vida', tryAgain: 'Intentar de nuevo',
   loadingSteps: 'Buscando en qué paso vas…', errorTitle: 'No pudimos ver en qué paso vas',
   errorBody: 'Esta pantalla solo lee: no cambió nada de lo que ya guardaste. Prueba otra vez en un momento.',
@@ -88,6 +89,7 @@ const en: typeof es = {
   pathResume: 'Résumé', pathTalk: 'Talk', pathMap: 'Map', pathDirection: 'Direction', pathDelivery: 'Delivery',
   confirmBackings: 'Confirm examples of your work', pendingBackings1: 'You have 1 example of your work to confirm', pendingBackingsN: 'You have {n} examples of your work to confirm', backToMap: 'Back to my map',
   ongoingMapTitle: 'Let’s continue with your map', ongoingMapEm: 'your map', directionTitle: 'Next: your direction', directionEm: 'your direction', lastStepTitle: 'Last step: Delivery', lastStepEm: 'Delivery',
+  addExperience: 'Add a new experience',
   continue: 'Continue', reviewAgain: 'Go back and review', seeResume: 'See my résumé', tryAgain: 'Try again',
   loadingSteps: 'Finding which step you are on…', errorTitle: 'We couldn’t see which step you are on',
   errorBody: 'This screen only reads: it did not change anything you had already saved. Try again in a moment.',
