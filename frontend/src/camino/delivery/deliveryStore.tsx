@@ -1,14 +1,16 @@
 // ES-493: estado de «Entrega v2» en MEMORIA (no se guarda nada en el navegador: ni la traducción ni el contacto): sobrevive al cambiar de parte dentro de Entrega
-// y se pierde al recargar o salir, como dice la maqueta («no guardamos la traducción»). Todo el contenido lo arma el servidor; aquí solo se elige qué entra y se revisa.
+// y se pierde al recargar o salir, como dice la maqueta («no guardamos la traducción»). Excepción (ES-534): la selección de qué entra (`exclude`) se guarda en el servidor, solo para su dueña o dueño, y se recupera al volver. Todo el contenido lo arma el servidor; aquí solo se elige qué entra y se revisa.
 import { defaultAchievementExclusions } from './deliveryDefaults.ts'
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { SpaceError } from '../../space/api'
-import { downloadResume, EMPTY_CONTACT, readDelivery, type Contact, type Delivery, type DeliveryLang, type PdfExtras } from './deliveryApi'
+import { downloadResume, EMPTY_CONTACT, readDelivery, readSelection, saveSelection, type Contact, type Delivery, type DeliveryLang, type PdfExtras } from './deliveryApi'
 import { failureOf, fingerprint, proposeTranslation, reviewedItems, type Proposal, type TranslationFailure } from './deliveryTranslation'
 
 export type Read = { status: 'loading' } | { status: 'error' } | { status: 'off' } | { status: 'ready'; delivery: Delivery }
 export type TrState = 'none' | 'busy' | 'failed' | 'pending' | 'approved' | 'stale'
 type Tr = { proposal: Proposal | null; edits: Record<string, string>; reviewed: boolean; fp: string; busy: boolean; failure: TranslationFailure | null; resetsAt: string }
+export type SelectionLoad = 'loading' | 'ready' | 'failed'
+export type SaveState = 'idle' | 'saving' | 'saved' | 'error' // ES-534
 export type Download = { status: 'idle' } | { status: 'busy' } | { status: 'done' } | { status: 'error'; code: string }
 const NO_TR: Tr = { proposal: null, edits: {}, reviewed: false, fp: '', busy: false, failure: null, resetsAt: '' }
 
@@ -21,6 +23,12 @@ export const DeliveryProvider = ({ children }: { children: ReactNode }) => { con
 function useDeliveryState() {
   const [outLang, setOutLangState] = useState<DeliveryLang>('es')
   const [exclude, setExclude] = useState<string[]>([])
+  // ES-534: la selección guardada llega del servidor ANTES de leer la vista previa y antes de guardar nada; si no llega, no se escribe encima de lo guardado.
+  const [selLoad, setSelLoad] = useState<SelectionLoad>('loading')
+  const [selAttempt, setSelAttempt] = useState(0)
+  const [saveState, setSaveState] = useState<SaveState>('idle')
+  const dirty = useRef(false); const excludeRef = useRef<string[]>([]); const selLoadRef = useRef<SelectionLoad>('loading')
+  const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null); const saveChain = useRef<Promise<void>>(Promise.resolve())
   const touched = useRef(false) // ES-530: la persona ya eligió qué entra; el valor por defecto de 6 logros no vuelve a tocar su selección
   const [profileOn, setProfileOn] = useState(true)
   const [contribOn, setContribOn] = useState(true)
@@ -35,8 +43,44 @@ function useDeliveryState() {
   const setDownload = useCallback((d: Download) => setDownloads({ es: d, en: d }), []) // reinicia los dos
   const lock = useRef(false); const trAbort = useRef<AbortController | null>(null)
   const excludeKey = [...exclude].sort().join(',')
+  useEffect(() => { excludeRef.current = exclude }, [exclude])
+  useEffect(() => { selLoadRef.current = selLoad }, [selLoad])
 
   useEffect(() => {
+    const controller = new AbortController()
+    readSelection(controller.signal).then(
+      saved => { if (controller.signal.aborted) return; if (!dirty.current) setExclude(saved.exclude); setSelLoad('ready'); if (dirty.current) setSaveState('saving') }, // con cambios locales sin guardar (tras un fallo), manda lo que la persona acaba de elegir
+      () => { if (!controller.signal.aborted) { setSelLoad('failed'); setSaveState('error') } },
+    )
+    return () => controller.abort()
+  }, [selAttempt])
+
+  const doSave = useCallback((keepalive = false) => {
+    if (saveTimer.current) { clearTimeout(saveTimer.current); saveTimer.current = null }
+    if (selLoadRef.current !== 'ready' || !dirty.current) return Promise.resolve()
+    saveChain.current = saveChain.current.then(async () => {
+      if (!dirty.current) return
+      const sent = excludeRef.current; dirty.current = false
+      try { await saveSelection(sent, undefined, keepalive); setSaveState(dirty.current ? 'saving' : 'saved') } catch { dirty.current = true; setSaveState('error') }
+    })
+    return saveChain.current
+  }, [])
+  useEffect(() => {
+    if (!dirty.current || selLoad !== 'ready') return
+    setSaveState('saving')
+    if (saveTimer.current) clearTimeout(saveTimer.current)
+    saveTimer.current = setTimeout(() => { void doSave() }, 600)
+  }, [exclude, selLoad, doSave])
+  // El último cambio no se pierde al salir: se envía de inmediato (keepalive) al desmontar la pantalla y al cerrar o ocultar la página.
+  useEffect(() => {
+    const flush = () => { if (dirty.current && selLoadRef.current === 'ready') void doSave(true) }
+    window.addEventListener('pagehide', flush)
+    return () => { window.removeEventListener('pagehide', flush); flush() }
+  }, [doSave])
+  const retrySave = useCallback(() => { if (selLoadRef.current === 'ready') { setSaveState('saving'); void doSave() } else { setSelLoad('loading'); setSelAttempt(n => n + 1) } }, [doSave])
+
+  useEffect(() => {
+    if (selLoad === 'loading') return // primero la selección guardada: así no hay un destello con otra selección
     const controller = new AbortController()
     readDelivery(outLang, controller.signal, { enriched: true, profile: profileOn, contributions: contribOn, exclude }).then(
       delivery => { if (!controller.signal.aborted) setRead({ status: 'ready', delivery }) },
@@ -44,16 +88,17 @@ function useDeliveryState() {
     )
     return () => controller.abort()
     // eslint-disable-next-line react-hooks/exhaustive-deps -- exclude entra por su clave ordenada
-  }, [outLang, profileOn, contribOn, excludeKey, attempt])
+  }, [outLang, profileOn, contribOn, excludeKey, attempt, selLoad])
   // ES-530: 1–2 páginas por defecto. La primera vez que llega la lista de logros, si hay más de 6 y la persona aún no eligió nada, entran los 6 más recientes (por creación: id mayor) y el resto queda fuera de la hoja pero en la lista para agregarlo. Se decide una sola vez.
   const defaultsDone = useRef(false)
   useEffect(() => {
+    if (selLoad !== 'failed') return // con la selección guardada, el servidor ya resolvió el valor por defecto
     if (defaultsDone.current || read.status !== 'ready' || read.delivery.state !== 'ready' || !read.delivery.selection) return
     defaultsDone.current = true
     if (touched.current) return
     const older = defaultAchievementExclusions(read.delivery.selection.stories.map(x => x.key))
     if (older.length > 0) setExclude(older)
-  }, [read])
+  }, [read, selLoad])
   useEffect(() => () => trAbort.current?.abort(), [])
   // ES-498: «Tu hoja se descargó» describe la elección anterior: al cambiar qué entra, el perfil o las tarjetas, deja de mostrarse.
   useEffect(() => { const clear = (d: Download): Download => (d.status === 'done' ? { status: 'idle' } : d); setDownloads(p => ({ es: clear(p.es), en: clear(p.en) })) }, [exclude, profileOn, contribOn, profileText])
@@ -64,7 +109,7 @@ function useDeliveryState() {
   const reload = useCallback(() => { setRead(prev => (prev.status === 'ready' ? prev : { status: 'loading' })); setAttempt(n => n + 1) }, [])
   const setOutLang = useCallback((l: DeliveryLang) => { setOutLangState(l); setDownload({ status: 'idle' }) }, [setDownload])
   const chooseTarget = useCallback((t: DeliveryLang | 'both') => { if (t === 'both') setBoth(true); else { setBoth(false); setOutLangState(t) } setDownload({ status: 'idle' }) }, [setDownload])
-  const setKeys = useCallback((keys: string[], out: boolean) => { touched.current = true; setExclude(prev => { const s = new Set(prev); keys.forEach(k => (out ? s.add(k) : s.delete(k))); return [...s] }) }, [])
+  const setKeys = useCallback((keys: string[], out: boolean) => { touched.current = true; dirty.current = true; setExclude(prev => { const s = new Set(prev); keys.forEach(k => (out ? s.add(k) : s.delete(k))); return [...s] }) }, [])
 
   const translate = useCallback(async () => {
     if (!approveAi || tr.busy) return
@@ -107,7 +152,7 @@ function useDeliveryState() {
 
   const download = downloads[both ? 'es' : outLang]
   return useMemo(() => ({
-    outLang, setOutLang, exclude, setKeys, profileOn, setProfileOn, contribOn, setContribOn, profileText, setProfileText, read, reload,
+    outLang, setOutLang, exclude, setKeys, saveState, retrySave, profileOn, setProfileOn, contribOn, setContribOn, profileText, setProfileText, read, reload,
     approveAi, setApproveAi, tr, trState, translate, setEdit, restore, approve, contact, setContact, download, downloads, setDownload, run, canDownload, canDownloadLang, both, needsEn, chooseTarget,
-  }), [outLang, setOutLang, exclude, setKeys, profileOn, contribOn, profileText, read, reload, approveAi, tr, trState, translate, contact, downloads, download, run, canDownload, canDownloadLang, both, needsEn, chooseTarget, setDownload])
+  }), [outLang, setOutLang, exclude, setKeys, saveState, retrySave, profileOn, contribOn, profileText, read, reload, approveAi, tr, trState, translate, contact, downloads, download, run, canDownload, canDownloadLang, both, needsEn, chooseTarget, setDownload])
 }

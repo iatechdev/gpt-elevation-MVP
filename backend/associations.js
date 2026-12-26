@@ -16,6 +16,7 @@ const setupAssociations = () => {
   require('./AiJob');          // ES-85 — worker de análisis de IA (registra el modelo para sync y db:drift)
   require('./SkillCandidate'); // ES-85
   require('./ResumeDelivery'); // ES-471 — «Entrega»: una fila por persona (sin contenido); registra el modelo para sync, db:drift y el registro de derechos de datos
+  require('./DeliverySelection'); // ES-534 — «Entrega»: selección de la hoja de vida (solo claves), una fila por persona
   require('./ResumeFact');     // ES-468 — «Lo que entendimos» (registra el modelo para sync, db:drift y el registro de derechos de datos)
   require('./SkillBacking');    // ES-470 — qué evidencia respalda qué habilidad (registra el modelo para sync, db:drift y el registro de derechos de datos)
   require('./SkillLeadership'); // ES-470 — declaración «lidero o enseño esto»

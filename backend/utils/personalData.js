@@ -41,6 +41,8 @@ const CORE = [
   // ES-513: sugerencias de dirección (IA). `payload` cifrado v2 con citas de lo que la persona dijo: se entrega descifrado y como objeto al dueño. No se exportan huella, ids de petición ni el reclamo.
   ['directionSuggestions', 'DirectionSuggestion', 'UserId', ['id', 'payload', 'locale', 'version', 'chosenId', 'generatedAt', 'createdAt'], ['payload'], ['payload']],
   ['resumeDelivery', 'ResumeDelivery', 'UserId', ['id', 'lang', 'factCount', 'count', 'generatedAt', 'createdAt', 'updatedAt']],
+  // ES-534: la selección de la hoja de vida (qué quedó fuera y qué logros había visto): solo claves, sin texto.
+  ['deliverySelection', 'DeliverySelection', 'UserId', ['id', 'excluded', 'seen', 'createdAt', 'updatedAt']],
   ['participantResumes', 'ParticipantResume', 'UserId', ['id', 'version', 'size', 'sha256', 'createdAt']],
   // ES-29: evaluaciones de habilidad del Skill Map. `rationale` (la justificación de la persona) va cifrado v2 y se entrega descifrado. No se exportan
   // `rubricHash`, `requestId` ni la versión de la regla (referencias técnicas internas); `evidenceRefs` son solo ids y versiones, sin texto. El catálogo

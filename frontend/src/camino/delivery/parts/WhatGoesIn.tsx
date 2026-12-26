@@ -21,7 +21,7 @@ export function WhatGoesIn() {
       return <>
         <DirectionNotice />
         <p className="cm-lede">{l.ledes.in}</p>
-        <p className="dl-count" role="status" aria-live="polite"><span className="cm-chip cm-chip--ok">{l.entran} <b>{inCount}</b> {l.of} <b>{total}</b></span><span className="dl-note">{l.countHint}</span></p>
+        <p className="dl-count" role="status" aria-live="polite"><span className="cm-chip cm-chip--ok">{l.entran} <b>{inCount}</b> {l.of} <b>{total}</b></span><span className="dl-note">{l.countHint}</span>{s.saveState !== 'idle' && <span className={`dl-note dl-save dl-save--${s.saveState}`}>{s.saveState === 'saving' ? l.saving : s.saveState === 'saved' ? l.saved : l.saveFailed}</span>}{s.saveState === 'error' && <CaminoButton variant="quiet" onClick={s.retrySave}>{l.saveRetry}</CaminoButton>}</p>
         <section className="cm-card"><h2 className="dl-h2">{l.grpResume}</h2><p className="dl-note">{l.grpResumeHint}</p>
           <div className="dl-opts" role="group" aria-label={l.grpResume}>{facts.map(f => <CheckRow key={f.key} checked={!off(f.key)} onChange={on => s.setKeys([f.key], !on)} label={f.label} tag={<>{l.goesIn}{l.sec[f.section] ?? l.sec.experience}</>} />)}</div></section>
         <section className="cm-card"><h2 className="dl-h2">{l.grpTalk}</h2>
