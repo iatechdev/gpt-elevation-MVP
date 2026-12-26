@@ -57,9 +57,9 @@ test('lo que la fuente no dibuja se quita y se cuenta; un logro sin título no e
 
 test('storyOf: lee situación, responsabilidad, acciones, meta, entrega y efecto SOLO si se declaró; nada más', () => {
   const s = storyOf({ title: ' T ', situation: 'S', responsibility: { text: 'R', source: 'self_report' }, actions: [{ text: 'A1' }, { text: 'A2' }], goal: 'G', delivered: { text: 'D' }, observedEffect: { known: false, claim: { text: 'NO' } }, learning: 'APRENDIZAJE', alternatives: 'ALT' });
-  assert.deepEqual(s, { title: 'T', lines: ['S', 'R', 'A1', 'A2', 'G', 'D'] });
+  assert.deepEqual(s, { title: 'T', lines: ['S', 'R', 'A1', 'A2', 'G', 'D'], parts: { actions: ['A1', 'A2'], responsibility: 'R', result: 'D' } }); // ES-530: partes para las viñetas (sin meta)
   assert.deepEqual(storyOf({ title: 'T', observedEffect: { known: true, claim: { text: 'E' } } }).lines, ['E']);
-  assert.deepEqual(storyOf(null), { title: '', lines: [] });
+  assert.deepEqual(storyOf(null), { title: '', lines: [], parts: { actions: [], responsibility: '', result: '' } });
 });
 
 test('PDF real: logros y palabras clave salen como texto; el orden es el del documento y no hay símbolos sueltos', async () => {

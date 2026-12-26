@@ -24,7 +24,13 @@ function storyOf(payload) {
     textOf(p.goal), textOf(p.delivered),
     p.observedEffect && p.observedEffect.known === true ? textOf(p.observedEffect.claim) : '',
   ].map((line) => line.trim()).filter(Boolean);
-  return { title: textOf(p.title).trim(), lines };
+  // ES-530: las partes por separado (para armar viñetas de logro en el documento). `goal` no está: la meta nunca se presenta como logro.
+  const parts = {
+    actions: (Array.isArray(p.actions) ? p.actions.map(textOf) : []).map((line) => line.trim()).filter(Boolean),
+    responsibility: textOf(p.responsibility).trim(),
+    result: textOf(p.delivered).trim() || (p.observedEffect && p.observedEffect.known === true ? textOf(p.observedEffect.claim).trim() : ''),
+  };
+  return { title: textOf(p.title).trim(), lines, parts };
 }
 
 /**

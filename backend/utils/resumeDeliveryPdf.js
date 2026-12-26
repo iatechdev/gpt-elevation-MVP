@@ -27,9 +27,10 @@ function render(model, contactText) {
   });
   doc.registerFont('R', f.regular); doc.registerFont('B', f.bold);
   const chunks = [];
-  const done = new Promise((resolve, reject) => { doc.on('data', (c) => chunks.push(c)); doc.on('end', () => resolve(Buffer.concat(chunks))); doc.on('error', reject); });
+  let pages = 1;
+  const done = new Promise((resolve, reject) => { doc.on('data', (c) => chunks.push(c)); doc.on('end', () => resolve({ buffer: Buffer.concat(chunks), pages })); doc.on('error', reject); });
 
-  const width = PAGE.width - MARGIN * 2; const bottom = PAGE.height - MARGIN; let pages = 1;
+  const width = PAGE.width - MARGIN * 2; const bottom = PAGE.height - MARGIN;
   doc.on('pageAdded', () => { pages += 1; if (pages > MAX_PAGES) throw new Error('too_many_pages'); });
   const room = (height) => { if (doc.y + height > bottom) { doc.addPage(); doc.x = MARGIN; } };
   const heightOf = (text, w, font = 'R', size = SIZE.body) => { doc.font(font).fontSize(size); return doc.heightOfString(text, { width: w }); };
@@ -115,10 +116,13 @@ function render(model, contactText) {
 }
 
 /** model: salida de buildDocument. contactText: línea ya validada (o ''). Devuelve un Buffer con el PDF. Falla con Error (sin contenido en el mensaje). */
-async function renderResumePdf(model, contactText = '') {
+async function renderWithPages(model, contactText = '') {
   let timer;
   const timeout = new Promise((_, reject) => { timer = setTimeout(() => reject(new Error('render_timeout')), RENDER_TIMEOUT_MS); });
   try { return await Promise.race([render(model, contactText), timeout]); } finally { clearTimeout(timer); }
 }
+async function renderResumePdf(model, contactText = '') { return (await renderWithPages(model, contactText)).buffer; }
+/** ES-530: cuántas páginas ocuparía este documento (sin contacto: el contacto no cambia el total de forma apreciable). null si no se pudo calcular. */
+async function countPages(model) { try { return (await renderWithPages(model, '')).pages; } catch { return null; } }
 
-module.exports = { renderResumePdf, PAGE, MARGIN, MAX_PAGES, RENDER_TIMEOUT_MS };
+module.exports = { renderResumePdf, countPages, PAGE, MARGIN, MAX_PAGES, RENDER_TIMEOUT_MS };
