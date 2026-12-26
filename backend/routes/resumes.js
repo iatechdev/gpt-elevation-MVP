@@ -14,6 +14,7 @@ const AiUsage = require('../AiUsage');
 const { sequelize } = require('../database');
 const consent = require('../utils/consent');
 const { AiBudgetNotConfiguredError, AiBudgetExhaustedError } = require('../utils/aiClient');
+const { detectResumeLanguage } = require('../utils/resumeLanguage'); // ES-531
 const { MAX_RESUME_BYTES, ResumePdfError, checkResumeFile, extractResumeText } = require('../utils/resumePdf');
 const { sanitizeResumeText, ResumeSanitizeError } = require('../utils/resumeSanitizer');
 const { analyzeResume, KIND } = require('../utils/resumeAnalysis');
@@ -141,7 +142,7 @@ router.post('/analyze', analyzeLimiter, receive, async (req, res) => {
       // ES-468: lo leído queda guardado como «por revisar» (nada pasa adelante hasta que la persona lo confirme). Si no se pudo guardar, la respuesta de siempre sigue válida.
       let factsSaved = true; let factsSkipped = 0;
       try { ({ skipped: factsSkipped } = await resumeFacts.recordSuggestions(userId, suggestions, stored.resume.version)); factsSaved = factsSkipped === 0; } catch (error) { factsSaved = false; console.error('No se pudieron guardar los datos leídos:', error && (error.code || error.name)); }
-      return res.json({ resume: stored.resume, reused: stored.reused, suggestions, discarded, factsSaved, factsSkipped });
+      return res.json({ resume: stored.resume, reused: stored.reused, suggestions, discarded, factsSaved, factsSkipped, detectedLanguage: detectResumeLanguage(sanitized.text) }); // ES-531: sin IA, sin guardar
     } catch (error) {
       const resume = stored.resume; // la hoja de vida quedó guardada aunque el análisis falle
       if (error instanceof AiBudgetExhaustedError) return fail(res, 429, 'ai_budget_exhausted', 'Llegaste al límite de análisis por ahora.', 'You reached the analysis limit for now.', { scope: error.scope, resetsAt: error.resetsAt, resume });

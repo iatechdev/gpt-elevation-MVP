@@ -13,6 +13,7 @@ import { PersonV7Screen } from '../space/personV7'
 import { registerContextNavigationGuard } from './contextNavigationGuard'
 import './resume/resume.css'
 import { ResumeStarter } from './resume/ResumeStarter'
+import { markLanguageChosen } from './resume/languageChosen'
 import { ContextExtras, ScalarMeta } from './resume/ContextExtras'
 import { applySuggestions, cleanExtras, countSuggested, emptyFlags, removeAllSuggested, summarize, type ExtrasKey, type Flags, type Pending, type ScalarKey } from './resume/resumeLogic'
 import { fill } from './resume/resumeCopy'
@@ -140,7 +141,7 @@ function OnboardingContent() {
           const value = event.target.value
           if (key === 'preferredLanguage') {
             const language = value === 'es' || value === 'en' ? value : null
-            change(key, language); if (language) setLang(language)
+            change(key, language); if (language) { markLanguageChosen(); setLang(language) }
           } else change(key, value || null)
         }}>
         <option value="">{t('context_unknown')}</option>
@@ -164,7 +165,7 @@ function OnboardingContent() {
               {(draft.experience.length + draft.education.length + draft.declaredSkills.length + draft.languages.length > 0) && <section className="context-next" aria-labelledby="context-next-title"><h3 id="context-next-title">{t('context_next_title')}</h3><p>{t('context_next_text')}</p>
                 <button className="elv-btn elv-btn-primary" onClick={() => leave('/app/skill-map')}>{t('context_next_map')}</button> <button className="elv-btn" onClick={() => leave('/app/dashboard')}>{t('context_next_home')}</button></section>}
             </div> : <>
-              <ResumeStarter t={t} disabled={busy || conflict} historyPath={HISTORY_PATH} onResult={receive} onManual={goManual} />
+              <ResumeStarter t={t} disabled={busy || conflict} historyPath={HISTORY_PATH} onResult={receive} onManual={goManual} onLanguage={language => change('preferredLanguage', language)} />
               {analysis && <div ref={resultRef} tabIndex={-1} className="rs-card rs-tint" aria-labelledby="rs-found">
                 <h2 id="rs-found">{t('resume_found_title')}</h2>
                 <p><strong>{fill(t('resume_found_summary'), analysis)}</strong></p><p className="rs-help">{t('resume_found_help')}</p>
@@ -177,9 +178,9 @@ function OnboardingContent() {
                 <fieldset className="elv-fieldset context-entries" aria-describedby={errors.includes('entry') ? 'entry-error' : undefined}>
                   <legend>{t('context_entry')}</legend>
                   {(['personal', 'professional', 'soon'] as const).map(value => <label key={value} className="context-entry">
-                    <input className="elv-radio elv-radio-primary" type="radio" disabled={busy} name="entry" value={value} checked={entry === value} aria-invalid={errors.includes('entry')}
+                    <input className="elv-radio elv-radio-primary" type="radio" disabled={busy} name="entry" value={value} checked={entry === value} aria-invalid={errors.includes('entry')} aria-describedby={`entry-${value}-help`}
                       onChange={() => { setEntry(value); setErrors(previous => previous.filter(field => field !== 'entry')); setMessage('') }} />
-                    <span>{t(`context_${value}`)}{value === 'soon' && <small>{t('context_soon_help')}</small>}</span>
+                    <span>{t(`context_${value}`)}<small id={`entry-${value}-help`}>{t(`context_${value}_help`)}</small></span>
                   </label>)}
                   {errors.includes('entry') && <span id="entry-error" className="context-error">{t('context_entry_required')}</span>}
                 </fieldset>
@@ -188,7 +189,7 @@ function OnboardingContent() {
                   <summary>{t('context_professional_details')}</summary>
                   {(['profession', 'interests', 'careerGoal', 'careerConstraints'] as const).map(key => <div className="context-field" key={key}>
                     <label htmlFor={key}>{t(`context_${key}`)}</label>
-                    <textarea id={key} rows={key === 'profession' ? 2 : 3} className="elv-textarea" disabled={busy} maxLength={key === 'profession' ? 120 : 500} value={draft[key] ?? ''}
+                    <textarea id={key} rows={key === 'profession' ? 2 : 3} className="elv-textarea" placeholder={key === 'profession' ? undefined : t(`context_ph_${key}`)} disabled={busy} maxLength={key === 'profession' ? 120 : 500} value={draft[key] ?? ''}
                       aria-invalid={errors.includes(key)} aria-describedby={`${key}-help${errors.includes(key) ? ` ${key}-error` : ''}`} onChange={event => change(key, event.target.value || null)} />
                     <small id={`${key}-help`}>{t(key === 'profession' ? 'context_limit120' : 'context_limit500')}</small>{fieldError(key)}
                     {(key === 'profession' || key === 'interests') && <ScalarMeta t={t} name={key} label={t(`context_${key}`)} flagged={flags[key] && draft[key] !== null} pending={pending[key]}

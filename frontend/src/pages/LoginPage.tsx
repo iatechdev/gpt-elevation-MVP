@@ -129,7 +129,7 @@ export function LoginPage() {
 
   const preferredLanguage = entry.result.status === 'verified' ? entry.result.preferredLanguage : undefined
   useEffect(() => {
-    if (preferredLanguage && preferredLanguage !== lang) setLang(preferredLanguage)
+    if (preferredLanguage && preferredLanguage !== lang) setLang(preferredLanguage, 'auto')
   }, [preferredLanguage, lang, setLang])
 
   // ES-330: tras entrar se vuelve a la ruta protegida pedida (si el rol real puede entrar); si no, al inicio del rol. La intención de plan sigue primero.

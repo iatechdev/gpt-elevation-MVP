@@ -1,5 +1,11 @@
 // ES-109: textos ES/EN de la hoja de vida (maqueta aprobada por Mauricio el 29-oct). Tono llano, no clínico, sin halagos ni promesas de empleabilidad.
 export const resumeEs = {
+  // ES-531 (texto nuevo): idioma de la hoja y de la conversación
+  resume_lang_name_es: 'Español', resume_lang_name_en: 'English',
+  resume_lang_title: 'Idioma de tu hoja y de la conversación', resume_lang_hint: 'Puedes cambiarlo cuando quieras.',
+  resume_lang_notice_en: 'Tu hoja está en inglés. Pusimos la plataforma, la conversación y la descarga en inglés.', resume_lang_notice_es: 'Tu hoja está en español. Pusimos la plataforma, la conversación y la descarga en español.',
+  resume_lang_back_en: 'Volver a inglés', resume_lang_back_es: 'Volver a español',
+  resume_deliverable: 'Al final recibirás una hoja de vida actualizada que puedes descargar. Qué tan buena sea depende del detalle de las historias que compartas: cuanto más concretas, mejor.',
   resume_badge: 'Opcional · ahorra tiempo', resume_title: 'Empieza desde tu hoja de vida',
   resume_intro: 'Adjúntala y te proponemos lo que tu documento respalda. Tú revisas todo y nada se guarda hasta que lo confirmes.',
   resume_pdf_notice: 'Solo se aceptan archivos PDF · hasta 5 MB', resume_drop_title: 'Arrastra tu PDF aquí', resume_or: 'o', resume_choose: 'Elegir archivo PDF',
@@ -68,11 +74,17 @@ export const resumeEs = {
   resume_update: 'Actualizar mi hoja de vida', resume_update_help: 'Se guarda como una versión nueva; la anterior se conserva.',
   resume_changes_title: 'Cambios frente a tu contexto actual', resume_new_skills: 'Habilidades nuevas', resume_still_skills: 'Siguen en tu hoja de vida', resume_gone_skills: 'Ya no aparecen en esta versión',
   resume_link_version: 'Vincular a la versión {n}', resume_keep: 'Mantener en mi contexto', resume_quit: 'Quitar de mi contexto',
-  resume_confirmed_same: 'Tu evidencia confirmada no cambia.', resume_no_change: 'Tu hoja no cambió las habilidades.',
+  resume_confirmed_same: 'Tu logro confirmado no cambia.', resume_no_change: 'Tu hoja no cambió las habilidades.',
   resume_overflow: '{n} habilidades nuevas no caben: tu contexto admite hasta 40.', resume_overflow_one: '1 habilidad nueva no cabe: tu contexto admite hasta 40.',
   resume_back_context: 'Volver a mi contexto', resume_schema_outdated: 'Esta página quedó desactualizada. Recárgala para continuar: no perderás lo ya guardado.',
 }
 export const resumeEn: Record<keyof typeof resumeEs, string> = {
+  // ES-531 (texto nuevo): idioma de la hoja y de la conversación
+  resume_lang_name_es: 'Español', resume_lang_name_en: 'English',
+  resume_lang_title: 'Language of your résumé and conversation', resume_lang_hint: 'You can change it anytime.',
+  resume_lang_notice_en: 'Your résumé is in English. We set the platform, the conversation and the download to English.', resume_lang_notice_es: 'Your résumé is in Spanish. We set the platform, the conversation and the download to Spanish.',
+  resume_lang_back_en: 'Switch back to English', resume_lang_back_es: 'Switch back to Spanish',
+  resume_deliverable: 'At the end you’ll get an updated résumé you can download. How good it is depends on the detail of the stories you share: the more specific, the better.',
   resume_badge: 'Optional · saves time', resume_title: 'Start from your résumé',
   resume_intro: 'Attach it and we suggest what your document supports. You review everything and nothing is saved until you confirm.',
   resume_pdf_notice: 'Only PDF files are accepted · up to 5 MB', resume_drop_title: 'Drag your PDF here', resume_or: 'or', resume_choose: 'Choose PDF file',
@@ -141,7 +153,7 @@ export const resumeEn: Record<keyof typeof resumeEs, string> = {
   resume_update: 'Update my résumé', resume_update_help: 'It is saved as a new version; the previous one is kept.',
   resume_changes_title: 'Changes compared with your current context', resume_new_skills: 'New skills', resume_still_skills: 'Still in your résumé', resume_gone_skills: 'No longer in this version',
   resume_link_version: 'Link to version {n}', resume_keep: 'Keep in my context', resume_quit: 'Remove from my context',
-  resume_confirmed_same: 'Your confirmed evidence does not change.', resume_no_change: 'Your résumé did not change your skills.',
+  resume_confirmed_same: 'Your confirmed achievements do not change.', resume_no_change: 'Your résumé did not change your skills.',
   resume_overflow: '{n} new skills do not fit: your context holds up to 40.', resume_overflow_one: '1 new skill does not fit: your context holds up to 40.',
   resume_back_context: 'Back to my context', resume_schema_outdated: 'This page is out of date. Reload it to continue: you will not lose what is already saved.',
 }
