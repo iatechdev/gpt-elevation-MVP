@@ -3,7 +3,7 @@ export const contextEs = {
   context_entry: '¿Por dónde quieres empezar?', context_personal: 'Mi espacio',
   context_professional: 'Mi siguiente paso', context_soon: 'Quiero avanzar pronto',
   // ES-531 (HU-06, texto nuevo): subtítulo de cada opción de inicio. Dice solo lo que la opción hace hoy.
-  context_personal_help: 'Guardas tu punto de partida y entras a tu panel.', context_professional_help: 'Guardas tu punto de partida y puedes seguir con tu mapa de competencias.',
+  context_personal_help: 'Guardas tu punto de partida y, con tus datos listos, entras a tu panel.', context_professional_help: 'Guardas tu punto de partida y puedes seguir con tu mapa de competencias.',
   context_soon_help: 'Guardas tu punto de partida y eliges si sigues con tu mapa o vas a tu panel.',
   // ES-531 (HU-06, texto nuevo): ejemplos en los campos
   context_ph_interests: 'Ej.: datos, enseñanza, diseño de servicios', context_ph_careerGoal: 'Ej.: pasar de ventas a análisis de datos en un año', context_ph_careerConstraints: 'Ej.: solo remoto, máximo 10 horas por semana, sin viajar',
@@ -40,7 +40,7 @@ export const contextEn: Record<keyof typeof contextEs, string> = {
   context_title: 'Your starting point', context_intro: 'You do not need to share intimate experiences.',
   context_entry: 'Where would you like to start?', context_personal: 'My space',
   context_professional: 'My next step', context_soon: 'I want to move forward soon',
-  context_personal_help: 'You save your starting point and go to your dashboard.', context_professional_help: 'You save your starting point and can continue with your skill map.',
+  context_personal_help: 'You save your starting point and, once your details are ready, go to your dashboard.', context_professional_help: 'You save your starting point and can continue with your skill map.',
   context_soon_help: 'You save your starting point and choose whether to continue with your map or go to your dashboard.',
   context_ph_interests: 'E.g., data, teaching, service design', context_ph_careerGoal: 'E.g., move from sales into data analysis within a year', context_ph_careerConstraints: 'E.g., remote only, at most 10 hours a week, no travel',
   context_preferredLanguage: 'Preferred language', context_residenceCountry: 'Country of residence',

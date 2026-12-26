@@ -34,3 +34,9 @@ test('ES-531: el idioma detectado viaja en la respuesta de analyze y no consume 
   const detector = fs.readFileSync(path.join(__dirname, '../utils/resumeLanguage.js'), 'utf8');
   assert.doesNotMatch(detector, /callClaude|anthropic|fetch\(|sequelize|require\('\.\.\/models/);
 });
+
+test('ES-531 (QA M1): la «a» suelta no cuenta como inglés: un español estilo lista no cambia el idioma a inglés', () => {
+  const lista = 'Ventas a clientes. Atención a proveedores. Visitas a obras. Entregas a domicilio. Apoyo a gerencia. Cobros a plazos. Viajes a regiones. Pagos a terceros. Informes a socios. Cierres a tiempo. Ayuda a equipos. Servicio a empresas. Cartera a cargo. Ruta a pie. Plan a cinco años. Meta a cumplir.';
+  assert.notEqual(detectResumeLanguage(lista), 'en');
+  assert.notEqual(detectResumeLanguage('a '.repeat(80)), 'en');
+});

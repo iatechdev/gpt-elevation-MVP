@@ -67,3 +67,13 @@ test('ES-531 HU-05: selector ES|EN siempre visible, aviso al detectar otro idiom
   for (const [dict, lang] of [[resumeEs, 'es'], [resumeEn, 'en']]) for (const key of ['resume_lang_title', 'resume_lang_hint', 'resume_lang_notice_en', 'resume_lang_notice_es', 'resume_lang_back_en', 'resume_lang_back_es']) assert.ok(dict[key], `${lang} ${key}`)
   assert.match(read('../src/context/resume/resumeApi.ts'), /detectedLanguage: body\.detectedLanguage === 'es' \|\| body\.detectedLanguage === 'en'/)
 })
+
+test('ES-531 (QA H1/B1/condición 2): el selector del encabezado cuenta como elección; la detección y el idioma guardado no; el aviso fija su color', () => {
+  const provider = fs.readFileSync(new URL('../src/i18n/LanguageProvider.tsx', import.meta.url), 'utf8')
+  assert.match(provider, /if \(source !== 'auto'\) markLanguageChosen\(\)/)
+  assert.match(fs.readFileSync(new URL('../src/context/resume/ResumeStarter.tsx', import.meta.url), 'utf8'), /setLang\(detected, 'auto'\)/)
+  assert.match(fs.readFileSync(new URL('../src/pages/LoginPage.tsx', import.meta.url), 'utf8'), /setLang\(preferredLanguage, 'auto'\)/)
+  const css = fs.readFileSync(new URL('../src/context/resume/resume.css', import.meta.url), 'utf8')
+  assert.match(css, /\.rs-lang-notice \{[^}]*color: #1f2a24/)
+  assert.match(contextEs.context_personal_help, /con tus datos listos/); assert.match(contextEn.context_personal_help, /once your details are ready/)
+})

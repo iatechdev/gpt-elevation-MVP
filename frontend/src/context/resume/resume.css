@@ -68,4 +68,5 @@
 .participant-context-scope .rs-lang-seg { display: inline-flex; gap: 8px; flex-wrap: wrap; }
 .participant-context-scope .rs-lang-seg .elv-btn { min-height: 44px; min-width: 44px; }
 .participant-context-scope .rs-lang-seg .elv-btn[aria-pressed="true"] { background: #1f3a2e; color: #fff; border-color: #1f3a2e; }
-.participant-context-scope .rs-lang-notice { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 10px 12px; border-radius: .75rem; background: #fff; border: 1px solid #b9c9b1; }
+.participant-context-scope .rs-lang-notice { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 10px 12px; border-radius: .75rem; background: #fff; border: 1px solid #b9c9b1; color: #1f2a24; min-width: 0; overflow-wrap: anywhere; }
+.participant-context-scope .rs-lang-notice .elv-btn { color: #1f3a2e; max-width: 100%; white-space: normal; min-width: 0; text-align: left; }

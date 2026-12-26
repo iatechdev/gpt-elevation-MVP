@@ -75,7 +75,7 @@ export function ResumeStarter({ t, disabled, historyPath, onResult, onManual, on
       const detected = result.detectedLanguage; const current = lang === 'en' ? 'en' : 'es'
       setSaved(true); setStage('done'); setFile(null); if (input.current) input.current.value = ''; onResult(result)
       // ES-531: después de entregar lo sugerido (el formulario rehace su borrador con ello), se fija el idioma.
-      if (detected && detected !== current && !languageChosen()) { setLang(detected); onLanguage?.(detected); setLangNotice({ from: current, to: detected }) }
+      if (detected && detected !== current && !languageChosen()) { setLang(detected, 'auto'); onLanguage?.(detected); setLangNotice({ from: current, to: detected }) }
       return }
     if (result.code === 'cancelled') { setLive(t('resume_cancelled_live')); setStage('picked'); return }
     setSaved(Boolean(result.resume)); setError(result.code); setStage('error')
