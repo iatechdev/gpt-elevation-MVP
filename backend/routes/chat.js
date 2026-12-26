@@ -161,6 +161,7 @@ router.post('/chat', guidedAction, validateBody({
   // ES-387: si normalizar borra los espacios que eran controles o invisibles («me[ZWSP]quiero[ZWSP]morir») y leídos como espacio SÍ activan el detector de crisis, se usa esa forma (también es la que se guarda: el historial la reevalúa igual).
   const mensajeUsuario = normalizeForRisk(req.body.message, normalizeText);
   if (!mensajeUsuario) return res.status(400).json({ error: 'Datos de entrada inválidos. / Invalid input data.' });
+  if (guided && !req.body.action && mensajeUsuario === guidedTalk.START_TEXT) return res.status(400).json({ error: 'Datos de entrada inválidos. / Invalid input data.' }); // el marcador de arranque no es un mensaje de la persona (sin él no hay vía libre de los topes)
   const userId = req.user.id;
   const requestId = req.body.requestId;
   let replyLang = normalizeLang(req.body.lang) ?? 'es';
@@ -236,12 +237,15 @@ router.post('/chat', guidedAction, validateBody({
       if (systemPrompt !== null && req.body.action !== 'start') {
         // ES-526: tope de respuestas y piso de presupuesto: sin IA, mensaje fijo con salida al Mapa. Un malestar de riesgo medio recibe además la nota de apoyo.
         const usage = await personUsage(userId);
-        const limit = answered >= guidedTalk.MAX_TALK_ANSWERS ? 'cap' : usage.configured && usage.remaining < guidedTalk.talkReserveTokens() ? 'reserved' : null;
+        // ES-529: «Saltar» tiene su propio tope (cuenta saltos, no respuestas); solo se calcula al saltar.
+        // QA H1: escribir a mano la frase fija de «Saltar» es un salto igual que el botón: no hay vía libre.
+        const skipped = req.body.action === 'skip' || guidedTalk.isSkip(mensajeUsuario) ? await guidedTalk.talkSkips(userId, turn ? turn.id : null) : 0;
+        const limit = answered >= guidedTalk.MAX_TALK_ANSWERS ? 'cap' : usage.configured && usage.remaining < guidedTalk.talkReserveTokens() ? 'reserved' : skipped >= guidedTalk.MAX_TALK_SKIPS ? 'skips' : null;
         if (limit) {
           const notice = guidedTalk.LIMIT_REPLY[limit][lang] ?? guidedTalk.LIMIT_REPLY[limit].es;
           const reply = risk.level === 'medium' ? `${notice}\n\n${buildSupportNote({ lang, country, registry: await loadSafetyRegistry() })}` : notice;
           await confirmTurn(reply);
-          return res.json({ reply, ...(requestId ? { requestId } : {}), limit: limit === 'cap' ? 'talk_cap' : 'talk_reserved' });
+          return res.json({ reply, ...(requestId ? { requestId } : {}), limit: limit === 'cap' ? 'talk_cap' : limit === 'skips' ? 'talk_skips' : 'talk_reserved' });
         }
       }
       if (systemPrompt === null) {
