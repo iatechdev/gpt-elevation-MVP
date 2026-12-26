@@ -182,9 +182,9 @@ async function readTalk(userId) {
     ready: facts.length > 0 && progress.ready,
     answers: Math.min(count, MAX_TALK_ANSWERS), maxAnswers: MAX_TALK_ANSWERS, // ES-526: el contador «n de 12»
     skips: Math.min(skips, MAX_TALK_SKIPS), maxSkips: MAX_TALK_SKIPS, // ES-529: «Saltar» se desactiva desde el servidor, también tras recargar
-    focus: total >= 2 && index <= total ? { index, total } : null, skillsConfirmed, // ES-533
-    limited: limitedNow(rows), // ES-533: lo último que dijo el asistente fue el mensaje fijo de tope o de reserva: la pantalla ofrece «Ver mis direcciones»
+    focus: total >= 2 && index <= total && count < total * FOCUS_EVERY ? { index, total } : null, skillsConfirmed, // ES-533: el indicador cede al aviso «suficiente» cuando ya se recorrieron las n experiencias
+    limited: count >= MAX_TALK_ANSWERS || limitedNow(rows), // ES-533 (QA H1): lo decide el servidor — cupo de respuestas agotado, o lo último que dijo el asistente fue el mensaje fijo de reserva: la pantalla ofrece «Ver mis direcciones»
   };
 }
 
-module.exports = { GUIDED_PROMPT, usableFacts, describeFacts, MODE, ACTIONS, START_REQUEST_ID, START_TEXT, SKIP_TEXT, OPENING_TURN, READY_ANSWERS, MAX_TALK_ANSWERS, MAX_TALK_SKIPS, FOCUS_EVERY, LIMIT_REPLY, talkReserveTokens, focusExperience, composeGuidedPrompt, talkProgress, talkCount, talkSkips, getTalkAnswers, readTalk };
+module.exports = { GUIDED_PROMPT, usableFacts, describeFacts, MODE, ACTIONS, START_REQUEST_ID, START_TEXT, SKIP_TEXT, OPENING_TURN, READY_ANSWERS, MAX_TALK_ANSWERS, MAX_TALK_SKIPS, isSkip, FOCUS_EVERY, LIMIT_REPLY, talkReserveTokens, focusExperience, composeGuidedPrompt, talkProgress, talkCount, talkSkips, getTalkAnswers, readTalk };

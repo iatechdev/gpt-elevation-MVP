@@ -29,7 +29,7 @@ test('«Saltar» se desactiva con el estado del servidor (sobrevive a recargar) 
 })
 
 test('indicador de experiencia: solo con foco válido del servidor y sin el tope alcanzado; el servidor decide n', () => {
-  assert.match(page, /\{focus && !atLimit && <p className="cm-field__hint">/)
+  assert.match(page, /\{focus && !atLimit && <p className="cm-field__hint" aria-live="polite">/)
   assert.match(api, /\(f\.total as number\) >= 2/) // con una sola experiencia no se muestra
 })
 

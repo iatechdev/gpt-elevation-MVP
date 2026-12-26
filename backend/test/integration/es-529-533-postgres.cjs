@@ -85,13 +85,30 @@ test('ES-529/533 Hablar: saltos y foco (PostgreSQL + HTTP)', { timeout: 600000 }
     const two = await person(2); assert.deepEqual((await talk(two)).focus, { index: 1, total: 2 });
   });
 
+  await t.test('ES-533: el indicador desaparece al recorrer las n experiencias', async () => {
+    const three = await person(3); const two = await person(2);
+    for (let i = 0; i < 9; i += 1) await say(three, `Tres ${i}`);
+    assert.equal((await talk(three)).focus, null);
+    for (let i = 0; i < 5; i += 1) await say(two, `Dos ${i}`);
+    assert.deepEqual((await talk(two)).focus, { index: 2, total: 2 });
+    await say(two, 'Dos 5'); assert.equal((await talk(two)).focus, null);
+  });
+
+  await t.test('ES-529 (QA H1): la frase de «Saltar» escrita a mano cuenta como salto (ES y EN) y el marcador de arranque escrito a mano se rechaza', async () => {
+    const who = await person(); const { SKIP_TEXT } = require('../../utils/guidedTalk'); const calls = provider.calls; let fixed = 0;
+    for (let i = 0; i < 25; i += 1) { const out = await say(who, SKIP_TEXT[i % 2 ? 'en' : 'es'], { lang: i % 2 ? 'en' : 'es' }); assert.equal(out.status, 200); if (out.body.limit === 'talk_skips') fixed += 1; }
+    assert.equal(provider.calls - calls, MAX_TALK_SKIPS); assert.equal(fixed, 25 - MAX_TALK_SKIPS);
+    assert.equal((await talk(who)).skips, MAX_TALK_SKIPS);
+    const start = await say(who, '[guided:start]'); assert.equal(start.status, 400);
+  });
+
   await t.test('ES-533: `limited` solo cuando lo último fue el mensaje fijo de tope o reserva; `skillsConfirmed` viene del servidor', async () => {
     const who = await person(); const directions = require('../../utils/directions');
     const real = directions.confirmedCapacities; const skillMap = require('../../utils/skillMap'); const realCatalog = skillMap.shared.requireCatalog;
     try {
       assert.equal((await talk(who)).limited, false); assert.equal((await talk(who)).skillsConfirmed, 0);
       for (let i = 0; i < MAX_TALK_ANSWERS; i += 1) await say(who, `Respuesta ${i}`);
-      assert.equal((await talk(who)).limited, false, 'la 12.ª respuesta fue normal');
+      assert.equal((await talk(who)).limited, true, 'QA H1: con el cupo agotado el servidor ya dice limited, sin necesitar una 13.ª respuesta');
       assert.equal((await say(who, 'Una más')).body.limit, 'talk_cap');
       assert.equal((await talk(who)).limited, true);
       directions.confirmedCapacities = async () => ['uno', 'dos']; skillMap.shared.requireCatalog = async () => ({ skills: new Map() });

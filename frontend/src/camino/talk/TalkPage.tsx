@@ -134,7 +134,7 @@ export function TalkPage() {
                     <textarea id="cm-talk-answer" ref={field} className="cm-input" rows={2} maxLength={4000} value={chat.input} disabled={locked || atLimit} onChange={event => chat.setInput(event.target.value)} />
                     <CaminoButton type="submit" variant={ready ? 'secondary' : 'primary'} disabled={locked || atLimit || !chat.input.trim()}>{l.send}</CaminoButton>
                   </div>
-                  {focus && !atLimit && <p className="cm-field__hint">{l.focus.replace('{k}', String(focus.index)).replace('{n}', String(focus.total))}</p>}
+                  {focus && !atLimit && <p className="cm-field__hint" aria-live="polite">{l.focus.replace('{k}', String(focus.index)).replace('{n}', String(focus.total))}</p>}
                   {count && <p className="cm-field__hint" aria-live="polite">{atLimit ? l.limitReached : l.counter.replace('{n}', String(count.answers)).replace('{max}', String(count.max))}</p>}
                 </div>
               </form>
