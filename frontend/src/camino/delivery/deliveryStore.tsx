@@ -1,5 +1,6 @@
 // ES-493: estado de «Entrega v2» en MEMORIA (no se guarda nada en el navegador: ni la traducción ni el contacto): sobrevive al cambiar de parte dentro de Entrega
 // y se pierde al recargar o salir, como dice la maqueta («no guardamos la traducción»). Todo el contenido lo arma el servidor; aquí solo se elige qué entra y se revisa.
+import { defaultAchievementExclusions } from './deliveryDefaults.ts'
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { SpaceError } from '../../space/api'
 import { downloadResume, EMPTY_CONTACT, readDelivery, type Contact, type Delivery, type DeliveryLang, type PdfExtras } from './deliveryApi'
@@ -20,6 +21,7 @@ export const DeliveryProvider = ({ children }: { children: ReactNode }) => { con
 function useDeliveryState() {
   const [outLang, setOutLangState] = useState<DeliveryLang>('es')
   const [exclude, setExclude] = useState<string[]>([])
+  const touched = useRef(false) // ES-530: la persona ya eligió qué entra; el valor por defecto de 6 logros no vuelve a tocar su selección
   const [profileOn, setProfileOn] = useState(true)
   const [contribOn, setContribOn] = useState(true)
   const [profileText, setProfileText] = useState<string | null>(null) // null = la frase fija del servidor
@@ -43,6 +45,15 @@ function useDeliveryState() {
     return () => controller.abort()
     // eslint-disable-next-line react-hooks/exhaustive-deps -- exclude entra por su clave ordenada
   }, [outLang, profileOn, contribOn, excludeKey, attempt])
+  // ES-530: 1–2 páginas por defecto. La primera vez que llega la lista de logros, si hay más de 6 y la persona aún no eligió nada, entran los 6 más recientes (por creación: id mayor) y el resto queda fuera de la hoja pero en la lista para agregarlo. Se decide una sola vez.
+  const defaultsDone = useRef(false)
+  useEffect(() => {
+    if (defaultsDone.current || read.status !== 'ready' || read.delivery.state !== 'ready' || !read.delivery.selection) return
+    defaultsDone.current = true
+    if (touched.current) return
+    const older = defaultAchievementExclusions(read.delivery.selection.stories.map(x => x.key))
+    if (older.length > 0) setExclude(older)
+  }, [read])
   useEffect(() => () => trAbort.current?.abort(), [])
   // ES-498: «Tu hoja se descargó» describe la elección anterior: al cambiar qué entra, el perfil o las tarjetas, deja de mostrarse.
   useEffect(() => { const clear = (d: Download): Download => (d.status === 'done' ? { status: 'idle' } : d); setDownloads(p => ({ es: clear(p.es), en: clear(p.en) })) }, [exclude, profileOn, contribOn, profileText])
@@ -53,7 +64,7 @@ function useDeliveryState() {
   const reload = useCallback(() => { setRead(prev => (prev.status === 'ready' ? prev : { status: 'loading' })); setAttempt(n => n + 1) }, [])
   const setOutLang = useCallback((l: DeliveryLang) => { setOutLangState(l); setDownload({ status: 'idle' }) }, [setDownload])
   const chooseTarget = useCallback((t: DeliveryLang | 'both') => { if (t === 'both') setBoth(true); else { setBoth(false); setOutLangState(t) } setDownload({ status: 'idle' }) }, [setDownload])
-  const setKeys = useCallback((keys: string[], out: boolean) => setExclude(prev => { const s = new Set(prev); keys.forEach(k => (out ? s.add(k) : s.delete(k))); return [...s] }), [])
+  const setKeys = useCallback((keys: string[], out: boolean) => { touched.current = true; setExclude(prev => { const s = new Set(prev); keys.forEach(k => (out ? s.add(k) : s.delete(k))); return [...s] }) }, [])
 
   const translate = useCallback(async () => {
     if (!approveAi || tr.busy) return

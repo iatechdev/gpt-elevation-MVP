@@ -58,6 +58,8 @@ export const readDraft = async (token: string) => parseDraft(await request(token
 export const discardDraft = async (token: string) => { await request(token, '/api/skill-map/backing/draft', { method: 'DELETE' }) }
 
 /** Confirma desde el borrador (sin IA). El servidor guarda, recalcula el nivel de cada capacidad y solo entonces consume el borrador (todo idempotente por `requestId`, que se reutiliza al reintentar). */
-export async function confirmDraft(token: string, accept: readonly string[], requestId: string): Promise<void> {
-  await request(token, '/api/skill-map/backing/confirm', { method: 'POST', body: json({ fromDraft: true, accept, requestId }) })
+/** ES-530: `edits` = frase que la persona editó antes de confirmar, por capacidad aceptada (el servidor la valida y limpia como al corregir un respaldo). */
+export async function confirmDraft(token: string, accept: readonly string[], requestId: string, edits: Readonly<Record<string, string>> = {}): Promise<void> {
+  const sent = Object.fromEntries(accept.filter(key => typeof edits[key] === 'string').map(key => [key, edits[key]]))
+  await request(token, '/api/skill-map/backing/confirm', { method: 'POST', body: json({ fromDraft: true, accept, requestId, ...(Object.keys(sent).length > 0 ? { edits: sent } : {}) }) })
 }

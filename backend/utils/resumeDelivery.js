@@ -10,7 +10,7 @@ const { DeliveryError, buildDocument, normalizeContact, contactLine, isLang, cle
 const { stripUnsupported } = require('./resumeGlyphs');
 const { askForJson, ProposalError, invalidOutput } = require('./aiProposals');
 const translation = require('./resumeTranslation');
-const { renderResumePdf } = require('./resumeDeliveryPdf');
+const { renderResumePdf, countPages } = require('./resumeDeliveryPdf');
 const { readBackedSource } = require('./resumeBacking');
 const { parseExclude, applyExclusions, buildSelection } = require('./resumeSelection');
 
@@ -62,6 +62,7 @@ async function getDelivery(userId, lang, { enriched = false, options = {}, exclu
   // D4 (Infra, 2026-12): también en modo enriquecido se exige hoja de vida confirmada; logros o palabras clave solos no hacen «listo» el documento.
   if (usable.length === 0) return { state: 'blocked', lang, document: null, counts };
   const result = { state: 'ready', lang, document: buildDocument({ lang, name, facts: usable, backing, options }), counts };
+  if (enriched) result.pages = await countPages(result.document); // ES-530: para avisar si pasa de 2 páginas (null = no se pudo calcular: no se avisa)
   if (enriched) result.selection = buildSelection({ lang, usable: source.usable, backing: source.backing, exclude: ex }); // ES-494: todo lo elegible, con lo que hoy está fuera
   return result;
 }

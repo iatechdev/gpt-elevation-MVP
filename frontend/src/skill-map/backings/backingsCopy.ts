@@ -6,6 +6,7 @@ export type BackingsCopy = {
   ledeL1: string; ledeL2: string; ledeL3: string; ledeL3NeedsLead: string; ledeL4: string; needLevel4: string
   from: string; whereConv: string; whereDirect: string; direct: string; conversation: string
   saysWhat: string; saysNot: string; confirmed: string; youSaid: string
+  editDraft: string; editDraftOf: string; editLabel: string; editHint: string; editEmpty: string; editSave: string
   correct: string; correctOf: string; correctLabel: string; correctHint: string; correctSave: string; correctSaving: string; correctCancel: string; correctEmpty: string; correctedTitle: string; correctedBody: string
   remove: string; removeOf: string; removeAsk: string; removeBody: string; removeYes: string; removeNo: string
   removedTitle: string; removedBody: string; backToNone: string; noneTitle: string; noneBody: string; tellGo: string; tellAnother: string
@@ -30,6 +31,7 @@ const es: BackingsCopy = {
   needLevel4: 'El nivel 4 necesita 3 respaldos distintos y que digas que lideras o enseñas esto.',
   from: 'Dónde:', whereConv: 'Paso 2 · Hablar', whereDirect: 'Registrado por ti', direct: 'Registrado por ti', conversation: 'Conversación',
   saysWhat: 'Cuentas qué hiciste', saysNot: 'Sin detalle de lo que hiciste', confirmed: 'Confirmado', youSaid: 'Lo que dijiste',
+  editDraft: 'Editar', editDraftOf: 'Editar la frase de {name}', editLabel: 'Tu frase (puedes editarla)', editHint: 'Cambia solo esta frase. Lo que dijiste en «Hablar» no cambia, y no se guarda nada hasta que confirmes.', editEmpty: 'Escribe una frase para guardar.', editSave: 'Guardar',
   correct: 'Corregir', correctOf: 'Corregir respaldo {n} de {name}', correctLabel: 'Tu frase (puedes corregirla)',
   correctHint: 'Cambia solo esta frase. El origen, la fecha y lo que dijiste no cambian. Si es otra experiencia, mejor quita este respaldo y cuéntala aparte.',
   correctSave: 'Guardar corrección', correctSaving: 'Guardando…', correctCancel: 'Cancelar', correctEmpty: 'Escribe una frase para guardar la corrección.',
@@ -71,6 +73,7 @@ const en: BackingsCopy = {
   needLevel4: 'Level 4 needs 3 different backings and that you say you lead or teach this.',
   from: 'Where:', whereConv: 'Step 2 · Talk', whereDirect: 'Recorded by you', direct: 'Recorded by you', conversation: 'Conversation',
   saysWhat: 'You say what you did', saysNot: 'No detail of what you did', confirmed: 'Confirmed', youSaid: 'What you said',
+  editDraft: 'Edit', editDraftOf: 'Edit the sentence for {name}', editLabel: 'Your sentence (you can edit it)', editHint: 'Only this sentence changes. What you said in “Talk” stays as it is, and nothing is saved until you confirm.', editEmpty: 'Write a sentence to save.', editSave: 'Save',
   correct: 'Edit', correctOf: 'Edit backing {n} for {name}', correctLabel: 'Your sentence (you can edit it)',
   correctHint: 'This changes only the sentence. The source, the date and what you said do not change. If it is another experience, better remove this backing and tell it separately.',
   correctSave: 'Save edit', correctSaving: 'Saving…', correctCancel: 'Cancel', correctEmpty: 'Write a sentence to save the edit.',
