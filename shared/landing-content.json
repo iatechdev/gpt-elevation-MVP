@@ -141,8 +141,8 @@
   { "key": "landing.modules.skillmap.status", "es": "Disponible", "en": "Available" },
   {
     "key": "landing.modules.skillmap.body",
-    "es": "Un mapa de tus capacidades construido con tu experiencia y muestras de tu trabajo. Explica qué evidencia muestra cada capacidad y te ayuda a comparar opciones, elegir qué aprender y probar una ruta.",
-    "en": "A map of your capabilities built from your experience and work samples. It shows what evidence shows each capability and helps you compare options, choose what to learn and test a route."
+    "es": "Un mapa de tus capacidades construido con tu experiencia y muestras de tu trabajo. Explica qué evidencia hay detrás de cada capacidad y te ayuda a comparar opciones, elegir qué aprender y probar una ruta.",
+    "en": "A map of your capabilities built from your experience and work samples. It shows what evidence is behind each capability and helps you compare options, choose what to learn and test a route."
   },
   { "key": "landing.modules.nontechnical", "es": "Funciona también para profesiones no tecnológicas.", "en": "It also works for non-technical professions." },
   {
@@ -302,8 +302,8 @@
   },
   {
     "key": "landing.skillmap.p1.body",
-    "es": "Cada sugerencia indica qué parte de tu experiencia la muestra.",
-    "en": "Each suggestion shows which part of your experience shows it."
+    "es": "Cada sugerencia indica de qué parte de tu experiencia sale.",
+    "en": "Each suggestion shows which part of your experience it comes from."
   },
   {
     "key": "landing.skillmap.p2.title",
@@ -629,7 +629,7 @@
   },
   {
     "key": "landing.portada.hint_q",
-    "es": "¿La frase tiene que ver con la sugerencia?",
+    "es": "¿La frase coincide con la sugerencia?",
     "en": "Does the phrase match the suggestion?"
   },
   {
