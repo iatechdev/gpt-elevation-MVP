@@ -825,6 +825,10 @@
     "denied": [],
     "session": true
   },
+  "GET /api/user/delivery/selection": {
+    "denied": [],
+    "session": true
+  },
   "GET /api/user/talk/": {
     "denied": [],
     "session": true
@@ -1790,6 +1794,10 @@
     "session": true
   },
   "PUT /api/user/context/": {
+    "denied": [],
+    "session": true
+  },
+  "PUT /api/user/delivery/selection": {
     "denied": [],
     "session": true
   },

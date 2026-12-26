@@ -172,3 +172,24 @@ export async function downloadResume(lang: DeliveryLang, contact: Contact, extra
   document.body.appendChild(link); link.click(); link.remove()
   setTimeout(() => URL.revokeObjectURL(url), 10000)
 }
+
+/** ES-534: la selección de la hoja se conserva. El servidor la resuelve (valor por defecto y logros nuevos incluidos) y es de la persona de la sesión. */
+export type SavedSelection = { saved: boolean; exclude: string[] }
+const KEY = /^(?:[fe][1-9]\d{0,9}|k[a-z0-9_.-]{1,48})$/
+const parseSaved = (body: unknown): SavedSelection => {
+  const b = body as { saved?: unknown; exclude?: unknown } | null
+  if (!b || typeof b.saved !== 'boolean' || !Array.isArray(b.exclude) || b.exclude.some(k => typeof k !== 'string' || !KEY.test(k))) throw new SpaceError(502)
+  return { saved: b.saved, exclude: b.exclude as string[] }
+}
+export async function readSelection(signal: AbortSignal): Promise<SavedSelection> {
+  const response = await timed(`${backend}/api/user/delivery/selection`, { headers: { Authorization: `Bearer ${tokenOf()}` } }, signal, 15000)
+  if (!response.ok) throw new SpaceError(response.status, await codeOf(response))
+  return parseSaved(await response.json().catch(() => null))
+}
+/** Reemplazo completo (idempotente). `keepalive` deja que el último cambio llegue aunque la persona cierre o salga de la pantalla. */
+/** `seen` = las claves de logro que la pantalla mostró: el servidor las valida contra los logros de la persona (un logro que no vio sigue la regla de «nuevo»). */
+export async function saveSelection(exclude: string[], seen: string[], signal?: AbortSignal, keepalive = false): Promise<SavedSelection> {
+  const response = await timed(`${backend}/api/user/delivery/selection`, { method: 'PUT', keepalive, headers: { Authorization: `Bearer ${tokenOf()}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ exclude: [...exclude].sort(), seen: [...seen].sort() }) }, signal, 15000)
+  if (!response.ok) throw new SpaceError(response.status, await codeOf(response))
+  return parseSaved(await response.json().catch(() => null))
+}

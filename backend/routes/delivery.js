@@ -2,12 +2,14 @@
 //   GET  /api/user/delivery?lang=es|en   → { state: 'ready' | 'blocked', lang, document, counts } (vista previa; el contacto no va aquí)
 //   POST /api/user/delivery/resume.pdf   { lang, contact?: { city, email, phone, link } } → application/pdf (POST para que el contacto no viaje en la URL)
 //   POST /api/user/delivery/translation  { sourceLang, targetLang, approveAi: true, enriched? } → { sourceHash, items: [{ id, original, translation }] } (ES-490; nada se guarda)
+//   GET/PUT /api/user/delivery/selection → ES-534: la selección de la hoja (qué queda fuera) se conserva; { saved, exclude, seen } / { exclude } → { saved, exclude }
 // ES-489: `?enriched=1` (GET) y `enriched: true` (POST) suman logros confirmados y palabras clave con respaldo; sin ellos el contrato de ES-471 no cambia.
 // El titular es siempre req.user.id (sin ids en la URL ni en el cuerpo). Nunca se guarda ni se registra el contacto ni el contenido.
 const router = require('express').Router();
 const rateLimit = require('express-rate-limit');
 const { DeliveryError, getDelivery, generateResume, proposeTranslation } = require('../utils/resumeDelivery');
 const { respondError } = require('../utils/aiProposals');
+const { getSelection, saveSelection } = require('../utils/deliverySelection');
 
 router.use((req, res, next) => {
   res.set('Cache-Control', 'no-store');
@@ -43,6 +45,22 @@ router.get('/', async (req, res) => {
     const exclude = typeof q === 'string' ? q : q === undefined ? undefined : Array.isArray(q) && q.every((v) => typeof v === 'string') ? q.join(',') : null;
     res.json(await getDelivery(req.user.id, lang, { enriched, options, exclude })); // ES-489: sin enriched, el contrato de ES-471 no cambia
   } catch (error) { fail(res, error); }
+});
+
+// ES-534: la selección de la hoja (qué queda fuera) se conserva entre recargas y sesiones. Siempre de req.user.id; solo claves. PUT = reemplazo completo (idempotente).
+const selectionLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  limit: () => Number(process.env.DELIVERY_SELECTION_RATE_MAX) || 60, // propuesta sin base empírica
+  keyGenerator: (req) => `delivery-selection-${req.user.id}`,
+  standardHeaders: true, legacyHeaders: false,
+  validate: { keyGeneratorIpFallback: false },
+  message: { code: 'rate_limited', error: 'Demasiados cambios seguidos. Inténtalo en un momento. / Too many changes in a row. Please try again shortly.' },
+});
+router.get('/selection', async (req, res) => {
+  try { res.json(await getSelection(req.user.id)); } catch (error) { fail(res, error); }
+});
+router.put('/selection', selectionLimiter, async (req, res) => {
+  try { res.json(await saveSelection(req.user.id, req.body)); } catch (error) { fail(res, error); }
 });
 
 router.post('/resume.pdf', pdfLimiter, async (req, res) => {

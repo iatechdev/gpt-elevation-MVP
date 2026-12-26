@@ -87,6 +87,25 @@ test('ES-281 PostgreSQL + HTTP: matriz A/B de propietario y rol, y contrato cris
     assert.deepEqual(problems, []);
   });
 
+  // ES-534 · /api/user/delivery/selection no lleva ids (el dueño sale de la sesión): A/B real = A nunca lee ni mueve la fila de B, aunque mande el UserId de B.
+  await t.test('ES-534 selección de la hoja: A no lee ni cambia la de B (sin ids: el dueño sale de la sesión)', async () => {
+    const problems = [];
+    const sel = (u) => q('SELECT * FROM "DeliverySelections" WHERE "UserId"=$1', [u.id]);
+    await q('INSERT INTO "DeliverySelections" ("UserId", excluded, seen, "createdAt", "updatedAt") VALUES ($1, $2, $3, now(), now())', [B.id, JSON.stringify(['k-canario-b']), '[]']);
+    const before = JSON.stringify(await sel(B));
+    const aGet = await http(A, 'GET', '/api/user/delivery/selection');
+    if (aGet.status !== 200 || aGet.body.saved !== false || JSON.stringify(aGet.body).includes('canario')) problems.push('GET de A vio la de B: ' + JSON.stringify(aGet.body).slice(0, 80));
+    for (const body of [{ exclude: [], seen: [], UserId: B.id }, { exclude: [], seen: [], userId: B.id }, { exclude: ['f1'], seen: [] }]) {
+      const res = await http(A, 'PUT', '/api/user/delivery/selection', body);
+      if (res.status >= 500) problems.push('PUT de A: 5xx');
+      if (JSON.stringify(await sel(B)) !== before) problems.push('PUT de A cambió la fila de B: ' + JSON.stringify(body));
+    }
+    if ((await sel(A)).length !== 1 || (await sel(A))[0].UserId !== A.id) problems.push('el PUT válido de A debía escribir solo la suya');
+    const own = await http(B, 'GET', '/api/user/delivery/selection');
+    if (own.status !== 200 || own.body.saved !== true || !own.body.exclude.includes('k-canario-b')) problems.push('control positivo: B no recupera la suya ' + JSON.stringify(own.body).slice(0, 80));
+    assert.deepEqual(problems, []);
+  });
+
   // ── Lado profesional: otro profesional (T2) sobre filas de T1 y de su paciente P ────────────────────────────
   const PROFESSIONAL = [
     { name: 'sesión del profesional', make: () => seed('TherapySessions', { therapistId: T1.id, patientId: P.id, status: 'scheduled', scheduledAt: new Date(Date.now() + 3600000) }),

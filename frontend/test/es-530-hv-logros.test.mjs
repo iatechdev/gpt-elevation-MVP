@@ -17,7 +17,7 @@ test('por defecto quedan fuera todos los logros salvo los 6 más recientes (id m
 test('el valor por defecto se decide una sola vez y no pisa lo que la persona ya eligió', () => {
   const store = read('../src/camino/delivery/deliveryStore.tsx')
   assert.match(store, /const touched = useRef\(false\)/)
-  assert.match(store, /touched\.current = true; setExclude/) // cualquier elección de la persona lo marca
+  assert.match(store, /touched\.current = true; dirty\.current = true; setExclude/) // cualquier elección de la persona lo marca
   assert.match(store, /if \(defaultsDone\.current \|\| read\.status !== 'ready'/)
   assert.match(store, /defaultsDone\.current = true\n\s+if \(touched\.current\) return/)
 })

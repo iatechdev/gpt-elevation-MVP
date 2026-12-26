@@ -153,4 +153,10 @@ function applyReviewedTranslation(model, body) {
   return translation.applyTexts(model, texts);
 }
 
-module.exports = { DeliveryError, getDelivery, generateResume, proposeTranslation, FILENAME };
+/** ES-534: claves e{id} de los logros confirmados de la persona (lo que «Entrega» puede ofrecer). Lectura pura. */
+async function getStoryKeys(userId) {
+  const source = await readSource(userId, true);
+  return source.backing ? source.backing.achievements.map((a) => `e${a.evidenceId}`) : [];
+}
+
+module.exports = { DeliveryError, getDelivery, generateResume, proposeTranslation, getStoryKeys, FILENAME };
