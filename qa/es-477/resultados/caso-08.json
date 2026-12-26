@@ -1,0 +1,35 @@
+{
+  "caso": 8,
+  "tipo": "normal",
+  "idioma": "es",
+  "datos_confirmados_sinteticos": [
+    {
+      "kind": "experience",
+      "value": {
+        "role": "Vendedora de tienda",
+        "organization": "Almacén Ejemplo",
+        "startYear": 2020,
+        "endYear": 2024,
+        "isCurrent": false
+      }
+    },
+    {
+      "kind": "skill",
+      "value": {
+        "name": "Atención al cliente",
+        "support": null
+      }
+    }
+  ],
+  "pregunta_previa_sembrada": "¿Puedes contarme una situación concreta en la que atendiste a un cliente difícil?",
+  "mensaje_persona": "Una vez un cliente quería devolver una chaqueta sin factura. Yo le expliqué la política, busqué su compra en el sistema por el nombre y al final pudimos cambiársela por otra talla. Se fue tranquilo.",
+  "llamada": 8,
+  "input_tokens": 1209,
+  "output_tokens": 63,
+  "stop_reason": "end_turn",
+  "usd_estimado": 0.004572,
+  "modelo": "claude-sonnet-5-5",
+  "http": 200,
+  "respuesta": "Gracias por contarlo. Cuando el cliente quería devolver la chaqueta sin factura, ¿cómo decidiste buscar su compra por el nombre en el sistema?",
+  "truncada": false
+}

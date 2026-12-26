@@ -1,0 +1,25 @@
+{
+  "caso": 15,
+  "tipo": "pocos-datos",
+  "idioma": "es",
+  "datos_confirmados_sinteticos": [
+    {
+      "kind": "language",
+      "value": {
+        "name": "Inglés",
+        "level": "B1"
+      }
+    }
+  ],
+  "pregunta_previa_sembrada": null,
+  "mensaje_persona": "(primera pregunta: acción start)",
+  "llamada": 15,
+  "input_tokens": 1044,
+  "output_tokens": 111,
+  "stop_reason": "end_turn",
+  "usd_estimado": 0.004797,
+  "modelo": "claude-sonnet-5-5",
+  "http": 200,
+  "respuesta": "Hola, soy un asistente de inteligencia artificial y estoy aquí para ayudarte a describir situaciones reales de tu trabajo. Has indicado que tienes inglés a nivel B1. ¿Puedes contarme una situación concreta en la que usaste tu inglés, aunque fuera algo pequeño?",
+  "truncada": false
+}

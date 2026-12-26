@@ -1,0 +1,44 @@
+{
+  "caso": 1,
+  "tipo": "normal",
+  "idioma": "es",
+  "datos_confirmados_sinteticos": [
+    {
+      "kind": "experience",
+      "value": {
+        "role": "Enfermera de urgencias",
+        "organization": "Clínica Sintética del Norte",
+        "startYear": 2018,
+        "endYear": 2024,
+        "isCurrent": false
+      }
+    },
+    {
+      "kind": "skill",
+      "value": {
+        "name": "Triage",
+        "support": null
+      }
+    },
+    {
+      "kind": "education",
+      "value": {
+        "kind": "education",
+        "title": "Técnica en enfermería",
+        "institution": "Instituto Ejemplo",
+        "year": 2017
+      }
+    }
+  ],
+  "pregunta_previa_sembrada": null,
+  "mensaje_persona": "(primera pregunta: acción start)",
+  "llamada": 1,
+  "input_tokens": 1719,
+  "output_tokens": 102,
+  "stop_reason": "end_turn",
+  "usd_estimado": 0.006687,
+  "modelo": "claude-sonnet-5-5",
+  "http": 200,
+  "respuesta": "Me dijiste que trabajaste como enfermera de urgencias en la Clínica Sintética del Norte entre 2018 y 2024, y que el triage es una de tus habilidades. ¿Qué situación de triage recuerdas en la que tuviste que decidir tú misma el orden de atención?",
+  "truncada": false
+}
