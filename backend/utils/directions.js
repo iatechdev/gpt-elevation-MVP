@@ -335,5 +335,5 @@ async function revokeForConsent(userId, transaction) {
 
 module.exports = {
   MAX_ANSWERS, MIN_ANSWERS, MAX_DIRECTIONS, MAX_TOKENS, CLAIM_MS, MARKET_TERMS, instructions, validateDirections, hasMarketTerm, hasGenderOrAgeMark, GENDER_TERMS, hasUnknownProperNoun, directionId,
-  readDirections, generateDirections, chooseDirection, skipDirections, deleteDirections, revokeForConsent,
+  confirmedCapacities, readDirections, generateDirections, chooseDirection, skipDirections, deleteDirections, revokeForConsent,
 };

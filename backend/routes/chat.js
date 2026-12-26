@@ -236,12 +236,14 @@ router.post('/chat', guidedAction, validateBody({
       if (systemPrompt !== null && req.body.action !== 'start') {
         // ES-526: tope de respuestas y piso de presupuesto: sin IA, mensaje fijo con salida al Mapa. Un malestar de riesgo medio recibe además la nota de apoyo.
         const usage = await personUsage(userId);
-        const limit = answered >= guidedTalk.MAX_TALK_ANSWERS ? 'cap' : usage.configured && usage.remaining < guidedTalk.talkReserveTokens() ? 'reserved' : null;
+        // ES-529: «Saltar» tiene su propio tope (cuenta saltos, no respuestas); solo se calcula al saltar.
+        const skipped = req.body.action === 'skip' ? await guidedTalk.talkSkips(userId, turn ? turn.id : null) : 0;
+        const limit = answered >= guidedTalk.MAX_TALK_ANSWERS ? 'cap' : usage.configured && usage.remaining < guidedTalk.talkReserveTokens() ? 'reserved' : skipped >= guidedTalk.MAX_TALK_SKIPS ? 'skips' : null;
         if (limit) {
           const notice = guidedTalk.LIMIT_REPLY[limit][lang] ?? guidedTalk.LIMIT_REPLY[limit].es;
           const reply = risk.level === 'medium' ? `${notice}\n\n${buildSupportNote({ lang, country, registry: await loadSafetyRegistry() })}` : notice;
           await confirmTurn(reply);
-          return res.json({ reply, ...(requestId ? { requestId } : {}), limit: limit === 'cap' ? 'talk_cap' : 'talk_reserved' });
+          return res.json({ reply, ...(requestId ? { requestId } : {}), limit: limit === 'cap' ? 'talk_cap' : limit === 'skips' ? 'talk_skips' : 'talk_reserved' });
         }
       }
       if (systemPrompt === null) {

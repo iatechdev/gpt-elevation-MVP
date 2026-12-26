@@ -24,6 +24,8 @@ const READY_ANSWERS = 3;
 // Al llegar a cualquiera de los dos, la respuesta es un mensaje fijo ES/EN SIN IA que lleva al Mapa. Lo ya escrito se conserva.
 const MAX_TALK_ANSWERS = 12;
 const FOCUS_EVERY = 3;
+// ES-529 · «Saltar» llama a la IA y no cuenta como respuesta: tope propio de saltos (sin IA al llegar) para que no se evada el presupuesto saltando sin fin. Punto de partida sin base empírica.
+const MAX_TALK_SKIPS = 6;
 const DEFAULT_TALK_RESERVE_TOKENS = 60000;
 const talkReserveTokens = (env = process.env) => { const raw = String(env.AI_TALK_RESERVE_TOKENS ?? '').trim(); const n = /^\d{1,8}$/.test(raw) ? Number(raw) : NaN; return Number.isInteger(n) && n <= 10000000 ? n : DEFAULT_TALK_RESERVE_TOKENS; };
 const LIMIT_REPLY = {
@@ -35,6 +37,17 @@ const LIMIT_REPLY = {
     es: 'Para que puedas armar tu mapa y ver tu dirección, dejo de hacerte más preguntas por ahora. Lo que escribiste queda guardado. Sigue con «Ir al mapa».',
     en: 'So that you can build your map and see your direction, I will stop asking more questions for now. What you wrote is saved. Continue with “Go to the map”.',
   },
+  skips: {
+    es: 'Ya saltaste varias preguntas. Puedes contar algo de tu trabajo o seguir con el mapa.',
+    en: 'You have skipped several questions. You can tell something about your work or continue to the map.',
+  },
+};
+const isSkip = (text) => text === SKIP_TEXT.es || text === SKIP_TEXT.en;
+// ES-529: un turno cuya respuesta fue uno de estos mensajes fijos (sin IA) no cuenta para ningún tope: se reconoce por la respuesta guardada, sin migración.
+const isLimitReply = (turn) => {
+  if (!turn.replyContent) return false;
+  const reply = desencriptar(turn.replyContent);
+  return Object.values(LIMIT_REPLY).some((notice) => Object.values(notice).some((text) => reply === text || reply.startsWith(`${text}\n\n`)));
 };
 const SCAN_LIMIT = 200;
 const MAX_FACTS_CHARS = 12000;
@@ -109,11 +122,25 @@ async function talkProgress(userId) {
 // QA 2 (B1/C1): con `beforeTurnId` se cuentan los turnos ANTERIORES a ese (por id) que ya respondieron o siguen en curso (pendientes recientes): cada solicitud, aunque llegue en paralelo,
 // ocupa un lugar propio y solo la que cabe en el tope llama a la IA, sin candados ni esperas. Un turno fallido libera su lugar; uno pendiente que murió lo libera tras PENDING_WINDOW_MS.
 const PENDING_WINDOW_MS = 120000;
-async function talkCount(userId, beforeTurnId = null) {
+async function guidedTurns(userId, beforeTurnId) {
   const where = { UserId: userId, mode: MODE, [Op.or]: [{ status: 'completed' }, { status: 'pending', updatedAt: { [Op.gt]: new Date(Date.now() - PENDING_WINDOW_MS) } }] };
   if (beforeTurnId !== null) where.id = { [Op.lt]: beforeTurnId };
-  const turns = await ChatTurn.findAll({ where, attributes: ['userContent'] });
-  return turns.filter((turn) => { const text = readText(turn); return text && !isFixed(text) && !explicitPauseLanguage(text); }).length;
+  return (await ChatTurn.findAll({ where, attributes: ['userContent', 'replyContent'] })).filter((turn) => !isLimitReply(turn)); // ES-529: un turno que recibió un mensaje fijo de límite no ocupa lugar
+}
+async function talkCount(userId, beforeTurnId = null) {
+  return (await guidedTurns(userId, beforeTurnId)).filter((turn) => { const text = readText(turn); return text && !isFixed(text) && !explicitPauseLanguage(text); }).length;
+}
+/** ES-529 · Saltos dados (mismo criterio de lugar propio por turno que talkCount). */
+async function talkSkips(userId, beforeTurnId = null) {
+  return (await guidedTurns(userId, beforeTurnId)).filter((turn) => isSkip(readText(turn))).length;
+}
+/** ES-533 · Capacidades confirmadas de la persona (misma regla que Dirección). 0 si el catálogo no está publicado. */
+async function confirmedSkillsCount(userId) {
+  try {
+    const directions = require('./directions'); // aquí y no arriba: directions importa este módulo
+    const skillMap = require('./skillMap');
+    return (await directions.confirmedCapacities(userId, await skillMap.shared.requireCatalog())).length;
+  } catch { return 0; }
 }
 
 /**
@@ -129,20 +156,35 @@ async function getTalkAnswers(userId) {
     .map(({ id, text }) => ({ id, text: redactSecrets(normalizeText(text)) }));
 }
 
+const limitedNow = (rows) => {
+  const last = [...rows].reverse().find((m) => m.role === 'assistant');
+  const text = last ? desencriptar(last.content) : '';
+  return ['cap', 'reserved'].some((key) => Object.values(LIMIT_REPLY[key]).some((notice) => text === notice || text.startsWith(`${notice}\n\n`)));
+};
+
 /** Lo que necesita la pantalla: lo confirmado, la conversación guiada propia y si ya se puede ofrecer el mapa. */
 async function readTalk(userId) {
-  const [facts, rows, progress, count] = await Promise.all([
+  const [facts, rows, progress, count, skips, skillsConfirmed] = await Promise.all([
     usableFacts(userId),
     Message.findAll({ where: { UserId: userId, mode: MODE }, order: [['createdAt', 'ASC'], ['id', 'ASC']] }),
     talkProgress(userId),
     talkCount(userId),
+    talkSkips(userId),
+    confirmedSkillsCount(userId),
   ]);
+  // ES-533: «Experiencia k de n» solo con 2 o más experiencias confirmadas; n no pasa de 4 (12 respuestas / 3 por experiencia).
+  const jobs = facts.filter((fact) => fact.kind === 'experience').length;
+  const total = Math.min(jobs, Math.floor(MAX_TALK_ANSWERS / FOCUS_EVERY));
+  const index = jobs ? (Math.floor(Math.min(count, MAX_TALK_ANSWERS - 1) / FOCUS_EVERY) % jobs) + 1 : 0;
   return {
     facts: facts.map(({ id, kind, value }) => ({ id, kind, value })),
     messages: rows.map((m) => ({ role: m.role === 'assistant' ? 'bot' : 'user', text: desencriptar(m.content), ...(m.truncated ? { truncated: true } : {}) })),
     ready: facts.length > 0 && progress.ready,
     answers: Math.min(count, MAX_TALK_ANSWERS), maxAnswers: MAX_TALK_ANSWERS, // ES-526: el contador «n de 12»
+    skips: Math.min(skips, MAX_TALK_SKIPS), maxSkips: MAX_TALK_SKIPS, // ES-529: «Saltar» se desactiva desde el servidor, también tras recargar
+    focus: total >= 2 && index <= total ? { index, total } : null, skillsConfirmed, // ES-533
+    limited: limitedNow(rows), // ES-533: lo último que dijo el asistente fue el mensaje fijo de tope o de reserva: la pantalla ofrece «Ver mis direcciones»
   };
 }
 
-module.exports = { GUIDED_PROMPT, usableFacts, describeFacts, MODE, ACTIONS, START_REQUEST_ID, START_TEXT, SKIP_TEXT, OPENING_TURN, READY_ANSWERS, MAX_TALK_ANSWERS, FOCUS_EVERY, LIMIT_REPLY, talkReserveTokens, focusExperience, composeGuidedPrompt, talkProgress, talkCount, getTalkAnswers, readTalk };
+module.exports = { GUIDED_PROMPT, usableFacts, describeFacts, MODE, ACTIONS, START_REQUEST_ID, START_TEXT, SKIP_TEXT, OPENING_TURN, READY_ANSWERS, MAX_TALK_ANSWERS, MAX_TALK_SKIPS, FOCUS_EVERY, LIMIT_REPLY, talkReserveTokens, focusExperience, composeGuidedPrompt, talkProgress, talkCount, talkSkips, getTalkAnswers, readTalk };

@@ -2,7 +2,7 @@
 // historial propio. Cuándo se puede ofrecer el mapa lo decide el servidor (`ready`); la pantalla no sabe por qué no.
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { CaminoButton, CaminoScope, StateMessage } from '../components'
-import { MAP_BUILD_ROUTE, REVIEW_ROUTE } from '../caminoApi'
+import { MAP_BUILD_ROUTE, REVIEW_ROUTE, STEP_ROUTES } from '../caminoApi'
 import { mainText } from '../understood/understoodLogic'
 import { useLanguage } from '../../i18n/useLanguage'
 import { SpaceError } from '../../space/api'
@@ -21,10 +21,15 @@ export function TalkPage() {
   const [facts, setFacts] = useState<TalkFact[]>([])
   const [ready, setReady] = useState(false)
   const [count, setCount] = useState<{ answers: number; max: number } | null>(null) // ES-526: «n de 12»
+  const [skips, setSkips] = useState<{ n: number; max: number } | null>(null) // ES-529: «Saltar» se desactiva con lo que dice el servidor, también tras recargar
+  const [focus, setFocus] = useState<{ index: number; total: number } | null>(null) // ES-533: «Experiencia k de n»
+  const [directions, setDirections] = useState(false) // ES-533: tope o reserva alcanzado y con capacidades confirmadas
   const load = useCallback(async (session: string) => {
     const talk = await readTalk(session)
     setFacts(talk.facts); setReady(talk.ready)
     setCount(talk.answers !== null && talk.maxAnswers ? { answers: talk.answers, max: talk.maxAnswers } : null)
+    setSkips(talk.skips !== null && talk.maxSkips ? { n: talk.skips, max: talk.maxSkips } : null)
+    setFocus(talk.focus); setDirections(talk.limited && talk.skillsConfirmed >= 1)
     return talk.messages
   }, [])
   const chat = usePersonalChat(lang, true, 'guided', load)
@@ -77,6 +82,7 @@ export function TalkPage() {
   const off = action.status === 'error' && action.code === 'ai_budget_not_configured'
   const blocked = (loaded && facts.length === 0) || code === 'nothing_confirmed'
   const atLimit = count !== null && count.answers >= count.max // ES-526: al tope el servidor ya no llama a la IA; la caja se cierra y la salida es el mapa
+  const skipsOut = skips !== null && skips.n >= skips.max
   const locked = busy || !loaded // ES-478: un envío anterior sin confirmar NO cierra la caja
   const submit = () => {
     if (locked || !chat.input.trim()) return
@@ -128,13 +134,16 @@ export function TalkPage() {
                     <textarea id="cm-talk-answer" ref={field} className="cm-input" rows={2} maxLength={4000} value={chat.input} disabled={locked || atLimit} onChange={event => chat.setInput(event.target.value)} />
                     <CaminoButton type="submit" variant={ready ? 'secondary' : 'primary'} disabled={locked || atLimit || !chat.input.trim()}>{l.send}</CaminoButton>
                   </div>
+                  {focus && !atLimit && <p className="cm-field__hint">{l.focus.replace('{k}', String(focus.index)).replace('{n}', String(focus.total))}</p>}
                   {count && <p className="cm-field__hint" aria-live="polite">{atLimit ? l.limitReached : l.counter.replace('{n}', String(count.answers)).replace('{max}', String(count.max))}</p>}
                 </div>
               </form>
+              {directions && !busy && <div className="cm-actions"><CaminoButton to={STEP_ROUTES.direction}>{l.toDirections}</CaminoButton></div>}
               <div className="cm-actions">
-                <CaminoButton variant="secondary" disabled={locked} onClick={() => { refocus.current = true; void run('skip') }}>{l.skip}</CaminoButton>
+                <CaminoButton variant="secondary" disabled={locked || skipsOut} aria-describedby={skipsOut ? 'cm-talk-skips' : undefined} onClick={() => { refocus.current = true; void run('skip') }}>{l.skip}</CaminoButton>
                 <CaminoButton variant="quiet" to="/app/camino">{l.pause}</CaminoButton>
               </div>
+              {skipsOut && <p id="cm-talk-skips" className="cm-field__hint">{l.skipsReached}</p>}
             </>}
           </>}
         <p className="cm-risk">{l.risk}</p>
