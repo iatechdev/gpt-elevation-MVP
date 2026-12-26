@@ -51,8 +51,8 @@
   },
   {
     "key": "landing.portada.hero.sentence",
-    "es": "Cuentas situaciones reales de tu trabajo. Elevation te ayuda a ver qué capacidades muestran y a armar un mapa de lo que ya puedes respaldar.",
-    "en": "You describe real situations from your work. Elevation helps you see which capabilities they show, and builds a map of what you can already back up."
+    "es": "Cuentas situaciones reales de tu trabajo. Elevation te ayuda a ver qué capacidades muestran y a armar un mapa de lo que ya puedes mostrar.",
+    "en": "You describe real situations from your work. Elevation helps you see which capabilities they show, and builds a map of what you can already show."
   },
   {
     "key": "landing.portada.hero.cta_demo",
@@ -106,8 +106,8 @@
   },
   {
     "key": "landing.portada.hero.reach",
-    "es": "Lo que ya puedes respaldar",
-    "en": "What you can already back up"
+    "es": "Lo que ya puedes mostrar",
+    "en": "What you can already show"
   },
   {
     "key": "landing.portada.hero.level",
@@ -121,8 +121,8 @@
   },
   {
     "key": "landing.portada.hero.caption",
-    "es": "Ilustración: cuanto más respaldas con evidencia, más se levanta tu mapa y más terreno reconoces como tuyo. No predice ni promete empleo.",
-    "en": "Illustration: the more you back up with evidence, the more your map rises and the more ground you recognise as yours. It does not predict or promise a job."
+    "es": "Ilustración: cuanto más muestras con evidencia, más se levanta tu mapa y más terreno reconoces como tuyo. No predice ni promete empleo.",
+    "en": "Illustration: the more you show with evidence, the more your map rises and the more ground you recognise as yours. It does not predict or promise a job."
   },
   {
     "key": "landing.portada.hero.replay",
@@ -151,8 +151,8 @@
   },
   {
     "key": "landing.portada.hero.alt",
-    "es": "Mapa animado de ejemplo: un terreno plano se levanta hasta formar relieve. Un punto marca «Tú estás aquí», una bandera marca «Tu siguiente paso» y un círculo muestra lo que ya puedes respaldar.",
-    "en": "Animated example map: flat ground rises into relief. A point marks “You are here”, a flag marks “Your next step” and a circle shows what you can already back up."
+    "es": "Mapa animado de ejemplo: un terreno plano se levanta hasta formar relieve. Un punto marca «Tú estás aquí», una bandera marca «Tu siguiente paso» y un círculo muestra lo que ya puedes mostrar.",
+    "en": "Animated example map: flat ground rises into relief. A point marks “You are here”, a flag marks “Your next step” and a circle shows what you can already show."
   },
   {
     "key": "landing.portada.glance.title",
@@ -186,8 +186,8 @@
   },
   {
     "key": "landing.portada.glance.get.b",
-    "es": "Un registro de evidencias que es tuyo, un mapa que muestra qué respalda cada capacidad y, cuando haya catálogo publicado, rutas para comparar.",
-    "en": "A record of evidence that is yours, a map showing what supports each capability and, once a catalogue is published, routes to compare."
+    "es": "Un registro de evidencias que es tuyo, un mapa que muestra la evidencia de cada capacidad y, cuando haya catálogo publicado, rutas para comparar.",
+    "en": "A record of evidence that is yours, a map showing the evidence behind each capability and, once a catalogue is published, routes to compare."
   },
   {
     "key": "landing.portada.not.title",
@@ -286,13 +286,13 @@
   },
   {
     "key": "landing.portada.demo.s4.t",
-    "es": "Tu mapa muestra lo que puedes respaldar",
-    "en": "Your map shows what you can back up"
+    "es": "Tu mapa muestra lo que puedes mostrar",
+    "en": "Your map shows what you can show"
   },
   {
     "key": "landing.portada.demo.s4.b",
     "es": "Cada curva marca un nivel con evidencia. Lo plano todavía no tiene evidencia: no es un déficit. El nivel no certifica.",
-    "en": "Each contour marks a level backed by evidence. Flat ground has no evidence yet: it is not a deficit. The level does not certify anything."
+    "en": "Each contour marks a level with evidence. Flat ground has no evidence yet: it is not a deficit. The level does not certify anything."
   },
   {
     "key": "landing.portada.demo.cap_label",
@@ -322,7 +322,7 @@
   {
     "key": "landing.portada.demo.level1",
     "es": "Nivel 1 de 4 · con tu evidencia",
-    "en": "Level 1 of 4 · backed by your evidence"
+    "en": "Level 1 of 4 · with your evidence"
   },
   {
     "key": "landing.portada.demo.nolevel",
@@ -406,8 +406,8 @@
   },
   {
     "key": "landing.portada.journey.s5.b",
-    "es": "Cuando haya un catálogo publicado, dirás tus restricciones y verás rutas, comparando lo que pide cada una con lo que ya respaldaste con evidencia. Podrás elegir una y anotar un experimento corto. Los recordatorios todavía no existen.",
-    "en": "Once a catalogue is published, you will state your constraints and see routes, comparing what each one asks for with what you have already backed with evidence. You will be able to choose one and note a short experiment. Reminders do not exist yet."
+    "es": "Cuando haya un catálogo publicado, dirás tus restricciones y verás rutas, comparando lo que pide cada una con lo que ya mostraste con evidencia. Podrás elegir una y anotar un experimento corto. Los recordatorios todavía no existen.",
+    "en": "Once a catalogue is published, you will state your constraints and see routes, comparing what each one asks for with what you have already shown with evidence. You will be able to choose one and note a short experiment. Reminders do not exist yet."
   },
   {
     "key": "landing.portada.journey.s1.g",
@@ -416,8 +416,8 @@
   },
   {
     "key": "landing.portada.journey.s3.g",
-    "es": "Una imagen de qué respalda cada nivel. Lo plano no es un déficit y el nivel no certifica.",
-    "en": "A picture of what supports each level. Flat ground is not a deficit, and the level does not certify anything."
+    "es": "Una imagen de la evidencia detrás de cada nivel. Lo plano no es un déficit y el nivel no certifica.",
+    "en": "A picture of the evidence behind each level. Flat ground is not a deficit, and the level does not certify anything."
   },
   {
     "key": "landing.portada.journey.s4.g",
@@ -426,8 +426,8 @@
   },
   {
     "key": "landing.portada.journey.s5.g",
-    "es": "Opciones para comparar y ver qué te falta respaldar. Sin porcentajes ni promesas de empleo.",
-    "en": "Options to compare, and a view of what you have not backed yet. No percentages and no job promises."
+    "es": "Opciones para comparar y ver qué te falta mostrar. Sin porcentajes ni promesas de empleo.",
+    "en": "Options to compare, and a view of what you have not shown yet. No percentages and no job promises."
   },
   {
     "key": "landing.portada.journey.s2.g",

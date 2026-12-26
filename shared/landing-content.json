@@ -141,8 +141,8 @@
   { "key": "landing.modules.skillmap.status", "es": "Disponible", "en": "Available" },
   {
     "key": "landing.modules.skillmap.body",
-    "es": "Un mapa de tus capacidades construido con tu experiencia y muestras de tu trabajo. Explica qué evidencia respalda cada capacidad y te ayuda a comparar opciones, elegir qué aprender y probar una ruta.",
-    "en": "A map of your capabilities built from your experience and work samples. It shows what evidence backs each capability and helps you compare options, choose what to learn and test a route."
+    "es": "Un mapa de tus capacidades construido con tu experiencia y muestras de tu trabajo. Explica qué evidencia muestra cada capacidad y te ayuda a comparar opciones, elegir qué aprender y probar una ruta.",
+    "en": "A map of your capabilities built from your experience and work samples. It shows what evidence shows each capability and helps you compare options, choose what to learn and test a route."
   },
   { "key": "landing.modules.nontechnical", "es": "Funciona también para profesiones no tecnológicas.", "en": "It also works for non-technical professions." },
   {
@@ -168,7 +168,7 @@
     "es": "Tus evidencias y tu SkillMap.",
     "en": "Your evidence and your SkillMap."
   },
-  { "key": "landing.journey.4.body", "es": "Cuentas casos de tu trayectoria y ves qué capacidades respaldan.", "en": "You describe cases from your career and see what capabilities they support." },
+  { "key": "landing.journey.4.body", "es": "Cuentas casos de tu trayectoria y ves qué capacidades muestran.", "en": "You describe cases from your career and see what capabilities they show." },
   { "key": "landing.journey.5.number", "es": "05", "en": "05" },
   { "key": "landing.journey.5.title", "es": "Compara tres rutas.", "en": "Compare three routes." },
   { "key": "landing.journey.5.body", "es": "Continuidad, adyacente y exploratoria, con fuentes, barreras y brechas.", "en": "Continuity, adjacent and exploratory, with sources, barriers and gaps." },
@@ -302,8 +302,8 @@
   },
   {
     "key": "landing.skillmap.p1.body",
-    "es": "Cada sugerencia indica qué parte de tu experiencia la respalda.",
-    "en": "Each suggestion shows which part of your experience supports it."
+    "es": "Cada sugerencia indica qué parte de tu experiencia la muestra.",
+    "en": "Each suggestion shows which part of your experience shows it."
   },
   {
     "key": "landing.skillmap.p2.title",
@@ -372,7 +372,7 @@
     "es": "¿El SkillMap certifica mis capacidades?",
     "en": "Does SkillMap certify my capabilities?"
   },
-  {"key":"landing.faq.a5","es":"No. Muestra qué evidencia respalda cada capacidad. Aceptar una capacidad candidata no acredita un nivel.","en":"No. It shows what evidence supports each capability. Accepting a candidate capability does not certify a level."},
+  {"key":"landing.faq.a5","es":"No. Muestra qué evidencia hay detrás de cada capacidad. Aceptar una capacidad candidata no acredita un nivel.","en":"No. It shows what evidence is behind each capability. Accepting a candidate capability does not certify a level."},
   {"key":"landing.faq.q6","es":"¿Me garantizan un empleo?","en":"Do you guarantee a job?"},
   {"key":"landing.faq.a6","es":"No. Conseguir empleo depende de condiciones externas y no forma parte de lo que ofrecemos.","en":"No. Getting a job depends on external conditions and is not part of what we offer."},
   {"key":"landing.faq.q7","es":"¿Sirve para profesiones no técnicas?","en":"Does it work for non-technical professions?"},
@@ -469,7 +469,7 @@
   },
   {
     "key": "landing.portada.lead",
-    "es": "Cuenta una situación real de tu trabajo. SkillMap te ayuda a reconocer las capacidades que aparecen en ella y a revisar qué evidencia las respalda. Tú decides qué sugerencias aceptar.",
+    "es": "Cuenta una situación real de tu trabajo. SkillMap te ayuda a reconocer las capacidades que aparecen en ella y a revisar qué evidencia hay detrás de ellas. Tú decides qué sugerencias aceptar.",
     "en": "Describe a real situation from your work. SkillMap helps you recognise the capabilities in it and review the evidence behind them. You decide which suggestions to accept."
   },
   {
@@ -549,8 +549,8 @@
   },
   {
     "key": "landing.portada.hint_yes",
-    "es": "Sí, la respalda",
-    "en": "Yes, it supports it"
+    "es": "Sí, la muestra",
+    "en": "Yes, it shows it"
   },
   {
     "key": "landing.portada.hint_no",
@@ -599,8 +599,8 @@
   },
   {
     "key": "landing.portada.st2b",
-    "es": "Mira qué parte de tu relato respalda cada una.",
-    "en": "See which part of your account supports each one."
+    "es": "Mira qué parte de tu relato muestra cada una.",
+    "en": "See which part of your account shows each one."
   },
   {
     "key": "landing.portada.st3",
@@ -629,8 +629,8 @@
   },
   {
     "key": "landing.portada.hint_q",
-    "es": "¿La frase respalda la sugerencia?",
-    "en": "Does the phrase support the suggestion?"
+    "es": "¿La frase tiene que ver con la sugerencia?",
+    "en": "Does the phrase match the suggestion?"
   },
   {
     "key": "landing.portada.steps_heading",

@@ -2762,8 +2762,8 @@
    "archivo": "p-brujula.js"
   },
   "hr_map_p": {
-   "es": "Tu relieve de capacidades: solo sube donde hay respaldo.",
-   "en": "Your relief of capabilities: it only rises where there is support.",
+   "es": "Tu relieve de capacidades: solo sube donde hay ejemplos de tu trabajo.",
+   "en": "Your relief of capabilities: it only rises where there are examples of your work.",
    "archivo": "p-brujula.js"
   },
   "hr_catalog": {
@@ -4332,8 +4332,8 @@
    "archivo": "p-evidencia.js"
   },
   "e2_dd_p": {
-   "es": "Se borra con todas sus versiones. Los niveles que registraste sobre ella quedan sin respaldo.",
-   "en": "It is removed with all its versions. Levels you recorded on it are left without backing.",
+   "es": "Se borra con todas sus versiones. Los niveles que registraste sobre ella quedan sin ejemplos.",
+   "en": "It is removed with all its versions. Levels you recorded on it are left without examples.",
    "archivo": "p-evidencia.js"
   },
   "e2_dd_ok": {
@@ -4512,8 +4512,8 @@
    "archivo": "p-evidencia.js"
   },
   "f_smp_h": {
-   "es": "Un enlace o un fragmento que respalde lo que cuentas. No subas datos de otras personas.",
-   "en": "A link or an excerpt that backs what you tell. Do not upload other people’s data.",
+   "es": "Un enlace o un fragmento que muestre lo que cuentas. No subas datos de otras personas.",
+   "en": "A link or an excerpt that shows what you tell. Do not upload other people’s data.",
    "archivo": "p-evidencia.js"
   },
   "f_smp_no": {
@@ -4577,8 +4577,8 @@
    "archivo": "p-evidencia.js"
   },
   "rv_w": {
-   "es": "Al confirmar, esta evidencia puede respaldar un nivel. Puedes editarla después y se crea una versión nueva.",
-   "en": "Once confirmed, this evidence can back a level. You can edit it later and a new version is created.",
+   "es": "Al confirmar, esta evidencia puede contar para un nivel. Puedes editarla después y se crea una versión nueva.",
+   "en": "Once confirmed, this evidence can count toward a level. You can edit it later and a new version is created.",
    "archivo": "p-evidencia.js"
   },
   "rv_chk": {
@@ -4847,8 +4847,8 @@
    "archivo": "p-hojas.js"
   },
   "rs_back_s": {
-   "es": "Con respaldo en el texto",
-   "en": "Backed by the text",
+   "es": "Con ejemplo en el texto",
+   "en": "Shown in the text",
    "archivo": "p-hojas.js"
   },
   "rs_class": {
@@ -4872,8 +4872,8 @@
    "archivo": "p-hojas.js"
   },
   "rs_nosup": {
-   "es": "No hay frase que la respalde, así que no se puede elegir.",
-   "en": "There is no phrase backing it, so it cannot be picked.",
+   "es": "No hay frase que la muestre, así que no se puede elegir.",
+   "en": "There is no phrase showing it, so it cannot be picked.",
    "archivo": "p-hojas.js"
   },
   "rs_none": {
@@ -5168,7 +5168,7 @@
   },
   "mp_rad_p": {
    "es": "Cada eje es una capacidad y el anillo exterior es el nivel 4. Una capacidad sin punto no tiene nivel con evidencia: no es un cero.",
-   "en": "Each axis is a capability and the outer ring is level 4. A capability with no point has no level backed by evidence: it is not a zero.",
+   "en": "Each axis is a capability and the outer ring is level 4. A capability with no point has no level with evidence: it is not a zero.",
    "archivo": "p-mapa.js"
   },
   "mp_rad_gap": {
@@ -5392,8 +5392,8 @@
    "archivo": "p-mapa.js"
   },
   "mp_conf": {
-   "es": "Confianza del respaldo: {c}",
-   "en": "Confidence of the support: {c}",
+   "es": "Confianza en los ejemplos: {c}",
+   "en": "Confidence in the examples: {c}",
    "archivo": "p-mapa.js"
   },
   "mp_c_low": {
@@ -5457,8 +5457,8 @@
    "archivo": "p-mapa.js"
   },
   "mp_stale_h": {
-   "es": "La evidencia que respaldaba este resultado ya no está vigente.",
-   "en": "The evidence that backed this result is no longer current.",
+   "es": "La evidencia de este resultado ya no está vigente.",
+   "en": "The evidence behind this result is no longer current.",
    "archivo": "p-mapa.js"
   },
   "mp_rev_why": {
@@ -5487,8 +5487,8 @@
    "archivo": "p-mapa.js"
   },
   "mp_n_rev": {
-   "es": "Revisa si tu evidencia respalda este nivel; puedes cambiar el nivel o agregar evidencia.",
-   "en": "Check whether your evidence supports this level; you can change the level or add evidence.",
+   "es": "Revisa si tu evidencia muestra este nivel; puedes cambiar el nivel o agregar evidencia.",
+   "en": "Check whether your evidence shows this level; you can change the level or add evidence.",
    "archivo": "p-mapa.js"
   },
   "mp_reg": {
@@ -5552,13 +5552,13 @@
    "archivo": "p-mapa.js"
   },
   "mp_rg_i": {
-   "es": "Tu nivel es tu valoración, respaldada por tu evidencia: no certifica. Solo cuenta lo que tú confirmas.",
-   "en": "Your level is your own assessment, backed by your evidence: it does not certify. Only what you confirm counts.",
+   "es": "Tu nivel es tu valoración, hecha con tu evidencia: no certifica. Solo cuenta lo que tú confirmas.",
+   "en": "Your level is your own assessment, made with your evidence: it does not certify. Only what you confirm counts.",
    "archivo": "p-mapa.js"
   },
   "mp_rg_1": {
-   "es": "1 · Elige la evidencia que respalda tu nivel (de 1 a 8)",
-   "en": "1 · Choose the evidence that backs your level (1 to 8)",
+   "es": "1 · Elige la evidencia de tu nivel (de 1 a 8)",
+   "en": "1 · Choose the evidence for your level (1 to 8)",
    "archivo": "p-mapa.js"
   },
   "mp_rg_2": {
@@ -5822,8 +5822,8 @@
    "archivo": "p-mapa.js"
   },
   "ai_wnone": {
-   "es": "No declaraste autonomía en la evidencia citada, así que el nivel no tiene tope. Revisa que la evidencia lo respalde.",
-   "en": "You did not declare autonomy in the cited evidence, so the level has no cap. Check that the evidence supports it.",
+   "es": "No declaraste autonomía en la evidencia citada, así que el nivel no tiene tope. Revisa que la evidencia lo muestre.",
+   "en": "You did not declare autonomy in the cited evidence, so the level has no cap. Check that the evidence shows it.",
    "archivo": "p-mapa.js"
   },
   "ai_nt": {
@@ -10207,8 +10207,8 @@
    "archivo": "p-siguiente.js"
   },
   "sp_tr_y": {
-   "es": "Respaldada por tus evidencias",
-   "en": "Backed by your evidence",
+   "es": "Con tus evidencias",
+   "en": "With your evidence",
    "archivo": "p-siguiente.js"
   },
   "sp_tr_n": {

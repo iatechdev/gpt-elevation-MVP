@@ -153,7 +153,7 @@ async function confirmProposals(userId, rawBody) {
 
   for (const r of rows) { // ES-470: el techo se vuelve a comprobar con las evidencias vigentes al confirmar
     const ceiling = await skillMap.levelCeiling(userId, r.cited, r.proposal.skillKey);
-    if (r.level > ceiling.max) throw new ProposalError(422, 'level_above_ceiling', `Con los respaldos confirmados, el nivel más alto posible es ${ceiling.max}.`, `With the confirmed backing, the highest possible level is ${ceiling.max}.`, { skillKey: r.skill.skillKey });
+    if (r.level > ceiling.max) throw new ProposalError(422, 'level_above_ceiling', `Con los ejemplos confirmados, el nivel más alto posible es ${ceiling.max}.`, `With the confirmed examples, the highest possible level is ${ceiling.max}.`, { skillKey: r.skill.skillKey });
   }
 
   for (let attempt = 1; ; attempt++) {

@@ -181,7 +181,7 @@ async function selfAssess(userId, body) {
   });
   const ceiling = await levelCeiling(userId, cited, input.skillKey);
   if (input.level > ceiling.max) {
-    throw new SkillMapError(422, 'level_above_ceiling', `Con los respaldos confirmados, el nivel más alto posible es ${ceiling.max}.`, `With the confirmed backing, the highest possible level is ${ceiling.max}.`, { ceiling: ceiling.max });
+    throw new SkillMapError(422, 'level_above_ceiling', `Con los ejemplos confirmados, el nivel más alto posible es ${ceiling.max}.`, `With the confirmed examples, the highest possible level is ${ceiling.max}.`, { ceiling: ceiling.max });
   }
   const { confidence, code } = confidenceFor(cited);
   const autonomies = cited.map((e) => AUTONOMY_LEVEL[e.payload.autonomy]).filter(Boolean);

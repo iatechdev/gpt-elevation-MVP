@@ -24,7 +24,7 @@ const MAX_QUOTE = 300;
 const isPlain = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 const bad = () => new SkillMapError(400, 'invalid_input', 'Datos inválidos.', 'Invalid data.');
 const notFound = () => new SkillMapError(404, 'unknown_skill', 'Habilidad fuera del catálogo.', 'Skill is not in the catalog.');
-const evidenceNotFound = () => new SkillMapError(404, 'evidence_not_found', 'Respaldo no encontrado.', 'Backing not found.');
+const evidenceNotFound = () => new SkillMapError(404, 'evidence_not_found', 'Ejemplo no encontrado.', 'Example not found.');
 const derivedId = (prefix, ...parts) => `${prefix}-${createHash('sha256').update(parts.join('|')).digest('hex').slice(0, 40)}`;
 
 async function requireSkill(skillKey) {

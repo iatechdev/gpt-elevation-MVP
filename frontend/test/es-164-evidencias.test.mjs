@@ -24,9 +24,9 @@ test('ES-164: textos ES/EN del filtro, borrar, revisar e incierto, sin promesas 
   assert.equal(evidenceEs['evidence.filter_none'], 'No hay evidencias con este estado.'); assert.equal(evidenceEn['evidence.filter_none'], 'No entries with this status.')
   assert.equal(evidenceEs['evidence.filter_show_all'], 'Ver todas'); assert.equal(evidenceEn['evidence.filter_show_all'], 'Show all')
   assert.equal(evidenceEs['evidence.delete_body'], 'Se borra con todas sus versiones. Los niveles que registraste sobre ella quedan sin ejemplos. No se puede deshacer.')
-  assert.equal(evidenceEn['evidence.delete_body'], 'It is deleted with all its versions. Any levels you recorded on it are left without support. This cannot be undone.')
+  assert.equal(evidenceEn['evidence.delete_body'], 'It is deleted with all its versions. Any levels you recorded on it are left without examples. This cannot be undone.')
   assert.equal(evidenceEs['evidence.review_effect'], 'Al confirmar, esta versión queda como ejemplo de tu nivel.')
-  assert.equal(evidenceEn['evidence.review_effect'], 'Once confirmed, this version supports your level.')
+  assert.equal(evidenceEn['evidence.review_effect'], 'Once confirmed, this version stands as an example of your level.')
   assert.equal(evidenceEs['evidence.uncertain_write'], 'Tu texto sigue aquí. Reintenta y no se duplica.')
   assert.equal(evidenceEn['evidence.uncertain_write'], 'Your text is still here. Retry and it will not be duplicated.')
   // la línea de revisión no promete un nivel concreto

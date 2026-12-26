@@ -25,7 +25,7 @@ export const armarCopy: Record<'es' | 'en', ArmarCopy> = {
     eyebrow: 'Paso 3 de 5 · Mapa', title1: 'Armar', title2: 'mi mapa',
     checking: 'Revisando tu mapa…',
     consentTitle: 'Armar tu mapa con lo que contaste',
-    consentRead: `La IA lee lo que respondiste en «Hablar» (hasta ${READ_LIMIT} mensajes) para proponerte qué capacidades respalda lo que contaste.`,
+    consentRead: `La IA lee lo que respondiste en «Hablar» (hasta ${READ_LIMIT} mensajes) para proponerte qué capacidades muestra lo que contaste.`,
     points: [
       'No lee tu diario, tus estados de ánimo ni las respuestas del asistente.',
       'Los textos que el sistema marca como de riesgo se saltan: no se leen.',
@@ -52,7 +52,7 @@ export const armarCopy: Record<'es' | 'en', ArmarCopy> = {
     eyebrow: 'Step 3 of 5 · Map', title1: 'Build', title2: 'my map',
     checking: 'Checking your map…',
     consentTitle: 'Build your map from what you shared',
-    consentRead: `The AI reads what you answered in “Talk” (up to ${READ_LIMIT} messages) to suggest which abilities what you shared backs up.`,
+    consentRead: `The AI reads what you answered in “Talk” (up to ${READ_LIMIT} messages) to suggest which abilities what you shared shows.`,
     points: [
       'It does not read your journal, your mood entries or the assistant’s replies.',
       'Texts the system flags as risky are skipped: they are not read.',

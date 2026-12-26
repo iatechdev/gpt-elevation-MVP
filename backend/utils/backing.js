@@ -182,7 +182,7 @@ async function confirmFromDraft(userId, rawBody) {
     const again = await replayConfirmed(userId, rawBody.requestId, accept);
     if (again) return again;
   }
-  if (!draft) throw new ProposalError(410, 'draft_not_found', 'No hay respaldos por confirmar o ya vencieron.', 'There are no backings to confirm, or they expired.');
+  if (!draft) throw new ProposalError(410, 'draft_not_found', 'No hay ejemplos por confirmar o ya vencieron.', 'There are no examples to confirm, or they expired.');
   // ES-530: la persona puede editar la frase de cada propuesta ANTES de confirmar. Solo claves aceptadas y del propio borrador; misma limpieza y reglas que corregir un respaldo.
   const edits = parseEdits(rawBody.edits, accept);
   const byKey = new Map(draft.proposals.map((p) => [p.skillKey, edits.has(p.skillKey) ? { ...p, payload: skillBackings.applySentence(p.payload, edits.get(p.skillKey)) } : p]));
