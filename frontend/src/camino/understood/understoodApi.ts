@@ -51,3 +51,21 @@ export async function saveReview(changes: readonly Change[], loaded: readonly Fa
   } catch { /* tampoco se pudo leer */ }
   return { status: 'error' }
 }
+
+export type AddResult =
+  | { status: 'added'; fact: Fact }
+  | { status: 'duplicate' } | { status: 'contact' } | { status: 'limit' } | { status: 'invalid' } | { status: 'error' }
+
+/** ES-532: agrega una experiencia como dato confirmado de la persona. Idempotente por `requestId`: reintentar tras un fallo de red no duplica. */
+export async function addExperience(value: Fact['value'], requestId: string): Promise<AddResult> {
+  try {
+    const response = await request('/api/user/resume-facts', { method: 'POST', body: JSON.stringify({ requestId, kind: 'experience', value }) })
+    const body = await response.json().catch(() => null) as { code?: string; fact?: unknown } | null
+    if (response.ok) { const facts = parseFacts({ facts: [body?.fact] }); if (facts?.length === 1) return { status: 'added', fact: facts[0] } }
+    else if (response.status === 409 && body?.code === 'duplicate') return { status: 'duplicate' }
+    else if (response.status === 409 && body?.code === 'facts_limit') return { status: 'limit' }
+    else if (response.status === 422 && body?.code === 'contact_not_allowed') return { status: 'contact' }
+    else if (response.status === 400) return { status: 'invalid' }
+  } catch { /* sin respuesta */ }
+  return { status: 'error' }
+}

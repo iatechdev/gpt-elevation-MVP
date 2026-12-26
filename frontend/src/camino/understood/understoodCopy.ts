@@ -22,6 +22,13 @@ const es = {
   emptyTitle: 'Todavía no hay datos de esta hoja de vida para revisar', emptyBody: 'Puede que aún no la hayamos leído o que no hayamos encontrado datos claros en ella. Súbela otra vez para intentarlo, o sube otro PDF.', emptyAction: 'Subir mi hoja de vida',
   savedNone: 'Guardado. Ahora no hay ningún dato confirmado, así que Hablar queda en espera hasta que confirmes uno.',
   openFromResumes: 'Revisar lo que entendimos',
+  // ES-532 (HU-09, texto nuevo): agregar una experiencia a mano
+  addButton: 'Agregar nueva experiencia', addTitle: 'Cuéntanos una experiencia más',
+  addRole: 'Cargo', addRolePh: 'Ej.: Coordinación de logística', addOrg: 'Organización', addOrgPh: 'Ej.: Transportes Andina', addStart: 'Año de inicio', addEnd: 'Año de fin', addCurrent: 'Trabajo aquí actualmente',
+  addSubmit: 'Agregar', addCancel: 'Cancelar', adding: 'Agregando…',
+  addedLive: 'Agregamos «{role}». Ya la puede usar «Hablar»; el Mapa la reflejará cuando la cuentes y confirmes tus ejemplos de trabajo.', addedTell: 'Contarla en Hablar',
+  errRole: 'Escribe el cargo.', errYears: 'Revisa los años: entre 1950 y {year}, y el inicio no puede ser posterior al fin.', errOrg: 'La organización es demasiado larga.',
+  errContact: 'No incluyas correo, teléfono ni enlaces.', errDuplicate: 'Esa experiencia ya está en tu lista.', errLimit: 'Llegaste al máximo de datos. Quita alguno antes de agregar otro.', errAdd: 'No pudimos agregarla. No se cambió nada. Intenta de nuevo.',
 }
 const en: typeof es = {
   eyebrow: 'Step 1 of 5 · Résumé · 2 of 2',
@@ -46,6 +53,12 @@ const en: typeof es = {
   emptyTitle: 'There are no details from this résumé to review yet', emptyBody: 'We may not have read it yet, or we may not have found clear information in it. Upload it again to try, or upload another PDF.', emptyAction: 'Upload my résumé',
   savedNone: 'Saved. Nothing is confirmed right now, so Talk will wait until you confirm one item.',
   openFromResumes: 'Review what we understood',
+  addButton: 'Add new experience', addTitle: 'Tell us about one more experience',
+  addRole: 'Role', addRolePh: 'E.g., Logistics coordination', addOrg: 'Organization', addOrgPh: 'E.g., Andina Transport', addStart: 'Start year', addEnd: 'End year', addCurrent: 'I currently work here',
+  addSubmit: 'Add', addCancel: 'Cancel', adding: 'Adding…',
+  addedLive: 'We added “{role}”. Talk can use it now; the Map will reflect it once you tell it and confirm your examples of work.', addedTell: 'Tell it in Talk',
+  errRole: 'Enter the role.', errYears: 'Check the years: between 1950 and {year}, and the start cannot be after the end.', errOrg: 'The organization is too long.',
+  errContact: 'Do not include email, phone or links.', errDuplicate: 'That experience is already on your list.', errLimit: 'You reached the maximum number of items. Remove one before adding another.', errAdd: 'We couldn’t add it. Nothing was changed. Try again.',
 }
 export const understoodCopy = { es, en }
 export type UnderstoodCopy = typeof es

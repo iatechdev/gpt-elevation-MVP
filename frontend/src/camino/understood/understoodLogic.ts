@@ -99,3 +99,28 @@ export function afterLostResponse(loaded: readonly Fact[], fresh: readonly Fact[
   if (applied) return 'saved'
   return changes.every(change => find(fresh, change.id)?.version === change.expectedVersion) ? 'untouched' : 'changed'
 }
+
+// ── ES-532 (HU-09): «Agregar nueva experiencia» ────────────────────────────────────────────────────────────────────────────────────
+export type NewExperienceForm = { role: string; organization: string; startYear: string; endYear: string; isCurrent: boolean }
+export const EMPTY_EXPERIENCE: NewExperienceForm = { role: '', organization: '', startYear: '', endYear: '', isCurrent: false }
+export type NewExperienceError = 'role' | 'years'
+const MIN_YEAR = 1950
+/** Valida como el servidor (cargo obligatorio ≤120, organización ≤120, años enteros 1950–año actual, inicio ≤ fin, «actual» sin año de fin). */
+export function validateNewExperience(form: NewExperienceForm, currentYear: number): { value: FactValue | null; errors: NewExperienceError[] } {
+  const errors: NewExperienceError[] = []
+  const role = form.role.trim().replace(/[ \t]+/g, ' ')
+  if (!role || role.length > MAIN_FIELD.experience.max) errors.push('role')
+  const parse = (text: string): number | null | 'bad' => {
+    const clean = text.trim()
+    if (!clean) return null
+    if (!/^\d{4}$/.test(clean)) return 'bad'
+    const year = Number(clean)
+    return year < MIN_YEAR || year > currentYear ? 'bad' : year
+  }
+  const startYear = parse(form.startYear); const endYear = form.isCurrent ? null : parse(form.endYear)
+  if (startYear === 'bad' || endYear === 'bad' || (typeof startYear === 'number' && typeof endYear === 'number' && startYear > endYear)) errors.push('years')
+  if (errors.length) return { value: null, errors }
+  const organization = form.organization.trim().replace(/[ \t]+/g, ' ')
+  return { value: { role, organization: organization && organization.length <= 120 ? organization : null, startYear: startYear as number | null, endYear: endYear as number | null, isCurrent: form.isCurrent }, errors }
+}
+export const organizationTooLong = (form: NewExperienceForm) => form.organization.trim().length > 120
