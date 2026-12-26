@@ -68,7 +68,7 @@ const source = (fact) => ({ factId: fact.id, origin: fact.origin });
 function profileSentence(lang, { role, organization, years, skills }) {
   const where = organization ? (lang === 'es' ? ` con experiencia en ${organization}` : ` with experience at ${organization}`) : '';
   const when = years ? ` (${years})` : '';
-  const backed = skills && skills.length ? (lang === 'es' ? ` Capacidades con respaldo: ${skills.join(', ')}.` : ` Skills with backing: ${skills.join(', ')}.`) : '';
+  const backed = skills && skills.length ? (lang === 'es' ? ` Capacidades: ${skills.join(', ')}.` : ` Skills: ${skills.join(', ')}.`) : '';
   return `${role}${where}${when}.${backed}`;
 }
 // ES-520 · El PDF no repite ideas ni mezcla personas gramaticales. Es lectura de lo que la persona ya confirmó: no se reescribe ni se inventa nada, solo se OMITE.

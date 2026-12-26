@@ -41,7 +41,7 @@ test('QA2-542-02/04: sin ningún respaldo que quede, la palabra clave se retira 
   const half = buildSelection({ lang: 'es', usable, backing, exclude: new Set(['e5']) }).keywords[0];
   assert.deepEqual([half.excluded, half.withoutBacking], [false, false]);
   const doc = buildDocument({ lang: 'es', name: 'Ana', facts: out.usable, backing: out.backing });
-  assert.ok(!JSON.stringify(doc).includes('Capacidades con respaldo') && !doc.sections.some((s) => s.key === 'contribution'));
+  assert.ok(!JSON.stringify(doc).includes('Capacidades:') && !doc.sections.some((s) => s.key === 'contribution'));
   assert.deepEqual([...parseExclude(['f1', 'f1', 'f1'])], ['f1']);
   assert.equal(parseExclude(Array.from({ length: 600 }, () => 'f1')).size, 1);
   assert.throws(() => parseExclude(Array.from({ length: 501 }, (_, i) => `f${i + 1}`)), (e) => e.status === 400);
