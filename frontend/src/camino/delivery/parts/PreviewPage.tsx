@@ -1,16 +1,16 @@
 // ES-493 · Parte 3 «Vista previa»: la hoja tal como saldrá (el servidor la arma con lo confirmado y lo elegido); en inglés se aplica el texto traducido que haya.
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { CaminoButton, StateMessage } from '../../components'
 import { useDelivery } from '../deliveryStore'
 import { applyTexts, textsOf } from '../deliveryTranslation'
-import { Bar, Gate, Preview, Sources, BASE, useV2 } from './shared'
+import { Bar, CheckRow, Gate, Preview, Sources, BASE, useV2 } from './shared'
 
 export function PreviewPage() { return <Gate part={3} title="pv">{d => <Body d={d} />}</Gate> }
 
 type Ready = Parameters<Parameters<typeof Gate>[0]['children']>[0]
 function Body({ d }: { d: Ready }) {
-  const { l } = useV2(); const s = useDelivery()
+  const { l } = useV2(); const s = useDelivery(); const [showOrigins, setShowOrigins] = useState(true) // ES-543: las etiquetas son solo de esta vista
   const seg = (lang: 'es' | 'en') => <button type="button" className="dl-seg" aria-pressed={s.outLang === lang} onClick={() => s.setOutLang(lang)}>{lang === 'es' ? l.es : l.en}</button>
     const doc = useMemo(() => {
       const base = d.document
@@ -31,7 +31,7 @@ function Body({ d }: { d: Ready }) {
       {left > 0 && <StateMessage kind="info" title={l.leftOut(left)}>{l.leftOutBody}</StateMessage>}
       {doc.omitted > 0 && <StateMessage kind="info" title={l.omittedTitle}>{l.omittedBody}</StateMessage>}
       <div className="dl-split">
-        <div><Preview doc={doc} contact={s.contact} l={l} profileText={s.profileOn ? s.profileText : null} /></div>
+        <div><CheckRow checked={showOrigins} onChange={setShowOrigins} label={l.showOrigins} /><p className="dl-note">{l.originsNote}</p><Preview doc={doc} contact={s.contact} l={l} profileText={s.profileOn ? s.profileText : null} showOrigins={showOrigins} /></div>
         <div>
           <section className="cm-card"><h2 className="dl-h2">{l.atsTitle}</h2><ul className="dl-list">{l.ats.map(x => <li key={x}>{x}</li>)}</ul><p className="dl-note">{l.noPromise}</p></section>
           <section className="cm-card"><h2 className="dl-h2">{l.whereTitle}</h2>

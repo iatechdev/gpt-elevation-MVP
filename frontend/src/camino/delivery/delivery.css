@@ -86,3 +86,12 @@
 .dl-addrow { display: flex; gap: .6rem; align-items: center; flex-wrap: wrap; }
 .dl-addrow .cm-input { flex: 1 1 14rem; }
 .cm-field__err { color: var(--v7-err, #b3261e); font-size: .88rem; }
+
+/* ES-543 · etiqueta de origen (solo pantalla) y aviso de revisión antes de descargar */
+.dl-tag { display: inline-block; margin-left: .4rem; padding: 0 .4rem; border: 1px solid var(--v7-line); border-radius: .6rem; font: 600 .68rem/1.5 var(--v7-font-body); color: var(--v7-muted); background: var(--v7-card); vertical-align: middle; white-space: nowrap; }
+.dl-tag::before { content: '\25CF\00a0'; } .dl-tag--you::before { content: '\2713\00a0'; } .dl-tag--summary::before { content: '\270E\00a0'; }
+.dl-tag--summary { border-color: var(--v7-ind); color: var(--v7-ind); }
+.dl-review__list { margin: .6rem 0 0; display: grid; gap: .5rem; } .dl-review__list div { display: grid; gap: .1rem; }
+.dl-review__list dt { font-weight: 700; font-size: .9rem; } .dl-review__list dd { margin: 0; font-size: .92rem; overflow-wrap: anywhere; }
+@media (max-width: 640px) { .dl-tag { display: table; margin: .15rem 0 0; } }
+@media print { .dl-tag { display: none; } }
