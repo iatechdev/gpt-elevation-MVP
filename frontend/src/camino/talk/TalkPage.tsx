@@ -9,8 +9,11 @@ import { SpaceError } from '../../space/api'
 import { useSpaceToken } from '../../space/hooks'
 import { usePersonalChat } from '../../space/usePersonalChat'
 import { copy as spaceCopy } from '../../space/copy'
-import { readTalk, talkAction, type TalkFact } from './talkApi'
+import { readTalk, saveTalkPlan, talkAction, type PlanInput, type TalkFact, type TalkPlan } from './talkApi'
 import { talkCopy } from './talkCopy'
+import { talkPlanCopy } from './talkPlanCopy'
+import { PlanBar, PlanSetup } from './TalkPlanParts'
+import type { SavePlan } from './talkPlanLogic'
 import './talk.css'
 
 type ActionState = { status: 'idle' } | { status: 'busy'; action: 'start' | 'skip' } | { status: 'error'; action: 'start' | 'skip'; code: string }
@@ -23,12 +26,16 @@ export function TalkPage() {
   const [count, setCount] = useState<{ answers: number; max: number } | null>(null) // ES-526: «n de 12»
   const [skips, setSkips] = useState<{ n: number; max: number } | null>(null) // ES-529: «Saltar» se desactiva con lo que dice el servidor, también tras recargar
   const [focus, setFocus] = useState<{ index: number; total: number } | null>(null) // ES-533: «Experiencia k de n»
+  const [plan, setPlan] = useState<TalkPlan | null>(null) // ES-540: objetivo y contexto elegidos (null: sin elegir, o conversación de antes)
+  const [suggestedId, setSuggestedId] = useState<number | null>(null)
+  const [keepExploring, setKeepExploring] = useState(false) // ES-540: «Seguir explorando» oculta el aviso de «ya puedes revisar»; no cambia nada más
   const [directions, setDirections] = useState(false) // ES-533: tope o reserva alcanzado y con capacidades confirmadas
   const load = useCallback(async (session: string) => {
     const talk = await readTalk(session)
     setFacts(talk.facts); setReady(talk.ready)
     setCount(talk.answers !== null && talk.maxAnswers ? { answers: talk.answers, max: talk.maxAnswers } : null)
     setSkips(talk.skips !== null && talk.maxSkips ? { n: talk.skips, max: talk.maxSkips } : null)
+    setPlan(talk.plan); setSuggestedId(talk.suggestedFactId)
     setFocus(talk.focus); setDirections(talk.limited && talk.skillsConfirmed >= 1)
     return talk.messages
   }, [])
@@ -58,7 +65,9 @@ export function TalkPage() {
   }, [token, lang, reload])
 
   const started = useRef(false)
-  const needsStart = loaded && facts.length > 0 && messages.length === 0 && !chat.intent && !chat.expired
+  // ES-540: la primera pregunta espera a que la persona elija objetivo y contexto; una conversación ya empezada (con mensajes) sigue sin pedirle nada.
+  const planChosen = plan?.contextKind != null
+  const needsStart = loaded && facts.length > 0 && messages.length === 0 && !chat.intent && !chat.expired && planChosen
   useEffect(() => {
     if (!needsStart || started.current) return
     started.current = true
@@ -84,6 +93,10 @@ export function TalkPage() {
   const atLimit = count !== null && count.answers >= count.max // ES-526: al tope el servidor ya no llama a la IA; la caja se cierra y la salida es el mapa
   const skipsOut = skips !== null && skips.n >= skips.max
   const locked = busy || !loaded // ES-478: un envío anterior sin confirmar NO cierra la caja
+  const p = talkPlanCopy[lang === 'en' ? 'en' : 'es']
+  const jobs = facts.filter(fact => fact.kind === 'experience')
+  const savePlan: SavePlan = useCallback(async (input: PlanInput) => saveTalkPlan(token, input, lang === 'en' ? 'en' : 'es'), [token, lang])
+  const setupNeeded = messages.length === 0 && !chat.intent && !planChosen && action.status === 'idle'
   const submit = () => {
     if (locked || !chat.input.trim()) return
     refocus.current = true; setAction({ status: 'idle' }); void chat.send()
@@ -111,7 +124,9 @@ export function TalkPage() {
               <ul>{facts.map(fact => <li key={fact.id}>{mainText(fact.kind, fact.value)}</li>)}</ul>
               <p className="cm-why__note">{l.usesNote}</p>
             </details>
-            {messages.length === 0 && !chat.intent && action.status !== 'error' ? <StateMessage kind="loading" title={l.starting} /> : <>
+            {setupNeeded ? <PlanSetup p={p} jobs={jobs} suggestedId={suggestedId} plan={plan} save={savePlan} onSaved={setPlan} />
+            : messages.length === 0 && !chat.intent && action.status !== 'error' ? <StateMessage kind="loading" title={l.starting} /> : <>
+              <PlanBar p={p} jobs={jobs} suggestedId={suggestedId} plan={plan} hasAnswers={(count?.answers ?? 0) > 0} save={savePlan} onSaved={next => { setPlan(next); void reload().catch(() => undefined) }} />
               <div className="cm-chat" role="log" aria-live="polite" aria-label={l.conversation}>
                 {messages.map((message, index) => (
                   <div key={index} className={message.role === 'user' ? 'cm-bubble cm-bubble--me' : 'cm-bubble'}>
@@ -126,7 +141,7 @@ export function TalkPage() {
                 ? <StateMessage kind="error" title={l.aiErrorTitle} actions={<CaminoButton onClick={() => void chat.retry()}>{l.askAgain}</CaminoButton>}>{l.aiErrorBody}</StateMessage>
                 : <StateMessage kind="error" title={chat.alert ? chat.notice : l.unknownTitle} actions={chat.alert ? undefined : <><CaminoButton onClick={() => void chat.check()}>{l.check}</CaminoButton>{chat.retryable && <CaminoButton variant="secondary" onClick={() => void chat.retry()}>{l.retry}</CaminoButton>}</>}>{chat.alert ? undefined : l.unknownBody}</StateMessage>)}
               {!busy && !chat.intent && action.status === 'error' && <StateMessage kind="error" title={l.aiErrorTitle} actions={<CaminoButton onClick={() => void run(action.action)}>{l.askAgain}</CaminoButton>}>{l.actionErrorBody}</StateMessage>}
-              {ready && !busy && !chat.intent && <StateMessage kind="saved" title={l.readyTitle} actions={<CaminoButton to={MAP_BUILD_ROUTE}>{l.toMap}</CaminoButton>}>{l.readyBody}</StateMessage>}
+              {ready && !keepExploring && !busy && !chat.intent && <StateMessage kind="saved" title={p.readyTitle} actions={<><CaminoButton to={MAP_BUILD_ROUTE}>{p.review}</CaminoButton><CaminoButton variant="secondary" onClick={() => { setKeepExploring(true); field.current?.focus() }}>{p.keep}</CaminoButton></>}>{p.readyBody}</StateMessage>}
               <form onSubmit={event => { event.preventDefault(); submit() }}>
                 <div className="cm-field">
                   <label htmlFor="cm-talk-answer">{l.answer}</label>

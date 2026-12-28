@@ -46,7 +46,7 @@ test('rutas y enlaces: «Ir al mapa» y el paso 3 sin respaldos pendientes lleva
   const { MAP_BUILD_ROUTE, MAP_CONFIRM_ROUTE } = await import('../src/camino/caminoApi.ts')
   assert.equal(MAP_BUILD_ROUTE, '/app/skill-map/armar'); assert.equal(MAP_CONFIRM_ROUTE, '/app/skill-map/confirmar')
   assert.match(read('../src/App.tsx'), /path="\/app\/skill-map\/armar" element=\{<BuildMapPage \/>\}/)
-  assert.match(read('../src/camino/talk/TalkPage.tsx'), /to=\{MAP_BUILD_ROUTE\}>\{l\.toMap\}/)
+  assert.match(read('../src/camino/talk/TalkPage.tsx'), /to=\{MAP_BUILD_ROUTE\}>\{p\.review\}/)
   assert.match(read('../src/camino/CaminoPage.tsx'), /pending > 0 \? <CaminoButton to=\{MAP_CONFIRM_ROUTE\}>[^\n]*<CaminoButton to=\{MAP_BUILD_ROUTE\}>\{c\.continue\}/)
 })
 
