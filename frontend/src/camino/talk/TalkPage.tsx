@@ -1,5 +1,6 @@
 // ES-469: paso 2 «Hablar» (diseño aprobado en ES-466, pantalla 4). La conversación usa el chat de siempre en modo `guided`: mismo envío idempotente, mismo detector de crisis,
 // historial propio. Cuándo se puede ofrecer el mapa lo decide el servidor (`ready`); la pantalla no sabe por qué no.
+import { PrivacyDetailsLink } from '../../legal/PrivacyDetailsLink.tsx'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { CaminoButton, CaminoScope, StateMessage } from '../components'
 import { MAP_BUILD_ROUTE, REVIEW_ROUTE, STEP_ROUTES } from '../caminoApi'
@@ -95,6 +96,7 @@ export function TalkPage() {
       <div className="cm-page cm-page--camino cm-page--talk">
         <p className="cm-eyebrow">{l.eyebrow}</p>
         <h1 className="cm-h1">{l.titleBefore}<em>{l.titleEm}</em></h1>
+        <PrivacyDetailsLink className="cm-why__note" />
         {chat.expired ? <StateMessage kind="error" title={spaceCopy[lang === 'en' ? 'en' : 'es'].session} actions={<CaminoButton to="/login">{spaceCopy[lang === 'en' ? 'en' : 'es'].login}</CaminoButton>} />
           : !loaded ? (loadFailed || chat.notice
             ? <StateMessage kind="error" title={l.loadErrorTitle} actions={<CaminoButton onClick={retryLoad}>{l.retry}</CaminoButton>}>{l.loadErrorBody}</StateMessage>

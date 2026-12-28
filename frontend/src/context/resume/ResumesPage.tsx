@@ -1,4 +1,5 @@
 // ES-109: «Mis hojas de vida». Solo la persona dueña ve, descarga y borra sus versiones (el servidor lo verifica en cada acceso).
+import { PrivacyDetailsLink } from '../../legal/PrivacyDetailsLink.tsx'
 import '../register.ts' // ES-232: catálogo de textos de esta pantalla (ya no va en el arranque)
 import './register.ts' // ES-232: catálogo de textos de esta pantalla (ya no va en el arranque)
 import { useCallback, useEffect, useState } from 'react'
@@ -119,6 +120,7 @@ export function ResumesPage() {
         </>}>
         <p>{dialogBody}</p>
       </Dialog>
+      <PrivacyDetailsLink />
       <p className="pv-back"><TextLink to={CONTEXT_PATH}>{t('resume_back_context')}</TextLink></p>
     </PersonV7Screen>
   )
