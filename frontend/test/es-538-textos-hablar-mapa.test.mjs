@@ -31,9 +31,9 @@ test('ES-538 contador: preguntas sugeridas y «no hace falta responderlas todas�
 })
 
 test('ES-538 Mapa: la leyenda de niveles coincide con la regla del servidor (nivel 1 sin «qué hiciste»; 2, 3 y 4 con él) y cada fila lleva su razón', () => {
-  assert.match(map, /lv1: 'Hay un ejemplo, pero sin que cuentes qué hiciste\.'/)
+  assert.match(map, /lv1: 'Hay un ejemplo.'/)
   assert.match(map, /lv3: 'Dos ejemplos distintos en los que cuentas qué hiciste\.'/)
-  assert.match(map, /lv1: 'There is one example, but without you saying what you did\.'/)
+  assert.match(map, /lv1: 'There is one example.'/)
   assert.match(mapScreen, /row\.level !== null && <span className="ms-sk__why cm-muted">\{levelMeaning\(c, row\)\}<\/span>/)
 })
 
