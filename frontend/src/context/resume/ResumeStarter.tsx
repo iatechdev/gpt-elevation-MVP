@@ -21,12 +21,14 @@ type Props = {
   onLanguage?: (lang: 'es' | 'en') => void
   /** ES-110: «update» = actualizar la hoja de vida desde «Mis hojas de vida»: sin insignia ni introducción de «empieza desde cero» y sin «Llenar a mano» al inicio. */
   mode?: 'start' | 'update'
+  /** ES-539: solo el primer arranque (cuenta sin idioma guardado) deja que la hoja cambie el idioma solo. Por defecto NO: actualizar la hoja de una cuenta en curso nunca lo toca. */
+  allowAutoLanguage?: boolean
 }
 const clock = (seconds: number) => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`
 const FILE_ERRORS: ErrorCode[] = ['empty', 'not_pdf', 'too_large']
 const newId = () => (typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID() : '00000000-0000-4000-8000-000000000000'.replace(/0/g, () => Math.floor(Math.random() * 16).toString(16)))
 
-export function ResumeStarter({ t, disabled, historyPath, onResult, onManual, onLanguage, mode = 'start' }: Props) {
+export function ResumeStarter({ t, disabled, historyPath, onResult, onManual, onLanguage, mode = 'start', allowAutoLanguage = false }: Props) {
   const updating = mode === 'update'
   const [stage, setStage] = useState<Stage>('idle')
   const [file, setFile] = useState<File | null>(null)
@@ -37,7 +39,8 @@ export function ResumeStarter({ t, disabled, historyPath, onResult, onManual, on
   const [live, setLive] = useState('')
   const [dragging, setDragging] = useState(false)
   const { lang, setLang } = useLanguage()
-  const [langNotice, setLangNotice] = useState<{ from: 'es' | 'en'; to: 'es' | 'en' } | null>(null)
+  const [langNotice, setLangNotice] = useState<{ from: 'es' | 'en'; to: 'es' | 'en'; kept?: boolean } | null>(null)
+  const [detected, setDetected] = useState<'es' | 'en' | null>(null)
   const input = useRef<HTMLInputElement>(null)
   const heading = useRef<HTMLHeadingElement>(null)
   const abort = useRef<AbortController | null>(null)
@@ -75,7 +78,12 @@ export function ResumeStarter({ t, disabled, historyPath, onResult, onManual, on
       const detected = result.detectedLanguage; const current = lang === 'en' ? 'en' : 'es'
       setSaved(true); setStage('done'); setFile(null); if (input.current) input.current.value = ''; onResult(result)
       // ES-531: después de entregar lo sugerido (el formulario rehace su borrador con ello), se fija el idioma.
-      if (detected && detected !== current && !languageChosen()) { setLang(detected, 'auto'); onLanguage?.(detected); setLangNotice({ from: current, to: detected }) }
+      setDetected(detected)
+      // ES-539: el cambio automático solo en el primer arranque y sin elección previa. En cualquier otro caso (p. ej. «Actualizar mi hoja») la plataforma NO cambia: se avisa y se ofrece un botón explícito.
+      if (detected && detected !== current) {
+        if (allowAutoLanguage && !languageChosen()) { setLang(detected, 'auto'); onLanguage?.(detected); setLangNotice({ from: current, to: detected }) }
+        else setLangNotice({ from: current, to: detected, kept: true })
+      }
       return }
     if (result.code === 'cancelled') { setLive(t('resume_cancelled_live')); setStage('picked'); return }
     setSaved(Boolean(result.resume)); setError(result.code); setStage('error')
@@ -151,6 +159,7 @@ export function ResumeStarter({ t, disabled, historyPath, onResult, onManual, on
       {stage === 'done' && <>
         <h2 id="rs-heading" ref={heading} tabIndex={-1}>{t('resume_title')}</h2>
         {saved && <p className="rs-help"><LockIcon /> {t('resume_kept_saved')}</p>}
+        {detected && !updating && <p className="rs-help" id="rs-lang-detected">{t(`resume_lang_detected_${detected}`)}</p>}
         <div className="rs-actions">
           <button type="button" className="elv-btn" onClick={reset}>{t('resume_upload_new')}</button>
           <Link className="elv-btn elv-btn-ghost" to={historyPath}>{t('resume_manage')}</Link>

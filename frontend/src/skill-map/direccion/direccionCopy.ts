@@ -69,6 +69,8 @@ export type DireccionCopy = {
   gateT: string
   gateB: string
   gateGo: string
+  staleT: string; staleB: string; confirm: string; confirmedT: string // ES-539: textos nuevos (revisión del PO): dirección elegida por revisar en «Dirección»
+  delStaleT: string; delStaleB: string; delReview: string // ES-539: ídem en Entrega
   gateH1: string // ES-517: texto nuevo, título de «Entrega» mientras falta decidir la dirección
 }
 export const direccionCopy: Record<'es' | 'en', DireccionCopy> = {
@@ -130,6 +132,13 @@ export const direccionCopy: Record<'es' | 'en', DireccionCopy> = {
     skipNote: "Si omites, Entrega sigue funcionando: tu hoja sale sin una dirección. Puedes volver cuando quieras.",
     nocapT: "Tus ejemplos de trabajo necesitan reconfirmarse",
     nocapB: "Al retirar el permiso, lo que salió de tu conversación quedó «para revisión». Reconfírmalo en Mapa y vuelve aquí para pedir sugerencias.",
+    staleT: "Revisa tu dirección",
+    staleB: "Tus respuestas o tu mapa cambiaron después de que la elegiste. Confírmala o actualiza las sugerencias antes de usarla en tu entrega.",
+    confirm: "Confirmar esta dirección",
+    confirmedT: "Confirmaste tu dirección.",
+    delStaleT: "Tu dirección está por revisar",
+    delStaleB: "Tus respuestas o tu mapa cambiaron después de elegirla. Confírmala antes de usarla.",
+    delReview: "Revisar dirección",
     delChosen: "Dirección elegida",
     delNone: "Sin dirección: tu hoja sale sin enfoque. Puedes elegir una cuando quieras.",
     delChange: "Cambiar dirección",
@@ -204,6 +213,13 @@ export const direccionCopy: Record<'es' | 'en', DireccionCopy> = {
     skipNote: "If you skip, Delivery still works: your résumé comes out without a direction. You can come back any time.",
     nocapT: "Your examples of your work need to be reconfirmed",
     nocapB: "When you withdrew the permission, what came from your conversation was marked “for review”. Reconfirm it in Map and come back to ask for suggestions.",
+    staleT: "Review your direction",
+    staleB: "Your answers or your map changed after you chose it. Confirm it or update the suggestions before using it in your delivery.",
+    confirm: "Confirm this direction",
+    confirmedT: "You confirmed your direction.",
+    delStaleT: "Your direction needs review",
+    delStaleB: "Your answers or your map changed after you chose it. Confirm it before using it.",
+    delReview: "Review direction",
     delChosen: "Chosen direction",
     delNone: "No direction: your résumé comes out without a focus. You can choose one any time.",
     delChange: "Change direction",

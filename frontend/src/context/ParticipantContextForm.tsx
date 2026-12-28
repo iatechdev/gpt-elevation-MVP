@@ -165,7 +165,7 @@ function OnboardingContent() {
               {(draft.experience.length + draft.education.length + draft.declaredSkills.length + draft.languages.length > 0) && <section className="context-next" aria-labelledby="context-next-title"><h3 id="context-next-title">{t('context_next_title')}</h3><p>{t('context_next_text')}</p>
                 <button className="elv-btn elv-btn-primary" onClick={() => leave('/app/skill-map')}>{t('context_next_map')}</button> <button className="elv-btn" onClick={() => leave('/app/dashboard')}>{t('context_next_home')}</button></section>}
             </div> : <>
-              <ResumeStarter t={t} disabled={busy || conflict} historyPath={HISTORY_PATH} onResult={receive} onManual={goManual} onLanguage={language => change('preferredLanguage', language)} />
+              <ResumeStarter t={t} disabled={busy || conflict} historyPath={HISTORY_PATH} onResult={receive} onManual={goManual} allowAutoLanguage={!snapshot?.context?.preferredLanguage} onLanguage={language => change('preferredLanguage', language)} />
               {analysis && <div ref={resultRef} tabIndex={-1} className="rs-card rs-tint" aria-labelledby="rs-found">
                 <h2 id="rs-found">{t('resume_found_title')}</h2>
                 <p><strong>{fill(t('resume_found_summary'), analysis)}</strong></p><p className="rs-help">{t('resume_found_help')}</p>

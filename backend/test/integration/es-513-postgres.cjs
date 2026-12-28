@@ -421,5 +421,41 @@ test('ES-513 sugerencias de dirección: PostgreSQL + HTTP', { timeout: 900000 },
     assert.equal((await rows(who)).length, 0);
   });
 
+  // ES-539: «Confirmar esta dirección» (sin IA): renueva solo la huella de las entradas cuando la persona confirma la que YA eligió.
+  await t.test('ES-539 reconfirmar: for_review → ready SIN IA, solo la elegida propia, idempotente, sin cambiar la elección; A/B y entradas indebidas', async () => {
+    const who = await withMap(); const other = await withMap();
+    script.directions = async () => JSON.stringify(await goodOutput(who));
+    const first = await ask(who); const pick = first.body.directions[0].id; const notPicked = first.body.directions[1].id;
+    const confirm = (u, body) => http(u, 'PUT', '/api/skill-map/directions/choice', body);
+    assert.equal((await confirm(who, { directionId: pick, reconfirm: true })).status, 409, 'sin elegir esa dirección no se puede confirmar');
+    assert.equal((await choose(who, pick)).body.chosenId, pick);
+    const hashBefore = (await rows(who))[0].sourceHash;
+    assert.equal((await say(who, 'Además enseñé el trabajo a quien llegaba nuevo al equipo')).status, 200);
+    assert.equal((await read(who)).body.state, 'for_review');
+    const calls = dirCalls(); const versionBefore = (await rows(who))[0].version;
+    // casos indebidos: ninguno cambia nada
+    for (const body of [{ directionId: null, reconfirm: true }, { directionId: pick, reconfirm: false }, { directionId: pick, reconfirm: 'true' }, { directionId: pick, reconfirm: true, extra: 1 }]) assert.equal((await confirm(who, body)).status, 400, JSON.stringify(body));
+    assert.equal((await confirm(who, { directionId: notPicked, reconfirm: true })).status, 409, 'otra dirección de la lista que no es la elegida');
+    assert.equal((await confirm(who, { directionId: 'd-000000000000', reconfirm: true })).status, 404);
+    assert.equal((await confirm(other, { directionId: pick, reconfirm: true })).status, 404, 'A/B: otra persona no puede confirmar lo de a');
+    assert.equal((await read(who)).body.state, 'for_review', 'los intentos indebidos no cambiaron nada');
+    assert.equal((await rows(who))[0].sourceHash === hashBefore, true);
+    // confirmar
+    const ok = await confirm(who, { directionId: pick, reconfirm: true });
+    assert.equal(ok.status, 200); assert.deepEqual(ok.body, { chosenId: pick, title: first.body.directions[0].title, decided: true });
+    const view = await read(who);
+    assert.equal(view.body.state, 'ready'); assert.equal(view.body.chosenId, pick); assert.equal(view.body.directions.length, 2);
+    const after = (await rows(who))[0];
+    assert.equal(after.version, versionBefore, 'no regenera ni sube la versión'); assert.equal(after.chosenId, pick); assert.equal(dirCalls(), calls, 'sin IA');
+    assert.equal((await confirm(who, { directionId: pick, reconfirm: true })).status, 200, 'idempotente'); assert.equal((await rows(who))[0].sourceHash, after.sourceHash);
+    // de nuevo desactualizada y sin permiso: no confirma
+    assert.equal((await say(who, 'También organicé los pendientes de la semana con mi equipo')).status, 200);
+    assert.equal((await read(who)).body.state, 'for_review');
+    assert.equal((await consent(who, 'revoked')).status, 200);
+    assert.equal((await confirm(who, { directionId: pick, reconfirm: true })).status, 404, 'retirar el permiso borró las sugerencias: no hay nada que confirmar');
+    assert.equal((await confirm(null, { directionId: pick, reconfirm: true })).status, 401);
+    assert.equal((await confirm(await mkUser('admin'), { directionId: pick, reconfirm: true })).status, 403);
+  });
+
   void dirs;
 });

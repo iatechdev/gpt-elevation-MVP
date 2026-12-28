@@ -22,7 +22,7 @@ export function DirectionProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const controller = new AbortController()
     readDirecciones({ baseUrl: backend, token: readToken(), signal: controller.signal }).then(
-      state => { if (!controller.signal.aborted) { const chosen = state.directions.find(d => d.id === state.chosenId); setInfo({ status: 'ready', decided: state.decided, chosen: chosen ? { id: chosen.id, title: chosen.title } : null }) } },
+      state => { if (!controller.signal.aborted) { const chosen = state.directions.find(d => d.id === state.chosenId); setInfo({ status: 'ready', decided: state.decided, chosen: chosen ? { id: chosen.id, title: chosen.title } : null, stale: Boolean(chosen) && state.state === 'for_review' && state.consent }) } },
       () => { if (!controller.signal.aborted) setInfo({ status: 'unknown', decided: true, chosen: null }) }, // sin lectura no se bloquea Entrega
     )
     return () => controller.abort()
@@ -55,6 +55,7 @@ export function DirectionGate({ children }: { children: ReactNode }) {
 export function DirectionNotice() {
   const { info } = useDirection(); const { c } = useCopy()
   if (info.status !== 'ready') return null
+  if (info.chosen && info.stale) return <StateMessage kind="info" title={`${c.delStaleT}: ${info.chosen.title}`} actions={<CaminoButton variant="secondary" to={STEP_ROUTES.direction}>{c.delReview}</CaminoButton>}>{c.delStaleB}</StateMessage> // ES-539
   return info.chosen
     ? <StateMessage kind="saved" title={`${c.delChosen}: ${info.chosen.title}`} actions={<CaminoButton variant="secondary" to={STEP_ROUTES.direction}>{c.delChange}</CaminoButton>} />
     : <StateMessage kind="info" title={c.delNone} actions={<CaminoButton variant="secondary" to={STEP_ROUTES.direction}>{c.ask}</CaminoButton>} />
@@ -63,7 +64,7 @@ export function DirectionNotice() {
 /** Botón del bloque «Perfil»: pone la frase base con la dirección elegida en el texto del perfil. No hace nada solo. */
 export function UseDirectionButton({ onUse }: { onUse: (text: string) => void }) {
   const { info } = useDirection(); const { c, lang } = useCopy()
-  if (info.status !== 'ready' || !info.chosen) return null
+  if (info.status !== 'ready' || !info.chosen || info.stale) return null // ES-539: por revisar, no se ofrece la frase base
   const title = info.chosen.title
   return <><span className="cm-field__hint">{c.delHint}</span><CaminoButton variant="secondary" onClick={() => onUse(focusSentence(lang, title))}>{c.delUse}</CaminoButton></>
 }

@@ -60,7 +60,7 @@ test('ES-531 HU-06: el paso 1 dice cuál es el entregable (hoja de vida «actual
 test('ES-531 HU-05: selector ES|EN siempre visible, aviso al detectar otro idioma, y la persona manda sobre la detección', () => {
   const starter = read('../src/context/resume/ResumeStarter.tsx'); const choice = read('../src/context/resume/LanguageChoice.tsx')
   assert.match(starter, /<LanguageChoice[^>]*disabled=\{stage === 'analyzing'\}/)
-  assert.match(starter, /detected && detected !== current && !languageChosen\(\)/)
+  assert.match(starter, /detected && detected !== current/); assert.match(starter, /allowAutoLanguage && !languageChosen\(\)/) // ES-539: además, solo en el primer arranque
   assert.match(starter, /function chooseLang\(next: 'es' \| 'en'\) \{ markLanguageChosen\(\)/)
   assert.match(choice, /aria-pressed=\{lang === 'es'\}/); assert.match(choice, /aria-pressed=\{lang === 'en'\}/); assert.match(choice, /role="status"/)
   assert.match(choice, /onClick=\{\(\) => onChoose\(notice\.from\)\}/)

@@ -1,0 +1,226 @@
+[
+ {
+  "n": "actualizar es→hoja en light 1280: sin 5xx ni errores de JS",
+  "ok": true
+ },
+ {
+  "n": "actualizar es→hoja en light 1280: la plataforma NO cambió sola (html lang y almacenamiento)",
+  "ok": true
+ },
+ {
+  "n": "actualizar es→hoja en light 1280: vista previa con el idioma de la hoja y sin traducción",
+  "ok": true
+ },
+ {
+  "n": "actualizar es→hoja en light 1280: axe 0",
+  "ok": true
+ },
+ {
+  "n": "actualizar en→hoja es dark 390: sin 5xx ni errores de JS",
+  "ok": true
+ },
+ {
+  "n": "actualizar en→hoja es dark 390: la plataforma NO cambió sola (html lang y almacenamiento)",
+  "ok": true
+ },
+ {
+  "n": "actualizar en→hoja es dark 390: vista previa con el idioma de la hoja y sin traducción",
+  "ok": true
+ },
+ {
+  "n": "actualizar en→hoja es dark 390: axe 0",
+  "ok": true
+ },
+ {
+  "n": "actualizar es→hoja en dark 768: sin 5xx ni errores de JS",
+  "ok": true
+ },
+ {
+  "n": "actualizar es→hoja en dark 768: la plataforma NO cambió sola (html lang y almacenamiento)",
+  "ok": true
+ },
+ {
+  "n": "actualizar es→hoja en dark 768: vista previa con el idioma de la hoja y sin traducción",
+  "ok": true
+ },
+ {
+  "n": "actualizar es→hoja en dark 768: axe 0",
+  "ok": true
+ },
+ {
+  "n": "actualizar en→hoja es light 1280: sin 5xx ni errores de JS",
+  "ok": true
+ },
+ {
+  "n": "actualizar en→hoja es light 1280: la plataforma NO cambió sola (html lang y almacenamiento)",
+  "ok": true
+ },
+ {
+  "n": "actualizar en→hoja es light 1280: vista previa con el idioma de la hoja y sin traducción",
+  "ok": true
+ },
+ {
+  "n": "actualizar en→hoja es light 1280: axe 0",
+  "ok": true
+ },
+ {
+  "n": "primer arranque: sin 5xx ni errores de JS",
+  "ok": true
+ },
+ {
+  "n": "primer arranque: la plataforma pasa a inglés (cambio automático permitido)",
+  "ok": true
+ },
+ {
+  "n": "primer arranque: aviso con «Switch back to Spanish» y línea del idioma de la hoja",
+  "ok": true
+ },
+ {
+  "n": "primer arranque con elección: sin 5xx ni errores de JS",
+  "ok": true
+ },
+ {
+  "n": "con elección previa: la plataforma sigue en español y hay aviso con «Cambiar a inglés»",
+  "ok": true
+ },
+ {
+  "n": "el botón explícito cambia la plataforma y la deja guardada en el navegador",
+  "ok": true
+ },
+ {
+  "n": "dirección es light 1280: por revisar → aviso «Revisa tu dirección», sin mensaje verde de elegida",
+  "ok": true
+ },
+ {
+  "n": "dirección es light 1280: botón «Confirmar» y «Actualizar sugerencias»",
+  "ok": true
+ },
+ {
+  "n": "dirección es light 1280: axe 0",
+  "ok": true
+ },
+ {
+  "n": "dirección es light 1280: confirmar → «Confirmaste tu dirección.», estado ready, un solo PUT con reconfirm y ninguna petición de IA",
+  "ok": true
+ },
+ {
+  "n": "dirección es light 1280: tras confirmar sigue la elegida y ya no hay aviso de revisión",
+  "ok": true
+ },
+ {
+  "n": "dirección es light 1280: sin 5xx ni errores de JS",
+  "ok": true
+ },
+ {
+  "n": "dirección en dark 390: por revisar → aviso «Review your direction», sin mensaje verde de elegida",
+  "ok": true
+ },
+ {
+  "n": "dirección en dark 390: botón «Confirmar» y «Actualizar sugerencias»",
+  "ok": true
+ },
+ {
+  "n": "dirección en dark 390: axe 0",
+  "ok": true
+ },
+ {
+  "n": "dirección en dark 390: confirmar → «You confirmed your direction.», estado ready, un solo PUT con reconfirm y ninguna petición de IA",
+  "ok": true
+ },
+ {
+  "n": "dirección en dark 390: tras confirmar sigue la elegida y ya no hay aviso de revisión",
+  "ok": true
+ },
+ {
+  "n": "dirección en dark 390: sin 5xx ni errores de JS",
+  "ok": true
+ },
+ {
+  "n": "dirección es dark 768: por revisar → aviso «Revisa tu dirección», sin mensaje verde de elegida",
+  "ok": true
+ },
+ {
+  "n": "dirección es dark 768: botón «Confirmar» y «Actualizar sugerencias»",
+  "ok": true
+ },
+ {
+  "n": "dirección es dark 768: axe 0",
+  "ok": true
+ },
+ {
+  "n": "dirección es dark 768: confirmar → «Confirmaste tu dirección.», estado ready, un solo PUT con reconfirm y ninguna petición de IA",
+  "ok": true
+ },
+ {
+  "n": "dirección es dark 768: tras confirmar sigue la elegida y ya no hay aviso de revisión",
+  "ok": true
+ },
+ {
+  "n": "dirección es dark 768: sin 5xx ni errores de JS",
+  "ok": true
+ },
+ {
+  "n": "dirección en light 1280: por revisar → aviso «Review your direction», sin mensaje verde de elegida",
+  "ok": true
+ },
+ {
+  "n": "dirección en light 1280: botón «Confirmar» y «Actualizar sugerencias»",
+  "ok": true
+ },
+ {
+  "n": "dirección en light 1280: axe 0",
+  "ok": true
+ },
+ {
+  "n": "dirección en light 1280: confirmar → «You confirmed your direction.», estado ready, un solo PUT con reconfirm y ninguna petición de IA",
+  "ok": true
+ },
+ {
+  "n": "dirección en light 1280: tras confirmar sigue la elegida y ya no hay aviso de revisión",
+  "ok": true
+ },
+ {
+  "n": "dirección en light 1280: sin 5xx ni errores de JS",
+  "ok": true
+ },
+ {
+  "n": "elegir otra estando por revisar: PUT de elección + PUT reconfirm, queda ready",
+  "ok": true
+ },
+ {
+  "n": "error al confirmar: sigue «Revisa tu dirección» y no dice que se confirmó",
+  "ok": true
+ },
+ {
+  "n": "ready: mensaje verde de elegida, sin aviso de revisión",
+  "ok": true
+ },
+ {
+  "n": "entrega es light 1280: aviso «Tu dirección está por revisar» con enlace a Dirección",
+  "ok": true
+ },
+ {
+  "n": "entrega es light 1280: sin «Dirección elegida» en verde ni botón de frase base",
+  "ok": true
+ },
+ {
+  "n": "entrega es light 1280: axe 0",
+  "ok": true
+ },
+ {
+  "n": "entrega en dark 390: aviso «Your direction needs review» con enlace a Dirección",
+  "ok": true
+ },
+ {
+  "n": "entrega en dark 390: sin «Dirección elegida» en verde ni botón de frase base",
+  "ok": true
+ },
+ {
+  "n": "entrega en dark 390: axe 0",
+  "ok": true
+ },
+ {
+  "n": "entrega con la dirección al día: «Dirección elegida» como antes y sin aviso de revisión",
+  "ok": true
+ }
+]

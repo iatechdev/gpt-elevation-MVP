@@ -291,12 +291,23 @@ async function generateDirections(userId, rawBody, meta = {}) {
  * Elegir = DECIDIR (marca `decidedAt`: el paso del camino queda hecho). Quitar la elección devuelve la decisión a «pendiente».
  */
 async function chooseDirection(userId, rawBody) {
-  if (!isPlain(rawBody) || !Object.keys(rawBody).every((k) => k === 'directionId') || !('directionId' in rawBody)) throw bad();
+  if (!isPlain(rawBody) || !Object.keys(rawBody).every((k) => k === 'directionId' || k === 'reconfirm') || !('directionId' in rawBody)) throw bad();
   const id = rawBody.directionId;
   if (id !== null && !(typeof id === 'string' && DIRECTION_ID.test(id))) throw bad();
+  // ES-539: «Confirmar esta dirección» (sin IA). Solo vale con `reconfirm: true` y el id de la dirección que YA es la elegida de esta persona.
+  const reconfirm = rawBody.reconfirm;
+  if (reconfirm !== undefined && (reconfirm !== true || id === null)) throw bad();
   const row = await DirectionSuggestion.findOne({ where: { UserId: userId } });
   const stored = parseStored(row);
   if (id !== null && (!stored || !stored.directions.some((d) => d.id === id))) throw new ProposalError(404, 'direction_not_found', 'No encontramos esa dirección.', 'We could not find that direction.');
+  if (reconfirm) {
+    if (!row || row.chosenId !== id) throw new ProposalError(409, 'direction_not_chosen', 'Esa dirección no es la que elegiste.', 'That is not the direction you chose.');
+    if (!await consent.hasConsent(userId, 'insights_chat')) throw new ProposalError(403, 'source_consent_required', 'Autoriza el análisis de la conversación antes de usarla como origen.', 'Authorize the analysis of the conversation before using it as an origin.', { purpose: 'insights_chat' });
+    // Lo que la persona confirma es lo que ve ahora: se renueva solo la huella de las entradas (respuestas y capacidades). Sin IA, sin gasto; idempotente.
+    const { sourceHash } = await readInputs(userId, await skillMap.shared.requireCatalog());
+    if (row.sourceHash !== sourceHash) await row.update({ sourceHash });
+    return { chosenId: id, title: stored.directions.find((d) => d.id === id).title, decided: true };
+  }
   if (row) await row.update(id === null ? { chosenId: null, decidedAt: null } : { chosenId: id, decidedAt: row.decidedAt || new Date() });
   const chosen = id && stored ? stored.directions.find((d) => d.id === id) : null;
   return { chosenId: id, title: chosen ? chosen.title : null, decided: id !== null };
