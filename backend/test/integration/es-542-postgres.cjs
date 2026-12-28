@@ -28,7 +28,6 @@ test('ES-542 Hablar: confirmar o corregir resúmenes (PostgreSQL + HTTP)', { tim
   provider.reply = () => `Entiendo. ⟦${SUMMARY}⟧ ¿Qué parte te tocaba decidir a ti?`;
   await start(A);
   assert.equal((await say(A, 'Cerraba los libros cada mes con un equipo.')).status, 200);
-  const summaryMessage = async (who) => (await talk(who)).messages.filter((m) => m.role === 'bot' && m.summary).at(-1);
 
   await t.test('la migración es aditiva, idempotente y con RLS; los modelos coinciden', async () => {
     const migration = require('../../migrations/20261228010000-es542-talk-summaries.cjs');
