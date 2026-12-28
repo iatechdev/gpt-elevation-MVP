@@ -46,8 +46,23 @@ test('dirección: por revisar, «Dirección» no dice «elegida» en verde y Ent
   const page = read('../src/skill-map/direccion/DireccionPage.tsx'); const del = read('../src/camino/delivery/direction.tsx')
   assert.match(page, /const stale = chosen !== null && data\.state === 'for_review' && data\.consent/)
   assert.match(page, /\{stale\s*\n?\s*\? <StateMessage kind="info" title=\{c\.staleT\}/, 'el aviso de revisión va en lugar del mensaje verde')
-  assert.match(page, /confirmDireccion\(opts\(\), data\.chosenId\)/); assert.match(page, /review \? 'ready'/) // elegir otra estando por revisar también confirma
+  assert.match(page, /confirmDireccion\(opts\(\), data\.chosenId\)/); assert.match(page, /review[^\n]*state = 'ready'/) // elegir otra estando por revisar también confirma
   assert.match(del, /stale: Boolean\(chosen\) && state\.state === 'for_review' && state\.consent/)
   assert.match(del, /info\.chosen && info\.stale\) return <StateMessage kind="info"/); assert.match(del, /info\.chosen \|\| info\.stale\) return null/)
   assert.match(del, /DirectionGate/); assert.doesNotMatch(del, /stale[^\n]*decided: false/, 'por revisar no bloquea Entrega')
+})
+
+test('O589-1: tras «Actualizar» el aviso con botón se ve en la pantalla de cambios y nunca cambia solo', () => {
+  const u = update
+  assert.match(u, /detectedLang !== \(lang === 'en' \? 'en' : 'es'\)[\s\S]*rs-lang-notice[\s\S]*markLanguageChosen\(\); setLang\(detectedLang\)/)
+  assert.doesNotMatch(u, /allowAutoLanguage/)
+})
+
+test('O589-2: los fallos al confirmar tienen texto propio y «Reintentar» confirma, no pide IA', () => {
+  const page = read('../src/skill-map/direccion/DireccionPage.tsx'), copy = read('../src/skill-map/direccion/direccionCopy.ts')
+  assert.match(page, /confirmFail && <StateMessage[\s\S]*onClick=\{\(\) => void confirmChosen\(\)\}[\s\S]*c\.retry/)
+  assert.doesNotMatch(page.slice(page.indexOf('confirmFail && <StateMessage'), page.indexOf('{stale', page.indexOf('confirmFail && <StateMessage'))), /ask\(|askButton/)
+  assert.match(page, /const confirmFailed = [\s\S]*kind === 'consent'[\s\S]*'busy' \|\| kind === 'not_found' \? 'changed' : 'retry'/)
+  for (const key of ['cfErrT', 'cfErrB', 'cfChgT', 'cfChgB', 'cfReload']) assert.equal(copy.split(`${key}:`).length, 4, key) // tipo + ES + EN
+  assert.match(copy, /No pudimos confirmar tu dirección/); assert.match(copy, /We couldn’t confirm your direction/)
 })

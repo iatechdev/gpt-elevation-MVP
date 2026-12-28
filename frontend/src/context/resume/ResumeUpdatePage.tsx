@@ -17,6 +17,7 @@ import { fill } from './resumeCopy'
 import { applyChoices, defaultChoices, diffSkills, skillKey, type Choices } from './resumeDiff'
 import { entryOf, outcomeAfterFailure, pendingLinks } from './resumeUpdateLogic'
 import { ResumeStarter } from './ResumeStarter'
+import { markLanguageChosen } from './languageChosen'
 
 const HISTORY_PATH = '/app/context/resumes'
 const SKILLS_PATH = '/app/evidence/resume-skills'
@@ -31,7 +32,7 @@ function Check({ label, ...rest }: { label: ReactNode; checked: boolean; disable
 const toggle = (list: string[], name: string, on: boolean) => { const rest = list.filter(item => skillKey(item) !== skillKey(name)); return on ? [...rest, name] : rest }
 
 export function ResumeUpdatePage() {
-  const { t } = useLanguage()
+  const { t, lang, setLang } = useLanguage()
   const navigate = useNavigate()
   const [phase, setPhase] = useState<Phase>('loading')
   const [snapshot, setSnapshot] = useState<ContextSnapshot | null>(null)
@@ -114,6 +115,8 @@ export function ResumeUpdatePage() {
 
         {changesScreen && diff && snapshot?.context && <>
           {detectedLang && <p className="pv-hint" id="cv-lang-detected">{t(`resume_lang_detected_${detectedLang}`)}</p>}
+          {/* O589-1: el aviso con botón explícito también se ve tras «Actualizar» (el ResumeStarter ya no está en pantalla). Nunca cambia solo. */}
+          {detectedLang && detectedLang !== (lang === 'en' ? 'en' : 'es') && <div className="rs-lang-notice" role="status"><span>{t(`resume_lang_kept_${detectedLang}`)}</span>{' '}<Button variant="ghost" onClick={() => { markLanguageChosen(); setLang(detectedLang) }}>{t(`resume_lang_switch_${detectedLang}`)}</Button></div>}
           {phase === 'saved' && <>
             <Notice text={t('context_saved')} />
             <Actions row><TextLink to={SKILLS_PATH}>{t('evidence.rs_title')}</TextLink><TextLink to={HISTORY_PATH}>{t('resume_manage')}</TextLink></Actions>

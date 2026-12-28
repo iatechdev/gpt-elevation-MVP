@@ -47,6 +47,7 @@ export function DireccionPage() {
   const [failure, setFailure] = useState<DireccionFailure | null>(null)
   const [resetsAt, setResetsAt] = useState<string | null>(null) // fecha de renovación del límite, solo si el servidor la mandó
   const [granted, setGranted] = useState(false) // acaba de autorizar en esta pantalla
+  const [confirmFail, setConfirmFail] = useState<'retry' | 'changed' | null>(null) // ES-539 (O589-2): fallo al CONFIRMAR; su «Reintentar» repite la confirmación, nunca pide sugerencias con IA
   const [confirmed, setConfirmed] = useState(false) // ES-539: acaba de confirmar la dirección en esta pantalla
   const [dismissed, setDismissed] = useState<string[]>([]) // «No me representa»: solo oculta en esta pantalla, no se guarda
   const alive = useRef(true); const busy = useRef(false); const requestId = useRef<string | null>(null); const first = useRef(false)
@@ -81,11 +82,17 @@ export function DireccionPage() {
     catch { if (alive.current) { setFailure('error'); setPhase('idle') } }
   }
 
+  // 403 (permiso retirado) conserva su aviso; 409/404 = la elegida cambió o ya no existe (otra pestaña); lo demás = reintentar la confirmación.
+  const confirmFailed = (error: unknown) => {
+    const kind = error instanceof DireccionError ? error.kind : 'error'
+    if (kind === 'consent') setFailure(kind)
+    else setConfirmFail(kind === 'busy' || kind === 'not_found' ? 'changed' : 'retry')
+  }
   const confirmChosen = async () => {
     if (busy.current || !data?.chosenId) return
-    busy.current = true; setPhase('saving'); setFailure(null)
+    busy.current = true; setPhase('saving'); setFailure(null); setConfirmFail(null)
     try { await confirmDireccion(opts(), data.chosenId); if (alive.current) { setConfirmed(true); setData({ ...data, state: 'ready' }) } }
-    catch (error) { if (alive.current) setFailure(error instanceof DireccionError ? error.kind : 'error') }
+    catch (error) { if (alive.current) confirmFailed(error) }
     finally { busy.current = false; if (alive.current) setPhase('idle') }
   }
 
@@ -99,13 +106,14 @@ export function DireccionPage() {
 
   const pick = async (item: Direccion) => {
     if (busy.current || !data) return
-    busy.current = true; setPhase('saving'); setFailure(null)
+    busy.current = true; setPhase('saving'); setFailure(null); setConfirmFail(null)
     try {
       const result = await chooseDireccion(opts(), data.chosenId === item.id ? null : item.id)
       // ES-539: elegir una dirección es mirar lo de ahora: si estaba «por revisar», quedar elegida la confirma (sin IA).
       const review = data.state === 'for_review' && data.consent && result.chosenId !== null
-      if (review) await confirmDireccion(opts(), result.chosenId as string)
-      if (alive.current) { setConfirmed(false); setData({ ...data, chosenId: result.chosenId, decided: result.decided, state: review ? 'ready' : data.state }) }
+      let state = data.state
+      if (review) { try { await confirmDireccion(opts(), result.chosenId as string); state = 'ready' } catch (error) { if (alive.current) confirmFailed(error) } } // la elección ya quedó guardada: solo falló confirmarla
+      if (alive.current) { setConfirmed(false); setData({ ...data, chosenId: result.chosenId, decided: result.decided, state }) }
     } catch (error) { if (alive.current) setFailure(error instanceof DireccionError ? error.kind : 'error') }
     finally { busy.current = false; if (alive.current) setPhase('idle') }
   }
@@ -145,6 +153,7 @@ export function DireccionPage() {
     if (fail && (failure === 'budget' || failure === 'busy' || failure === 'gone' || failure === 'consent' || failure === 'no_capacities' || failure === 'few' || failure === 'network' || list.length === 0)) body = fail
     else if (list.length > 0) body = <>
       {fail}
+      {confirmFail && <StateMessage kind="error" title={confirmFail === 'changed' ? c.cfChgT : c.cfErrT} actions={confirmFail === 'changed' ? <CaminoButton onClick={() => { setConfirmFail(null); void load() }}>{c.cfReload}</CaminoButton> : <CaminoButton onClick={() => void confirmChosen()} busy={phase === 'saving'}>{c.retry}</CaminoButton>}>{confirmFail === 'changed' ? c.cfChgB : c.cfErrB}</StateMessage>}
       {stale
         ? <StateMessage kind="info" title={c.staleT} actions={<><CaminoButton onClick={() => void confirmChosen()} busy={phase === 'saving'}>{c.confirm}</CaminoButton><CaminoButton variant="secondary" onClick={() => void ask(true)}>{c.update}</CaminoButton></>}>{c.staleB}</StateMessage>
         : chosen

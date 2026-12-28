@@ -54,8 +54,12 @@ async function idioma(browser) {
     const htmlLang = await page.evaluate(() => document.documentElement.lang); const stored = await page.evaluate(() => localStorage.getItem('elv_lang')); const text = await txt(page)
     ck(`${label}: la plataforma NO cambió sola (html lang y almacenamiento)`, htmlLang === lang && stored === lang, `${htmlLang}/${stored}`)
     ck(`${label}: vista previa con el idioma de la hoja y sin traducción`, lang === 'es' ? /Idioma de la hoja: inglés\./.test(text) && /no se traducen/.test(text) : /Résumé language: Spanish\./.test(text) && /not translated/.test(text), text.slice(0, 120))
+    const sw = page.getByRole('button', { name: detected === 'en' ? 'Cambiar a inglés' : 'Switch to Spanish' }).or(page.getByRole('button', { name: detected === 'en' ? 'Switch to English' : 'Cambiar a español' }))
+    ck(`${label}: aviso con botón explícito visible tras «Actualizar» (O589-1)`, (await page.locator('.rs-lang-notice').count()) === 1 && (await sw.count()) === 1)
     ck(`${label}: axe 0`, (await axe(page)).length === 0, (await axe(page)).join(' '))
-    await page.screenshot({ path: path.join(OUT, `idioma-actualizar-${lang}-${scheme}-${w}.png`), fullPage: true }); await page.context().close()
+    await page.screenshot({ path: path.join(OUT, `idioma-actualizar-${lang}-${scheme}-${w}.png`), fullPage: true })
+    if (w === 1280 && lang === 'es') { await sw.click(); await sleep(400); ck('actualizar: el botón cambia la plataforma y el aviso desaparece', (await page.evaluate(() => document.documentElement.lang)) === 'en' && (await page.locator('.rs-lang-notice').count()) === 0) }
+    await page.context().close()
   }
   // 2) PRIMER arranque (sin contexto guardado, sin elección): la hoja inglesa SÍ cambia la plataforma y se puede volver
   const B = await person('b'); const first = await newPage(browser, B, { lang: 'es' })
@@ -129,6 +133,29 @@ async function direccion(browser) {
   await bad.getByRole('button', { name: 'Confirmar esta dirección' }).click(); await sleep(700)
   const t2 = await txt(bad); ck('error al confirmar: sigue «Revisa tu dirección» y no dice que se confirmó', /Revisa tu dirección/i.test(t2) && !/Confirmaste tu dirección/.test(t2) && s2.state === 'for_review')
   await bad.context().close()
+  // O589-2: fallos al confirmar con texto propio; «Reintentar» repite la confirmación (nunca pide sugerencias con IA)
+  for (const [lang, status, expect] of [['es', 500, 'retry'], ['en', 500, 'retry'], ['es', 409, 'changed'], ['en', 404, 'changed']]) {
+    const pg = await newPage(browser, A, { lang }); const s3 = directionServer(pg); let failNext = true
+    await pg.route('**/api/skill-map/directions/choice', (route) => {
+      const body = JSON.parse(route.request().postData() || '{}'); s3.calls.push(JSON.stringify(body))
+      if (body.reconfirm && failNext) return json(route, { code: 'x' }, status)
+      if (body.reconfirm) { s3.state = 'ready'; return json(route, { chosenId: s3.chosen, title: 'x', decided: true }) }
+      return json(route, { chosenId: body.directionId, title: 'x', decided: true })
+    })
+    const label = `confirmar con ${status} ${lang}`
+    await pg.goto(BASE + '/app/skill-map/direccion', { waitUntil: 'networkidle' }); await pg.waitForSelector('article')
+    await pg.getByRole('button', { name: lang === 'es' ? 'Confirmar esta dirección' : 'Confirm this direction' }).click(); await sleep(700)
+    const t6 = await txt(pg)
+    if (expect === 'retry') {
+      ck(`${label}: texto propio de confirmar, sin «generar las sugerencias» ni «búsqueda en curso»`, new RegExp(lang === 'es' ? 'No pudimos confirmar tu dirección' : 'We couldn’t confirm your direction').test(t6) && !/generar las sugerencias|generate the suggestions|búsqueda en curso|search in progress/i.test(t6), t6.slice(0, 200))
+      failNext = false; await pg.getByRole('button', { name: lang === 'es' ? 'Reintentar' : 'Try again' }).click(); await sleep(700)
+      ck(`${label}: «Reintentar» repite la confirmación (2 PUT reconfirm), ninguna petición de IA, queda confirmada`, s3.calls.length === 2 && s3.calls.every((x) => JSON.parse(x).reconfirm === true) && !s3.calls.includes('ASK') && new RegExp(lang === 'es' ? 'Confirmaste tu dirección' : 'You confirmed your direction').test(await txt(pg)), s3.calls.join(' '))
+    } else {
+      ck(`${label}: aviso «${lang === 'es' ? 'Tu dirección cambió' : 'Your direction changed'}» con «${lang === 'es' ? 'Volver a cargar' : 'Reload'}», sin texto de búsqueda ni de generar`, new RegExp(lang === 'es' ? 'Tu dirección cambió' : 'Your direction changed').test(t6) && !/generar las sugerencias|generate the suggestions|búsqueda en curso|search in progress/i.test(t6) && (await pg.getByRole('button', { name: lang === 'es' ? 'Volver a cargar' : 'Reload' }).count()) === 1 && (await pg.getByRole('article').count()) > 0, t6.slice(0, 200))
+    }
+    ck(`${label}: axe 0`, (await axe(pg)).length === 0, (await axe(pg)).join(' '))
+    await pg.screenshot({ path: path.join(OUT, `direccion-confirmar-${status}-${lang}.png`), fullPage: true }); await pg.context().close()
+  }
   // sin cambios (ready): se ve como siempre
   const ready = await newPage(browser, A, { lang: 'es' }); directionServer(ready, { state: 'ready' })
   await ready.goto(BASE + '/app/skill-map/direccion', { waitUntil: 'networkidle' }); await ready.waitForSelector('article')

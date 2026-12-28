@@ -12,7 +12,15 @@
   "ok": true
  },
  {
+  "n": "actualizar es→hoja en light 1280: aviso con botón explícito visible tras «Actualizar» (O589-1)",
+  "ok": true
+ },
+ {
   "n": "actualizar es→hoja en light 1280: axe 0",
+  "ok": true
+ },
+ {
+  "n": "actualizar: el botón cambia la plataforma y el aviso desaparece",
   "ok": true
  },
  {
@@ -25,6 +33,10 @@
  },
  {
   "n": "actualizar en→hoja es dark 390: vista previa con el idioma de la hoja y sin traducción",
+  "ok": true
+ },
+ {
+  "n": "actualizar en→hoja es dark 390: aviso con botón explícito visible tras «Actualizar» (O589-1)",
   "ok": true
  },
  {
@@ -44,6 +56,10 @@
   "ok": true
  },
  {
+  "n": "actualizar es→hoja en dark 768: aviso con botón explícito visible tras «Actualizar» (O589-1)",
+  "ok": true
+ },
+ {
   "n": "actualizar es→hoja en dark 768: axe 0",
   "ok": true
  },
@@ -57,6 +73,10 @@
  },
  {
   "n": "actualizar en→hoja es light 1280: vista previa con el idioma de la hoja y sin traducción",
+  "ok": true
+ },
+ {
+  "n": "actualizar en→hoja es light 1280: aviso con botón explícito visible tras «Actualizar» (O589-1)",
   "ok": true
  },
  {
@@ -189,6 +209,46 @@
  },
  {
   "n": "error al confirmar: sigue «Revisa tu dirección» y no dice que se confirmó",
+  "ok": true
+ },
+ {
+  "n": "confirmar con 500 es: texto propio de confirmar, sin «generar las sugerencias» ni «búsqueda en curso»",
+  "ok": true
+ },
+ {
+  "n": "confirmar con 500 es: «Reintentar» repite la confirmación (2 PUT reconfirm), ninguna petición de IA, queda confirmada",
+  "ok": true
+ },
+ {
+  "n": "confirmar con 500 es: axe 0",
+  "ok": true
+ },
+ {
+  "n": "confirmar con 500 en: texto propio de confirmar, sin «generar las sugerencias» ni «búsqueda en curso»",
+  "ok": true
+ },
+ {
+  "n": "confirmar con 500 en: «Reintentar» repite la confirmación (2 PUT reconfirm), ninguna petición de IA, queda confirmada",
+  "ok": true
+ },
+ {
+  "n": "confirmar con 500 en: axe 0",
+  "ok": true
+ },
+ {
+  "n": "confirmar con 409 es: aviso «Tu dirección cambió» con «Volver a cargar», sin texto de búsqueda ni de generar",
+  "ok": true
+ },
+ {
+  "n": "confirmar con 409 es: axe 0",
+  "ok": true
+ },
+ {
+  "n": "confirmar con 404 en: aviso «Your direction changed» con «Reload», sin texto de búsqueda ni de generar",
+  "ok": true
+ },
+ {
+  "n": "confirmar con 404 en: axe 0",
   "ok": true
  },
  {

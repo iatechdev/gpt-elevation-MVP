@@ -69,7 +69,8 @@ export type DireccionCopy = {
   gateT: string
   gateB: string
   gateGo: string
-  staleT: string; staleB: string; confirm: string; confirmedT: string // ES-539: textos nuevos (revisión del PO): dirección elegida por revisar en «Dirección»
+  staleT: string; staleB: string; confirm: string; confirmedT: string; cfErrT: string; cfErrB: string; cfChgT: string; cfChgB: string; cfReload: string // ES-539 (O589-2): fallos al CONFIRMAR, sin IA; textos nuevos para revisión del PO
+  // ES-539: textos nuevos (revisión del PO): dirección elegida por revisar en «Dirección»
   delStaleT: string; delStaleB: string; delReview: string // ES-539: ídem en Entrega
   gateH1: string // ES-517: texto nuevo, título de «Entrega» mientras falta decidir la dirección
 }
@@ -136,6 +137,11 @@ export const direccionCopy: Record<'es' | 'en', DireccionCopy> = {
     staleB: "Tus respuestas o tu mapa cambiaron después de que la elegiste. Confírmala o actualiza las sugerencias antes de usarla en tu entrega.",
     confirm: "Confirmar esta dirección",
     confirmedT: "Confirmaste tu dirección.",
+    cfErrT: "No pudimos confirmar tu dirección",
+    cfErrB: "No se guardó nada. Puedes reintentar: confirmar no usa IA ni gasta tu presupuesto.",
+    cfChgT: "Tu dirección cambió",
+    cfChgB: "Otra pestaña la cambió o ya no está disponible. Vuelve a cargar para ver la actual.",
+    cfReload: "Volver a cargar",
     delStaleT: "Tu dirección está por revisar",
     delStaleB: "Tus respuestas o tu mapa cambiaron después de elegirla. Confírmala antes de usarla.",
     delReview: "Revisar dirección",
@@ -217,6 +223,11 @@ export const direccionCopy: Record<'es' | 'en', DireccionCopy> = {
     staleB: "Your answers or your map changed after you chose it. Confirm it or update the suggestions before using it in your delivery.",
     confirm: "Confirm this direction",
     confirmedT: "You confirmed your direction.",
+    cfErrT: "We couldn’t confirm your direction",
+    cfErrB: "Nothing was saved. You can try again: confirming uses no AI and spends none of your budget.",
+    cfChgT: "Your direction changed",
+    cfChgB: "Another tab changed it or it is no longer available. Reload to see the current one.",
+    cfReload: "Reload",
     delStaleT: "Your direction needs review",
     delStaleB: "Your answers or your map changed after you chose it. Confirm it before using it.",
     delReview: "Review direction",
