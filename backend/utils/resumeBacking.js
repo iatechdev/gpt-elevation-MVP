@@ -10,6 +10,7 @@ const EvidenceVersion = require('../EvidenceVersion');
 const skillCatalog = require('./skillCatalog');
 const { territoryLabels } = require('./skillTerritories');
 const { getConfirmedEvidence } = require('./evidence');
+const { overlap, nearlySame } = require('./resumeDocument');
 
 const MAX_ACHIEVEMENTS = 20; // tope de logros por documento (las páginas máximas del PDF son el límite duro)
 
@@ -34,6 +35,36 @@ function storyOf(payload) {
   return { title: textOf(p.title).trim(), lines, parts };
 }
 
+// ES-537 · Una misma situación es UN solo logro. Varias capacidades pueden haber salido del mismo episodio (cada una con su evidencia confirmada); en la hoja se ven como un logro,
+// sin borrar ni reescribir nada guardado (lectura pura). Mismo episodio = situación casi igual, o dos o más viñetas (acciones o resultados) casi iguales.
+// Se queda la evidencia de menor id (su clave e{id} no cambia entre lecturas) y se le suman, en memoria, las acciones y resultados distintos de las demás.
+const SAME_SITUATION = 0.7; // palabras con sentido de la situación más corta contenidas en la otra
+const digits = (text) => [...new Set(String(text).match(/\d+(?:[.,]\d+)?/g) || [])].sort().join('|');
+function sameEpisode(a, b) {
+  const sa = a.situation; const sb = b.situation;
+  if (sa && sb && digits(sa) === digits(sb)) { // otras cifras = otra situación
+    const { x, y, common } = overlap(sa, sb);
+    if (Math.min(x.size, y.size) >= 3 && (nearlySame(sa, sb) || common / Math.min(x.size, y.size) >= SAME_SITUATION)) return true;
+  }
+  const lines = (s) => [...s.parts.actions, ...s.parts.results];
+  const other = lines(b);
+  const shared = lines(a).filter((line) => other.some((o) => nearlySame(line, o))).length;
+  return shared >= 2;
+}
+function collapseEpisodes(stories) {
+  const groups = [];
+  for (const story of stories) {
+    const group = groups.find((g) => g.some((member) => sameEpisode(member, story)));
+    if (group) group.push(story); else groups.push([story]);
+  }
+  return groups.map((group) => {
+    const [head, ...rest] = group; // entran por id ascendente
+    if (rest.length === 0) return head;
+    const add = (key) => { const seen = [...head.parts[key]]; for (const r of rest) for (const line of r.parts[key]) if (!seen.some((k) => nearlySame(k, line))) seen.push(line); return seen; };
+    return { ...head, parts: { ...head.parts, actions: add('actions'), results: add('results') }, mergedEvidenceIds: rest.map((r) => r.evidenceId) };
+  });
+}
+
 /**
  * -> { achievements: [...], achievementsDropped: number, skills: [{ skillKey, labels: { es, en }, evidenceIds: number[] }] }
  * No lanza por falta de catálogo: sin catálogo publicado simplemente no hay palabras clave.
@@ -46,14 +77,16 @@ async function readBackedSource(userId) {
   const chatRows = await EvidenceVersion.findAll({ where: { UserId: userId, EvidenceId: ids, hasChatOrigin: true }, attributes: ['EvidenceId', 'version'] });
   const fromTalk = new Set(chatRows.map((r) => `${r.EvidenceId}:${r.version}`));
   const info = new Map(); // evidencia vigente -> { version, origin, title } (para la frase que respalda cada capacidad)
-  const achievements = []; let achievementsDropped = 0;
+  const stories = []; let achievementsDropped = 0;
   for (const e of confirmed) {
     const story = storyOf(e.payload);
     if (!story.title) continue; // sin título no hay logro que mostrar
     info.set(e.evidenceId, { evidenceId: e.evidenceId, version: e.version, origin: fromTalk.has(`${e.evidenceId}:${e.version}`) ? 'talk' : 'map', title: story.title });
-    if (achievements.length >= MAX_ACHIEVEMENTS) { achievementsDropped += 1; continue; }
-    achievements.push({ evidenceId: e.evidenceId, version: e.version, origin: fromTalk.has(`${e.evidenceId}:${e.version}`) ? 'talk' : 'map', ...story });
+    stories.push({ evidenceId: e.evidenceId, version: e.version, origin: fromTalk.has(`${e.evidenceId}:${e.version}`) ? 'talk' : 'map', situation: textOf(e.payload && e.payload.situation).trim(), ...story });
   }
+  const all = collapseEpisodes(stories); // ES-537: una situación = un logro; el tope se aplica después
+  const achievements = all.slice(0, MAX_ACHIEVEMENTS);
+  achievementsDropped = Math.max(0, all.length - MAX_ACHIEVEMENTS);
 
   const valid = new Set(confirmed.map((e) => `${e.evidenceId}:${e.version}`));
   const catalog = await skillCatalog.getPublished();
@@ -82,4 +115,4 @@ async function readBackedSource(userId) {
   return { achievements, achievementsDropped, skills, territoryLabels: Object.fromEntries(labels) };
 }
 
-module.exports = { readBackedSource, storyOf, MAX_ACHIEVEMENTS };
+module.exports = { readBackedSource, storyOf, collapseEpisodes, MAX_ACHIEVEMENTS };

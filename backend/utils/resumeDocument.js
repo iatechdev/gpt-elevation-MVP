@@ -307,4 +307,4 @@ function normalizeContact(input) {
 }
 const contactLine = (contact) => (contact ? [contact.city, contact.email, contact.phone, contact.link].filter(Boolean).join(' · ') : '');
 
-module.exports = { wholeSentences, achievementBullets, DeliveryError, LANGS, LABELS, SECTION_ORDER, profileSentence, isLang, yearsLabel, buildDocument, normalizeContact, contactLine, clean };
+module.exports = { overlap, nearlySame, wholeSentences, achievementBullets, DeliveryError, LANGS, LABELS, SECTION_ORDER, profileSentence, isLang, yearsLabel, buildDocument, normalizeContact, contactLine, clean };
