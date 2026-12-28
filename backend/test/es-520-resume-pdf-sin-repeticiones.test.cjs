@@ -9,7 +9,7 @@ const { extractResumeText } = require('../utils/resumePdf');
 const F = (id, kind, value) => ({ id, kind, origin: 'resume', status: 'confirmed', value });
 const exp = F(1, 'experience', { role: 'Auxiliar administrativa', organization: 'Logística Andina S.A.S.', startYear: 2022, endYear: null, isCurrent: true });
 const story = (evidenceId, title, lines) => ({ evidenceId, version: 1, origin: 'talk', title, lines });
-const backer = (evidenceId, title) => ({ evidenceId, version: 1, origin: 'talk', title });
+const backer = (evidenceId, title) => ({ evidenceId, version: 1, origin: 'talk', title, responsibility: `Responsabilidad propia ${evidenceId}` });
 const key = (skillKey, es, en, backers) => ({ skillKey, labels: { es, en }, evidenceIds: backers.map((b) => b.evidenceId), territories: [], backers });
 const NAMES = {};
 const build = (lang, achievements, skills) => buildDocument({ lang, name: 'Ana', facts: [exp], backing: { achievements, achievementsDropped: 0, skills, territoryLabels: NAMES } });
@@ -36,8 +36,8 @@ test('«Qué puedo aportar»: la misma frase de respaldo sale una sola vez; las 
   const m = build('es', [], skills);
   const cards = sec(m, 'contribution');
   assert.equal(cards.length, 2);
-  assert.deepEqual([cards[0].title, cards[0].text], ['Negociación · Gestión de proveedores', 'Renegociación de plazos de pago']);
-  assert.deepEqual([cards[1].title, cards[1].text], ['Orden documental', 'Archivo de contratos por vencimiento']);
+  assert.deepEqual([cards[0].title, cards[0].text], ['Negociación · Gestión de proveedores', 'Responsabilidad propia 7']);
+  assert.deepEqual([cards[1].title, cards[1].text], ['Orden documental', 'Responsabilidad propia 8']);
   assert.equal(new Set(cards.map((c) => c.text)).size, cards.length);
   assert.equal(m.counts.contributions, 2);
   assert.equal(JSON.stringify(m).includes('level'), false);
@@ -54,7 +54,7 @@ test('PDF real ES y EN: cada idea aparece una sola vez como texto y no queda nin
     const text = (await extractResumeText(await renderResumePdf(model, ''))).text;
     const count = (re) => (text.match(re) || []).length;
     assert.equal(count(es ? /Renegocié los plazos/g : /I renegotiated/g), 1, text);
-    assert.equal(count(es ? /Cierre mensual de pagos/g : /Monthly payment close/g), 2, 'una vez en Logros y una en Qué puedo aportar (tarjeta única)');
+    assert.equal(count(es ? /Cierre mensual de pagos/g : /Monthly payment close/g), 1, 'ES-537: el título del logro sale solo en Logros; la tarjeta única de Qué puedo aportar lleva otro texto');
     assert.equal(/Se aseguraba|She made sure/.test(text), false);
   }
 });

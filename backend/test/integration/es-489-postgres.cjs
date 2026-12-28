@@ -235,7 +235,7 @@ test('ES-489 PostgreSQL + HTTP: logros y palabras clave solo con respaldo confir
     const profile = sec(res, 'profile')[0];
     assert.equal(profile.text, 'Auxiliar administrativa con experiencia en Logística Ñuñoa (2019 – Actual). Capacidades: Comunicación, Organización.');
     assert.deepEqual(res.body.document.profile, { proposed: profile.text, edited: false });
-    assert.deepEqual(sec(res, 'contribution').map((b) => [b.title, b.text]), [['Comunicación', 'Ordené el archivo del área'], ['Organización', 'Coordiné el pedido']]);
+    assert.deepEqual(sec(res, 'contribution').map((b) => [b.title, b.text]), [['Comunicación', 'Me encargué de Ordené el archivo del área'], ['Organización', 'Me encargué de Coordiné el pedido']]);
     for (const b of sec(res, 'contribution')) assert.ok(b.sources.some((x) => x.evidenceId) && !JSON.stringify(b).includes('level'));
     const off = await call(A, 'GET', '/api/user/delivery?lang=es&enriched=1&profile=0&contributions=0');
     assert.deepEqual([sec(off, 'profile').length, sec(off, 'contribution').length], [0, 0]);

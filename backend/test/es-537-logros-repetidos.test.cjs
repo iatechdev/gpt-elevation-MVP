@@ -92,3 +92,44 @@ test('EN: la misma situación en inglés también sale una sola vez', () => {
   const en = { situation: 'I reorganized the delivery routes of the north warehouse', responsibility: 'I decided the route order', actions: [{ text: 'I reorganized the routes by zone' }], delivered: { text: 'All urgent orders left the same day' } };
   assert.equal(collapseEpisodes([ev(1, { ...en, title: 'Routes' }), ev(2, { ...en, title: 'Urgent orders', situation: 'I reorganized the delivery routes of the north warehouse last year' })]).length, 1);
 });
+
+// ── «Qué puedo aportar» no repite lo de «Logros» ──
+const card = (evidenceId, extra) => ({ evidenceId, version: 1, origin: 'talk', title: 'Reorganización de rutas', ...extra });
+const withSkill = (backers, name = 'Orden') => ({ skillKey: 'orden', labels: { es: name, en: 'Order' }, evidenceIds: backers.map((b) => b.evidenceId), territories: [], backers });
+const cardsOf = (doc) => (doc.sections.find((s) => s.key === 'contribution') || { blocks: [] }).blocks;
+const build = (achievements, skills) => buildDocument({ lang: 'es', name: 'Ana', facts: [F(1, 'skill', { name: 'Excel' })], backing: { achievements, skills, achievementsDropped: 0 } });
+
+test('la tarjeta usa la responsabilidad de la persona y no el título del logro ni sus viñetas', () => {
+  const a = ev(1, { ...ROUTES, title: 'Reorganización de rutas' });
+  const doc = build([a], [withSkill([card(1, { responsibility: ROUTES.responsibility, actions: ['Reorganicé las rutas por zonas'] })])]);
+  const [c] = cardsOf(doc);
+  assert.equal(c.text, 'Yo decidía el orden de las rutas');
+  assert.notEqual(c.text, 'Reorganización de rutas');
+});
+
+test('si la responsabilidad ya sale en el logro, usa la primera acción que no se muestra; si nada es distinto, solo la capacidad', () => {
+  const a = ev(1, { ...ROUTES, title: 'Reorganización de rutas', actions: [{ text: 'Reorganicé las rutas por zonas' }, { text: 'Agrupé los pedidos urgentes en la primera ruta' }, { text: 'Medí los tiempos de entrega cada semana' }] });
+  const shown = buildDocument({ lang: 'es', name: 'Ana', facts: [F(1, 'skill', { name: 'Excel' })], backing: { achievements: [a], skills: [], achievementsDropped: 0 } }).sections.find((s) => s.key === 'achievement').blocks.find((b) => b.kind === 'story').lines;
+  assert.equal(shown.some((l) => /Medí los tiempos/.test(l)), false); // solo 2 acciones en el logro
+  const doc = build([a], [withSkill([card(1, { responsibility: 'Reorganicé las rutas por zonas', actions: ['Agrupé los pedidos urgentes en la primera ruta', 'Medí los tiempos de entrega cada semana'] })])]);
+  assert.equal(cardsOf(doc)[0].text, 'Medí los tiempos de entrega cada semana');
+  const none = build([a], [withSkill([card(1, { responsibility: 'Reorganicé las rutas por zonas', actions: [] })])]);
+  assert.equal(cardsOf(none)[0].text, '');
+  assert.equal(cardsOf(none)[0].title, 'Orden');
+});
+
+test('dos tarjetas sin texto no se juntan entre sí; el texto ni repite al de otra tarjeta', () => {
+  const a = ev(1, { ...ROUTES, title: 'Rutas' }); const b = ev(2, { ...SECOND, title: 'Ferretería' });
+  const s1 = { ...withSkill([card(1, { title: 'Rutas' })], 'Orden'), skillKey: 'a' }; const s2 = { ...withSkill([card(2, { title: 'Ferretería' })], 'Servicio'), skillKey: 'b' };
+  assert.equal(cardsOf(build([a, b], [s1, s2])).length, 2);
+});
+
+test('la tarjeta se traduce por su cuenta (id c{evidencia}) y ya no copia el título del logro', () => {
+  const T = require('../utils/resumeTranslation');
+  const a = ev(1, { ...ROUTES, title: 'Reorganización de rutas' });
+  const doc = build([a], [withSkill([card(1, { responsibility: ROUTES.responsibility })])]);
+  const items = T.collectItems(doc);
+  assert.ok(items.some((i) => i.id.startsWith('c1_') && i.text === 'Yo decidía el orden de las rutas'));
+  const out = T.applyTexts(doc, new Map([['e1t', 'Route reorganization'], [T.cardId(doc.sections.find((s) => s.key === 'contribution').blocks[0]), 'I decided the route order']]));
+  assert.equal(cardsOf(out)[0].text, 'I decided the route order');
+});

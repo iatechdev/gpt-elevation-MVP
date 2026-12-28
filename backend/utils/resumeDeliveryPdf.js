@@ -73,9 +73,9 @@ function render(model, contactText) {
       }
       if (block.kind === 'card') {
         // ES-491: «Qué puedo aportar»: la capacidad en negrita y, debajo, la frase de la persona que la respalda.
-        room(heightOf(block.title, width, 'B') + heightOf(block.text, width) + 6);
+        room(heightOf(block.title, width, 'B') + (block.text ? heightOf(block.text, width) : 0) + 6);
         doc.font('B').fontSize(SIZE.body).fillColor(COLOR.ink).text(block.title, MARGIN, doc.y + 3, { width });
-        doc.font('R').fontSize(SIZE.body).fillColor(COLOR.muted).text(block.text, MARGIN, doc.y, { width });
+        if (block.text) doc.font('R').fontSize(SIZE.body).fillColor(COLOR.muted).text(block.text, MARGIN, doc.y, { width });
         continue;
       }
       if (block.kind === 'inline') {

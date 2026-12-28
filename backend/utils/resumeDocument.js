@@ -227,14 +227,30 @@ function buildDocument({ lang, name, facts, backing = null, options = {} }) {
   const wantContributions = Boolean(backing) && !(options.contributions && options.contributions.include === false);
   if (wantContributions) {
     // ES-520: una frase de respaldo sale UNA sola vez. Si varias capacidades se respaldan en el mismo logro (o en uno casi igual), comparten tarjeta («A · B») en vez de repetir la frase bajo cada una.
+    // ES-537: el texto de la tarjeta NO repite lo que ya sale en «Logros»: es la responsabilidad de la persona en esa evidencia o, si no sirve, su primera acción que no esté ya en un logro;
+    // si nada es distinto, la tarjeta lleva solo la capacidad (texto vacío). Nada se reescribe ni se inventa: es su propio texto.
+    const shownTitles = stories.map((s) => s.title);
+    const shown = stories.flatMap((s) => s.lines);
+    const titleOf = new Map(); // tarjeta -> título de su evidencia (solo para juntar tarjetas de una frase casi igual)
+    const cardText = (backer, others) => {
+      for (const raw of [backer.responsibility, ...(Array.isArray(backer.actions) ? backer.actions : [])]) {
+        const line = wholeSentences(clean(raw, 1000));
+        if (!line || isThirdPerson(line)) continue;
+        if (shownTitles.some((t) => repeatsTitle(t, line)) || shown.some((s) => nearlySame(s, line)) || others.some((o) => o && nearlySame(o, line))) continue;
+        return line;
+      }
+      return '';
+    };
     for (const k of keywords) {
       const backer = k.backers.find((x) => clean(x.title, 160));
       if (!backer) continue;
-      const text = clean(backer.title, 160);
-      const same = cards.find((c) => c.sources[1].evidenceId === backer.evidenceId || nearlySame(c.text, text));
+      const backerTitle = clean(backer.title, 160);
+      const same = cards.find((c) => c.sources[1].evidenceId === backer.evidenceId || nearlySame(titleOf.get(c), backerTitle));
       if (same) { same.title = `${same.title} · ${k.label}`; same.sources.push({ skillKey: k.skillKey, origin: 'map' }); continue; }
       if (cards.length >= MAX_CONTRIBUTIONS) continue;
-      cards.push({ kind: 'card', title: k.label, text, sources: [{ skillKey: k.skillKey, origin: 'map' }, { evidenceId: backer.evidenceId, version: backer.version, origin: backer.origin === 'talk' ? 'talk' : 'map' }] });
+      const text = cardText(backer, cards.map((c) => c.text));
+      const card = { kind: 'card', title: k.label, text, sources: [{ skillKey: k.skillKey, origin: 'map' }, { evidenceId: backer.evidenceId, version: backer.version, origin: backer.origin === 'talk' ? 'talk' : 'map' }] };
+      cards.push(card); titleOf.set(card, backerTitle);
       allowedBackers.add(backer.evidenceId);
     }
     if (cards.length) sections.push({ key: 'contribution', heading: l.sections.contribution, blocks: cards });

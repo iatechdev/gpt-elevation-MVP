@@ -21,10 +21,14 @@ const isPlain = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 // QA2-537-01: el id sale del ORIGEN del bloque (hecho f{factId} o evidencia e{evidenceId}), no de su posición: activar o quitar el perfil y las tarjetas no cambia los ids ni el hash.
 const blockId = (block) => { const src = block.sources && block.sources[0]; if (!src) return null; return src.factId !== undefined ? `f${src.factId}` : src.evidenceId !== undefined ? `e${src.evidenceId}` : null; };
 
+// ES-537: el id de la tarjeta lleva una huella de SU texto: si la evidencia cambia, la traducción vieja ya no coincide y la tarjeta queda en su idioma (nunca se aplica un texto de otro).
+const cardId = (block) => { const ev = block.sources && block.sources.find((x) => x.evidenceId !== undefined); return ev && typeof block.text === 'string' && block.text.trim() ? `c${ev.evidenceId}_${crypto.createHash('sha256').update(block.text).digest('hex').slice(0, 8)}` : null; };
+
 function collectItems(model) {
   const items = [];
   const push = (id, text) => { if (typeof text === 'string' && text.trim()) items.push({ id, text }); };
   for (const section of model.sections) for (const block of section.blocks) {
+    if (block.kind === 'card') { push(cardId(block), block.text); continue; } // ES-537: el texto de la tarjeta ya no es el título de un logro: se traduce por su cuenta
     const id = blockId(block);
     if (!id || !['entry', 'story', 'bullet'].includes(block.kind)) continue; // perfil, tarjetas, palabras clave: no se traducen por su cuenta
     if (block.kind === 'entry' || block.kind === 'story') push(`${id}t`, block.title); // la organización/institución y los años (block.detail, block.dates) no viajan
@@ -35,7 +39,8 @@ function collectItems(model) {
   return items;
 }
 
-const sourceHashOf = (sourceLang, targetLang, items) => crypto.createHash('sha256').update(JSON.stringify({ sourceLang, targetLang, items: items.map((i) => [i.id, i.text]) })).digest('hex');
+// El hash NO incluye las tarjetas (ids c…): activar o quitar «Qué puedo aportar», o excluir una palabra clave, no invalida una traducción revisada (contrato de ES-494). La huella del id protege el texto de cada tarjeta.
+const sourceHashOf = (sourceLang, targetLang, items) => crypto.createHash('sha256').update(JSON.stringify({ sourceLang, targetLang, items: items.filter((i) => !i.id.startsWith('c')).map((i) => [i.id, i.text]) })).digest('hex');
 
 // Lo que realmente viaja: sin secretos ni caracteres invisibles. La respuesta se valida contra ESTO (no contra el original sin limpiar).
 const prepare = (items) => items.map((i) => ({ id: i.id, text: redactSecrets(normalizeText(i.text)) }));
@@ -82,6 +87,7 @@ function validateTranslation(output, items) {
 function applyTexts(model, texts) {
   const out = structuredClone(model);
   for (const section of out.sections) for (const block of section.blocks) {
+    if (block.kind === 'card') { const cid = cardId(block); if (cid && texts.has(cid)) block.text = texts.get(cid); continue; }
     const id = blockId(block);
     if (!id) continue;
     if (texts.has(`${id}t`)) { if (block.kind === 'bullet') block.text = texts.get(`${id}t`); else if (block.kind === 'entry' || block.kind === 'story') block.title = texts.get(`${id}t`); }
@@ -98,10 +104,9 @@ function applyTexts(model, texts) {
   const titles = new Map();
   for (const section of out.sections) for (const block of section.blocks) if (block.kind === 'story') titles.set(block.sources[0].evidenceId, block.title);
   for (const section of out.sections) for (const block of section.blocks) {
-    if (block.kind === 'card') { const ev = block.sources.find((x) => x.evidenceId !== undefined); if (ev && titles.has(ev.evidenceId)) block.text = titles.get(ev.evidenceId); }
     if (section.key === 'profile' && block.generated) block.text = profileSentence(out.lang, { ...block.parts, role: out.header.headline ? out.header.headline.text : block.parts.role });
   }
   return out;
 }
 
-module.exports = { collectItems, blockId, prepare, sourceHashOf, buildPrompt, validateTranslation, applyTexts, MAX_TOTAL_CHARS, MAX_ITEMS, MAX_ITEM_CHARS };
+module.exports = { cardId, collectItems, blockId, prepare, sourceHashOf, buildPrompt, validateTranslation, applyTexts, MAX_TOTAL_CHARS, MAX_ITEMS, MAX_ITEM_CHARS };
