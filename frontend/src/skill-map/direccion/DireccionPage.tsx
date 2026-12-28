@@ -8,7 +8,7 @@ import { STEP_ROUTES } from '../../camino/caminoApi'
 import { useLanguage } from '../../i18n/useLanguage'
 import { grantPermission } from '../armar/armarConsent'
 import { renewalText } from '../limitReset.ts'
-import { askDirecciones, chooseDireccion, DireccionError, newRequestId, readDirecciones, skipDirecciones, type Direccion, type DireccionFailure, type DireccionState } from './direccionApi'
+import { askDirecciones, chooseDireccion, confirmDireccion, DireccionError, newRequestId, readDirecciones, skipDirecciones, type Direccion, type DireccionFailure, type DireccionState } from './direccionApi'
 import { direccionCopy, type DireccionCopy } from './direccionCopy'
 import '../backings/backings.css'
 import './direccion.css'
@@ -47,6 +47,8 @@ export function DireccionPage() {
   const [failure, setFailure] = useState<DireccionFailure | null>(null)
   const [resetsAt, setResetsAt] = useState<string | null>(null) // fecha de renovación del límite, solo si el servidor la mandó
   const [granted, setGranted] = useState(false) // acaba de autorizar en esta pantalla
+  const [confirmFail, setConfirmFail] = useState<'retry' | 'changed' | null>(null) // ES-539 (O589-2): fallo al CONFIRMAR; su «Reintentar» repite la confirmación, nunca pide sugerencias con IA
+  const [confirmed, setConfirmed] = useState(false) // ES-539: acaba de confirmar la dirección en esta pantalla
   const [dismissed, setDismissed] = useState<string[]>([]) // «No me representa»: solo oculta en esta pantalla, no se guarda
   const alive = useRef(true); const busy = useRef(false); const requestId = useRef<string | null>(null); const first = useRef(false)
   const box = useRef<HTMLDivElement>(null)
@@ -80,6 +82,20 @@ export function DireccionPage() {
     catch { if (alive.current) { setFailure('error'); setPhase('idle') } }
   }
 
+  // 403 (permiso retirado) conserva su aviso; 409/404 = la elegida cambió o ya no existe (otra pestaña); lo demás = reintentar la confirmación.
+  const confirmFailed = (error: unknown) => {
+    const kind = error instanceof DireccionError ? error.kind : 'error'
+    if (kind === 'consent') setFailure(kind)
+    else setConfirmFail(kind === 'busy' || kind === 'not_found' ? 'changed' : 'retry')
+  }
+  const confirmChosen = async () => {
+    if (busy.current || !data?.chosenId) return
+    busy.current = true; setPhase('saving'); setFailure(null); setConfirmFail(null)
+    try { await confirmDireccion(opts(), data.chosenId); if (alive.current) { setConfirmed(true); setData({ ...data, state: 'ready' }) } }
+    catch (error) { if (alive.current) confirmFailed(error) }
+    finally { busy.current = false; if (alive.current) setPhase('idle') }
+  }
+
   const skip = async () => {
     if (busy.current) return
     busy.current = true; setPhase('saving'); setFailure(null)
@@ -90,16 +106,20 @@ export function DireccionPage() {
 
   const pick = async (item: Direccion) => {
     if (busy.current || !data) return
-    busy.current = true; setPhase('saving'); setFailure(null)
+    busy.current = true; setPhase('saving'); setFailure(null); setConfirmFail(null)
     try {
       const result = await chooseDireccion(opts(), data.chosenId === item.id ? null : item.id)
-      if (alive.current) setData({ ...data, chosenId: result.chosenId, decided: result.decided })
+      // ES-539: elegir una dirección es mirar lo de ahora: si estaba «por revisar», quedar elegida la confirma (sin IA).
+      const review = data.state === 'for_review' && data.consent && result.chosenId !== null
+      let state = data.state
+      if (review) { try { await confirmDireccion(opts(), result.chosenId as string); state = 'ready' } catch (error) { if (alive.current) confirmFailed(error) } } // la elección ya quedó guardada: solo falló confirmarla
+      if (alive.current) { setConfirmed(false); setData({ ...data, chosenId: result.chosenId, decided: result.decided, state }) }
     } catch (error) { if (alive.current) setFailure(error instanceof DireccionError ? error.kind : 'error') }
     finally { busy.current = false; if (alive.current) setPhase('idle') }
   }
 
   // Foco en el aviso cuando cambia lo que se ve (error, permiso, resultado); no en la primera carga.
-  const shown = loadFailed ? 'load' : !data ? 'loading' : phase === 'asking' ? 'asking' : failure ?? `${data.consent}-${data.state}-${data.decided}-${data.chosenId ?? ''}`
+  const shown = loadFailed ? 'load' : !data ? 'loading' : phase === 'asking' ? 'asking' : failure ?? `${data.consent}-${data.state}-${data.decided}-${data.chosenId ?? ''}-${confirmed}`
   const lastShown = useRef(shown)
   useEffect(() => { if (lastShown.current !== shown && lastShown.current !== 'loading') box.current?.focus(); lastShown.current = shown }, [shown])
 
@@ -119,6 +139,7 @@ export function DireccionPage() {
   else {
     const list = data.directions.filter(item => !dismissed.includes(item.id))
     const chosen = list.find(item => item.id === data.chosenId) ?? null
+    const stale = chosen !== null && data.state === 'for_review' && data.consent // ES-539: la elegida se hizo con entradas que ya cambiaron
     const fail = failure && (
       failure === 'budget' ? <StateMessage kind="error" title={c.budT} actions={<CaminoButton onClick={() => void skip()} busy={phase === 'saving'}>{c.skipBtn}</CaminoButton>}>{[c.budB, renewalText(resetsAt, lang, c.budReset)].filter(Boolean).join(' ')}</StateMessage>
       : failure === 'busy' ? <StateMessage kind="info" title={c.busyT}>{c.busyB}</StateMessage>
@@ -132,10 +153,13 @@ export function DireccionPage() {
     if (fail && (failure === 'budget' || failure === 'busy' || failure === 'gone' || failure === 'consent' || failure === 'no_capacities' || failure === 'few' || failure === 'network' || list.length === 0)) body = fail
     else if (list.length > 0) body = <>
       {fail}
-      {chosen
-        ? <StateMessage kind="saved" title={c.pickedT} actions={toDelivery()}>{c.pickedB}</StateMessage>
-        : data.decided && <StateMessage kind="info" title={c.skipT} actions={<>{toDelivery()}</>}>{c.skipNote}</StateMessage>}
-      {data.state === 'for_review' && data.consent && <StateMessage kind="info" title={c.reviewT} actions={askButton(c.update, true)}>{c.reviewB}</StateMessage>}
+      {confirmFail && <StateMessage kind="error" title={confirmFail === 'changed' ? c.cfChgT : c.cfErrT} actions={confirmFail === 'changed' ? <CaminoButton onClick={() => { setConfirmFail(null); void load() }}>{c.cfReload}</CaminoButton> : <CaminoButton onClick={() => void confirmChosen()} busy={phase === 'saving'}>{c.retry}</CaminoButton>}>{confirmFail === 'changed' ? c.cfChgB : c.cfErrB}</StateMessage>}
+      {stale
+        ? <StateMessage kind="info" title={c.staleT} actions={<><CaminoButton onClick={() => void confirmChosen()} busy={phase === 'saving'}>{c.confirm}</CaminoButton><CaminoButton variant="secondary" onClick={() => void ask(true)}>{c.update}</CaminoButton></>}>{c.staleB}</StateMessage>
+        : chosen
+          ? <StateMessage kind="saved" title={confirmed ? c.confirmedT : c.pickedT} actions={toDelivery()}>{c.pickedB}</StateMessage>
+          : data.decided && <StateMessage kind="info" title={c.skipT} actions={<>{toDelivery()}</>}>{c.skipNote}</StateMessage>}
+      {data.state === 'for_review' && data.consent && !chosen && <StateMessage kind="info" title={c.reviewT} actions={askButton(c.update, true)}>{c.reviewB}</StateMessage>}
       {list.map((item, index) => <Card key={item.id} c={c} lang={lang} item={item} index={index} chosen={item.id === data.chosenId} busy={phase === 'saving'} onPick={() => void pick(item)} onDismiss={() => setDismissed(current => [...current, item.id])} />)}
       <p className="cm-muted">{c.foot}</p>
       <div className="cm-actions">

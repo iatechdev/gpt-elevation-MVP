@@ -17,6 +17,7 @@ import { fill } from './resumeCopy'
 import { applyChoices, defaultChoices, diffSkills, skillKey, type Choices } from './resumeDiff'
 import { entryOf, outcomeAfterFailure, pendingLinks } from './resumeUpdateLogic'
 import { ResumeStarter } from './ResumeStarter'
+import { markLanguageChosen } from './languageChosen'
 
 const HISTORY_PATH = '/app/context/resumes'
 const SKILLS_PATH = '/app/evidence/resume-skills'
@@ -31,12 +32,13 @@ function Check({ label, ...rest }: { label: ReactNode; checked: boolean; disable
 const toggle = (list: string[], name: string, on: boolean) => { const rest = list.filter(item => skillKey(item) !== skillKey(name)); return on ? [...rest, name] : rest }
 
 export function ResumeUpdatePage() {
-  const { t } = useLanguage()
+  const { t, lang, setLang } = useLanguage()
   const navigate = useNavigate()
   const [phase, setPhase] = useState<Phase>('loading')
   const [snapshot, setSnapshot] = useState<ContextSnapshot | null>(null)
   const [versions, setVersions] = useState<{ items: ResumeMeta[]; max: number }>({ items: [], max: 5 })
   const [found, setFound] = useState<Found | null>(null)
+  const [detectedLang, setDetectedLang] = useState<'es' | 'en' | null>(null) // ES-539: idioma que el servidor detectó en la hoja (sin IA)
   const [choices, setChoices] = useState<Choices>({ add: [], link: [], remove: [] })
   const [notice, setNotice] = useState('')
   const [conflict, setConflict] = useState(false)
@@ -59,8 +61,9 @@ export function ResumeUpdatePage() {
   useEffect(() => { if (phase !== 'loading') heading.current?.focus() }, [phase])
 
   const diff = useMemo(() => (snapshot?.context && found ? diffSkills(snapshot.context.declaredSkills, found.suggested, found.resume.version) : null), [snapshot, found])
-  const receive = (result: { resume: ResumeMeta; suggestions: { declaredSkills: DeclaredSkill[] } }) => {
+  const receive = (result: { resume: ResumeMeta; suggestions: { declaredSkills: DeclaredSkill[] }; detectedLanguage?: 'es' | 'en' | null }) => {
     const suggested = result.suggestions.declaredSkills
+    setDetectedLang(result.detectedLanguage ?? null)
     setFound({ resume: result.resume, suggested }); setChoices(defaultChoices(diffSkills(snapshot?.context?.declaredSkills ?? [], suggested, result.resume.version))); setNotice(''); setConflict(false); setPhase('changes')
   }
   const reread = async () => { // «Recargar contexto»: se vuelve a leer SOLO el contexto; el análisis ya hecho y las elecciones se conservan (no se paga otro análisis)
@@ -111,6 +114,9 @@ export function ResumeUpdatePage() {
         {phase === 'limit' && <LimitList items={versions.items} max={versions.max} onChanged={() => { setPhase('loading'); setAttempt(value => value + 1) }} />}
 
         {changesScreen && diff && snapshot?.context && <>
+          {detectedLang && <p className="pv-hint" id="cv-lang-detected">{t(`resume_lang_detected_${detectedLang}`)}</p>}
+          {/* O589-1: el aviso con botón explícito también se ve tras «Actualizar» (el ResumeStarter ya no está en pantalla). Nunca cambia solo. */}
+          {detectedLang && detectedLang !== (lang === 'en' ? 'en' : 'es') && <div className="rs-lang-notice" role="status"><span>{t(`resume_lang_kept_${detectedLang}`)}</span>{' '}<Button variant="ghost" onClick={() => { markLanguageChosen(); setLang(detectedLang) }}>{t(`resume_lang_switch_${detectedLang}`)}</Button></div>}
           {phase === 'saved' && <>
             <Notice text={t('context_saved')} />
             <Actions row><TextLink to={SKILLS_PATH}>{t('evidence.rs_title')}</TextLink><TextLink to={HISTORY_PATH}>{t('resume_manage')}</TextLink></Actions>

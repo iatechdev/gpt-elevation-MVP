@@ -2,7 +2,7 @@
 // El idioma activo de la plataforma es el que ya usan «Hablar» y la descarga: fijarlo aquí es fijarlos a ellos. Sin IA: la detección la hace el servidor.
 import './register.ts' // ES-232: catálogo de textos de esta pantalla
 type Lang = 'es' | 'en'
-type Props = { t: (key: string) => string; lang: Lang; disabled: boolean; onChoose: (lang: Lang) => void; notice: { from: Lang; to: Lang } | null }
+type Props = { t: (key: string) => string; lang: Lang; disabled: boolean; onChoose: (lang: Lang) => void; notice: { from: Lang; to: Lang; kept?: boolean } | null }
 
 
 export function LanguageChoice({ t, lang, disabled, onChoose, notice }: Props) {
@@ -15,8 +15,9 @@ export function LanguageChoice({ t, lang, disabled, onChoose, notice }: Props) {
       </div>
       <p className="rs-help">{t('resume_lang_hint')}</p>
       {notice && <div className="rs-lang-notice" role="status">
-        <span>{t(`resume_lang_notice_${notice.to}`)}</span>{' '}
-        <button type="button" className="elv-btn elv-btn-ghost" onClick={() => onChoose(notice.from)}>{t(`resume_lang_back_${notice.from}`)}</button>
+        {notice.kept
+          ? <><span>{t(`resume_lang_kept_${notice.to}`)}</span>{' '}<button type="button" className="elv-btn elv-btn-ghost" onClick={() => onChoose(notice.to)}>{t(`resume_lang_switch_${notice.to}`)}</button></>
+          : <><span>{t(`resume_lang_notice_${notice.to}`)}</span>{' '}<button type="button" className="elv-btn elv-btn-ghost" onClick={() => onChoose(notice.from)}>{t(`resume_lang_back_${notice.from}`)}</button></>}
       </div>}
     </div>
   )

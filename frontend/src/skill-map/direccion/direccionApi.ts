@@ -90,6 +90,12 @@ export async function chooseDireccion(opts: Opts, directionId: string | null): P
   return { chosenId: text(value.chosenId) ? value.chosenId : null, decided: value.decided }
 }
 
+/** ES-539: «Confirmar esta dirección» (sin IA): renueva lo que la persona vio cuando confirma la que YA eligió. Solo funciona con la dirección elegida. */
+export async function confirmDireccion(opts: Opts, directionId: string): Promise<void> {
+  const value = await call('/choice', opts, { method: 'PUT', body: { directionId, reconfirm: true } })
+  if (!object(value) || value.chosenId !== directionId) throw new DireccionError('error')
+}
+
 /** «Seguir sin dirección»: decide sin IA y sin permiso. */
 export async function skipDirecciones(opts: Opts): Promise<void> {
   const value = await call('/skip', opts, { method: 'POST', body: {} })
