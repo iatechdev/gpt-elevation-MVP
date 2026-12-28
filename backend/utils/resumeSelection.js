@@ -4,6 +4,7 @@
 //  - Se aplica ANTES de armar el documento: lo excluido no aparece en el PDF, no entra en la traducción ni en su hash y no viaja a la IA.
 //  - `selection` sale del origen SIN excluir (con `excluded: true/false` por línea) para que la pantalla muestre todo lo elegible. El nivel NO entra en la hoja: solo se informa aquí.
 const { DeliveryError, clean } = require('./resumeDocument');
+const { groupAchievements } = require('./resumeBacking');
 
 const KEY_RE = /^(?:[fe][1-9]\d{0,9}|k[a-z0-9_.-]{1,48})$/;
 const MAX_EXCLUDE = 500;
@@ -26,15 +27,19 @@ function parseExclude(value, { csv = false } = {}) {
 
 /** Devuelve { usable, backing } sin lo excluido (copias; no toca la entrada). */
 function applyExclusions({ usable, backing }, exclude) {
-  if (!exclude || exclude.size === 0) return { usable, backing };
-  const keepEvidence = (id) => !exclude.has(`e${id}`);
+  const ex = exclude || new Set();
+  const keepEvidence = (id) => !ex.has(`e${id}`);
+  // ES-537: primero lo que la persona dejó fuera (por ejemplo, clave e{id}), después se juntan los de la misma situación y se aplica el tope.
+  const grouped = backing && groupAchievements(backing.achievements.filter((a) => keepEvidence(a.evidenceId)));
+  if (ex.size === 0) return { usable, backing: backing && { ...backing, achievements: grouped.achievements, achievementsDropped: grouped.dropped } };
   return {
-    usable: usable.filter((fact) => !exclude.has(`f${fact.id}`)),
+    usable: usable.filter((fact) => !ex.has(`f${fact.id}`)),
     backing: backing && {
       ...backing,
-      achievements: backing.achievements.filter((a) => keepEvidence(a.evidenceId)),
+      achievements: grouped.achievements,
+      achievementsDropped: grouped.dropped,
       // Una palabra clave sin ningún respaldo que quede en la hoja se retira (QA2-542-02): no puede aparecer ni en el documento, ni en las tarjetas, ni en la frase del perfil.
-      skills: backing.skills.filter((k) => !exclude.has(`k${k.skillKey}`)).map((k) => ({
+      skills: backing.skills.filter((k) => !ex.has(`k${k.skillKey}`)).map((k) => ({
         ...k,
         evidenceIds: k.evidenceIds.filter(keepEvidence),
         backers: Array.isArray(k.backers) ? k.backers.filter((b) => keepEvidence(b.evidenceId)) : k.backers,
@@ -65,7 +70,7 @@ function buildSelection({ lang, usable, backing, exclude }) {
       withoutBacking: (k.evidenceIds || []).every((id) => ex.has(`e${id}`)),
     };
   }).filter((k) => k.label);
-  return { facts, stories, keywords, storiesOmitted: backing ? Math.max(0, Number(backing.achievementsDropped) || 0) : 0 };
+  return { facts, stories, keywords, storiesOmitted: backing ? groupAchievements(backing.achievements.filter((a) => !ex.has(`e${a.evidenceId}`))).dropped + Math.max(0, Number(backing.achievementsDropped) || 0) : 0 };
 }
 
 module.exports = { parseExclude, applyExclusions, buildSelection, MAX_EXCLUDE };

@@ -32,10 +32,52 @@ test('situaciones distintas (otro empleo) siguen siendo logros separados', () =>
   assert.equal(out[0].mergedEvidenceIds, undefined);
 });
 
-test('dos evidencias con situaciones distintas pero dos viñetas casi iguales cuentan como el mismo episodio', () => {
+test('ante la duda no se junta: situaciones distintas con dos viñetas iguales NO son el mismo episodio', () => {
   const x = ev(1, { ...ROUTES, title: 'A', situation: 'Cambio en la bodega norte' });
   const y = ev(2, { ...ROUTES, title: 'B', situation: 'Pedidos urgentes sin salir a tiempo' });
-  assert.equal(collapseEpisodes([x, y]).length, 1);
+  assert.equal(collapseEpisodes([x, y]).length, 2);
+});
+
+// QA2-537-FP1/FP2/FP3
+const GENERIC = { responsibility: 'Yo atendía', actions: [{ text: 'Atendí a los clientes con amabilidad' }, { text: 'Cumplí los horarios asignados' }], delivered: { text: 'Cumplí las metas del mes' } };
+test('FP1: dos empleos distintos con las mismas viñetas genéricas no se juntan', () => {
+  const a = ev(1, { ...GENERIC, title: 'Ferretería', situation: 'Trabajé en la ferretería del centro atendiendo el mostrador' });
+  const b = ev(2, { ...GENERIC, title: 'Droguería', situation: 'Trabajé en la droguería de barrio despachando pedidos' });
+  assert.equal(collapseEpisodes([a, b]).length, 2);
+});
+test('FP2: ferretería y farmacia (EN: hardware store y pharmacy) no se juntan aunque la situación se parezca', () => {
+  const mk = (id, place, extra) => ev(id, { responsibility: 'Yo atendía', actions: [{ text: extra }], delivered: { text: `Resultado ${id}` }, title: `T${id}`, situation: `Atendí clientes en el mostrador de una ${place}` });
+  assert.equal(collapseEpisodes([mk(1, 'ferretería', 'Asesoré sobre herramientas'), mk(2, 'farmacia', 'Expliqué cómo tomar los medicamentos')]).length, 2);
+  const en = (id, place, extra) => ev(id, { responsibility: 'I served', actions: [{ text: extra }], delivered: { text: `Result ${id}` }, title: `T${id}`, situation: `I served customers at the counter of a ${place}` });
+  assert.equal(collapseEpisodes([en(1, 'hardware store', 'I advised on tools'), en(2, 'pharmacy', 'I explained how to take the medicines')]).length, 2);
+});
+test('FP3: viñetas cortas idénticas («Atendí clientes») de empleos distintos no se juntan; otros nombres propios tampoco', () => {
+  const short = { responsibility: 'Yo', actions: [{ text: 'Atendí clientes' }, { text: 'Archivé documentos' }], delivered: { text: 'Cumplí metas' } };
+  assert.equal(collapseEpisodes([ev(1, { ...short, title: 'A', situation: 'Trabajé en la empresa del centro con los clientes' }), ev(2, { ...short, title: 'B', situation: 'Trabajé en la empresa del puerto con los clientes' })]).length, 2);
+  assert.equal(collapseEpisodes([ev(1, { ...ROUTES, title: 'A', situation: 'Reorganicé las rutas de reparto de Bodega Norte' }), ev(2, { ...ROUTES, title: 'B', situation: 'Reorganicé las rutas de reparto de Bodega Sur' })]).length, 2);
+});
+test('I3: la cercanía no se encadena: A~B y B~C no juntan a A con C', () => {
+  const A = ev(1, { ...ROUTES, title: 'A', situation: 'Reorganicé las rutas de reparto de la bodega norte' });
+  const B = ev(2, { ...ROUTES, title: 'B', situation: 'Reorganicé las rutas de reparto de la bodega norte del puerto' });
+  const C = ev(3, { ...ROUTES, title: 'C', situation: 'Reorganicé las rutas de reparto de la bodega norte del puerto nuevo' });
+  const groups = collapseEpisodes([A, B, C]);
+  assert.ok(groups.every((g) => (g.mergedEvidenceIds || []).length + 1 <= 3));
+});
+
+// S2/S3: la selección es por ejemplo; lo excluido no sale y no se lleva el logro entero
+const { applyExclusions, buildSelection } = require('../utils/resumeSelection');
+const SAME = (id, title, extra) => ev(id, { ...ROUTES, title, actions: [{ text: extra }, ...ROUTES.actions] });
+test('S3: lo que la persona excluye no sale aunque fuera de la misma situación que otro; S2: excluir uno no oculta el otro', () => {
+  const a = SAME(5, 'Cuadré la caja', 'Cuadré la caja diaria'); const b = SAME(6, 'Detecté un faltante de 20 dólares', 'Detecté un faltante de 20 dólares');
+  const backing = { achievements: [a, b], skills: [], achievementsDropped: 0 };
+  const usable = [F(1, 'skill', { name: 'Excel' })];
+  const out6 = applyExclusions({ usable, backing }, new Set(['e6'])).backing.achievements;
+  assert.deepEqual(out6.map((x) => x.evidenceId), [5]);
+  assert.equal(JSON.stringify(out6).includes('faltante de 20'), false); // nada del excluido en memoria
+  const out5 = applyExclusions({ usable, backing }, new Set(['e5'])).backing.achievements;
+  assert.deepEqual(out5.map((x) => x.evidenceId), [6]); // el incluido sigue saliendo
+  assert.equal(applyExclusions({ usable, backing }, new Set()).backing.achievements.length, 1); // sin exclusiones, juntos
+  assert.deepEqual(buildSelection({ lang: 'es', usable, backing, exclude: new Set(['e6']) }).stories.map((x) => [x.key, x.excluded]), [['e5', false], ['e6', true]]); // cada ejemplo conserva su clave
 });
 
 test('no cambia nada guardado: las entradas no se modifican y sin evidencias el resultado es vacío', () => {
