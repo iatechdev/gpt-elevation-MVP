@@ -30,7 +30,7 @@ test('ES-542 Hablar: confirmar o corregir resúmenes (PostgreSQL + HTTP)', { tim
   assert.equal((await say(A, 'Cerraba los libros cada mes con un equipo.')).status, 200);
 
   await t.test('la migración es aditiva, idempotente y con RLS; los modelos coinciden', async () => {
-    const migration = require('../../migrations/20261228010000-es542-talk-summaries.cjs');
+    const migration = require('../../migrations/20261228020000-es542-talk-summaries.cjs');
     await migration.up(sequelize); await migration.up(sequelize);
     const [r] = await q(`SELECT relrowsecurity FROM pg_class WHERE relname='TalkCorrections'`);
     assert.equal(r.relrowsecurity, true);

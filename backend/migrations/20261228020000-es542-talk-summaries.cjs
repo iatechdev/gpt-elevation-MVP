@@ -19,7 +19,7 @@ async function up(arg) {
 }
 
 async function down(queryInterface) {
-  require('../scripts/guard-down.cjs')('20261228010000-es542-talk-summaries');
+  require('../scripts/guard-down.cjs')('20261228020000-es542-talk-summaries');
   await queryInterface.dropTable('TalkCorrections');
   await queryInterface.removeColumn('Messages', 'TurnId');
   await queryInterface.removeColumn('Messages', 'summary');
