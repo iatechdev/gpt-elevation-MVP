@@ -53,6 +53,7 @@ function parseBody(body) {
     if (g.kind !== undefined && g.kind !== null && !GOAL_KINDS.includes(g.kind)) throw invalid();
     if (g.text !== undefined && g.text !== null && typeof g.text !== 'string') throw invalid();
     if (typeof g.text === 'string' && g.text.length > MAX_GOAL_CHARS * 2) throw invalid('goal_text_too_long'); // tope bruto: lo que cuenta es el texto ya normalizado
+    if ((g.kind === undefined || g.kind === null) && (typeof g.text !== 'string' || !g.text.trim())) throw invalid(); // QA2-540-I1: un objetivo vacío no crea un plan
     out.goal = { kind: g.kind ?? null, text: typeof g.text === 'string' ? g.text : null, setKind: g.kind !== undefined, setText: g.text !== undefined };
   }
   if (body.context !== undefined) {

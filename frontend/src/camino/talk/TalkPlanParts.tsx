@@ -90,13 +90,16 @@ export function PlanSetup({ p, jobs, suggestedId, plan, save, onSaved }: { p: Ta
   const { status, run, clear } = useSaver(save); const heading = useRef<HTMLHeadingElement>(null); const first = useRef(true)
   useEffect(() => { if (first.current) { first.current = false; return } heading.current?.focus() }, [step])
   const saving = status.s === 'saving'
+  // QA2-540-I2: el objetivo se guarda (y pasa por el filtro de riesgo) al pulsar «Continuar»: un texto con riesgo se rechaza aquí, antes de mostrarse en la pantalla siguiente.
+  const validateGoal = async () => { const saved = await run(goalInput(goal)); if (saved) setStep('context') }
   const begin = async () => { const saved = await run({ ...goalInput(goal), ...contextInput(context, suggestedId) }); if (saved) onSaved(saved) }
   if (step === 'goal') return (
-    <form onSubmit={event => { event.preventDefault(); if (goalReady(goal)) { clear(); setStep('context') } }}>
+    <form onSubmit={event => { event.preventDefault(); if (goalReady(goal) && !saving) void validateGoal() }}>
       <h2 className="tp-h" ref={heading} tabIndex={-1}>{p.goalTitle}</h2>
-      <GoalFields p={p} value={goal} onChange={setGoal} withContinue={false} name="tp-goal" />
+      <GoalFields p={p} value={goal} onChange={setGoal} disabled={saving} withContinue={false} name="tp-goal" />
       <p className="cm-muted">{p.goalNote}</p>
-      <div className="cm-actions"><CaminoButton type="submit" disabled={!goalReady(goal)}>{p.next}</CaminoButton></div>
+      <Notices p={p} status={status} retry={() => void validateGoal()} />
+      <div className="cm-actions"><CaminoButton type="submit" busy={saving} disabled={!goalReady(goal)}>{saving ? p.saving : p.next}</CaminoButton></div>
     </form>
   )
   return (
@@ -115,7 +118,7 @@ export function PlanSetup({ p, jobs, suggestedId, plan, save, onSaved }: { p: Ta
 }
 
 /** Chips compactos del objetivo y del contexto, y el panel en línea para cambiarlos. No toca los mensajes. */
-export function PlanBar({ p, jobs, suggestedId, plan, hasAnswers, save, onSaved }: { p: TalkPlanCopy; jobs: readonly TalkFact[]; suggestedId: number | null; plan: TalkPlan | null; hasAnswers: boolean; save: SavePlan; onSaved: (plan: TalkPlan) => void }) {
+export function PlanBar({ p, unavailable, jobs, suggestedId, plan, hasAnswers, save, onSaved }: { p: TalkPlanCopy; unavailable: boolean; jobs: readonly TalkFact[]; suggestedId: number | null; plan: TalkPlan | null; hasAnswers: boolean; save: SavePlan; onSaved: (plan: TalkPlan) => void }) {
   const [open, setOpen] = useState<'goal' | 'context' | null>(null)
   const [goal, setGoal] = useState<GoalDraft>(() => draftOfGoal(plan)); const [context, setContext] = useState<ContextDraft>({ kind: null, factId: null })
   const { status, run, clear } = useSaver(save); const panel = useRef<HTMLHeadingElement>(null)
@@ -128,7 +131,7 @@ export function PlanBar({ p, jobs, suggestedId, plan, hasAnswers, save, onSaved 
   const submit = async () => { const saved = await run(open === 'goal' ? goalInput(goal) : contextInput(context, suggestedId)); if (saved) { onSaved(saved); close() } }
   const goalText = goalLabel(plan, p)
   const fact = plan?.contextKind && plan.contextKind !== 'none' ? jobs.find(job => job.id === plan.contextFactId) ?? null : null
-  const experience = plan?.contextKind === 'none' ? p.chipNoHistory : fact ? fill(p.chipExp, { what: experienceLabel(fact, p) }) : p.chipAll
+  const experience = unavailable ? p.unavailableChip : plan?.contextKind === 'none' ? p.chipNoHistory : fact ? fill(p.chipExp, { what: experienceLabel(fact, p) }) : p.chipAll
   const ready = open === 'goal' ? goalReady(goal) : contextReady(context, suggestedId)
   return (
     <section className="tp-bar" aria-label={`${p.chipGoal.split(':')[0]} / ${p.chipExp.split(':')[0]}`}>
@@ -138,6 +141,7 @@ export function PlanBar({ p, jobs, suggestedId, plan, hasAnswers, save, onSaved 
         <span className="tp-chip">{experience}</span>
         <CaminoButton ref={contextButton} variant="quiet" disabled={open !== null} onClick={() => openPanel('context')}>{p.changeExp}</CaminoButton>
       </div>
+      {unavailable && !open && <StateMessage kind="info" title={p.unavailableTitle} actions={<CaminoButton variant="secondary" onClick={() => openPanel('context')}>{p.chooseAnother}</CaminoButton>}>{p.unavailableBody}</StateMessage>}
       {open && (
         <form className="tp-panel" onSubmit={event => { event.preventDefault(); if (ready && !saving) void submit() }}>
           <h2 className="tp-h" ref={panel} tabIndex={-1}>{open === 'goal' ? p.editGoalTitle : p.changeExpTitle}</h2>

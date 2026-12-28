@@ -49,3 +49,15 @@ test('ES-540 ES y EN con las mismas claves y marcadores', () => {
   const marks = (lang) => [...copy.split(lang === 'es' ? 'const es = {' : 'const en: TalkPlanCopy = {')[1].split('\n}\n')[0].matchAll(/\{(\w+)\}/g)].map(m => m[1]).sort().join(',')
   assert.equal(marks('es'), marks('en'))
 })
+
+test('QA2-540-E1: con la experiencia elegida no disponible se avisa, se ofrece elegir otra y el chip no dice «todas»', () => {
+  assert.match(api, /contextUnavailable: body\.contextUnavailable === true/)
+  assert.match(page, /setUnavailable\(talk\.contextUnavailable\)/); assert.match(page, /<PlanBar p=\{p\} unavailable=\{unavailable\}/)
+  assert.match(parts, /unavailable \? p\.unavailableChip/); assert.match(parts, /\{unavailable && !open && <StateMessage kind="info" title=\{p\.unavailableTitle\}/)
+  assert.match(parts, /onClick=\{\(\) => openPanel\('context'\)\}>\{p\.chooseAnother\}/)
+})
+
+test('QA2-540-I2: el objetivo se guarda (con el filtro de riesgo) al pulsar «Continuar»: un texto con riesgo no llega a la pantalla siguiente', () => {
+  assert.match(parts, /const validateGoal = async \(\) => \{ const saved = await run\(goalInput\(goal\)\); if \(saved\) setStep\('context'\) \}/)
+  assert.match(parts, /if \(goalReady\(goal\) && !saving\) void validateGoal\(\)/)
+})

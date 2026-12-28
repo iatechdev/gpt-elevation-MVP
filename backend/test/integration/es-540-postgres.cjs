@@ -128,6 +128,33 @@ test('ES-540 Hablar: objetivo y contexto (PostgreSQL + HTTP)', { timeout: 600000
     assert.ok((await talk(H)).focus, 'rotación como hoy');
   });
 
+  await t.test('QA2-540-E1: si la experiencia elegida deja de estar disponible NO se envía el resto del historial: se trata como «sin historial» y la pantalla puede pedir elegir otra', async () => {
+    for (const how of ['remove', 'review']) { // «review» = la hoja de origen se revocó: el dato queda «para revisión»
+      const { who: R, ids } = await person(`Rita ${how}`);
+      assert.equal((await put(R, { context: { kind: 'other', factId: ids[0] } })).status, 200);
+      assert.equal((await talk(R)).contextUnavailable, false);
+      if (how === 'remove') { const fact = (await facts.listFacts(R.id)).facts.find((x) => x.id === ids[0]); await facts.changeFact(R.id, ids[0], { action: 'remove', expectedVersion: fact.version }); }
+      else await q('UPDATE "ResumeFacts" SET "sourceRevokedAt"=now() WHERE id=$1', [ids[0]]);
+      const screen = await talk(R);
+      assert.equal(screen.contextUnavailable, true, how); assert.equal(screen.plan.contextKind, 'other'); assert.equal(screen.focus, null);
+      assert.equal((await say(R, 'Cuento algo sin historial')).status, 200);
+      const system = lastSystem();
+      assert.ok(system.includes('NO LONGER AVAILABLE'), how); assert.ok(!system.includes('Empresa') && !system.includes('Cargo '), 'ni EmpresaDos ni EmpresaTres: ningún dato del historial');
+      assert.equal((await put(R, { context: { kind: 'other', factId: ids[1] } })).status, 200, 'elegir otra la deja disponible');
+      assert.equal((await talk(R)).contextUnavailable, false);
+      assert.equal((await say(R, 'Ahora con la otra')).status, 200);
+      const again = lastSystem(); assert.ok(again.includes('Cargo Medio') && !again.includes('Cargo Antiguo') && !again.includes('Cargo Actual'));
+    }
+    const { who: L } = await person('Hugo Legacy'); assert.equal((await talk(L)).contextUnavailable, false, 'sin plan no hay aviso');
+  });
+
+  await t.test('QA2-540-I1: un objetivo vacío no crea un plan', async () => {
+    const { who: V } = await person('Vera Vacio');
+    for (const goal of [{}, { kind: null }, { text: null }, { text: '   ' }, { kind: null, text: '' }]) assert.equal((await put(V, { goal })).status, 400, JSON.stringify(goal));
+    assert.equal((await rows(V)).length, 0); assert.equal((await talk(V)).plan, null);
+    assert.equal((await put(V, { goal: { text: 'Algo mío' } })).status, 200);
+  });
+
   await t.test('la meta no llega al motor profesional: getTalkAnswers solo lee turnos, nunca el plan', async () => {
     const { getTalkAnswers } = require('../../utils/guidedTalk');
     const answers = await getTalkAnswers(A.id);

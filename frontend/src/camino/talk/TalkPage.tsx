@@ -28,6 +28,7 @@ export function TalkPage() {
   const [focus, setFocus] = useState<{ index: number; total: number } | null>(null) // ES-533: «Experiencia k de n»
   const [plan, setPlan] = useState<TalkPlan | null>(null) // ES-540: objetivo y contexto elegidos (null: sin elegir, o conversación de antes)
   const [suggestedId, setSuggestedId] = useState<number | null>(null)
+  const [unavailable, setUnavailable] = useState(false) // QA2-540-E1: la experiencia elegida ya no está disponible; el servidor no envía historial a la IA hasta que la persona elija otra
   const [keepExploring, setKeepExploring] = useState(false) // ES-540: «Seguir explorando» oculta el aviso de «ya puedes revisar»; no cambia nada más
   const [directions, setDirections] = useState(false) // ES-533: tope o reserva alcanzado y con capacidades confirmadas
   const load = useCallback(async (session: string) => {
@@ -35,7 +36,7 @@ export function TalkPage() {
     setFacts(talk.facts); setReady(talk.ready)
     setCount(talk.answers !== null && talk.maxAnswers ? { answers: talk.answers, max: talk.maxAnswers } : null)
     setSkips(talk.skips !== null && talk.maxSkips ? { n: talk.skips, max: talk.maxSkips } : null)
-    setPlan(talk.plan); setSuggestedId(talk.suggestedFactId)
+    setPlan(talk.plan); setSuggestedId(talk.suggestedFactId); setUnavailable(talk.contextUnavailable)
     setFocus(talk.focus); setDirections(talk.limited && talk.skillsConfirmed >= 1)
     return talk.messages
   }, [])
@@ -126,7 +127,7 @@ export function TalkPage() {
             </details>
             {setupNeeded ? <PlanSetup p={p} jobs={jobs} suggestedId={suggestedId} plan={plan} save={savePlan} onSaved={setPlan} />
             : messages.length === 0 && !chat.intent && action.status !== 'error' ? <StateMessage kind="loading" title={l.starting} /> : <>
-              <PlanBar p={p} jobs={jobs} suggestedId={suggestedId} plan={plan} hasAnswers={(count?.answers ?? 0) > 0} save={savePlan} onSaved={next => { setPlan(next); void reload().catch(() => undefined) }} />
+              <PlanBar p={p} unavailable={unavailable} jobs={jobs} suggestedId={suggestedId} plan={plan} hasAnswers={(count?.answers ?? 0) > 0} save={savePlan} onSaved={next => { setPlan(next); setUnavailable(false); void reload().catch(() => undefined) }} />
               <div className="cm-chat" role="log" aria-live="polite" aria-label={l.conversation}>
                 {messages.map((message, index) => (
                   <div key={index} className={message.role === 'user' ? 'cm-bubble cm-bubble--me' : 'cm-bubble'}>
