@@ -3,7 +3,7 @@
 const es = {
   eyebrow: 'Paso 5 de 5 · Entrega', title: 'Tu hoja de vida enriquecida', lede: 'La armamos solo con lo que tú confirmaste. Revísala antes de descargarla.',
   previewLabel: 'Vista previa de la hoja de vida',
-  atsTitle: 'Pensada para los buscadores de talento', ats1: 'Una sola columna y texto real, que se puede copiar.', ats2: 'Títulos estándar: Experiencia, Educación, Habilidades, Idiomas.',
+  atsTitle: 'Pensada para los buscadores de talento', ats1: 'Una sola columna y texto real, que se puede copiar.', ats2: 'Títulos claros: Experiencia profesional, Formación, Certificaciones, Competencias clave, Idiomas.',
   ats3: 'Solo lo que confirmaste. Ordenamos; no agregamos logros, cifras ni herramientas.',
   noPromise: 'No prometemos que tu hoja «pase» los filtros de una empresa: cada empresa usa su propio sistema.',
   contactTitle: 'Datos de contacto (opcional)', contactHint: 'Se escriben aquí, solo para armar esta hoja. No se guardan en nuestros servidores ni se envían a la IA.',
@@ -31,7 +31,7 @@ const es = {
 const en: typeof es = {
   eyebrow: 'Step 5 of 5 · Delivery', title: 'Your enriched résumé', lede: 'We build it only from what you confirmed. Check it before you download it.',
   previewLabel: 'Résumé preview',
-  atsTitle: 'Built for talent search tools', ats1: 'One column and real text you can copy.', ats2: 'Standard headings: Experience, Education, Skills, Languages.',
+  atsTitle: 'Built for talent search tools', ats1: 'One column and real text you can copy.', ats2: 'Clear headings: Professional experience, Education, Certifications, Key skills, Languages.',
   ats3: 'Only what you confirmed. We order it; we add no achievements, figures or tools.',
   noPromise: 'We do not promise your résumé will “pass” a company’s filters: each company uses its own system.',
   contactTitle: 'Contact details (optional)', contactHint: 'Typed here, only to build this résumé. They are not saved on our servers and are not sent to the AI.',
