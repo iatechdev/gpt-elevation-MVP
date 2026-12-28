@@ -89,6 +89,7 @@ export function ResumesPage() {
 
   return (
     <PersonV7Screen title={t('resume_hist_title')} lead={t('resume_hist_private')}>
+      <PrivacyDetailsLink />{/* ES-541: arriba, en la parte estable de la pantalla (CLS a 390 px) */}
       <Notice text={message} />
       <Notice error text={alert} />
       {unsure && <Actions><Button variant="ghost" disabled={busy} onClick={() => void verifyWithdraw()}>{t('resume_check')}</Button></Actions>}
@@ -120,7 +121,6 @@ export function ResumesPage() {
         </>}>
         <p>{dialogBody}</p>
       </Dialog>
-      <PrivacyDetailsLink />
       <p className="pv-back"><TextLink to={CONTEXT_PATH}>{t('resume_back_context')}</TextLink></p>
     </PersonV7Screen>
   )

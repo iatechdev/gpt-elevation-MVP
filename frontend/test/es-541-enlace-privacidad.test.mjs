@@ -11,7 +11,7 @@ test('el componente enlaza al aviso (pestaña nueva, rel seguro) y a «Tus permi
   for (const t of ['Aviso de privacidad', 'Tus permisos', 'se abre en una pestaña nueva', 'Privacy notice', 'Your permissions', 'opens in a new tab', 'Quién ve tu información', 'Who sees your information']) assert.ok(s.includes(t), t)
   assert.doesNotMatch(s, /fetch\(|localStorage/) // enlace estático: sin red ni almacenamiento
 })
-test('está en «Hablar» (siempre visible, tras el título), en «Mis hojas de vida» y en el selector de hoja', () => {
-  const talk = read('camino/talk/TalkPage.tsx'); assert.match(talk, /<\/h1>\s*\n\s*<PrivacyDetailsLink className="cm-why__note" \/>/)
-  assert.match(read('context/resume/ResumesPage.tsx'), /<PrivacyDetailsLink \/>/); assert.match(read('context/resume/ResumeStarter.tsx'), /<PrivacyDetailsLink className="rs-help" \/>/)
+test('está en «Hablar» (al final, siempre visible), arriba en «Mis hojas de vida» y en el selector de hoja', () => {
+  const talk = read('camino/talk/TalkPage.tsx'); assert.match(talk, /<p className="cm-risk">\{l\.risk\}<\/p>\s*\n\s*<PrivacyDetailsLink className="cm-why__note" \/>/)
+  assert.match(read('context/resume/ResumesPage.tsx'), /lead=\{t\('resume_hist_private'\)\}>\s*\n\s*<PrivacyDetailsLink \/>/); assert.match(read('context/resume/ResumeStarter.tsx'), /<PrivacyDetailsLink className="rs-help" \/>/)
 })

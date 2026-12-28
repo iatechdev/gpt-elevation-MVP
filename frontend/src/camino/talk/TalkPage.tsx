@@ -96,7 +96,6 @@ export function TalkPage() {
       <div className="cm-page cm-page--camino cm-page--talk">
         <p className="cm-eyebrow">{l.eyebrow}</p>
         <h1 className="cm-h1">{l.titleBefore}<em>{l.titleEm}</em></h1>
-        <PrivacyDetailsLink className="cm-why__note" />
         {chat.expired ? <StateMessage kind="error" title={spaceCopy[lang === 'en' ? 'en' : 'es'].session} actions={<CaminoButton to="/login">{spaceCopy[lang === 'en' ? 'en' : 'es'].login}</CaminoButton>} />
           : !loaded ? (loadFailed || chat.notice
             ? <StateMessage kind="error" title={l.loadErrorTitle} actions={<CaminoButton onClick={retryLoad}>{l.retry}</CaminoButton>}>{l.loadErrorBody}</StateMessage>
@@ -149,6 +148,7 @@ export function TalkPage() {
             </>}
           </>}
         <p className="cm-risk">{l.risk}</p>
+        <PrivacyDetailsLink className="cm-why__note" />{/* ES-541: al final, fuera de lo que se mueve al cargar (CLS a 390 px); siempre visible, también si la carga falla */}
       </div>
     </CaminoScope>
   )
