@@ -34,7 +34,7 @@ const rows = async (c, q) => (await c.query(q)).rows
     const before = (await rows(await (async () => { const c = new Client({ connectionString: `${PGBASE}/${DB}` }); await c.connect(); return c })(), `SELECT "termsVersion","acceptedAt" FROM "Users" WHERE email='${oldEmail}'`)); info('cuenta vieja antes: ' + JSON.stringify(before))
     await stop()
     // ===== Fase 2: código del PR (piloto-0.3) =====
-    const prSha = checkout('origin/main', 'refs/qa3/595'); info('fase 2: PR ' + prSha)
+    const prSha = checkout('origin/main', process.env.PR_REF || 'refs/qa3/595'); info('fase 2: PR ' + prSha)
     const migPr = sh(['npx', 'sequelize-cli', 'db:migrate']); ck('F2.1 migraciones con el código del PR (sin cambios esperados)', migPr.status === 0, (migPr.stdout + migPr.stderr).slice(-200))
     // orden equivocado: el servidor aún tiene piloto-0.2 y alguien publica la semilla 0.3
     const c = new Client({ connectionString: `${PGBASE}/${DB}` }); await c.connect()
@@ -46,7 +46,7 @@ const rows = async (c, q) => (await c.query(q)).rows
     const again = sh([process.execPath, 'scripts/publishLegal.cjs']); const hashes2 = JSON.stringify(await rows(c, `SELECT "releaseId","docKey","lang","contentHash" FROM "LegalDocumentVersions" ORDER BY 1,2,3`)); ck('F2.6 repetir publishLegal es idempotente (already_published; ni una fila nueva ni un hash distinto)', again.status === 0 && /already_published/.test(again.stdout + again.stderr) && hashes1 === hashes2, again.stdout + again.stderr)
     ck('F2.7 el servidor del PR arranca sobre esa base', await start())
     const cur3 = (await http('GET', '/api/legal/current')).j; ck('F2.8 /api/legal/current dice piloto-0.3', cur3?.version === 'piloto-0.3', JSON.stringify(cur3))
-    for (const lang of ['es', 'en']) { const t = await docText('privacy', lang); const miss = ['A1', 'A2', 'A3', 'B', 'C'].filter(k => !t.includes(JSON.stringify(OKTXT[lang][k]).slice(1, -1))); ck(`F2.9-${lang} la API sirve el aviso (${lang}) con el texto aprobado A1, A2, A3, B y C literales`, miss.length === 0, miss.join(',')) }
+    for (const lang of ['es', 'en']) { const t = await docText('privacy', lang); const miss = ['A1', 'A2', 'A3', 'B', 'C', 'P1'].filter(k => !t.includes(JSON.stringify(OKTXT[lang][k]).slice(1, -1))); ck(`F2.9-${lang} la API sirve el aviso (${lang}) con el texto aprobado A1, A2, A3, B y C literales`, miss.length === 0, miss.join(',')) }
     const terms3 = await http('GET', '/api/legal/terms?lang=es'); ck('F2.10 Términos se siguen sirviendo (ES) con versión piloto-0.3', terms3.s === 200 && terms3.j.version === 'piloto-0.3', terms3.s)
     // cuentas existentes: sin reaceptar
     const lg = await http('POST', '/api/login', { email: oldEmail, password: PASS }); ck('F2.11 la cuenta VIEJA (aceptó 0.2) entra SIN reaceptar nada con el servidor 0.3', lg.s === 200 && !!lg.j?.token, lg.s + ' ' + lg.tx.slice(0, 160))
