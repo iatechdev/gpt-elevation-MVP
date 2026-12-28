@@ -12,7 +12,6 @@ test('ES-540 Hablar: objetivo y contexto (PostgreSQL + HTTP)', { timeout: 600000
   const { GUIDED_PROMPT } = require('../../utils/guidedTalk');
   let n = 0;
   const say = (who, message, extra = {}) => http(who, 'POST', '/api/chat', { mode: 'guided', lang: 'es', requestId: `es540-turn-${String(++n).padStart(5, '0')}`, message, ...extra });
-  const start = (who) => http(who, 'POST', '/api/chat', { mode: 'guided', lang: 'es', action: 'start', requestId: `es540-start-${String(++n).padStart(5, '0')}` });
   const talk = async (who) => (await http(who, 'GET', '/api/user/talk')).body;
   const put = (who, body) => http(who, 'PUT', '/api/user/talk/plan', body);
   const rows = (who) => q('SELECT * FROM "TalkPlans" WHERE "UserId"=$1', [who.id]);
