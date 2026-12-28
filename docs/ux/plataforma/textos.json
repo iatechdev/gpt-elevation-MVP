@@ -4367,8 +4367,8 @@
    "archivo": "p-evidencia.js"
   },
   "e2_priv": {
-   "es": "Solo tú ves tus evidencias. Se guardan con la fuente de cada dato.",
-   "en": "Only you see your evidence. It is stored with the source of each item.",
+   "es": "Ninguna otra persona usuaria ni profesional ve tus evidencias sin tu autorización. Se guardan con la fuente de cada dato.",
+   "en": "No other user or professional sees your evidence without your permission. It is stored with the source of each item.",
    "archivo": "p-evidencia.js"
   },
   "e2_newv": {
@@ -4682,8 +4682,8 @@
    "archivo": "p-hojas.js"
   },
   "cv_priv": {
-   "es": "Solo tú ves, descargas y borras tus hojas de vida.",
-   "en": "Only you see, download and delete your résumés.",
+   "es": "Ninguna otra persona usuaria ni profesional ve tus hojas de vida sin tu autorización; solo tú las descargas y las borras.",
+   "en": "No other user or professional sees your résumés without your permission; only you download and delete them.",
    "archivo": "p-hojas.js"
   },
   "cv_vers": {

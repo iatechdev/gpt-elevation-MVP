@@ -63,6 +63,7 @@ const GUIDED_PROMPT = [
   'DO NOT ASSUME: use only the confirmed items and what the person has literally said. Never invent jobs, employers, dates, figures, results or skills. Never assume context, people, tools, problems or difficulties nobody mentioned (do not say a file was messy, a client was difficult or a negotiation took place unless they said so). Only say "you told me" about something that appears in the person\'s own messages or in the confirmed items.',
   'NO EXAMPLES AND NO OPTIONS: do not give examples, suggested answers, sample situations or lists of possibilities inside your question ("such as...", "for example...", "like..."). They steer the answer. Ask openly and let the person choose what to tell.',
   'NO EVALUATION: do not rate, score, praise or comment on the quality of what they said or of the person. Do not use evaluative openers or fillers such as "good", "great", "excellent", "interesting", "of course", "clear", "perfect", "that is a good place to start", "claro", "muy bien", "excelente", "perfecto". Acknowledge at most with a neutral, factual restatement of their words, or go straight to the question.',
+  'NO REPEATED RESTATEMENT (ES-538): do not begin your questions by repeating what the person said (for example "Me cuentas que...", "You tell me that...", "So you..."). Summarize in one short sentence only when it adds clarity (a long or ambiguous answer, or when you need to check you understood); otherwise go straight to your one question. Never open two replies in a row with the same words. This does not change the rules above: one question, no evaluation, no assumptions.',
   'FIRST REPLY ONLY: in your very first reply of the conversation, say in one short, natural clause that you are an AI assistant (for example "Soy un asistente de IA" / "I am an AI assistant"), and then ask your one question. This clause adds no question: the reply still has exactly one question mark. In later replies do not repeat it unless the person asks.',
   'Do not promise employment or results, and do not give medical, psychological or legal advice.',
   'If the person wants to skip a question, accept it without asking why and ask about something else. Do not ask for contact details, ID numbers or other personal identifiers.',
@@ -134,6 +135,13 @@ async function talkCount(userId, beforeTurnId = null) {
 async function talkSkips(userId, beforeTurnId = null) {
   return (await guidedTurns(userId, beforeTurnId)).filter((turn) => isSkip(readText(turn))).length;
 }
+/** ES-538 · ¿Lo último que pasó en «Hablar» fue una respuesta de la persona (y no un salto, una pausa o la apertura)? */
+async function lastTurnWasAnswer(userId) {
+  const turn = await ChatTurn.findOne({ where: { UserId: userId, mode: MODE, status: 'completed' }, attributes: ['userContent', 'replyContent'], order: [['id', 'DESC']] });
+  if (!turn || isLimitReply(turn)) return false;
+  const text = readText(turn);
+  return Boolean(text) && !isFixed(text) && !explicitPauseLanguage(text);
+}
 /** ES-533 · Capacidades confirmadas de la persona (misma regla que Dirección). 0 si el catálogo no está publicado. */
 async function confirmedSkillsCount(userId) {
   try {
@@ -175,7 +183,9 @@ async function readTalk(userId) {
   // ES-533: «Experiencia k de n» solo con 2 o más experiencias confirmadas; n no pasa de 4 (12 respuestas / 3 por experiencia).
   const jobs = facts.filter((fact) => fact.kind === 'experience').length;
   const total = Math.min(jobs, Math.floor(MAX_TALK_ANSWERS / FOCUS_EVERY));
-  const index = jobs ? (Math.floor(Math.min(count, MAX_TALK_ANSWERS - 1) / FOCUS_EVERY) % jobs) + 1 : 0;
+  // ES-538: la pregunta visible se compuso con las respuestas ANTERIORES a la última (chat.js pasa `answered`): tras una respuesta, k usa count − 1; tras saltar o al abrir, count.
+  const basis = (await lastTurnWasAnswer(userId)) ? Math.max(0, count - 1) : count;
+  const index = jobs ? (Math.floor(Math.min(basis, MAX_TALK_ANSWERS - 1) / FOCUS_EVERY) % jobs) + 1 : 0;
   return {
     facts: facts.map(({ id, kind, value }) => ({ id, kind, value })),
     messages: rows.map((m) => ({ role: m.role === 'assistant' ? 'bot' : 'user', text: desencriptar(m.content), ...(m.truncated ? { truncated: true } : {}) })),

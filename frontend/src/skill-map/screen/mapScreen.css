@@ -60,6 +60,7 @@
 .ms-sk__n { grid-row: 1 / 3; width: 2.2rem; height: 2.2rem; border-radius: 50%; display: grid; place-items: center; font-weight: 700; background: var(--v7-ind); color: var(--v7-on-ind); }
 .ms-sk--none .ms-sk__n { background: var(--v7-card); border: 2px dashed var(--elv-control); color: var(--v7-muted); }
 .ms-sk b { font-weight: 600; }
+.ms-sk__why { display: block; font-size: .9rem; margin-top: .1rem; } /* ES-538: razón del nivel en una línea */
 .ms-sk__meta { display: flex; flex-wrap: wrap; gap: .3rem .7rem; align-items: center; font-size: .9rem; color: var(--v7-muted); }
 .ms-sk__go { grid-column: 2; }
 .ms-bigl { display: flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: center; margin: .3rem 0 1rem; }
