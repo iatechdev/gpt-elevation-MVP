@@ -20,7 +20,7 @@ async function api(method, url, { token, body } = {}) {
 const pw = () => 'Qa!' + crypto.randomBytes(9).toString('base64url') + 'x7'
 async function person(tag) {
   const email = `qa-es510-${tag}-${Date.now()}@example.test`; const password = pw()
-  const body = { name: 'QA Sintetica ' + tag.toUpperCase(), email, password, acceptedTerms: true, termsVersion: 'piloto-0.2', declaredAdult: true, adultDeclarationVersion: '2026-11-v1' }
+  const body = { name: 'QA Sintetica ' + tag.toUpperCase(), email, password, acceptedTerms: true, termsVersion: 'piloto-0.3', declaredAdult: true, adultDeclarationVersion: '2026-11-v1' }
   const r = await api('POST', '/api/register', { body })
   const login = await api('POST', '/api/login', { body: { email, password } })
   const token = login.json && login.json.token

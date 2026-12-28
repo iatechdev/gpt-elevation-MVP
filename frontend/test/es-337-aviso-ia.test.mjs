@@ -9,7 +9,7 @@ const read = path => readFileSync(new URL(path, import.meta.url), 'utf8')
 const flat = doc => doc.sections.map(section => [section.heading, ...(section.bullets ?? []), ...(section.paragraphs ?? [])].join('\n')).join('\n')
 
 test('ES-337/ES-452: la versión es la del piloto en cliente y servidor', () => {
-  assert.equal(TERMS_VERSION, 'piloto-0.2'); assert.match(read('../../backend/utils/terms.js'), /version: 'piloto-0\.2', required: true/)
+  assert.equal(TERMS_VERSION, 'piloto-0.3'); assert.match(read('../../backend/utils/terms.js'), /version: 'piloto-0\.3', required: true/)
 })
 
 test('ES-337: el aviso ES/EN enumera cada flujo que envía datos al modelo, con sus límites', () => {
@@ -29,13 +29,16 @@ test('ES-454: el aviso nombra a Google como proveedor de correo y lo que recibe,
 
 test('ES-337: la contraseña se describe como resumen irreversible (hash), no «cifrada»', () => {
   assert.match(flat(LEGAL.es.privacy), /resumen irreversible/); assert.doesNotMatch(flat(LEGAL.es.privacy), /se guarda cifrada/)
-  assert.match(flat(LEGAL.en.privacy), /irreversible digest/); assert.doesNotMatch(flat(LEGAL.en.privacy), /stored encrypted/)
+  assert.match(flat(LEGAL.en.privacy), /irreversible digest/); assert.doesNotMatch(flat(LEGAL.en.privacy), /password[^.]*stored encrypted/)
 })
 
 test('ES-452: no promete lo que el producto no hace (ES-451) ni afirma lo que no está verificado del proveedor', () => {
   const es = flat(LEGAL.es.privacy), en = flat(LEGAL.en.privacy)
-  assert.match(es, /Todavía no te podemos confirmar en qué región procesa esos datos ni cuánto tiempo los conserva/); assert.match(en, /We cannot yet confirm in which region it processes this data or how long it keeps it/)
-  assert.doesNotMatch(es, /entrena|\b30 días|\b90 días/); assert.doesNotMatch(en, /\btrain|\b30 days|\b90 days/)
+  // ES-545 (28-dic): Mauricio confirmó que la cuenta es la normal de API; el aviso cita lo que publica Anthropic, con fecha, y ya no dice que no se puede confirmar.
+  assert.doesNotMatch(es, /Anthropic,\*\* para generar las respuestas\. Todavía no te podemos confirmar/); assert.doesNotMatch(en, /Anthropic,\*\* to generate the replies\. We cannot yet confirm/)
+  assert.match(es, /Google\*\* \(correo\)[^\n]*Todavía no te podemos confirmar en qué región procesa esos datos ni cuánto tiempo los conserva/); assert.match(en, /Google\*\* \(email\)[^\n]*We cannot yet confirm in which region it processes this data or how long it keeps it/) // Google sigue por confirmar
+  assert.match(es, /Según lo que publica Anthropic para su servicio comercial \(consultado en diciembre de 2026\)[^]*por defecto no usa estos textos para entrenar sus modelos[^]*en un plazo de 30 días[^]*hasta 2 años[^]*los almacena en Estados Unidos/)
+  assert.match(en, /According to what Anthropic publishes for its commercial service \(checked December 2026\)[^]*by default it does not use these texts to train its models[^]*within 30 days[^]*up to 2 years[^]*stores them in the United States/)
   assert.match(es, /el análisis de tus evidencias no tienen un permiso de IA aparte/); assert.match(en, /the analysis of your evidence have no separate AI permission/)
   // QA-507-01: POST /api/skill-map/proposals no comprueba ningún consentimiento; el aviso no puede decir «solo con tu permiso»
   assert.match(es, /Análisis de habilidades a partir de tus evidencias:\*\* solo cuando tú lo pides/); assert.match(en, /Skills analysis from your evidence:\*\* only when you ask for it/)
@@ -46,4 +49,17 @@ test('ES-452: no promete lo que el producto no hace (ES-451) ni afirma lo que no
 test('ES-337/ES-452: «Cambios» dice que se guarda la versión aceptada y que hoy no hay reaceptación', () => {
   const es = flat(LEGAL.es.privacy), en = flat(LEGAL.en.privacy)
   assert.match(es, /tiene una versión y una fecha[\s\S]*por ahora no te pediremos aceptarla de nuevo/); assert.match(en, /has a version and a date[\s\S]*for now we will not ask you to accept it again/)
+})
+
+test('ES-545: el aviso describe Hablar, respaldos del mapa, dirección y el efecto de retirar permisos (texto aprobado en los comentarios 13526 y 13528)', () => {
+  const es = flat(LEGAL.es.privacy), en = flat(LEGAL.en.privacy)
+  for (const t of ['**Hablar:** hasta tus últimos 20 mensajes de esa conversación y lo que confirmaste de tu hoja de vida, para proponerte la siguiente pregunta. No tiene un permiso de IA aparte: se activa al usarlo.',
+    '**Respaldos de tu mapa (solo con tu permiso de IA sobre «Hablar»):** tus últimas 20 respuestas, sin los mensajes de crisis, las preguntas saltadas ni las pausas, y lo que confirmaste de tu hoja de vida.',
+    '**Sugerencias de dirección (mismo permiso):** tus últimas 20 respuestas, con las mismas exclusiones, y los nombres de tus capacidades confirmadas. El resultado se guarda cifrado, con citas textuales tuyas.',
+    'Si retiras el permiso de IA sobre «Hablar», borramos las sugerencias de dirección y lo que salió de él queda marcado para revisión; no se generan propuestas nuevas hasta que lo autorices otra vez. Si retiras el permiso de lectura de la hoja de vida, borramos todas tus hojas de vida y lo que dependía de ellas queda para revisión.']) assert.ok(es.includes(t), t.slice(0, 40))
+  for (const t of ['**Talk:** up to your last 20 messages in that conversation and what you confirmed from your résumé, to suggest the next question. It has no separate AI permission: it starts when you use it.',
+    '**Support for your map (only with your AI permission for Talk):** your last 20 answers, without crisis messages, skipped questions or pauses, and what you confirmed from your résumé.',
+    '**Direction suggestions (same permission):** your last 20 answers, with the same exclusions, and the names of your confirmed capabilities. The result is stored encrypted, with literal quotes from you.',
+    'If you withdraw the AI permission for Talk, we delete the direction suggestions and what came from it is marked for review; no new proposals are generated until you allow it again. If you withdraw the résumé reading permission, we delete all your résumés and whatever depended on them is marked for review.']) assert.ok(en.includes(t), t.slice(0, 40))
+  assert.match(LEGAL.es.privacy.updated, /28 de diciembre de 2026/); assert.match(LEGAL.en.privacy.updated, /December 28, 2026/)
 })
