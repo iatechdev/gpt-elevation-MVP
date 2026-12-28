@@ -1,7 +1,7 @@
 // [QA-Claude-3] PR #449 (ES-380): CLS de /privacidad y /terminos entre 320 y 679 px con font-display: optional. A/B INTERCALADO PR vs main, CPU×4, API legal simulada 404, ambos builds servidos por la MISMA implementación. Datos sintéticos, 0 IA, sin backend.
 // Uso: bash qa/run.sh e449-legal-optional.cjs p449 qa3_432 [PART=cls|texto|axe|fuente|mut] [N=10] [W=320,340,...] [DELAYS=0,600] [LANGS=es,en] [TAG=a]
 const L = require('./lib3.cjs'); const { ck, info, sleep, axeRun } = L; const http = require('http'), fs = require('fs'), path = require('path')
-const Q = 'C:/Users/Usuario/tools/qa3', PRD = Q + '/dist-p449', MND = Q + '/dist-m449'
+const Q = 'C:/Users/Usuario/tools/qa3', PRD = process.env.PRD || (Q + '/dist-p449'), MND = process.env.MND || (Q + '/dist-m449')
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.json': 'application/json', '.woff2': 'font/woff2', '.woff': 'font/woff' }
 const serve2 = (dir, port) => new Promise(res => { const s = http.createServer((q, r) => { let p; try { p = path.join(dir, decodeURIComponent(q.url.split('?')[0])) } catch { p = dir } if (!fs.existsSync(p) || fs.statSync(p).isDirectory()) p = path.join(dir, 'index.html'); r.writeHead(200, { 'content-type': MIME[path.extname(p)] || 'application/octet-stream' }); fs.createReadStream(p).pipe(r) }).listen(port, () => res(s)) })
 const N = Number(process.env.N || 10), PART = process.env.PART || 'all'; const has = p => PART === 'all' || PART === p
