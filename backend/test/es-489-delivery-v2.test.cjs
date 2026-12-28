@@ -35,7 +35,7 @@ test('los logros nuevos van después de los de la hoja de vida, en la misma secc
   assert.deepEqual(section.blocks.map((b) => b.kind), ['bullet', 'story']);
 });
 
-test('palabras clave: la etiqueta sale en el idioma pedido, sin nivel, dentro de «Habilidades», sin repetir las de la hoja de vida', () => {
+test('palabras clave: la etiqueta sale en el idioma pedido, sin nivel, dentro de «Competencias clave», sin repetir las de la hoja de vida', () => {
   const backing = { achievements: [], skills: [key('comunicacion', 'Comunicación', 'Communication'), key('organizacion', 'Organización', 'Organization')] };
   const es = buildDocument({ lang: 'es', name: 'Ana', facts: [F(1, 'skill', { name: 'organización' })], backing });
   const block = es.sections.find((s) => s.key === 'skill').blocks;
@@ -44,7 +44,7 @@ test('palabras clave: la etiqueta sale en el idioma pedido, sin nivel, dentro de
   assert.equal(JSON.stringify(es).includes('level'), false);
   const en = buildDocument({ lang: 'en', name: 'Ana', facts: [], backing });
   assert.deepEqual(en.sections.find((s) => s.key === 'skill').blocks.map((b) => b.text), ['Communication · Organization']);
-  assert.equal(en.sections.find((s) => s.key === 'skill').heading, 'Skills');
+  assert.equal(en.sections.find((s) => s.key === 'skill').heading, 'Key skills');
 });
 
 test('lo que la fuente no dibuja se quita y se cuenta; un logro sin título no entra', () => {
@@ -66,7 +66,7 @@ test('PDF real: logros y palabras clave salen como texto; el orden es el del doc
   const m = buildDocument({ lang: 'es', name: 'Ana', facts: [F(1, 'achievement', { text: 'Redujo las búsquedas' })], backing: { achievements: [story(7, 'Ordené el archivo', ['Los papeles estaban sueltos', 'Los clasifiqué por proveedor'], 'talk')], skills: [key('comunicacion', 'Comunicación', 'Communication')] } });
   const text = (await extractResumeText(await renderResumePdf(m, ''))).text;
   const at = (needle) => { const i = text.indexOf(needle); assert.ok(i >= 0, needle); return i; };
-  assert.ok(at('Habilidades') < at('Comunicación') && at('Logros') < at('Redujo las búsquedas'));
+  assert.ok(at('Competencias clave') < at('Comunicación') && at('Logros') < at('Redujo las búsquedas'));
   assert.ok(at('Redujo las búsquedas') < at('Ordené el archivo') && at('Ordené el archivo') < at('Los papeles estaban sueltos') && at('Los papeles estaban sueltos') < at('Los clasifiqué por proveedor'));
   assert.equal(/[\u0000□�]/.test(text), false);
 });

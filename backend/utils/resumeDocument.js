@@ -18,12 +18,12 @@ const isLang = (value) => LANGS.includes(value);
 // Encabezados y palabras fijas: viven en código, no en datos.
 const LABELS = {
   es: {
-    title: 'Hoja de vida', present: 'Actual', until: 'hasta', otherSkills: 'Otras habilidades',
-    sections: { profile: 'Perfil profesional', experience: 'Experiencia', education: 'Educación', certification: 'Certificaciones', skill: 'Habilidades', language: 'Idiomas', achievement: 'Logros', contribution: 'Qué puedo aportar' },
+    title: 'Hoja de vida', present: 'Actual', until: 'hasta', otherSkills: 'Otras competencias',
+    sections: { profile: 'Perfil profesional', experience: 'Experiencia profesional', education: 'Formación', certification: 'Certificaciones', skill: 'Competencias clave', language: 'Idiomas', achievement: 'Logros', contribution: 'Qué puedo aportar' },
   },
   en: {
     title: 'Résumé', present: 'Present', until: 'until', otherSkills: 'Other skills',
-    sections: { profile: 'Professional profile', experience: 'Experience', education: 'Education', certification: 'Certifications', skill: 'Skills', language: 'Languages', achievement: 'Key achievements', contribution: 'What I can contribute' },
+    sections: { profile: 'Professional profile', experience: 'Professional experience', education: 'Education', certification: 'Certifications', skill: 'Key skills', language: 'Languages', achievement: 'Key achievements', contribution: 'What I can contribute' },
   },
 };
 const SECTION_ORDER = ['experience', 'education', 'certification', 'skill', 'language', 'achievement'];
