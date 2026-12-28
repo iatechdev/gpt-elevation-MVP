@@ -80,9 +80,21 @@ test('ES-529/533 Hablar: saltos y foco (PostgreSQL + HTTP)', { timeout: 600000 }
   await t.test('ES-533: «Experiencia k de n» avanza cada 3 respuestas; con una sola experiencia no hay indicador', async () => {
     const who = await person(3); const seen = [];
     for (let i = 0; i < 7; i += 1) { seen.push((await talk(who)).focus); assert.equal((await say(who, `Respuesta ${i}`)).status, 200); }
-    assert.deepEqual(seen, [{ index: 1, total: 3 }, { index: 1, total: 3 }, { index: 1, total: 3 }, { index: 2, total: 3 }, { index: 2, total: 3 }, { index: 2, total: 3 }, { index: 3, total: 3 }]);
+    // ES-538: k sigue a la pregunta que se ve (compuesta con las respuestas ANTERIORES a la última): la tercera respuesta recibe aún el cierre de la experiencia 1; la 4.ª pregunta es de la 2.ª.
+    assert.deepEqual(seen, [{ index: 1, total: 3 }, { index: 1, total: 3 }, { index: 1, total: 3 }, { index: 1, total: 3 }, { index: 2, total: 3 }, { index: 2, total: 3 }, { index: 2, total: 3 }]);
+    assert.deepEqual((await talk(who)).focus, { index: 3, total: 3 }, 'tras la 7.ª respuesta la pregunta ya es de la experiencia 3');
     const solo = await person(1); assert.equal((await talk(solo)).focus, null);
     const two = await person(2); assert.deepEqual((await talk(two)).focus, { index: 1, total: 2 });
+  });
+
+  await t.test('ES-538: tras saltar, k usa el mismo número que el prompt (un salto no es una respuesta)', async () => {
+    const who = await person(3);
+    for (let i = 0; i < 3; i += 1) assert.equal((await say(who, `Respuesta ${i}`)).status, 200);
+    assert.deepEqual((await talk(who)).focus, { index: 1, total: 3 }, 'tras la 3.ª respuesta la IA cierra la experiencia 1');
+    assert.equal((await skip(who)).status, 200);
+    assert.deepEqual((await talk(who)).focus, { index: 2, total: 3 }, 'tras saltar, la pregunta nueva ya es de la experiencia 2');
+    assert.equal((await say(who, 'Respuesta 3')).status, 200);
+    assert.deepEqual((await talk(who)).focus, { index: 2, total: 3 });
   });
 
   await t.test('ES-533: el indicador desaparece al recorrer las n experiencias', async () => {

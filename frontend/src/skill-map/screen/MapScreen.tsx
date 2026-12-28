@@ -31,7 +31,7 @@ function SkillList({ rows, c }: { rows: readonly MapRow[]; c: MapCopy }) {
       {rows.map(row => (
         <li key={row.key} className={`ms-sk${row.level === null ? ' ms-sk--none' : ''}`}>
           <span className="ms-sk__n" aria-hidden="true">{row.n}</span>
-          <div><b>{row.name}</b></div>
+          <div><b>{row.name}</b>{row.level !== null && <span className="ms-sk__why cm-muted">{levelMeaning(c, row)}</span>}</div>
           {row.level === null
             ? <div className="ms-sk__meta"><span className="cm-chip cm-chip--off">{c.noEvidence}</span></div>
             : <div className="ms-sk__meta"><LevelMeter level={row.level} c={c} /><span>{levelText(c, row.level)}</span><span>· {backingsText(c, row.backings)}</span></div>}

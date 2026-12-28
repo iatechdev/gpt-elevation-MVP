@@ -18,7 +18,7 @@ test('ES-112 textos: ES y EN con las mismas claves y marcadores; sin cifras ni p
     for (const text of [copy.es[key], copy.en[key]]) assert.doesNotMatch(text, /msgs?\b|mensajes restantes|messages left|ilimitad|unlimited|garantiz|guarantee/i, key)
   }
   assert.match(copy.es.paused, /No se envía nada/); assert.match(copy.en.paused, /Nothing is sent/)
-  assert.match(copy.es.usageNone, /no se muestra la barra/); assert.match(copy.es.convPrivate, /Solo visible para ti/)
+  assert.match(copy.es.usageNone, /no se muestra la barra/); assert.match(copy.es.convPrivate, /Ninguna otra persona la ve/); assert.match(copy.en.convPrivate, /No one else sees it/)
 })
 
 test('ES-112 uso de IA: solo se acepta lo que el servidor calcula; sin límite definido no hay barra y no se inventa nada', () => {

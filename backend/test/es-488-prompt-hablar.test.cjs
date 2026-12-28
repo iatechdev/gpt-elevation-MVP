@@ -83,3 +83,14 @@ test('sin datos confirmados no hay prompt (no se llama al proveedor)', async () 
   FACTS.length = 0;
   assert.equal(await composeGuidedPrompt(1, null), null);
 });
+
+test('ES-538: el prompt pide no empezar cada pregunta repitiendo lo dicho («Me cuentas que…») y conserva las reglas de siempre', () => {
+  assert.match(GUIDED_PROMPT, /do not begin your questions by repeating what the person said/);
+  assert.match(GUIDED_PROMPT, /Me cuentas que/);
+  assert.match(GUIDED_PROMPT, /only when it adds clarity/);
+  assert.match(GUIDED_PROMPT, /Never open two replies in a row with the same words/);
+  // Las reglas anteriores siguen presentes: una sola pregunta, sin evaluar y sin suponer.
+  assert.match(GUIDED_PROMPT, /exactly one question, with exactly one question mark/);
+  assert.match(GUIDED_PROMPT, /do not rate, score, praise or comment on the quality/);
+  assert.match(GUIDED_PROMPT, /Never assume context, people, tools, problems or difficulties nobody mentioned/);
+});

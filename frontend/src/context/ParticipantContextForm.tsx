@@ -48,6 +48,7 @@ function OnboardingContent() {
   const [live, setLive] = useState('')
   const resultRef = useRef<HTMLDivElement>(null)
   const errorRef = useRef<HTMLDivElement>(null)
+  const formRef = useRef<HTMLFormElement>(null)
   const statusRef = useRef<HTMLDivElement>(null)
   const busy = phase === 'saving'
   const dirty = snapshot !== null && JSON.stringify(draft) !== JSON.stringify(snapshot.context ?? emptyContext)
@@ -72,7 +73,12 @@ function OnboardingContent() {
     if (!dirty && phase !== 'saving') return
     return registerContextNavigationGuard(() => phase === 'saving' || !window.confirm(t('context_leave')))
   }, [dirty, phase, t])
-  useEffect(() => { if (message) errorRef.current?.focus() }, [message, errors])
+  // ES-538: si falló el guardado por campos, el foco va al primer campo con error (en orden de pantalla); sin campo, queda en el aviso como antes.
+  useEffect(() => {
+    if (!message) return
+    const firstInvalid = message === 'context_invalid' && errors.length > 0 ? Array.from(formRef.current?.elements ?? []).find((element): element is HTMLElement => element instanceof HTMLElement && element.getAttribute('aria-invalid') === 'true') : null
+    if (firstInvalid) { firstInvalid.focus(); firstInvalid.scrollIntoView({ block: 'center' }) } else errorRef.current?.focus()
+  }, [message, errors])
   useEffect(() => { if (phase === 'confirmed') statusRef.current?.focus() }, [phase])
   const countryOptions = useMemo(() => {
     const names = new Intl.DisplayNames([lang], { type: 'region' })
@@ -173,7 +179,7 @@ function OnboardingContent() {
                 {countSuggested(flags) > 0 && <div className="rs-actions"><button type="button" className="elv-btn" disabled={busy} onClick={removeEverything}>{t('resume_remove_all')}</button></div>}
               </div>}
               <div className="rs-live" role="status" aria-live="polite">{live}</div>
-              <form noValidate onSubmit={event => { event.preventDefault(); void save('continue') }}>
+              <form ref={formRef} noValidate onSubmit={event => { event.preventDefault(); void save('continue') }}>
               <div className="elv-fieldset context-form" aria-busy={busy}>
                 <fieldset className="elv-fieldset context-entries" aria-describedby={errors.includes('entry') ? 'entry-error' : undefined}>
                   <legend>{t('context_entry')}</legend>
