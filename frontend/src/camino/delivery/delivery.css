@@ -75,3 +75,14 @@
 .dl-tr__t { font: 700 .95rem var(--v7-font-body); margin: 0; grid-column: 1 / -1; }
 .dl-tr__row .dl-tr__k { text-transform: none; letter-spacing: 0; font-size: .85rem; }
 .dl-tr textarea.cm-input { min-height: 4.5rem; }
+
+/* ES-544 · cargo y términos del cargo */
+.dl-fieldset { border: 0; margin: 0; padding: 0; min-inline-size: 0; display: grid; gap: .6rem; }
+.dl-fieldset > legend { padding: 0; }
+.dl-opt--col { flex-direction: column; gap: .5rem; cursor: default; }
+.dl-opt__row { display: flex; gap: .7rem; align-items: flex-start; cursor: pointer; }
+.dl-opt__row input { width: 1.3rem; height: 1.3rem; margin: .15rem 0 0; accent-color: var(--v7-ind); flex: none; }
+.dl-own { display: flex; justify-content: space-between; align-items: center; gap: .6rem; }
+.dl-addrow { display: flex; gap: .6rem; align-items: center; flex-wrap: wrap; }
+.dl-addrow .cm-input { flex: 1 1 14rem; }
+.cm-field__err { color: var(--v7-err, #b3261e); font-size: .88rem; }

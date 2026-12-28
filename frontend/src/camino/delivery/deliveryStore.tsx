@@ -3,7 +3,7 @@
 import { defaultAchievementExclusions } from './deliveryDefaults.ts'
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { SpaceError } from '../../space/api'
-import { downloadResume, EMPTY_CONTACT, readDelivery, readSelection, saveSelection, type Contact, type Delivery, type DeliveryLang, type PdfExtras } from './deliveryApi'
+import { downloadResume, EMPTY_CONTACT, NO_TERMS, readDelivery, readSelection, saveSelection, type SavedTerms, type Contact, type Delivery, type DeliveryLang, type PdfExtras } from './deliveryApi'
 import { failureOf, fingerprint, proposeTranslation, reviewedItems, type Proposal, type TranslationFailure } from './deliveryTranslation'
 
 export type Read = { status: 'loading' } | { status: 'error' } | { status: 'off' } | { status: 'ready'; delivery: Delivery }
@@ -27,6 +27,9 @@ function useDeliveryState() {
   const [selLoad, setSelLoad] = useState<SelectionLoad>('loading')
   const [selAttempt, setSelAttempt] = useState(0)
   const [saveState, setSaveState] = useState<SaveState>('idle')
+  const [terms, setTermsState] = useState<SavedTerms>(NO_TERMS) // ES-544: cargo que busca y términos que marcó; se guardan junto a la selección
+  const [termsVersion, setTermsVersion] = useState(0) // sube cuando lo guardado cambió: la vista previa se vuelve a leer (el servidor arma la hoja con lo guardado)
+  const termsRef = useRef<SavedTerms>(NO_TERMS); const termsDirty = useRef(false)
   const dirty = useRef(false); const excludeRef = useRef<string[]>([]); const seenRef = useRef<string[]>([]); // seenRef: los logros que la pantalla mostró (ES-534)
   const selLoadRef = useRef<SelectionLoad>('loading')
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null); const saveChain = useRef<Promise<void>>(Promise.resolve())
@@ -51,7 +54,7 @@ function useDeliveryState() {
   useEffect(() => {
     const controller = new AbortController()
     readSelection(controller.signal).then(
-      saved => { if (controller.signal.aborted) return; if (!dirty.current) setExclude(saved.exclude); setSelLoad('ready'); if (dirty.current) setSaveState('saving') }, // con cambios locales sin guardar (tras un fallo), manda lo que la persona acaba de elegir
+      saved => { if (controller.signal.aborted) return; if (!dirty.current) setExclude(saved.exclude); if (!termsDirty.current) { setTermsState(saved.terms ?? NO_TERMS); termsRef.current = saved.terms ?? NO_TERMS }; setSelLoad('ready'); if (dirty.current) setSaveState('saving') }, // con cambios locales sin guardar (tras un fallo), manda lo que la persona acaba de elegir
       () => { if (!controller.signal.aborted) { setSelLoad('failed'); setSaveState('error') } },
     )
     return () => controller.abort()
@@ -62,8 +65,8 @@ function useDeliveryState() {
     if (selLoadRef.current !== 'ready' || !dirty.current) return Promise.resolve()
     saveChain.current = saveChain.current.then(async () => {
       if (!dirty.current) return
-      const sent = excludeRef.current; const shown = seenRef.current; dirty.current = false
-      try { await saveSelection(sent, shown, undefined, keepalive); setSaveState(dirty.current ? 'saving' : 'saved') } catch { dirty.current = true; setSaveState('error') }
+      const sent = excludeRef.current; const shown = seenRef.current; const sentTerms = termsRef.current; const withTerms = termsDirty.current; dirty.current = false; termsDirty.current = false
+      try { await saveSelection(sent, shown, undefined, keepalive, withTerms ? sentTerms : undefined); if (withTerms) setTermsVersion(n => n + 1); setSaveState(dirty.current ? 'saving' : 'saved') } catch { dirty.current = true; if (withTerms) termsDirty.current = true; setSaveState('error') }
     })
     return saveChain.current
   }, [])
@@ -90,7 +93,7 @@ function useDeliveryState() {
     )
     return () => controller.abort()
     // eslint-disable-next-line react-hooks/exhaustive-deps -- exclude entra por su clave ordenada
-  }, [outLang, profileOn, contribOn, excludeKey, attempt, selLoad])
+  }, [outLang, profileOn, contribOn, excludeKey, attempt, selLoad, termsVersion])
   // ES-530: 1–2 páginas por defecto. La primera vez que llega la lista de logros, si hay más de 6 y la persona aún no eligió nada, entran los 6 más recientes (por creación: id mayor) y el resto queda fuera de la hoja pero en la lista para agregarlo. Se decide una sola vez.
   const defaultsDone = useRef(false)
   useEffect(() => {
@@ -111,6 +114,8 @@ function useDeliveryState() {
   const reload = useCallback(() => { setRead(prev => (prev.status === 'ready' ? prev : { status: 'loading' })); setAttempt(n => n + 1) }, [])
   const setOutLang = useCallback((l: DeliveryLang) => { setOutLangState(l); setDownload({ status: 'idle' }) }, [setDownload])
   const chooseTarget = useCallback((t: DeliveryLang | 'both') => { if (t === 'both') setBoth(true); else { setBoth(false); setOutLangState(t) } setDownload({ status: 'idle' }) }, [setDownload])
+  // ES-544: cambiar el cargo o los términos se guarda enseguida (no espera 600 ms): el servidor arma la vista previa y el PDF con lo guardado.
+  const setTerms = useCallback((next: SavedTerms) => { termsRef.current = next; setTermsState(next); dirty.current = true; termsDirty.current = true; if (selLoadRef.current !== 'ready') { setSaveState('error'); return } setSaveState('saving'); void doSave() }, [doSave])
   const setKeys = useCallback((keys: string[], out: boolean) => { touched.current = true; dirty.current = true; setExclude(prev => { const s = new Set(prev); keys.forEach(k => (out ? s.add(k) : s.delete(k))); return [...s] }) }, [])
 
   const translate = useCallback(async () => {
@@ -144,17 +149,17 @@ function useDeliveryState() {
   const run = useCallback(async (lang: DeliveryLang = outLang) => {
     if (lock.current || !canDownloadLang(lang)) return
     lock.current = true; setDownloads(p => ({ ...p, [lang]: { status: 'busy' } }))
-    try { await downloadResume(lang, contact, extrasFor(lang)); setDownloads(p => ({ ...p, [lang]: { status: 'done' } })) }
+    try { await doSave(); if (termsDirty.current) throw new SpaceError(0, 'save_failed'); await downloadResume(lang, contact, extrasFor(lang)); setDownloads(p => ({ ...p, [lang]: { status: 'done' } })) }
     catch (error) {
       const e = error instanceof SpaceError ? error : null
       if (e && e.code === 'source_changed') setTr(t => ({ ...t, fp: 'stale' })) // el servidor ve datos distintos a los de la traducción
       setDownloads(p => ({ ...p, [lang]: { status: 'error', code: e ? e.code || String(e.status) : '' } }))
     } finally { lock.current = false }
-  }, [outLang, canDownloadLang, contact, extrasFor])
+  }, [outLang, canDownloadLang, contact, extrasFor, doSave])
 
   const download = downloads[both ? 'es' : outLang]
   return useMemo(() => ({
-    outLang, setOutLang, exclude, setKeys, saveState, retrySave, profileOn, setProfileOn, contribOn, setContribOn, profileText, setProfileText, read, reload,
+    outLang, setOutLang, exclude, setKeys, terms, setTerms, saveState, retrySave, profileOn, setProfileOn, contribOn, setContribOn, profileText, setProfileText, read, reload,
     approveAi, setApproveAi, tr, trState, translate, setEdit, restore, approve, contact, setContact, download, downloads, setDownload, run, canDownload, canDownloadLang, both, needsEn, chooseTarget,
-  }), [outLang, setOutLang, exclude, setKeys, saveState, retrySave, profileOn, contribOn, profileText, read, reload, approveAi, tr, trState, translate, contact, downloads, download, run, canDownload, canDownloadLang, both, needsEn, chooseTarget, setDownload])
+  }), [outLang, setOutLang, exclude, setKeys, terms, setTerms, saveState, retrySave, profileOn, contribOn, profileText, read, reload, approveAi, tr, trState, translate, contact, downloads, download, run, canDownload, canDownloadLang, both, needsEn, chooseTarget, setDownload])
 }

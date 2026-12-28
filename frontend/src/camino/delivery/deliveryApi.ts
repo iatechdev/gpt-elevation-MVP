@@ -7,7 +7,9 @@ export type FactSource = { factId: number; origin: 'resume' | 'person' }
 // ES-489/491: orígenes y bloques nuevos, solo detrás de `enriched`.
 export type EvidenceSource = { evidenceId: number; version: number; origin: 'talk' | 'map' }
 export type SkillSource = { skillKey: string; origin: 'map' }
-export type Source = FactSource | EvidenceSource | SkillSource
+// ES-544: un término del cargo que la persona marcó (de catálogo o escrito por ella).
+export type TermSource = { term: string; origin: 'catalog' | 'person' }
+export type Source = FactSource | EvidenceSource | SkillSource | TermSource
 export type ProfileParts = { role: string; organization: string; years: string; skills: string[] }
 export type Block =
   | { kind: 'entry'; title: string; detail: string; dates: string; emphasis: boolean; sources: Source[] }
@@ -16,7 +18,7 @@ export type Block =
   | { kind: 'story'; title: string; lines: string[]; sources: Source[] }
   | { kind: 'card'; title: string; text: string; sources: Source[] }
 export type Section = { key: string; heading: string; blocks: Block[] }
-export type DeliveryDocument = { lang: DeliveryLang; header: { name: string; headline: { text: string; sources: Source[] } | null }; sections: Section[]; counts: DocumentCounts; omitted: number }
+export type DeliveryDocument = { lang: DeliveryLang; header: { name: string; headline: { text: string; sources: Source[] } | null; objective?: { label: string; text: string } }; sections: Section[]; counts: DocumentCounts; omitted: number }
 export type DocumentCounts = { confirmed: number; achievements?: number; achievementsOmitted?: number; skills?: number; contributions?: number }
 export type DeliveryCounts = { confirmed: number; pending: number; needsReview: number }
 // ES-494: todo lo elegible, con su clave por origen (f{id} hoja, e{id} logro, k{skillKey} palabra clave) y si hoy está fuera. El nivel es solo informativo y nunca entra en la hoja.
@@ -37,6 +39,7 @@ const isSource = (s: unknown, enriched: boolean) => {
   if (!x || typeof x !== 'object') return false
   if (Number.isSafeInteger(x.factId)) return x.origin === 'resume' || x.origin === 'person'
   if (!enriched) return false // sin enriched, solo el contrato de ES-471
+  if (isText(x.term)) return x.term !== '' && (x.origin === 'catalog' || x.origin === 'person')
   if (Number.isSafeInteger(x.evidenceId)) return Number.isSafeInteger(x.version) && (x.origin === 'talk' || x.origin === 'map')
   return isText(x.skillKey) && x.skillKey !== '' && x.origin === 'map'
 }
@@ -98,10 +101,12 @@ export function parseDelivery(value: unknown, lang: DeliveryLang, { enriched = f
   if (!body || body.lang !== lang || !c || !isCount(c.confirmed) || !isCount(c.pending) || !isCount(c.needsReview)) throw new SpaceError(502)
   const counts = { confirmed: c.confirmed as number, pending: c.pending as number, needsReview: c.needsReview as number }
   if (body.state === 'blocked' && body.document === null) return { state: 'blocked', document: null, counts, selection: null }
-  const d = body.document as { counts?: unknown; omitted?: unknown; lang?: unknown; header?: { name?: unknown; headline?: { text?: unknown; sources?: unknown } | null }; sections?: unknown } | null
+  const d = body.document as { counts?: unknown; omitted?: unknown; lang?: unknown; header?: { name?: unknown; headline?: { text?: unknown; sources?: unknown } | null; objective?: { label?: unknown; text?: unknown } }; sections?: unknown } | null
   if (body.state !== 'ready' || !d || !d.header || !isText(d.header.name) || !Array.isArray(d.sections)) throw new SpaceError(502)
   if (d.omitted !== undefined && !isCount(d.omitted)) throw new SpaceError(502)
   const headline = d.header.headline
+  const obj = d.header.objective
+  if (obj !== undefined && (!enriched || !obj || !isText(obj.label) || !isText(obj.text))) throw new SpaceError(502)
   if (headline && (!isText(headline.text) || !isSources(headline.sources, enriched))) throw new SpaceError(502)
   const sections = d.sections.map((s: { key?: unknown; heading?: unknown; blocks?: unknown }) => {
     if (!s || !isText(s.key) || !isText(s.heading) || !Array.isArray(s.blocks)) throw new SpaceError(502)
@@ -109,7 +114,7 @@ export function parseDelivery(value: unknown, lang: DeliveryLang, { enriched = f
   })
   const rawPages = (body as { pages?: unknown }).pages
   const pages = enriched && typeof rawPages === 'number' && Number.isInteger(rawPages) && rawPages > 0 ? rawPages : null // ES-530: null = el servidor no pudo calcularlo; no se avisa
-  return { state: 'ready', pages, counts, selection: enriched ? parseSelection((body as { selection?: unknown }).selection) : null, document: { lang, header: { name: d.header.name as string, headline: headline ? { text: headline.text as string, sources: headline.sources as Source[] } : null }, sections, counts: parseDocCounts(d.counts, counts.confirmed, enriched), omitted: (d.omitted as number | undefined) ?? 0 } }
+  return { state: 'ready', pages, counts, selection: enriched ? parseSelection((body as { selection?: unknown }).selection) : null, document: { lang, header: { name: d.header.name as string, headline: headline ? { text: headline.text as string, sources: headline.sources as Source[] } : null, ...(obj ? { objective: { label: obj.label as string, text: obj.text as string } } : {}) }, sections, counts: parseDocCounts(d.counts, counts.confirmed, enriched), omitted: (d.omitted as number | undefined) ?? 0 } }
 }
 
 export const tokenOf = () => { try { return localStorage.getItem('elevation_token') ?? '' } catch { return '' } }
@@ -174,12 +179,37 @@ export async function downloadResume(lang: DeliveryLang, contact: Contact, extra
 }
 
 /** ES-534: la selección de la hoja se conserva. El servidor la resuelve (valor por defecto y logros nuevos incluidos) y es de la persona de la sesión. */
-export type SavedSelection = { saved: boolean; exclude: string[] }
+// ES-544: el cargo que busca y los términos que marcó se guardan junto a la selección (solo referencias y texto suyo; el servidor pone las etiquetas del catálogo).
+export type TermRole = { kind: 'direction' } | { kind: 'catalog'; occupationId: string } | { kind: 'own'; text: string }
+export type TermItem = { kind: 'catalog'; occupationId: string; competencyId: string } | { kind: 'own'; text: string }
+export type SavedTerms = { role: TermRole | null; items: TermItem[] }
+export const NO_TERMS: SavedTerms = { role: null, items: [] }
+export type SavedSelection = { saved: boolean; exclude: string[]; terms: SavedTerms | null }
+const ID = /^[A-Za-z0-9_:.-]{1,80}$/
+const parseTerms = (raw: unknown): SavedTerms | null => {
+  if (raw === null || raw === undefined) return null
+  const t = raw as { role?: unknown; items?: unknown }
+  if (typeof t !== 'object' || !Array.isArray(t.items)) throw new SpaceError(502)
+  const r = t.role as Record<string, unknown> | null
+  let role: TermRole | null = null
+  if (r) {
+    if (r.kind === 'direction') role = { kind: 'direction' }
+    else if (r.kind === 'catalog' && typeof r.occupationId === 'string' && ID.test(r.occupationId)) role = { kind: 'catalog', occupationId: r.occupationId }
+    else if (r.kind === 'own' && typeof r.text === 'string') role = { kind: 'own', text: r.text }
+    else throw new SpaceError(502)
+  }
+  const items = t.items.map((x: Record<string, unknown>): TermItem => {
+    if (x && x.kind === 'catalog' && typeof x.occupationId === 'string' && ID.test(x.occupationId) && typeof x.competencyId === 'string' && ID.test(x.competencyId)) return { kind: 'catalog', occupationId: x.occupationId, competencyId: x.competencyId }
+    if (x && x.kind === 'own' && typeof x.text === 'string') return { kind: 'own', text: x.text }
+    throw new SpaceError(502)
+  })
+  return { role, items }
+}
 const KEY = /^(?:[fe][1-9]\d{0,9}|k[a-z0-9_.-]{1,48})$/
 const parseSaved = (body: unknown): SavedSelection => {
-  const b = body as { saved?: unknown; exclude?: unknown } | null
+  const b = body as { saved?: unknown; exclude?: unknown; terms?: unknown } | null
   if (!b || typeof b.saved !== 'boolean' || !Array.isArray(b.exclude) || b.exclude.some(k => typeof k !== 'string' || !KEY.test(k))) throw new SpaceError(502)
-  return { saved: b.saved, exclude: b.exclude as string[] }
+  return { saved: b.saved, exclude: b.exclude as string[], terms: parseTerms(b.terms) }
 }
 export async function readSelection(signal: AbortSignal): Promise<SavedSelection> {
   const response = await timed(`${backend}/api/user/delivery/selection`, { headers: { Authorization: `Bearer ${tokenOf()}` } }, signal, 15000)
@@ -188,8 +218,32 @@ export async function readSelection(signal: AbortSignal): Promise<SavedSelection
 }
 /** Reemplazo completo (idempotente). `keepalive` deja que el último cambio llegue aunque la persona cierre o salga de la pantalla. */
 /** `seen` = las claves de logro que la pantalla mostró: el servidor las valida contra los logros de la persona (un logro que no vio sigue la regla de «nuevo»). */
-export async function saveSelection(exclude: string[], seen: string[], signal?: AbortSignal, keepalive = false): Promise<SavedSelection> {
-  const response = await timed(`${backend}/api/user/delivery/selection`, { method: 'PUT', keepalive, headers: { Authorization: `Bearer ${tokenOf()}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ exclude: [...exclude].sort(), seen: [...seen].sort() }) }, signal, 15000)
+export async function saveSelection(exclude: string[], seen: string[], signal?: AbortSignal, keepalive = false, terms?: SavedTerms | null): Promise<SavedSelection> {
+  const response = await timed(`${backend}/api/user/delivery/selection`, { method: 'PUT', keepalive, headers: { Authorization: `Bearer ${tokenOf()}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ exclude: [...exclude].sort(), seen: [...seen].sort(), ...(terms === undefined ? {} : { terms: terms && (terms.role || terms.items.length > 0) ? terms : null }) }) }, signal, 15000)
   if (!response.ok) throw new SpaceError(response.status, await codeOf(response))
   return parseSaved(await response.json().catch(() => null))
+}
+
+// ES-544: el catálogo esm_* (borrador editorial, solo lectura). Cargos con su título ES/EN y, por cargo, sus competencias con etiqueta ES/EN; una etiqueta que falta (null) en un idioma no se ofrece.
+export type CatalogOccupation = { id: string; title: { es: string | null; en: string | null } }
+export type CatalogCompetency = { id: string; label: { es: string | null; en: string | null } }
+const pair = (v: unknown): { es: string | null; en: string | null } => {
+  const p = v as { es?: unknown; en?: unknown } | null
+  if (!p || typeof p !== 'object') throw new SpaceError(502)
+  const one = (x: unknown) => (typeof x === 'string' && x.trim() ? x : null)
+  return { es: one(p.es), en: one(p.en) }
+}
+export async function readOccupations(signal: AbortSignal): Promise<CatalogOccupation[]> {
+  const response = await timed(`${backend}/api/esm/occupations`, { headers: { Authorization: `Bearer ${tokenOf()}` } }, signal, 15000)
+  if (!response.ok) throw new SpaceError(response.status, await codeOf(response))
+  const body = (await response.json().catch(() => null)) as { occupations?: unknown } | null
+  if (!body || !Array.isArray(body.occupations)) throw new SpaceError(502)
+  return body.occupations.map((o: { id?: unknown; title?: unknown }) => { if (!o || typeof o.id !== 'string' || !ID.test(o.id)) throw new SpaceError(502); return { id: o.id, title: pair(o.title) } })
+}
+export async function readCompetencies(occupationId: string, signal: AbortSignal): Promise<CatalogCompetency[]> {
+  const response = await timed(`${backend}/api/esm/occupations/${encodeURIComponent(occupationId)}`, { headers: { Authorization: `Bearer ${tokenOf()}` } }, signal, 15000)
+  if (!response.ok) throw new SpaceError(response.status, await codeOf(response))
+  const body = (await response.json().catch(() => null)) as { competencies?: unknown } | null
+  if (!body || !Array.isArray(body.competencies)) throw new SpaceError(502)
+  return body.competencies.map((c: { id?: unknown; label?: unknown }) => { if (!c || typeof c.id !== 'string' || !ID.test(c.id)) throw new SpaceError(502); return { id: c.id, label: pair(c.label) } })
 }

@@ -18,11 +18,11 @@ const isLang = (value) => LANGS.includes(value);
 // Encabezados y palabras fijas: viven en código, no en datos.
 const LABELS = {
   es: {
-    title: 'Hoja de vida', present: 'Actual', until: 'hasta', otherSkills: 'Otras competencias',
+    title: 'Hoja de vida', objective: 'Objetivo profesional', roleTerms: 'Términos del cargo', present: 'Actual', until: 'hasta', otherSkills: 'Otras competencias',
     sections: { profile: 'Perfil profesional', experience: 'Experiencia profesional', education: 'Formación', certification: 'Certificaciones', skill: 'Competencias clave', language: 'Idiomas', achievement: 'Logros', contribution: 'Qué puedo aportar' },
   },
   en: {
-    title: 'Résumé', present: 'Present', until: 'until', otherSkills: 'Other skills',
+    title: 'Résumé', objective: 'Professional objective', roleTerms: 'Role terms', present: 'Present', until: 'until', otherSkills: 'Other skills',
     sections: { profile: 'Professional profile', experience: 'Professional experience', education: 'Education', certification: 'Certifications', skill: 'Key skills', language: 'Languages', achievement: 'Key achievements', contribution: 'What I can contribute' },
   },
 };
@@ -154,7 +154,7 @@ const MAX_PROFILE_SKILLS = 3;
  * Devuelve { lang, header: { name, headline }, sections: [{ key, heading, blocks }], counts: { confirmed } }.
  * Cada bloque: { kind: 'entry' | 'inline' | 'bullet', ..., sources: [{ factId, origin }] }.
  */
-function buildDocument({ lang, name, facts, backing = null, options = {} }) {
+function buildDocument({ lang, name, facts, backing = null, options = {}, terms = null }) {
   if (!isLang(lang)) throw new DeliveryError(400, 'invalid_language', 'Idioma inválido.', 'Invalid language.');
   const l = LABELS[lang];
   // Lo que la fuente no dibuja se quita del texto y se cuenta (se avisa en la vista previa); un bloque que se queda sin texto se descarta.
@@ -221,6 +221,21 @@ function buildDocument({ lang, name, facts, backing = null, options = {} }) {
     }
   }
 
+  // ES-544 · «Términos del cargo»: solo lo que la persona marcó (ya validado y resuelto en el servidor por utils/deliveryTerms). Una sola vez: no repite lo que ya sale como habilidad o palabra clave.
+  let objective = null; const allowedTerms = new Set();
+  if (terms) {
+    if (terms.objective && clean(terms.objective.text, 120)) { objective = { label: l.objective, text: clean(terms.objective.text, 120), sources: [{ term: 'role', origin: terms.objective.source }] }; allowedTerms.add('role'); }
+    const have = new Set([...skills.map((f) => clean(f.value.name, 60).toLowerCase()), ...keywords.map((k) => k.label.toLowerCase())]);
+    const picked = (terms.items || []).filter((t) => t && t.ref && clean(t.label, 60) && !have.has(clean(t.label, 60).toLowerCase()));
+    if (picked.length) {
+      const block = { kind: 'inline', heading: l.roleTerms, text: picked.map((t) => clean(t.label, 60)).join(' · '), sources: picked.map((t) => ({ term: String(t.ref), origin: t.source === 'catalog' ? 'catalog' : 'person' })) };
+      for (const t of picked) allowedTerms.add(String(t.ref));
+      const section = sections.find((s) => s.key === 'skill');
+      if (section) section.blocks.push(block);
+      else { const at = sections.findIndex((s) => ['language', 'achievement'].includes(s.key)); sections.splice(at < 0 ? sections.length : at, 0, { key: 'skill', heading: l.sections.skill, blocks: [block] }); }
+    }
+  }
+
   // ES-491 · «Qué puedo aportar» (hasta 6 tarjetas): una capacidad con respaldo y una frase de la persona (el título de la evidencia que la respalda). Sin nivel.
   const cards = [];
   const allowedBackers = new Set();
@@ -274,7 +289,7 @@ function buildDocument({ lang, name, facts, backing = null, options = {} }) {
   const allowed = new Set(usable.map((f) => f.id));
   const allowedEvidence = new Set([...stories.map((b) => b.sources[0].evidenceId), ...allowedBackers]);
   const allowedSkills = new Set(keywords.map((k) => k.skillKey));
-  const traced = (s) => (s.factId !== undefined ? allowed.has(s.factId) : s.evidenceId !== undefined ? allowedEvidence.has(s.evidenceId) : allowedSkills.has(s.skillKey));
+  const traced = (s) => (s.term !== undefined ? allowedTerms.has(s.term) : s.factId !== undefined ? allowed.has(s.factId) : s.evidenceId !== undefined ? allowedEvidence.has(s.evidenceId) : allowedSkills.has(s.skillKey));
   for (const section of sections) {
     for (const block of section.blocks) {
       const textOf = block.kind === 'entry' ? `${block.title}${block.detail}` : block.kind === 'story' || block.kind === 'card' ? block.title : block.text;
@@ -289,7 +304,7 @@ function buildDocument({ lang, name, facts, backing = null, options = {} }) {
 
   const current = experiences.find((f) => clean(f.value.role, 120));
   const headline = current ? { text: clean(current.value.role, 120), sources: [source(current)] } : null;
-  return { lang, header: { name: clean(name, 120), headline }, sections: kept, counts: backing ? { confirmed: usable.length, achievements: stories.length, achievementsOmitted: Math.max(0, Number(backing.achievementsDropped) || 0), skills: keywords.length, contributions: cards.length } : { confirmed: usable.length }, omitted, profile };
+  return { lang, header: { name: clean(name, 120), headline, ...(objective ? { objective } : {}) }, sections: kept, counts: backing ? { confirmed: usable.length, achievements: stories.length, achievementsOmitted: Math.max(0, Number(backing.achievementsDropped) || 0), skills: keywords.length, contributions: cards.length } : { confirmed: usable.length }, omitted, profile };
 }
 
 // ── Contacto (lo escribe la persona al generar; entrada NO confiable; no se guarda) ────────────────────────────────

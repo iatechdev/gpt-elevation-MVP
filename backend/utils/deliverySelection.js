@@ -7,6 +7,7 @@ const DeliverySelection = require('../DeliverySelection');
 const { DeliveryError } = require('./resumeDocument');
 const { parseExclude, MAX_EXCLUDE } = require('./resumeSelection');
 const { getStoryKeys } = require('./resumeDelivery');
+const { parseTerms, seal, unseal } = require('./deliveryTerms');
 
 const STORY_RE = /^e[1-9]\d{0,9}$/;
 const DEFAULT_ACHIEVEMENTS = 6; // el mismo valor de ES-530 (frontend/deliveryDefaults.ts)
@@ -26,24 +27,27 @@ function resolveSelection(row, storyKeys) {
 }
 
 async function getSelection(userId) {
-  const [row, storyKeys] = await Promise.all([DeliverySelection.findOne({ where: { UserId: userId }, attributes: ['excluded', 'seen'] }), getStoryKeys(userId)]);
-  return resolveSelection(row ? { excluded: parseList(row.excluded), seen: parseList(row.seen) } : null, storyKeys);
+  const [row, storyKeys] = await Promise.all([DeliverySelection.findOne({ where: { UserId: userId }, attributes: ['excluded', 'seen', 'terms'] }), getStoryKeys(userId)]);
+  return { ...resolveSelection(row ? { excluded: parseList(row.excluded), seen: parseList(row.seen) } : null, storyKeys), terms: row ? unseal(row.terms) : null }; // ES-544: cargo y términos que marcó (solo su dueña o dueño)
 }
 
 /** Reemplazo completo (idempotente). body = { exclude: string[], seen: string[] }. `seen` lo manda el cliente = los logros que la pantalla MOSTRÓ; el servidor lo valida contra los logros de esta persona (QA2-534-M1): uno que nunca vio sigue la regla de «nuevo». */
 async function saveSelection(userId, body) {
-  if (!body || typeof body !== 'object' || Array.isArray(body) || Object.keys(body).some((k) => k !== 'exclude' && k !== 'seen') || !Array.isArray(body.exclude) || !Array.isArray(body.seen) || body.seen.length > MAX_EXCLUDE * 2) throw new DeliveryError(400, 'invalid_request', 'Solicitud inválida.', 'Invalid request.');
+  if (!body || typeof body !== 'object' || Array.isArray(body) || Object.keys(body).some((k) => k !== 'exclude' && k !== 'seen' && k !== 'terms') || !Array.isArray(body.exclude) || !Array.isArray(body.seen) || body.seen.length > MAX_EXCLUDE * 2) throw new DeliveryError(400, 'invalid_request', 'Solicitud inválida.', 'Invalid request.');
   const exclude = parseExclude(body.exclude);
   if (body.seen.some((k) => typeof k !== 'string' || !STORY_RE.test(k))) throw new DeliveryError(400, 'invalid_request', 'Solicitud inválida.', 'Invalid request.');
   const storyKeys = await getStoryKeys(userId);
   const stories = new Set(storyKeys);
   const shown = [...new Set(body.seen)].filter((k) => stories.has(k)).sort(); // solo logros de esta persona; una clave ajena o vieja no coincide y se ignora
   const kept = [...exclude].filter((k) => !k.startsWith('e') || stories.has(k)).sort(); // poda logros que ya no existen
+  // ES-544: `terms` ausente = no se toca lo guardado; null = quitar cargo y términos; objeto = reemplazo completo (validado: nada llega sin forma conocida).
+  const withTerms = body.terms !== undefined;
+  const terms = withTerms ? parseTerms(body.terms) : null;
   await sequelize.query(
-    `INSERT INTO "DeliverySelections" ("UserId","excluded","seen","createdAt","updatedAt") VALUES (:userId,:excluded,:seen,now(),now())
-     ON CONFLICT ("UserId") DO UPDATE SET "excluded" = EXCLUDED."excluded", "seen" = EXCLUDED."seen", "updatedAt" = now()`,
-    { replacements: { userId, excluded: JSON.stringify(kept), seen: JSON.stringify(shown) } });
-  return { saved: true, exclude: kept };
+    `INSERT INTO "DeliverySelections" ("UserId","excluded","seen","terms","createdAt","updatedAt") VALUES (:userId,:excluded,:seen,:terms,now(),now())
+     ON CONFLICT ("UserId") DO UPDATE SET "excluded" = EXCLUDED."excluded", "seen" = EXCLUDED."seen", "terms" = ${withTerms ? 'EXCLUDED."terms"' : '"DeliverySelections"."terms"'}, "updatedAt" = now()`,
+    { replacements: { userId, excluded: JSON.stringify(kept), seen: JSON.stringify(shown), terms: withTerms ? seal(terms) : null } });
+  return withTerms ? { saved: true, exclude: kept, terms } : { saved: true, exclude: kept };
 }
 
 module.exports = { resolveSelection, getSelection, saveSelection, DEFAULT_ACHIEVEMENTS };
