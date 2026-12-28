@@ -68,7 +68,7 @@ export function Preview({ doc, contact, l, profileText }: { doc: DeliveryDocumen
         <section key={section.key}>
           <h3>{section.heading}</h3>
           {section.key === 'contribution'
-            ? <div className="dl-cards">{section.blocks.map((b, i) => b.kind === 'card' && <div key={i}><b>{b.title}</b><br />{b.text}</div>)}</div>
+            ? <div className="dl-cards">{section.blocks.map((b, i) => b.kind === 'card' && <div key={i}><b>{b.title}</b>{b.text && <><br />{b.text}</>}</div>)}</div>
             : section.blocks.map((b, i) => {
               if (b.kind === 'bullet') return <ul key={i}><li>{b.text}</li></ul>
               if (b.kind === 'story') return <div key={i}><p><b>{b.title}</b></p>{b.lines.length > 0 && <ul>{b.lines.map((x, k) => <li key={k}>{x}</li>)}</ul>}</div>

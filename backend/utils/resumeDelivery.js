@@ -144,6 +144,7 @@ function applyReviewedTranslation(model, body) {
   const original = new Map(items.map((i) => [i.id, i.text]));
   const texts = new Map();
   for (const entry of t.items) {
+    if (entry && typeof entry === 'object' && typeof entry.id === 'string' && entry.id.startsWith('c') && !original.has(entry.id)) continue; // ES-537: tarjeta que hoy no está en la hoja (apagada o cambiada): se ignora, no es un error
     if (!entry || typeof entry !== 'object' || Array.isArray(entry) || Object.keys(entry).some((k) => !['id', 'text'].includes(k)) || typeof entry.id !== 'string' || typeof entry.text !== 'string' || !original.has(entry.id) || texts.has(entry.id)) throw badRequest();
     const max = Math.min(translation.MAX_ITEM_CHARS, Math.ceil(original.get(entry.id).length * 2.5) + 40);
     if (entry.text.length > max * 2) throw badRequest();

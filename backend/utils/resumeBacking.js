@@ -98,7 +98,7 @@ async function readBackedSource(userId) {
   for (const e of confirmed) {
     const story = storyOf(e.payload);
     if (!story.title) continue; // sin título no hay logro que mostrar
-    info.set(e.evidenceId, { evidenceId: e.evidenceId, version: e.version, origin: fromTalk.has(`${e.evidenceId}:${e.version}`) ? 'talk' : 'map', title: story.title });
+    info.set(e.evidenceId, { evidenceId: e.evidenceId, version: e.version, origin: fromTalk.has(`${e.evidenceId}:${e.version}`) ? 'talk' : 'map', title: story.title, responsibility: story.parts.responsibility, actions: story.parts.actions });
     stories.push({ evidenceId: e.evidenceId, version: e.version, origin: fromTalk.has(`${e.evidenceId}:${e.version}`) ? 'talk' : 'map', situation: textOf(e.payload && e.payload.situation).trim(), ...story });
   }
   // ES-537: aquí salen TODOS los ejemplos (una clave e{id} cada uno, para que la selección de la persona sea por ejemplo); juntar y el tope los aplica groupAchievements, ya sin lo excluido.

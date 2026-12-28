@@ -11,7 +11,7 @@ const T = require('../utils/resumeTranslation');
 
 const F = (id, kind, value) => ({ id, kind, origin: 'resume', status: 'confirmed', value });
 const exp = F(1, 'experience', { role: 'Auxiliar administrativa', organization: 'Logística Andina S.A.S.', startYear: 2022, endYear: null, isCurrent: true });
-const backer = (evidenceId, title, origin = 'map') => ({ evidenceId, version: 1, origin, title });
+const backer = (evidenceId, title, origin = 'map') => ({ evidenceId, version: 1, origin, title, responsibility: `Responsabilidad propia ${evidenceId}` }); // ES-537: el texto de la tarjeta sale de la responsabilidad, no del título
 const key = (skillKey, es, en, territories = [], backers = []) => ({ skillKey, labels: { es, en }, evidenceIds: backers.map((b) => b.evidenceId), territories, backers });
 const NAMES = { dir: { es: 'Dirección & Liderazgo', en: 'Leadership & Management' }, com: { es: 'Comunicación Ejecutiva', en: 'Executive Communication' } };
 const backing = (skills) => ({ achievements: [], achievementsDropped: 0, skills, territoryLabels: NAMES });
@@ -52,7 +52,7 @@ test('«Qué puedo aportar»: hasta 6 tarjetas, cada una con su capacidad y una 
   const m = buildDocument({ lang: 'es', name: 'Ana', facts: [exp], backing: backing(skills) });
   const cards = sec(m, 'contribution');
   assert.equal(cards.length, 6);
-  assert.deepEqual([cards[0].kind, cards[0].title, cards[0].text], ['card', 'Cap 0', 'Frase 0']);
+  assert.deepEqual([cards[0].kind, cards[0].title, cards[0].text], ['card', 'Cap 0', 'Responsabilidad propia 10']);
   assert.deepEqual(cards[0].sources, [{ skillKey: 'k0', origin: 'map' }, { evidenceId: 10, version: 1, origin: 'talk' }]);
   assert.equal(m.counts.contributions, 6);
   assert.equal(m.sections.at(-1).key, 'contribution');
@@ -77,7 +77,7 @@ test('la traducción revisada actualiza el perfil generado y las frases de las t
   const gen = buildDocument({ lang: 'en', name: 'Ana', facts: [exp], backing: withStory });
   const items = T.collectItems(gen);
   const id = (needle) => items.find((i) => i.text.includes(needle)).id;
-  const out = T.applyTexts(gen, new Map([[id('Auxiliar'), 'Administrative assistant'], [id('calendario'), 'I built a calendar']]));
+  const out = T.applyTexts(gen, new Map([[id('Auxiliar'), 'Administrative assistant'], [id('calendario'), 'I built a calendar'], [T.cardId(sec(gen, 'contribution')[0]), 'I built a calendar']]));
   assert.equal(sec(out, 'profile')[0].text, 'Administrative assistant with experience at Logística Andina S.A.S. (2022 – Present). Skills: Communication.');
   assert.equal(sec(out, 'contribution')[0].text, 'I built a calendar');
   const mine = buildDocument({ lang: 'en', name: 'Ana', facts: [exp], backing: withStory, options: { profile: { text: 'Texto mío' } } });
@@ -91,6 +91,6 @@ test('PDF real: perfil primero, competencias con su categoría y «Qué puedo ap
   const at = (needle) => { const i = text.indexOf(needle); assert.ok(i >= 0, needle); return i; };
   assert.ok(at('Perfil profesional') < at('Experiencia') && at('Experiencia') < at('Habilidades') && at('Habilidades') < at('Qué puedo aportar'));
   assert.ok(at('Comunicación Ejecutiva: Comunicación') > at('Habilidades') && at('Otras habilidades: Orden') > at('Comunicación Ejecutiva: Comunicación'));
-  assert.ok(at('Armé un calendario') > at('Qué puedo aportar') && at('Ordené el archivo') > at('Armé un calendario'));
+  assert.ok(at('Responsabilidad propia 7') > at('Qué puedo aportar') && at('Responsabilidad propia 8') > at('Responsabilidad propia 7'));
   assert.equal(/[\u0000□�]/.test(text), false);
 });

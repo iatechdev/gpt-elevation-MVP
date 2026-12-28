@@ -79,7 +79,7 @@ test('ES-493: el texto traducido llega a títulos, líneas, titular, tarjetas y 
   const doc = parseDelivery(v2, 'es', { enriched: true }).document; doc.lang = 'en'
   doc.header.headline = { text: 'Auxiliar', sources: [{ factId: 1, origin: 'resume' }] }
   doc.sections[0].blocks[0].parts = { role: 'Auxiliar', organization: 'X', years: '2022', skills: [] }
-  const out = applyTexts(doc, new Map([['f1t', 'Assistant'], ['e7t', 'I built a calendar'], ['e7l0', 'Everyone used it']]))
+  const out = applyTexts(doc, new Map([['f1t', 'Assistant'], ['e7t', 'I built a calendar'], ['e7l0', 'Everyone used it'], ['c7_0a1b2c3d', 'I built a calendar']])) // ES-537: el texto de la tarjeta se traduce por su cuenta (c{evidencia}_{huella})
   const find = k => out.sections.find(s => s.key === k).blocks[0]
   assert.equal(find('experience').title, 'Assistant'); assert.equal(find('experience').detail, 'X'); assert.equal(find('experience').dates, '2022')
   assert.equal(out.header.headline.text, 'Assistant')

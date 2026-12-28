@@ -78,6 +78,7 @@ export function profileSentence(lang: DeliveryLang, { role, organization, years,
 export function applyTexts(doc: DeliveryDocument, texts: Map<string, string>): DeliveryDocument {
   const out = structuredClone(doc)
   for (const section of out.sections) for (const block of section.blocks) {
+    if (block.kind === 'card') { const ev = block.sources.find((x): x is { evidenceId: number; version: number; origin: 'talk' | 'map' } => 'evidenceId' in x); const ck = ev ? [...texts.keys()].find(k => k.startsWith(`c${ev.evidenceId}_`)) : undefined; const ct = ck ? texts.get(ck) : undefined; if (ct !== undefined) block.text = ct; continue } // ES-537: el texto de la tarjeta se traduce por su cuenta
     const id = blockId(block); if (!id) continue
     const t = texts.get(`${id}t`)
     if (t !== undefined) { if (block.kind === 'bullet') block.text = t; else if (block.kind === 'entry' || block.kind === 'story') block.title = t }
@@ -88,7 +89,6 @@ export function applyTexts(doc: DeliveryDocument, texts: Map<string, string>): D
   const titles = new Map<number, string>()
   for (const section of out.sections) for (const block of section.blocks) if (block.kind === 'story') titles.set((block.sources[0] as { evidenceId: number }).evidenceId, block.title)
   for (const section of out.sections) for (const block of section.blocks) {
-    if (block.kind === 'card') { const ev = block.sources.find((x): x is { evidenceId: number; version: number; origin: 'talk' | 'map' } => 'evidenceId' in x); if (ev && titles.has(ev.evidenceId)) block.text = titles.get(ev.evidenceId) as string }
     if (section.key === 'profile' && block.kind === 'inline' && block.generated && block.parts) block.text = profileSentence(out.lang, { ...block.parts, role: out.header.headline ? out.header.headline.text : block.parts.role })
   }
   return out
