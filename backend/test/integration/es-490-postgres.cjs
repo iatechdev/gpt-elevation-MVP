@@ -197,6 +197,6 @@ test('ES-490 PostgreSQL + HTTP: traducción propuesta, revisada y aplicada al PD
     assert.deepEqual([es.status, en.status], [200, 200]);
     const [a, b] = [await text(es.buf), await text(en.buf)];
     assert.ok(a.includes('Experiencia') && a.includes('Auxiliar administrativa'));
-    assert.ok(b.includes('Experience') && b.includes('Reduje el cierre'));
+    assert.ok(b.includes('Professional experience') && b.includes('Reduje el cierre'));
   });
 });

@@ -65,7 +65,7 @@ test('competencias por categoría: un bloque por territorio con su nombre en el 
   const skills = [key('a', 'Comunicación', 'Communication', ['com']), key('b', 'Liderazgo', 'Leadership', ['com', 'dir']), key('c', 'Orden', 'Order', [])];
   const m = buildDocument({ lang: 'es', name: 'Ana', facts: [F(2, 'skill', { name: 'Excel' })], backing: backing(skills) });
   const blocks = sec(m, 'skill');
-  assert.deepEqual(blocks.map((b) => [b.heading, b.text]), [[undefined, 'Excel'], ['Dirección & Liderazgo', 'Liderazgo'], ['Comunicación Ejecutiva', 'Comunicación'], ['Otras habilidades', 'Orden']]);
+  assert.deepEqual(blocks.map((b) => [b.heading, b.text]), [[undefined, 'Excel'], ['Dirección & Liderazgo', 'Liderazgo'], ['Comunicación Ejecutiva', 'Comunicación'], ['Otras competencias', 'Orden']]);
   assert.deepEqual(sec(buildDocument({ lang: 'en', name: 'Ana', facts: [F(2, 'skill', { name: 'Excel' })], backing: backing(skills) }), 'skill').map((b) => b.heading), [undefined, 'Leadership & Management', 'Executive Communication', 'Other skills']);
   const flat = buildDocument({ lang: 'es', name: 'Ana', facts: [F(2, 'skill', { name: 'Excel' })], backing: { ...backing(skills), territoryLabels: {} } });
   assert.deepEqual(sec(flat, 'skill').map((b) => [b.heading, b.text]), [[undefined, 'Excel'], [undefined, 'Comunicación · Liderazgo · Orden']]);
@@ -89,8 +89,8 @@ test('PDF real: perfil primero, competencias con su categoría y «Qué puedo ap
   const m = buildDocument({ lang: 'es', name: 'Ana', facts: [exp, F(2, 'skill', { name: 'Excel' })], backing: backing(skills) });
   const text = (await extractResumeText(await renderResumePdf(m, ''))).text;
   const at = (needle) => { const i = text.indexOf(needle); assert.ok(i >= 0, needle); return i; };
-  assert.ok(at('Perfil profesional') < at('Experiencia') && at('Experiencia') < at('Habilidades') && at('Habilidades') < at('Qué puedo aportar'));
-  assert.ok(at('Comunicación Ejecutiva: Comunicación') > at('Habilidades') && at('Otras habilidades: Orden') > at('Comunicación Ejecutiva: Comunicación'));
+  assert.ok(at('Perfil profesional') < at('Experiencia profesional') && at('Experiencia profesional') < at('Competencias clave') && at('Competencias clave') < at('Qué puedo aportar'));
+  assert.ok(at('Comunicación Ejecutiva: Comunicación') > at('Competencias clave') && at('Otras competencias: Orden') > at('Comunicación Ejecutiva: Comunicación'));
   assert.ok(at('Responsabilidad propia 7') > at('Qué puedo aportar') && at('Responsabilidad propia 8') > at('Responsabilidad propia 7'));
   assert.equal(/[\u0000□�]/.test(text), false);
 });

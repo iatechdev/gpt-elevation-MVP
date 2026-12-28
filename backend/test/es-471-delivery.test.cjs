@@ -27,7 +27,7 @@ test('experiencia: lo actual primero, luego por año de fin y de inicio; el carg
 
 test('cada línea trae su origen confirmado y el resumen cuenta solo lo confirmado; sin datos no hay secciones vacías', () => {
   const m = buildDocument({ lang: 'en', name: 'Ana', facts: [F(7, 'skill', { name: 'Excel' }), F(8, 'skill', { name: 'Word' }, { origin: 'person' })] });
-  assert.equal(m.counts.confirmed, 2); assert.deepEqual(m.sections.map((s) => s.key), ['skill']); assert.equal(m.sections[0].heading, 'Skills');
+  assert.equal(m.counts.confirmed, 2); assert.deepEqual(m.sections.map((s) => s.key), ['skill']); assert.equal(m.sections[0].heading, 'Key skills');
   for (const s of m.sections) for (const b of s.blocks) assert.ok(b.sources.length > 0 && b.sources.every((x) => [7, 8].includes(x.factId)));
   assert.equal(m.header.headline, null, 'sin experiencia no se inventa un titular');
 });

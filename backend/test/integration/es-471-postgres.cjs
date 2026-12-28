@@ -116,7 +116,7 @@ test('ES-471 PostgreSQL + HTTP: solo lo confirmado entra al PDF, propietario, en
     assert.equal(JSON.stringify(r.body).includes(CANARY), false, 'nada de lo no confirmado ni de otra persona');
     assert.equal(JSON.stringify(r.body).includes('support'), false);
     for (const s of r.body.document.sections) for (const b of s.blocks) assert.ok(b.sources.length > 0, 'cada línea trae su origen');
-    assert.equal((await preview(A, 'en')).body.document.sections[0].heading, 'Experience');
+    assert.equal((await preview(A, 'en')).body.document.sections[0].heading, 'Professional experience');
     for (const bad of ['fr', '', 'ES', 'es&x=1']) assert.equal((await call(A, 'GET', `/api/user/delivery?lang=${encodeURIComponent(bad)}`)).status, 400, bad);
     assert.equal((await call(A, 'GET', '/api/user/delivery?lang=es&lang=en')).status, 400, 'idioma repetido');
   });
@@ -130,7 +130,7 @@ test('ES-471 PostgreSQL + HTTP: solo lo confirmado entra al PDF, propietario, en
     const text = (await extractResumeText(r.buf)).text;
     assert.equal(text.includes(CANARY), false, 'ni lo sugerido, ni lo quitado, ni lo de B');
     for (const must of ['Ana Ñandú Łukasz', 'Auxiliar administrativa', 'Logística Ñuñoa', 'Instituto Çanó', 'Organización', 'Inglés', 'Ordené el archivo', 'Bogotá', 'ana.ejemplo@correo.example']) assert.ok(text.includes(must), `falta: ${must}`);
-    const order = ['Experiencia', 'Educación', 'Habilidades', 'Idiomas', 'Logros'].map((h) => text.indexOf(h)); assert.deepEqual([...order].sort((a, b) => a - b), order, 'orden de secciones');
+    const order = ['Experiencia profesional', 'Formación', 'Competencias clave', 'Idiomas', 'Logros'].map((h) => text.indexOf(h)); assert.deepEqual([...order].sort((a, b) => a - b), order, 'orden de secciones');
     assert.ok(text.indexOf('Auxiliar administrativa') < text.indexOf('Asistente de archivo'), 'lo actual va primero');
     // Procedencia: cada línea del PDF sale de un texto permitido.
     const model = (await preview(A)).body.document;
@@ -153,7 +153,7 @@ test('ES-471 PostgreSQL + HTTP: solo lo confirmado entra al PDF, propietario, en
   await t.test('inglés: nombre del archivo y etiquetas en inglés', async () => {
     const r = await pdf(A, { lang: 'en' }); assert.equal(r.status, 200);
     assert.match(r.headers.get('content-disposition'), /resume\.pdf/);
-    const text = (await extractResumeText(r.buf)).text; assert.ok(text.includes('Experience') && text.includes('Education') && text.includes('Skills') && text.includes('Languages'));
+    const text = (await extractResumeText(r.buf)).text; assert.ok(text.includes('Professional experience') && text.includes('Education') && text.includes('Key skills') && text.includes('Languages'));
     assert.equal(text.includes('Experiencia'), false);
   });
 
