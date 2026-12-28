@@ -13,6 +13,8 @@ const translation = require('./resumeTranslation');
 const { renderResumePdf, countPages } = require('./resumeDeliveryPdf');
 const { readBackedSource } = require('./resumeBacking');
 const { parseExclude, applyExclusions, buildSelection } = require('./resumeSelection');
+const DeliverySelection = require('../DeliverySelection');
+const { unseal, resolveTerms } = require('./deliveryTerms');
 
 const forbidden = () => new DeliveryError(403, 'delivery_forbidden', 'Acceso no permitido.', 'Access not allowed.');
 const FILENAME = { es: 'hoja-de-vida.pdf', en: 'resume.pdf' };
@@ -51,6 +53,13 @@ function parseOptions(body) {
   return out;
 }
 
+// ES-544: cargo y términos que la persona marcó y guardó (solo modo enriquecido). Se resuelven en el idioma del documento; nada de esto viaja a la IA.
+const termsFor = async (userId, lang, enriched) => {
+  if (!enriched) return null;
+  const row = await DeliverySelection.findOne({ where: { UserId: userId }, attributes: ['terms'] });
+  return resolveTerms(userId, lang, row ? unseal(row.terms) : null);
+};
+
 /** Vista previa: { state: 'ready' | 'blocked', lang, document, counts }. `blocked` = ningún dato confirmado utilizable (no hay documento). */
 async function getDelivery(userId, lang, { enriched = false, options = {}, exclude } = {}) {
   if (!isLang(lang)) throw new DeliveryError(400, 'invalid_language', 'Idioma inválido.', 'Invalid language.');
@@ -61,7 +70,7 @@ async function getDelivery(userId, lang, { enriched = false, options = {}, exclu
   const { usable, backing } = applyExclusions(source, ex);
   // D4 (Infra, 2026-12): también en modo enriquecido se exige hoja de vida confirmada; logros o palabras clave solos no hacen «listo» el documento.
   if (usable.length === 0) return { state: 'blocked', lang, document: null, counts };
-  const result = { state: 'ready', lang, document: buildDocument({ lang, name, facts: usable, backing, options }), counts };
+  const result = { state: 'ready', lang, document: buildDocument({ lang, name, facts: usable, backing, options, terms: await termsFor(userId, lang, enriched) }), counts };
   if (enriched) result.pages = await countPages(result.document); // ES-530: para avisar si pasa de 2 páginas (null = no se pudo calcular: no se avisa)
   if (enriched) result.selection = buildSelection({ lang, usable: source.usable, backing: source.backing, exclude: ex }); // ES-494: todo lo elegible, con lo que hoy está fuera
   return result;
@@ -91,7 +100,7 @@ async function generateResume(userId, body) {
   const { usable, backing } = applyExclusions(source, ex);
   if (usable.length === 0) throw new DeliveryError(409, 'nothing_confirmed', 'Primero confirma algo de tu hoja de vida.', 'First confirm something from your résumé.');
   const options = parseOptions(body);
-  let model = buildDocument({ lang: body.lang, name, facts: usable, backing, options });
+  let model = buildDocument({ lang: body.lang, name, facts: usable, backing, options, terms: await termsFor(userId, body.lang, body.enriched === true) });
   if (body.translation !== undefined) model = applyReviewedTranslation(model, body);
   let buffer;
   try { buffer = await renderResumePdf(model, contactLine(contact)); } catch (error) {

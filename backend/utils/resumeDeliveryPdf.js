@@ -39,6 +39,7 @@ function render(model, contactText) {
   doc.x = MARGIN; doc.y = MARGIN;
   if (model.header.name) { doc.font('B').fontSize(SIZE.name).fillColor(COLOR.ink).text(model.header.name, MARGIN, doc.y, { width }); }
   if (model.header.headline) { doc.font('R').fontSize(SIZE.body).fillColor(COLOR.muted).text(model.header.headline.text, MARGIN, doc.y + 1, { width }); }
+  if (model.header.objective) { doc.font('B').fontSize(SIZE.body).fillColor(COLOR.ink).text(`${model.header.objective.label}: ${model.header.objective.text}`, MARGIN, doc.y + 1, { width }); } // ES-544
   if (contactText) { doc.font('R').fontSize(SIZE.contact).fillColor(COLOR.muted).text(contactText, MARGIN, doc.y + 2, { width }); }
 
   for (const section of model.sections) {

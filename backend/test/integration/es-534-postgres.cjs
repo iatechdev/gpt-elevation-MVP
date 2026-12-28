@@ -26,11 +26,11 @@ test('ES-534 selección de la hoja: PostgreSQL + HTTP', { timeout: 600000 }, asy
 
   await t.test('la migración es aditiva, idempotente y con RLS; el modelo coincide', async () => {
     const migration = require('../../migrations/20261226000000-es534-delivery-selection.cjs');
-    await migration.up(sequelize); await migration.up(sequelize); // idempotente
+    await migration.up(sequelize); await migration.up(sequelize); await require('../../migrations/20261228010000-es544-delivery-terms.cjs').up(sequelize); // idempotente (+ ES-544)
     const [r] = await q(`SELECT relrowsecurity FROM pg_class WHERE relname='DeliverySelections'`);
     assert.equal(r.relrowsecurity, true);
     const cols = (await q(`SELECT column_name FROM information_schema.columns WHERE table_name='DeliverySelections'`)).map((c) => c.column_name).sort();
-    assert.deepEqual(cols, ['UserId', 'createdAt', 'excluded', 'id', 'seen', 'updatedAt']);
+    assert.deepEqual(cols, ['UserId', 'createdAt', 'excluded', 'id', 'seen', 'terms', 'updatedAt']);
     assert.throws(() => require('../../scripts/guard-down.cjs')('x'), /ALLOW_DESTRUCTIVE_MIGRATION/); // el down sin permiso no corre
   });
 
@@ -131,7 +131,7 @@ test('ES-534 selección de la hoja: PostgreSQL + HTTP', { timeout: 600000 }, asy
     const pro = await mkUser('therapist');
     assert.equal((await get(pro)).status, 403); assert.equal((await put(pro, { exclude: [] })).status, 403);
     const r = await get(C);
-    assert.equal(r.status, 200); assert.deepEqual(r.body, { saved: false, exclude: [], seen: [] });
+    assert.equal(r.status, 200); assert.deepEqual(r.body, { saved: false, exclude: [], seen: [], terms: null });
   });
 
   await t.test('exportación incluye la selección propia; borrar la cuenta la borra (cascada)', async () => {

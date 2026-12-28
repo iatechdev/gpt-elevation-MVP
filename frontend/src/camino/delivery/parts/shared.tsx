@@ -63,6 +63,7 @@ export function Preview({ doc, contact, l, profileText }: { doc: DeliveryDocumen
     <article className="dl-cv" aria-label={l.previewLabel} lang={doc.lang}>
       <h2>{doc.header.name}</h2>
       {doc.header.headline && <p className="dl-cv__hl">{doc.header.headline.text}</p>}
+      {doc.header.objective && <p className="dl-cv__hl"><b>{doc.header.objective.label}: {doc.header.objective.text}</b></p>}
       <p className="dl-cv__ct">{line || l.contactPlaceholder}</p>
       {doc.sections.map(section => (
         <section key={section.key}>
@@ -84,7 +85,7 @@ export function Preview({ doc, contact, l, profileText }: { doc: DeliveryDocumen
 
 export function Sources({ doc, l }: { doc: DeliveryDocument; l: DeliveryV2Copy }) {
   const rows = doc.sections.flatMap(section => section.blocks.map(b => {
-    const origins = [...new Set(b.sources.map(s => ('factId' in s ? (s.origin === 'resume' ? l.fromResume : l.fromYou) : s.origin === 'talk' ? l.fromTalk : l.fromMap)))].join(' / ')
+    const origins = [...new Set(b.sources.map(s => ('factId' in s ? (s.origin === 'resume' ? l.fromResume : l.fromYou) : 'term' in s ? (s.origin === 'catalog' ? l.termsCatalogTag : l.fromYou) : s.origin === 'talk' ? l.fromTalk : l.fromMap)))].join(' / ')
     return { label: b.kind === 'inline' ? (b.heading ?? section.heading) : blockTitle(b), origins }
   }))
   return (

@@ -4,6 +4,7 @@ import { CaminoButton, StateMessage } from '../../components'
 import { REVIEW_ROUTE } from '../../caminoApi'
 import type { SelKeyword } from '../deliveryApi'
 import { Bar, CheckRow, Gate, BASE, useV2 } from './shared'
+import { RoleTerms } from './RoleTerms'
 
 export function KeySkills() {
   const { l } = useV2(); const s = useDelivery()
@@ -35,6 +36,7 @@ export function KeySkills() {
         {skillFacts.length > 0 && <section className="cm-card"><h2 className="dl-h2">{l.resumeTools}</h2>
           <ul className="dl-kw">{skillFacts.map(f => <li key={f.key}><CheckRow checked={!out.has(f.key)} onChange={on => s.setKeys([f.key], !on)} label={f.label} tag={<span className="cm-chip">{l.fromResume}</span>} /></li>)}</ul></section>}
         <p className="dl-note">{l.kwNever}</p>
+        <RoleTerms />
         <Bar info={l.nextPv}><CaminoButton to={`${BASE}/entra`} variant="secondary">{l.back}</CaminoButton><CaminoButton to={`${BASE}/vista-previa`}>{l.cont}</CaminoButton></Bar>
       </>
     }}</Gate>
