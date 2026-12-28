@@ -15,6 +15,7 @@ const { sequelize } = require('../database');
 const User       = require('../User');
 const Message = require('../message');
 const ChatTurn = require('../ChatTurn');
+const talkSummary = require('../utils/talkSummary'); // ES-542
 const DiaryEntry = require('../DiaryEntry');
 const anthropic  = require('../utils/anthropic');
 const { callClaude, AiBudgetNotConfiguredError, AiBudgetExhaustedError } = require('../utils/aiClient');
@@ -168,11 +169,11 @@ router.post('/chat', guidedAction, validateBody({
   let turn = null;
 
   // Confirma el turno completo (mensaje + respuesta) en una sola transacción.
-  const confirmTurn = async (respuesta, truncated = false) => {
+  const confirmTurn = async (respuesta, truncated = false, summary = null) => {
     const transaction = await sequelize.transaction();
     try {
       if (!(guided && req.body.action === 'start')) await Message.create({ role: 'user', content: encriptar(mensajeUsuario), mode, UserId: userId }, { transaction });
-      await Message.create({ role: 'assistant', content: encriptar(respuesta), mode, truncated, UserId: userId }, { transaction });
+      await Message.create({ role: 'assistant', content: encriptar(respuesta), mode, truncated, UserId: userId, ...(summary ? { summary: talkSummary.encryptSummary(summary), TurnId: turn ? turn.id : null } : {}) }, { transaction }); // ES-542: la frase marcada como resumen (solo en «Hablar»)
       if (turn) await turn.update({ status: 'completed', replyContent: encriptarV2(respuesta), truncated, failureCode: null }, { transaction });
       await transaction.commit();
     } catch (error) {
@@ -299,7 +300,9 @@ ${manifest}
     });
     // ES-298 (E281-1): el turno INTERRUMPIDO por crisis (la frase y la respuesta de apoyo que la siguió) no se envía al proveedor en los mensajes siguientes. Se vuelve a evaluar el
     // texto completo (antes de acotarlo) con el mismo detector; el indicador NUNCA se guarda. Lo que ve la persona en su historial no cambia: solo se omite de lo que sale hacia el proveedor.
-    const secuencia = recientes.reverse().map(m => ({ role: m.role === 'assistant' ? 'assistant' : 'user', text: normalizeForRisk(desencriptar(m.content), normalizeText), prompt: normalizeText(desencriptar(m.content)) /* ES-390: `text` conserva los huecos de una mezcla y SOLO se usa para releer el riesgo; al proveedor viaja `prompt`, siempre normalizado (F457-1) */ }));
+    const corrections = guided ? await talkSummary.getCorrections(userId) : new Map(); // ES-542: un resumen corregido no se le vuelve a enseñar a la IA
+    const promptOf = (m) => { const text = normalizeText(desencriptar(m.content)); return m.role === 'assistant' && m.summary && corrections.get(m.id)?.status === 'corrected' ? talkSummary.supersedeSummary(text, talkSummary.readSummary(m)) : text; };
+    const secuencia = recientes.reverse().map(m => ({ role: m.role === 'assistant' ? 'assistant' : 'user', text: normalizeForRisk(desencriptar(m.content), normalizeText), prompt: promptOf(m) /* ES-390: `text` conserva los huecos de una mezcla y SOLO se usa para releer el riesgo; al proveedor viaja `prompt`, siempre normalizado (F457-1) */ }));
     const interrumpidos = new Set();
     secuencia.forEach((m, i) => {
       if (m.role === 'user' && detectRisk(m.text).level === 'high') { interrumpidos.add(i); if (secuencia[i + 1]?.role === 'assistant') interrumpidos.add(i + 1); }
@@ -365,11 +368,15 @@ ${manifest}
       truncated = false;
     }
 
+    // ES-542: ninguna marca ⟦⟧ llega a la pantalla ni se guarda (en ningún modo); en «Hablar» la frase marcada se guarda aparte para poder confirmarla o corregirla. Se quita ANTES de añadir la nota de apoyo (su texto fijo no se toca).
+    const extracted = talkSummary.extractSummary(respuestaIA);
+    respuestaIA = extracted.text;
+
     // Malestar: la respuesta ordinaria se acompaña de una nota breve de apoyo (con recursos solo si están verificados).
     if (risk.level === 'medium') respuestaIA = `${respuestaIA}\n\n${buildSupportNote({ lang, country, registry: await loadSafetyRegistry() })}`;
 
     // ── Se confirma el turno completo (mensaje + respuesta) ──
-    await confirmTurn(respuestaIA, truncated);
+    await confirmTurn(respuestaIA, truncated, guided && risk.level !== 'high' ? extracted.summary : null);
 
     res.json({ reply: respuestaIA, ...(requestId ? { requestId } : {}), ...(truncated ? { truncated: true } : {}) });
   } catch (error) {

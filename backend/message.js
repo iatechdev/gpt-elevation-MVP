@@ -21,6 +21,15 @@ const Message = sequelize.define('Message', {
         type: DataTypes.BOOLEAN,
         allowNull: false,
         defaultValue: false
+    },
+    // ES-542: la frase que la IA marcó como resumen de lo que la persona contó (cifrada como `content`) y el turno que la produjo. null en todo lo demás.
+    summary: {
+        type: DataTypes.TEXT,
+        allowNull: true
+    },
+    TurnId: {
+        type: DataTypes.INTEGER,
+        allowNull: true
     }
 });
 

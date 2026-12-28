@@ -3,7 +3,7 @@ const DataRightsError = require('./dataRightsError');
 
 // Closed registry: adding a personal-data model requires an explicit export/purge decision.
 const CORE = [
-  ['messages', 'message', 'UserId', ['id', 'role', 'content', 'mode', 'createdAt', 'updatedAt'], ['content']],
+  ['messages', 'message', 'UserId', ['id', 'role', 'content', 'mode', 'summary', 'createdAt', 'updatedAt'], ['content', 'summary']],
   ['chatTurns', 'ChatTurn', 'UserId', ['id', 'requestId', 'status', 'userContent', 'replyContent', 'failureCode', 'mode', 'createdAt', 'updatedAt'], ['userContent', 'replyContent']],
   ['diary', 'DiaryEntry', 'UserId', ['id', 'entryDate', 'content', 'createdAt', 'updatedAt'], ['content']],
   ['moods', 'MoodLog', 'UserId', ['id', 'checkin_mood', 'checkout_mood', 'date', 'createdAt', 'updatedAt']],
@@ -44,6 +44,7 @@ const CORE = [
   // ES-534: la selección de la hoja de vida (qué quedó fuera y qué logros había visto): solo claves, sin texto (ES-544: terms lleva texto de la persona y va cifrado v2: se entrega descifrado y como objeto).
   ['deliverySelection', 'DeliverySelection', 'UserId', ['id', 'excluded', 'seen', 'terms', 'createdAt', 'updatedAt'], ['terms'], ['terms']],
   // ES-540: objetivo de «Hablar» y experiencia elegida para empezar. `goalText` va cifrado v2: se entrega descifrado al dueño. Nunca llega al motor profesional.
+  ['talkCorrections', 'TalkCorrection', 'UserId', ['id', 'MessageId', 'status', 'text', 'createdAt', 'updatedAt'], ['text']], // ES-542
   ['talkPlan', 'TalkPlan', 'UserId', ['id', 'goalKind', 'goalText', 'contextKind', 'contextFactId', 'createdAt', 'updatedAt'], ['goalText']],
   ['participantResumes', 'ParticipantResume', 'UserId', ['id', 'version', 'size', 'sha256', 'createdAt']],
   // ES-29: evaluaciones de habilidad del Skill Map. `rationale` (la justificación de la persona) va cifrado v2 y se entrega descifrado. No se exportan

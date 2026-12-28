@@ -1809,6 +1809,10 @@
     "denied": [],
     "session": true
   },
+  "PUT /api/user/talk/summary/:messageId": {
+    "denied": [],
+    "session": true
+  },
   "GET /api/skill-map/backing/draft": {
     "denied": [],
     "session": true

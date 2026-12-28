@@ -1,5 +1,6 @@
 // ES-469: lectura y acciones de «Hablar». Los mensajes de la persona van por usePersonalChat (modo `guided`); aquí, el estado de la pantalla, la primera pregunta y «Saltar».
-import { request, SpaceError, type ChatMessage } from '../../space/api'
+import { request, SpaceError, type ChatMessage, type SummaryState } from '../../space/api'
+export type { SummaryState }
 import type { Fact } from '../understood/understoodLogic'
 
 export type TalkFact = Pick<Fact, 'id' | 'kind' | 'value'>
@@ -23,6 +24,15 @@ export function parsePlan(value: unknown): TalkPlan | null {
   return { goalKind, goalText: typeof p.goalText === 'string' && p.goalText ? p.goalText : null, contextKind, contextFactId: Number.isSafeInteger(p.contextFactId) ? p.contextFactId as number : null }
 }
 
+/** ES-542: el resumen que el servidor ofrece confirmar o corregir; algo que no encaja se descarta (el mensaje se ve igual, sin acciones). */
+function parseMessage(message: ChatMessage): ChatMessage {
+  const s = (message as { summary?: unknown }).summary as { messageId?: unknown; status?: unknown; text?: unknown } | undefined
+  const { summary: _ignored, ...rest } = message as ChatMessage & { summary?: unknown }; void _ignored
+  if (!s || typeof s !== 'object' || !Number.isSafeInteger(s.messageId) || (s.messageId as number) <= 0) return rest
+  const status = s.status === 'confirmed' || s.status === 'corrected' ? s.status : null
+  return { ...rest, summary: { messageId: s.messageId as number, status, text: typeof s.text === 'string' && s.text ? s.text : null } }
+}
+
 export function parseTalk(value: unknown): Talk {
   const body = value as { facts?: unknown; messages?: unknown; ready?: unknown; answers?: unknown; maxAnswers?: unknown; skips?: unknown; maxSkips?: unknown; focus?: unknown; skillsConfirmed?: unknown; limited?: unknown; plan?: unknown; suggestedFactId?: unknown; contextUnavailable?: unknown } | null
   if (!body || !Array.isArray(body.facts) || !Array.isArray(body.messages) || typeof body.ready !== 'boolean') throw new SpaceError(502)
@@ -32,7 +42,7 @@ export function parseTalk(value: unknown): Talk {
   const f = body.focus as { index?: unknown; total?: unknown } | null | undefined
   const focus = f && Number.isSafeInteger(f.index) && Number.isSafeInteger(f.total) && (f.total as number) >= 2 && (f.index as number) >= 1 && (f.index as number) <= (f.total as number) ? { index: f.index as number, total: f.total as number } : null
   const plan = parsePlan(body.plan)
-  return { contextUnavailable: body.contextUnavailable === true, plan, suggestedFactId: Number.isSafeInteger(body.suggestedFactId) && (body.suggestedFactId as number) > 0 ? (body.suggestedFactId as number) : null, facts: body.facts as TalkFact[], messages: body.messages as ChatMessage[], ready: body.ready, answers: count(body.answers), maxAnswers: count(body.maxAnswers), skips: count(body.skips), maxSkips: count(body.maxSkips), focus, skillsConfirmed: count(body.skillsConfirmed) ?? 0, limited: body.limited === true }
+  return { contextUnavailable: body.contextUnavailable === true, plan, suggestedFactId: Number.isSafeInteger(body.suggestedFactId) && (body.suggestedFactId as number) > 0 ? (body.suggestedFactId as number) : null, facts: body.facts as TalkFact[], messages: (body.messages as ChatMessage[]).map(parseMessage), ready: body.ready, answers: count(body.answers), maxAnswers: count(body.maxAnswers), skips: count(body.skips), maxSkips: count(body.maxSkips), focus, skillsConfirmed: count(body.skillsConfirmed) ?? 0, limited: body.limited === true }
 }
 
 export const readTalk = async (token: string) => parseTalk(await request(token, '/api/user/talk'))
@@ -45,6 +55,15 @@ export async function talkAction(token: string, action: 'start' | 'skip', lang: 
 export async function saveTalkPlan(token: string, input: PlanInput, lang: 'es' | 'en'): Promise<PlanResult> {
   const body = await request(token, '/api/user/talk/plan', { method: 'PUT', body: JSON.stringify({ ...input, lang }) }) as { saved?: unknown; plan?: unknown; reply?: unknown } | null
   if (body && body.saved === true) { const plan = parsePlan(body.plan); if (plan) return { saved: true, plan } }
+  if (body && body.saved === false && typeof body.reply === 'string' && body.reply) return { saved: false, reply: body.reply }
+  throw new SpaceError(502)
+}
+
+/** ES-542: confirmar o corregir el resumen de un mensaje de la IA. Con riesgo en el texto el servidor no guarda nada y devuelve la ayuda (sin IA). */
+export type SummaryResult = { saved: true; status: 'confirmed' | 'corrected'; text: string | null } | { saved: false; reply: string }
+export async function saveTalkSummary(token: string, messageId: number, input: { status: 'confirmed' } | { status: 'corrected'; text: string }, lang: 'es' | 'en'): Promise<SummaryResult> {
+  const body = await request(token, `/api/user/talk/summary/${messageId}`, { method: 'PUT', body: JSON.stringify({ ...input, lang }) }) as { saved?: unknown; status?: unknown; text?: unknown; reply?: unknown } | null
+  if (body && body.saved === true && (body.status === 'confirmed' || body.status === 'corrected')) return { saved: true, status: body.status, text: typeof body.text === 'string' ? body.text : null }
   if (body && body.saved === false && typeof body.reply === 'string' && body.reply) return { saved: false, reply: body.reply }
   throw new SpaceError(502)
 }
