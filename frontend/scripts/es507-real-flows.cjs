@@ -11,7 +11,7 @@ const j = async (path, opt = {}) => { const r = await fetch(API + path, { ...opt
 ;(async () => {
   let bad = 0; const ok = (c, m) => { console.log(c ? 'OK   ' : 'FALLA', m); if (!c) bad++ }
   const email = `es507.${Date.now()}@example.test`; const password = 'Sintetica-507-Clave!x9'
-  const reg = await j('/api/register', { method: 'POST', body: JSON.stringify({ name: 'Persona Sintetica', email, password, acceptedTerms: true, termsVersion: 'piloto-0.2', declaredAdult: true, adultDeclarationVersion: '2026-11-v1' }) }); ok(reg.status < 300, 'registro sintético ' + reg.status)
+  const reg = await j('/api/register', { method: 'POST', body: JSON.stringify({ name: 'Persona Sintetica', email, password, acceptedTerms: true, termsVersion: 'piloto-0.3', declaredAdult: true, adultDeclarationVersion: '2026-11-v1' }) }); ok(reg.status < 300, 'registro sintético ' + reg.status)
   const login = await j('/api/login', { method: 'POST', body: JSON.stringify({ email, password }) }); const token = login.body?.token; ok(!!token, 'login ' + login.status)
   const auth = { Authorization: 'Bearer ' + token }
   const c = await j('/api/consents/resume_ai_reading', { method: 'PUT', headers: auth, body: JSON.stringify({ status: 'granted' }) }); ok(c.status < 300, 'autorización de lectura ' + c.status)

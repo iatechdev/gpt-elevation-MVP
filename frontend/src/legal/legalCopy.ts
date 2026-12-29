@@ -17,7 +17,7 @@ const VERSION_NUMBER = TERMS_VERSION.replace('piloto-', '')
 const privacyEs: LegalContent = {
   title: 'Aviso de privacidad',
   draft: `Versión piloto ${VERSION_NUMBER} · sin revisión legal`,
-  updated: 'Última actualización: 11 de diciembre de 2026',
+  updated: 'Última actualización: 28 de diciembre de 2026',
   also: 'Ver también', alsoLink: 'Términos de uso', backToRegister: 'Volver a crear cuenta', newTab: 'se abre en una pestaña nueva',
   sections: [
     { heading: 'Etapa de piloto', paragraphs: ['Elevation está en una etapa de piloto: puede cambiar y todavía estamos completando algunas protecciones. Este aviso dice lo que la plataforma hace hoy.'] },
@@ -33,15 +33,18 @@ const privacyEs: LegalContent = {
     { bullets: [
       '**Chat:** hasta tus últimos 20 mensajes de la conversación y las entradas de diario que tú elijas para esa conversación (hasta 3). Antes de enviar, enmascaramos claves y tokens que hayas pegado.',
       '**Si un mensaje tuyo muestra un indicio grave de crisis,** ese turno no se envía al modelo: te respondemos con un mensaje de seguridad fijo. El detector puede equivocarse, y los mensajes con un malestar menos grave sí se envían.',
+      '**Hablar:** hasta tus últimos 20 mensajes de esa conversación y lo que confirmaste de tu hoja de vida, para proponerte la siguiente pregunta. No tiene un permiso de IA aparte: se activa al usarlo.',
+      '**Respaldos de tu mapa (solo con tu permiso de IA sobre «Hablar»):** tus últimas 20 respuestas, sin los mensajes de crisis, las preguntas saltadas ni las pausas, y lo que confirmaste de tu hoja de vida.',
+      '**Sugerencias de dirección (mismo permiso):** tus últimas 20 respuestas, con las mismas exclusiones, y los nombres de tus capacidades confirmadas. El resultado se guarda cifrado, con citas textuales tuyas.',
       '**Recomendaciones de bienestar:** un resumen de tus últimos 7 registros de ánimo (cuántos hay, promedio y tendencia), sin texto tuyo.',
       '**Análisis de habilidades a partir de tus evidencias:** solo cuando tú lo pides, las evidencias que confirmaste y la rúbrica del catálogo.',
       '**Lectura de tus fuentes (solo si lo autorizas, fuente por fuente):** hasta 20 mensajes de tu chat, hasta 10 entradas de tu diario o el texto de tu hoja de vida, para proponerte ideas.',
       '**Hoja de vida:** solo si autorizas leerla con IA. Antes de enviarla intentamos quitar los datos de contacto, pero no garantizamos quitarlos todos.',
       '**Emparejamiento con un profesional:** las respuestas cortas que elegiste, sin tu ánimo.',
       '**Si compartes con tu profesional:** al cerrar una sesión, una etiqueta de tu ánimo; y, cuando tu profesional pide un resumen, solo cifras agregadas (cuántos registros, promedio de ánimo y promedio de valoraciones), sin tu nombre ni tus textos.'] },
-    { paragraphs: ['Hoy **el chat, las recomendaciones de bienestar, el emparejamiento y el análisis de tus evidencias no tienen un permiso de IA aparte**: se activan al usarlos. La IA puede equivocarse: no la uses como diagnóstico, consejo médico, psicológico o legal, ni para tomar una decisión laboral.'] },
+    { paragraphs: ['Hoy **el chat, las recomendaciones de bienestar y el emparejamiento no tienen un permiso de IA aparte**: se activan al usarlos. El análisis de tus evidencias sí requiere que autorices antes el puente profesional y, según la fuente, un permiso de lectura. La IA puede equivocarse: no la uses como diagnóstico, consejo médico, psicológico o legal, ni para tomar una decisión laboral.'] },
     { heading: 'Con quién compartimos', bullets: [
-      '**Anthropic,** para generar las respuestas. Todavía no te podemos confirmar en qué región procesa esos datos ni cuánto tiempo los conserva.',
+      '**Anthropic,** para generar las respuestas. Según lo que publica Anthropic para su servicio comercial (consultado en diciembre de 2026): por defecto no usa estos textos para entrenar sus modelos; los borra en un plazo de 30 días, salvo que los marque por incumplir sus normas de uso (hasta 2 años) o que la ley exija conservarlos; puede procesarlos en países de Estados Unidos, Europa, Asia y Australia, y los almacena en Estados Unidos.',
       '**Railway** (alojamiento, en Virginia, Estados Unidos) y **Supabase** (base de datos y archivos, región us-east-1).',
       '**Google** (correo), para enviar los correos de la cuenta: el de crear una contraseña nueva y el de invitación. Recibe la dirección de correo y el contenido del mensaje, que incluye un enlace de un solo uso. Todavía no te podemos confirmar en qué región procesa esos datos ni cuánto tiempo los conserva.',
       '**Tu profesional, solo si lo autorizas.** Puede ver tu nombre, tu correo, tu ánimo y tus valoraciones de sesión, además de sus propias notas. Es una sola autorización y puedes retirarla cuando quieras.',
@@ -50,6 +53,7 @@ const privacyEs: LegalContent = {
       paragraphs: ['Tus datos pueden quedar fuera de tu país (en Estados Unidos). Antes del lanzamiento general documentaremos las garantías legales de ese traslado.'] },
     { heading: 'Tus derechos y cómo borrar tus datos', paragraphs: [
       `Puedes pedir ver, corregir, descargar o borrar tus datos, y retirar permisos de compartir, escribiendo a ${CONTACT}. Algunas de estas opciones también están en tu cuenta.`,
+      'Si retiras el permiso de IA sobre «Hablar», borramos las sugerencias de dirección y lo que salió de él queda marcado para revisión; no se generan propuestas nuevas hasta que lo autorices otra vez. Si retiras el permiso de lectura de la hoja de vida, borramos todas tus hojas de vida y lo que dependía de ellas queda para revisión.',
       'Si pides cerrar tu cuenta desde la plataforma, la bloqueamos de inmediato; si lo pides por correo, la bloqueamos cuando atendamos tu mensaje. El borrado de tus datos lo hacemos de forma manual y **no prometemos un plazo**. Las copias de respaldo se eliminan según los ciclos del proveedor y no podemos asegurar cuándo.',
       '**Las notas y la agenda que un profesional escribió sobre ti se conservan** aunque cierres tu cuenta.'] },
     { heading: 'Seguridad', paragraphs: ['Guardamos cifrados tus conversaciones y tu diario, entre otros contenidos; no todos los datos se cifran de la misma forma. Ningún sistema es 100 % seguro.'] },
@@ -60,7 +64,7 @@ const privacyEs: LegalContent = {
 const privacyEn: LegalContent = {
   title: 'Privacy notice',
   draft: `Pilot version ${VERSION_NUMBER} · not legally reviewed`,
-  updated: 'Last updated: December 11, 2026',
+  updated: 'Last updated: December 28, 2026',
   also: 'See also', alsoLink: 'Terms of use', backToRegister: 'Back to create account', newTab: 'opens in a new tab',
   sections: [
     { heading: 'Pilot stage', paragraphs: ['Elevation is in a pilot stage: it may change and we are still completing some protections. This notice describes what the platform does today.'] },
@@ -76,15 +80,18 @@ const privacyEn: LegalContent = {
     { bullets: [
       '**Chat:** up to your last 20 messages of the conversation and the journal entries you choose for that conversation (up to 3). Before sending, we mask keys and tokens you may have pasted.',
       '**If a message of yours shows a serious sign of crisis,** that turn is not sent to the model: we reply with a fixed safety message. The detector can be wrong, and messages showing less serious distress are sent.',
+      '**Talk:** up to your last 20 messages in that conversation and what you confirmed from your résumé, to suggest the next question. It has no separate AI permission: it starts when you use it.',
+      '**Support for your map (only with your AI permission for Talk):** your last 20 answers, without crisis messages, skipped questions or pauses, and what you confirmed from your résumé.',
+      '**Direction suggestions (same permission):** your last 20 answers, with the same exclusions, and the names of your confirmed capabilities. The result is stored encrypted, with literal quotes from you.',
       '**Wellbeing suggestions:** a summary of your last 7 mood entries (how many there are, average and trend), with no text of yours.',
       '**Skills analysis from your evidence:** only when you ask for it, the evidence you confirmed and the catalog rubric.',
       '**Reading your sources (only if you allow it, source by source):** up to 20 messages from your chat, up to 10 entries from your journal or the text of your résumé, to suggest ideas to you.',
       '**Résumé:** only if you allow reading it with AI. Before sending it we try to remove contact details, but we do not guarantee we remove all of them.',
       '**Matching with a professional:** the short answers you chose, without your mood.',
       '**If you share with your professional:** at the end of a session, a label of your mood; and, when your professional asks for a summary, only aggregate figures (how many entries, average mood and average rating), without your name or your texts.'] },
-    { paragraphs: ['Today **the chat, wellbeing suggestions, matching and the analysis of your evidence have no separate AI permission**: they are on when you use them. AI can be wrong: do not use it as a diagnosis, medical, psychological or legal advice, or to make a job decision.'] },
+    { paragraphs: ['Today **chat, wellbeing recommendations and matching have no separate AI permission**: they start when you use them. The analysis of your evidence does require you to authorize the professional bridge first and, depending on the source, a reading permission. AI can be wrong: do not use it as a diagnosis, medical, psychological or legal advice, or to make a job decision.'] },
     { heading: 'Who we share it with', bullets: [
-      '**Anthropic,** to generate the replies. We cannot yet confirm in which region it processes this data or how long it keeps it.',
+      '**Anthropic,** to generate the replies. According to what Anthropic publishes for its commercial service (checked December 2026): by default it does not use these texts to train its models; it deletes them within 30 days, unless it flags them for breaking its usage rules (up to 2 years) or the law requires keeping them; it may process them in countries in the US, Europe, Asia and Australia, and stores them in the United States.',
       '**Railway** (hosting, in Virginia, United States) and **Supabase** (database and files, us-east-1 region).',
       '**Google** (email), to send account emails: the one to create a new password and the invitation. It receives the email address and the content of the message, which includes a single-use link. We cannot yet confirm in which region it processes this data or how long it keeps it.',
       '**Your professional, only if you allow it.** They can see your name, your email, your mood and your session ratings, as well as their own notes. It is a single authorisation and you can withdraw it at any time.',
@@ -93,6 +100,7 @@ const privacyEn: LegalContent = {
       paragraphs: ['Your data may be stored outside your country (in the United States). Before the general launch we will document the legal safeguards for that transfer.'] },
     { heading: 'Your rights and how to delete your data', paragraphs: [
       `You can ask to see, correct, download or delete your data, and withdraw sharing permissions, by writing to ${CONTACT}. Some of these options are also in your account.`,
+      'If you withdraw the AI permission for Talk, we delete the direction suggestions and what came from it is marked for review; no new proposals are generated until you allow it again. If you withdraw the résumé reading permission, we delete all your résumés and whatever depended on them is marked for review.',
       'If you ask to close your account from the platform, we block it immediately; if you ask by email, we block it when we handle your message. We delete your data manually and **we do not promise a deadline**. Backups are removed according to the provider’s cycles and we cannot say when.',
       '**Notes and schedules a professional wrote about you are kept** even if you close your account.'] },
     { heading: 'Security', paragraphs: ['We store your conversations and your journal encrypted, among other content; not all data is encrypted in the same way. No system is 100 % secure.'] },
