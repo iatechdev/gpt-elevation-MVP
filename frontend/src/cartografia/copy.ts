@@ -37,7 +37,7 @@ const en: typeof es = {
   token: 'Token', use: 'Use', ratio: 'Contrast on the ground', tokens: 'Color tokens', ratioNA: 'Not applicable',
   ground: 'Sheet ground', panel: 'Panels and cards', ink: 'Main text and strokes', muted: 'Supporting text', mark: 'Brand: links, focus, hints, selection',
   err: 'Errors and destructive actions', good: 'Confirmed', contour: 'Map contour lines', line: 'Hairlines',
-  typography: 'Typography', ty1: 'Labels and titles: Barlow Condensed, caps', ty2: 'Capability names and platform voice: Spectral italic',
+  typography: 'Typography', ty1: 'Labels and titles: Barlow Condensed, caps', ty2: 'Skill names and platform voice: Spectral italic',
   ty3: 'Body text: Barlow, 17 px, line height 1.55', tyLicence: 'The three families are served from our own domain under the SIL Open Font License 1.1 (stated in the package). Legal review: not verified.',
   buttons: 'Buttons', primary: 'Primary', secondary: 'Secondary', danger: 'Destructive', disabled: 'Disabled', actionLink: 'Action link',
   buttonsNote: 'One primary button per view. Buttons say what happens. Minimum height 46 px.',
