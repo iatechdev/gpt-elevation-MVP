@@ -3,6 +3,8 @@
 //  - La persona confirma («confirmed») o corrige («corrected», ≤300 caracteres). La corrección es DATO suyo: normalizada, sin secretos, cifrada v2, con el detector de riesgo ANTES de guardar.
 //  - La corrección reemplaza al resumen en los prompts siguientes y se suma al texto de la respuesta que resume para los pasos siguientes (mapa, dirección): NO cuenta como ejemplo distinto ni suma a «k de n».
 //  - El resumen de la IA nunca es evidencia, esté o no corregido.
+const { Op } = require('sequelize');
+const { sequelize } = require('../database');
 const Message = require('../message');
 const TalkCorrection = require('../TalkCorrection');
 const { encriptarV2, desencriptar } = require('./crypto');
@@ -34,13 +36,27 @@ const invalid = (code = 'invalid_input') => new TalkSummaryError(400, code, 'Dat
 const isPlain = (v) => v !== null && typeof v === 'object' && !Array.isArray(v) && Object.getPrototypeOf(v) === Object.prototype;
 
 /** Correcciones de la persona: Map(messageId -> { status, text|null }). Un texto ilegible se trata como sin texto. */
-async function getCorrections(userId) {
-  const rows = await TalkCorrection.findAll({ where: { UserId: userId }, attributes: ['MessageId', 'status', 'text'] });
+async function getCorrections(userId, transaction) {
+  const rows = await TalkCorrection.findAll({ where: { UserId: userId }, attributes: ['MessageId', 'status', 'text'], transaction });
   return new Map(rows.map((row) => {
     let text = null;
     if (row.text) { try { text = desencriptar(row.text); } catch { text = null; } }
     return [row.MessageId, { status: row.status, text }];
   }));
+}
+
+/**
+ * ES-548 · Lo que la persona corrigió, por turno: Map(turnId de la respuesta -> texto vigente de la corrección). Solo correcciones «corrected» con texto y sin riesgo
+ * (el detector decide otra vez al leer). Es la ÚNICA lectura de esto para los pasos siguientes (respaldos, dirección y la verificación de citas de la evidencia).
+ */
+async function correctionTextsByTurn(userId, turnIds = null, transaction) {
+  const corrections = await getCorrections(userId, transaction);
+  const corrected = [...corrections.entries()].filter(([, c]) => c.status === 'corrected' && c.text && !detectRisk(c.text).level);
+  if (!corrected.length) return new Map();
+  const rows = await Message.findAll({ where: { UserId: userId, mode: 'guided', id: { [Op.in]: corrected.map(([id]) => id) } }, attributes: ['id', 'TurnId'], transaction });
+  const out = new Map();
+  for (const row of rows) if (row.TurnId && (!turnIds || turnIds.includes(row.TurnId))) out.set(row.TurnId, corrections.get(row.id).text);
+  return out;
 }
 
 /** PUT: { status: 'confirmed' } | { status: 'corrected', text, lang?, country? } → { saved: true, status, text } | { saved: false, risk: true, reply } (con riesgo no se guarda nada). */
@@ -51,7 +67,7 @@ async function saveCorrection(userId, messageId, body) {
   if (body.country !== undefined && typeof body.country !== 'string') throw invalid();
   if (body.status === 'confirmed' ? body.text !== undefined : typeof body.text !== 'string') throw invalid();
   // El dueño sale de la sesión: el mensaje debe ser una respuesta de la IA de la conversación guiada DE ESTA persona y con un resumen. Si no, 404 igual que si no existiera.
-  const message = await Message.findOne({ where: { id: messageId, UserId: userId, mode: 'guided', role: 'assistant' }, attributes: ['id', 'summary'] });
+  const message = await Message.findOne({ where: { id: messageId, UserId: userId, mode: 'guided', role: 'assistant' }, attributes: ['id', 'summary', 'TurnId'] });
   if (!message || !message.summary) throw new TalkSummaryError(404, 'summary_not_found', 'No encontramos ese resumen.', 'We could not find that summary.');
   let text = null;
   if (body.status === 'corrected') {
@@ -65,8 +81,13 @@ async function saveCorrection(userId, messageId, body) {
       return { saved: false, risk: true, reply: risk.level === 'high' ? buildSafetyReply({ lang, country, registry }) : buildSupportNote({ lang, country, registry }) };
     }
   }
-  const [row] = await TalkCorrection.findOrCreate({ where: { UserId: userId, MessageId: message.id }, defaults: { UserId: userId, MessageId: message.id, status: body.status } });
-  await row.update({ status: body.status, text: text ? encriptarV2(text) : null });
+  // ES-548: guardar la corrección y marcar «para revisión» lo confirmado que citó la corrección anterior va en UNA transacción (o todo o nada).
+  const evidence = require('./evidence'); // perezoso: evidence.js también lee las correcciones de este módulo
+  await sequelize.transaction(async (transaction) => {
+    const [row] = await TalkCorrection.findOrCreate({ where: { UserId: userId, MessageId: message.id }, defaults: { UserId: userId, MessageId: message.id, status: body.status }, transaction });
+    await row.update({ status: body.status, text: text ? encriptarV2(text) : null }, { transaction });
+    if (message.TurnId) await evidence.markCorrectionChanged(userId, message.TurnId, text, transaction);
+  });
   return { saved: true, status: body.status, text };
 }
 
@@ -79,4 +100,4 @@ function supersedeSummary(content, summary) {
   return at < 0 ? content : `${flat.slice(0, at)}${SUPERSEDED}${flat.slice(at + squash(summary).length)}`;
 }
 
-module.exports = { supersedeSummary, MAX_CORRECTION_CHARS, MAX_SUMMARY_CHARS, TalkSummaryError, extractSummary, stripMarks, getCorrections, saveCorrection, readSummary: (row) => (row.summary ? desencriptar(row.summary) : null), encryptSummary: (summary) => (summary ? encriptarV2(summary) : null) };
+module.exports = { correctionTextsByTurn, supersedeSummary, MAX_CORRECTION_CHARS, MAX_SUMMARY_CHARS, TalkSummaryError, extractSummary, stripMarks, getCorrections, saveCorrection, readSummary: (row) => (row.summary ? desencriptar(row.summary) : null), encryptSummary: (summary) => (summary ? encriptarV2(summary) : null) };
