@@ -105,7 +105,10 @@ function RouteFallback() {
 const STATIC_TITLE = 'Elevation — Reconoce tu camino'
 function useNeutralTitle(pathname: string) {
   const { lang } = useLanguage()
-  useEffect(() => { if (lang === 'en' && document.title === STATIC_TITLE) document.title = 'Elevation' }, [lang, pathname])
+  useEffect(() => {
+    if (lang === 'en' && document.title === STATIC_TITLE) document.title = 'Elevation'
+    else if (lang === 'es' && document.title === 'Elevation') document.title = STATIC_TITLE
+  }, [lang, pathname])
 }
 
 export default function App() {

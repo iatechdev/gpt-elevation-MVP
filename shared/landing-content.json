@@ -161,14 +161,14 @@
   { "key": "landing.journey.2.body", "es": "Una síntesis editable de tus valores, intereses y límites. Puedes corregirla, rechazarla o confirmarla.", "en": "An editable summary of your values, interests and limits. You can correct, reject or confirm it." },
   { "key": "landing.journey.3.number", "es": "03", "en": "03" },
   { "key": "landing.journey.3.title", "es": "Tú decides qué compartir.", "en": "You decide what to share." },
-  { "key": "landing.journey.3.body", "es": "Solo las conclusiones profesionales que revises y autorices pasan al proceso de carrera.", "en": "Only the professional conclusions you review and authorise move into the career process." },
+  { "key": "landing.journey.3.body", "es": "Solo las conclusiones profesionales que revises y autorices pasan al proceso de carrera.", "en": "Only the professional conclusions you review and authorize move into the career process." },
   { "key": "landing.journey.4.number", "es": "04", "en": "04" },
   {
     "key": "landing.journey.4.title",
     "es": "Tus evidencias y tu SkillMap.",
     "en": "Your evidence and your SkillMap."
   },
-  { "key": "landing.journey.4.body", "es": "Cuentas casos de tu trayectoria y ves qué capacidades muestran.", "en": "You describe cases from your career and see what capabilities they show." },
+  { "key": "landing.journey.4.body", "es": "Cuentas casos de tu trayectoria y ves qué capacidades muestran.", "en": "You describe cases from your career and see what skills they show." },
   { "key": "landing.journey.5.number", "es": "05", "en": "05" },
   { "key": "landing.journey.5.title", "es": "Compara tres rutas.", "en": "Compare three routes." },
   { "key": "landing.journey.5.body", "es": "Continuidad, adyacente y exploratoria, con fuentes, barreras y brechas.", "en": "Continuity, adjacent and exploratory, with sources, barriers and gaps." },
@@ -226,7 +226,7 @@
     "es": "Ejercicios breves",
     "en": "Short exercises"
   },
-  { "key": "landing.features.exercises.body", "es": "Ejercicios cortos de reflexión, valores o reconocimiento de logros, con propósito, duración y opción de omitirlos.", "en": "Short exercises on reflection, values or recognising achievements, with purpose, duration and an option to skip." },
+  { "key": "landing.features.exercises.body", "es": "Ejercicios cortos de reflexión, valores o reconocimiento de logros, con propósito, duración y opción de omitirlos.", "en": "Short exercises on reflection, values or recognizing achievements, with purpose, duration and an option to skip." },
   {
     "key": "landing.features.journal.title",
     "es": "Diario",
