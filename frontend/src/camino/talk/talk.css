@@ -13,5 +13,6 @@
 .cm-bubble p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
 .cm-composer { display: flex; flex-wrap: wrap; gap: .6rem; align-items: flex-end; }
 .cm-composer textarea.cm-input { flex: 1 1 16rem; min-height: 4.5rem; }
+.cm-talk-body--loading { min-height: 17.5rem; }
 .cm-risk { font-size: .85rem; color: var(--v7-muted); margin-top: 1rem; }
 @media (max-width: 30rem) { .cm-composer .cm-btn { flex: 1 1 100%; } }

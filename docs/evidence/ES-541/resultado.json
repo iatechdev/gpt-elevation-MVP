@@ -1,0 +1,298 @@
+[
+ {
+  "n": "hablar es light 1280: el enlace está",
+  "ok": true
+ },
+ {
+  "n": "hablar es light 1280: texto en el idioma",
+  "ok": true
+ },
+ {
+  "n": "hablar es light 1280: aviso en pestaña nueva con rel seguro; permisos en la misma",
+  "ok": true
+ },
+ {
+  "n": "hablar es light 1280: no desborda horizontalmente",
+  "ok": true
+ },
+ {
+  "n": "hablar es light 1280: axe 0",
+  "ok": true
+ },
+ {
+  "n": "hablar es light 1280: sin 5xx",
+  "ok": true
+ },
+ {
+  "n": "hojas es light 1280: el enlace está",
+  "ok": true
+ },
+ {
+  "n": "hojas es light 1280: texto en el idioma",
+  "ok": true
+ },
+ {
+  "n": "hojas es light 1280: aviso en pestaña nueva con rel seguro; permisos en la misma",
+  "ok": true
+ },
+ {
+  "n": "hojas es light 1280: no desborda horizontalmente",
+  "ok": true
+ },
+ {
+  "n": "hojas es light 1280: axe 0",
+  "ok": true
+ },
+ {
+  "n": "hojas es light 1280: sin 5xx",
+  "ok": true
+ },
+ {
+  "n": "el aviso abre /privacidad en otra pestaña",
+  "ok": true
+ },
+ {
+  "n": "«Tus permisos» abre la pantalla de permisos en la misma pestaña",
+  "ok": true
+ },
+ {
+  "n": "arranque es light 1280: el enlace está",
+  "ok": true
+ },
+ {
+  "n": "arranque es light 1280: texto en el idioma",
+  "ok": true
+ },
+ {
+  "n": "arranque es light 1280: aviso en pestaña nueva con rel seguro; permisos en la misma",
+  "ok": true
+ },
+ {
+  "n": "arranque es light 1280: no desborda horizontalmente",
+  "ok": true
+ },
+ {
+  "n": "arranque es light 1280: axe 0",
+  "ok": true
+ },
+ {
+  "n": "arranque es light 1280: sin 5xx",
+  "ok": true
+ },
+ {
+  "n": "hablar en dark 390: el enlace está",
+  "ok": true
+ },
+ {
+  "n": "hablar en dark 390: texto en el idioma",
+  "ok": true
+ },
+ {
+  "n": "hablar en dark 390: aviso en pestaña nueva con rel seguro; permisos en la misma",
+  "ok": true
+ },
+ {
+  "n": "hablar en dark 390: no desborda horizontalmente",
+  "ok": true
+ },
+ {
+  "n": "hablar en dark 390: axe 0",
+  "ok": true
+ },
+ {
+  "n": "hablar en dark 390: sin 5xx",
+  "ok": true
+ },
+ {
+  "n": "hojas en dark 390: el enlace está",
+  "ok": true
+ },
+ {
+  "n": "hojas en dark 390: texto en el idioma",
+  "ok": true
+ },
+ {
+  "n": "hojas en dark 390: aviso en pestaña nueva con rel seguro; permisos en la misma",
+  "ok": true
+ },
+ {
+  "n": "hojas en dark 390: no desborda horizontalmente",
+  "ok": true
+ },
+ {
+  "n": "hojas en dark 390: axe 0",
+  "ok": true
+ },
+ {
+  "n": "hojas en dark 390: sin 5xx",
+  "ok": true
+ },
+ {
+  "n": "arranque en dark 390: el enlace está",
+  "ok": true
+ },
+ {
+  "n": "arranque en dark 390: texto en el idioma",
+  "ok": true
+ },
+ {
+  "n": "arranque en dark 390: aviso en pestaña nueva con rel seguro; permisos en la misma",
+  "ok": true
+ },
+ {
+  "n": "arranque en dark 390: no desborda horizontalmente",
+  "ok": true
+ },
+ {
+  "n": "arranque en dark 390: axe 0",
+  "ok": true
+ },
+ {
+  "n": "arranque en dark 390: sin 5xx",
+  "ok": true
+ },
+ {
+  "n": "hablar es dark 768: el enlace está",
+  "ok": true
+ },
+ {
+  "n": "hablar es dark 768: texto en el idioma",
+  "ok": true
+ },
+ {
+  "n": "hablar es dark 768: aviso en pestaña nueva con rel seguro; permisos en la misma",
+  "ok": true
+ },
+ {
+  "n": "hablar es dark 768: no desborda horizontalmente",
+  "ok": true
+ },
+ {
+  "n": "hablar es dark 768: axe 0",
+  "ok": true
+ },
+ {
+  "n": "hablar es dark 768: sin 5xx",
+  "ok": true
+ },
+ {
+  "n": "hojas es dark 768: el enlace está",
+  "ok": true
+ },
+ {
+  "n": "hojas es dark 768: texto en el idioma",
+  "ok": true
+ },
+ {
+  "n": "hojas es dark 768: aviso en pestaña nueva con rel seguro; permisos en la misma",
+  "ok": true
+ },
+ {
+  "n": "hojas es dark 768: no desborda horizontalmente",
+  "ok": true
+ },
+ {
+  "n": "hojas es dark 768: axe 0",
+  "ok": true
+ },
+ {
+  "n": "hojas es dark 768: sin 5xx",
+  "ok": true
+ },
+ {
+  "n": "arranque es dark 768: el enlace está",
+  "ok": true
+ },
+ {
+  "n": "arranque es dark 768: texto en el idioma",
+  "ok": true
+ },
+ {
+  "n": "arranque es dark 768: aviso en pestaña nueva con rel seguro; permisos en la misma",
+  "ok": true
+ },
+ {
+  "n": "arranque es dark 768: no desborda horizontalmente",
+  "ok": true
+ },
+ {
+  "n": "arranque es dark 768: axe 0",
+  "ok": true
+ },
+ {
+  "n": "arranque es dark 768: sin 5xx",
+  "ok": true
+ },
+ {
+  "n": "hablar en light 1280: el enlace está",
+  "ok": true
+ },
+ {
+  "n": "hablar en light 1280: texto en el idioma",
+  "ok": true
+ },
+ {
+  "n": "hablar en light 1280: aviso en pestaña nueva con rel seguro; permisos en la misma",
+  "ok": true
+ },
+ {
+  "n": "hablar en light 1280: no desborda horizontalmente",
+  "ok": true
+ },
+ {
+  "n": "hablar en light 1280: axe 0",
+  "ok": true
+ },
+ {
+  "n": "hablar en light 1280: sin 5xx",
+  "ok": true
+ },
+ {
+  "n": "hojas en light 1280: el enlace está",
+  "ok": true
+ },
+ {
+  "n": "hojas en light 1280: texto en el idioma",
+  "ok": true
+ },
+ {
+  "n": "hojas en light 1280: aviso en pestaña nueva con rel seguro; permisos en la misma",
+  "ok": true
+ },
+ {
+  "n": "hojas en light 1280: no desborda horizontalmente",
+  "ok": true
+ },
+ {
+  "n": "hojas en light 1280: axe 0",
+  "ok": true
+ },
+ {
+  "n": "hojas en light 1280: sin 5xx",
+  "ok": true
+ },
+ {
+  "n": "arranque en light 1280: el enlace está",
+  "ok": true
+ },
+ {
+  "n": "arranque en light 1280: texto en el idioma",
+  "ok": true
+ },
+ {
+  "n": "arranque en light 1280: aviso en pestaña nueva con rel seguro; permisos en la misma",
+  "ok": true
+ },
+ {
+  "n": "arranque en light 1280: no desborda horizontalmente",
+  "ok": true
+ },
+ {
+  "n": "arranque en light 1280: axe 0",
+  "ok": true
+ },
+ {
+  "n": "arranque en light 1280: sin 5xx",
+  "ok": true
+ }
+]

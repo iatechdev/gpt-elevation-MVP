@@ -1,5 +1,6 @@
 // ES-109: tarjeta «Empieza desde tu hoja de vida» (maqueta aprobada): elegir PDF → autorización → analizando → listo / error.
 // Nada sale del dispositivo hasta que la persona marca la autorización y pulsa «Analizar». Lo sugerido NO se guarda aquí: se entrega al formulario.
+import { PrivacyDetailsLink } from '../../legal/PrivacyDetailsLink.tsx'
 import './register.ts' // ES-232: catálogo de textos de esta pantalla (ya no va en el arranque)
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
@@ -109,6 +110,7 @@ export function ResumeStarter({ t, disabled, historyPath, onResult, onManual, on
         </div>
         <input ref={input} type="file" accept="application/pdf,.pdf" hidden tabIndex={-1} aria-hidden="true" onChange={event => pick(event.target.files?.[0])} />
         <p className="rs-help"><LockIcon /> {t('resume_nothing_sent')}</p>
+        <PrivacyDetailsLink className="rs-help" />
         {!updating && <div className="rs-actions"><button type="button" className="elv-btn" onClick={onManual}>{t('resume_manual')}</button></div>}
       </>}
 
