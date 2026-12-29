@@ -43,7 +43,7 @@ test('textos ES y EN completos, con el aviso de riesgo y lo que no se usa', () =
 
 test('«Ir al mapa» solo se dibuja cuando el servidor dice ready, y la pantalla no ofrece diario', () => {
   const page = readFileSync(new URL('../src/camino/talk/TalkPage.tsx', import.meta.url), 'utf8')
-  assert.match(page, /\{ready && !busy && !chat\.intent && <StateMessage kind="saved"[^\n]*MAP_BUILD_ROUTE/) // ES-509: «Ir al mapa» lleva a «Armar tu mapa»
+  assert.match(page, /\{ready && !keepExploring && !busy && !chat\.intent && <StateMessage kind="saved"[^\n]*MAP_BUILD_ROUTE/) // ES-509: «Ir al mapa» lleva a «Armar tu mapa»; ES-540: ahora «Revisar mis ejemplos», con «Seguir explorando» al lado
   assert.equal((page.match(/MAP_BUILD_ROUTE/g) ?? []).length, 2)
   assert.doesNotMatch(page, /loadPicker|contextEntryIds/)
 })

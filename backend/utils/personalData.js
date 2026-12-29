@@ -43,6 +43,8 @@ const CORE = [
   ['resumeDelivery', 'ResumeDelivery', 'UserId', ['id', 'lang', 'factCount', 'count', 'generatedAt', 'createdAt', 'updatedAt']],
   // ES-534: la selección de la hoja de vida (qué quedó fuera y qué logros había visto): solo claves, sin texto (ES-544: terms lleva texto de la persona y va cifrado v2: se entrega descifrado y como objeto).
   ['deliverySelection', 'DeliverySelection', 'UserId', ['id', 'excluded', 'seen', 'terms', 'createdAt', 'updatedAt'], ['terms'], ['terms']],
+  // ES-540: objetivo de «Hablar» y experiencia elegida para empezar. `goalText` va cifrado v2: se entrega descifrado al dueño. Nunca llega al motor profesional.
+  ['talkPlan', 'TalkPlan', 'UserId', ['id', 'goalKind', 'goalText', 'contextKind', 'contextFactId', 'createdAt', 'updatedAt'], ['goalText']],
   ['participantResumes', 'ParticipantResume', 'UserId', ['id', 'version', 'size', 'sha256', 'createdAt']],
   // ES-29: evaluaciones de habilidad del Skill Map. `rationale` (la justificación de la persona) va cifrado v2 y se entrega descifrado. No se exportan
   // `rubricHash`, `requestId` ni la versión de la regla (referencias técnicas internas); `evidenceRefs` son solo ids y versiones, sin texto. El catálogo

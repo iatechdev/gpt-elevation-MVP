@@ -1805,6 +1805,10 @@
     "denied": [],
     "session": true
   },
+  "PUT /api/user/talk/plan": {
+    "denied": [],
+    "session": true
+  },
   "GET /api/skill-map/backing/draft": {
     "denied": [],
     "session": true
