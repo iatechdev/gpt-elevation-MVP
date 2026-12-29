@@ -4,7 +4,7 @@ import type { LocalizedText, Skill } from './model'
 export type Territory = { id: string; labels: Required<LocalizedText>; roles: string }
 export const territories: readonly Territory[] = [
   { id: 'dir', labels: { es: 'Dirección & Liderazgo', en: 'Leadership & Management' }, roles: 'Director General · COO · Head of' },
-  { id: 'con', labels: { es: 'Consultoría Estratégica', en: 'Strategy Consulting' }, roles: 'Strategy Consultant · Change Manager' },
+  { id: 'con', labels: { es: 'Análisis y Estrategia', en: 'Analysis & Strategy' }, roles: 'Strategy Consultant · Change Manager' },
   { id: 'com', labels: { es: 'Comunicación Ejecutiva', en: 'Executive Communication' }, roles: 'Chief of Staff · PR Director · Portavoz' },
   { id: 'ing', labels: { es: 'Ingeniería & Sistemas', en: 'Engineering & Systems' }, roles: 'Solutions Architect · Tech Lead · CTO' },
   { id: 'inn', labels: { es: 'Innovación & Producto', en: 'Innovation & Product' }, roles: 'Product Manager · CPO · Innovation Lead' },
