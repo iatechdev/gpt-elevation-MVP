@@ -9,7 +9,7 @@ const { getConfirmedFacts } = require('./resumeFacts');
 const { normalizeText, capText, redactSecrets, fenceUntrusted } = require('./promptSafety');
 const { detectRisk, normalizeForRisk } = require('./safety');
 const { explicitPauseLanguage } = require('./companionTone');
-const { getCorrections } = require('./talkSummary'); // ES-542: confirmar o corregir los resúmenes de la IA
+const { getCorrections, correctionTextsByTurn } = require('./talkSummary'); // ES-542: confirmar o corregir los resúmenes de la IA
 const { getPlan, GOAL_LABELS, suggestedExperience } = require('./talkPlan'); // ES-540: objetivo y contexto elegidos para la conversación
 
 const MODE = 'guided';
@@ -190,11 +190,8 @@ async function getTalkAnswers(userId) {
     .filter(({ text }) => text && !detectRisk(text).level && !isFixed(text) && !explicitPauseLanguage(text))
     .map(({ id, text }) => ({ id, text: redactSecrets(normalizeText(text)) }));
   // ES-542: la corrección de un resumen se suma al texto de la respuesta que ese resumen recogió (Message.TurnId): es palabra de la persona, pero NO es otra respuesta ni otro ejemplo.
-  const corrections = await getCorrections(userId);
-  const corrected = [...corrections.entries()].filter(([, c]) => c.status === 'corrected' && c.text && !detectRisk(c.text).level);
-  if (!corrected.length) return answers;
-  const rows = await Message.findAll({ where: { UserId: userId, mode: MODE, id: { [Op.in]: corrected.map(([id]) => id) } }, attributes: ['id', 'TurnId'] });
-  const byTurn = new Map(rows.filter((r) => r.TurnId).map((r) => [r.TurnId, corrections.get(r.id).text]));
+  const byTurn = await correctionTextsByTurn(userId);
+  if (!byTurn.size) return answers;
   return answers.map((answer) => (byTurn.has(answer.id) ? { ...answer, text: `${answer.text}\n${redactSecrets(normalizeText(byTurn.get(answer.id)))}` } : answer));
 }
 

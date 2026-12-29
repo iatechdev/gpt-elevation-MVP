@@ -17,6 +17,7 @@ const { normalizeText, redactSecrets } = require('./promptSafety');
 const { detectRisk } = require('./safety');
 const consent = require('./consent');
 const proposalToken = require('./proposalToken');
+const { correctionTextsByTurn } = require('./talkSummary'); // ES-548
 
 const PURPOSE = 'professional_bridge';
 const STATUSES = ['draft', 'confirmed'];
@@ -135,6 +136,8 @@ function normalizePayload(payload, status) {
 }
 
 const norm = (s) => normalizeText(s).replace(/\s+/g, ' ').toLowerCase();
+const quoteNotFound = () => new EvidenceError(422, 'quote_not_found', 'La cita no aparece en el turno indicado.', 'The quote does not appear in the referenced turn.');
+const correctionHash = (text) => createHash('sha256').update(norm(text)).digest('hex');
 
 // Orígenes del chat: solo turnos de la persona. Verifica dueño y que la cita (si hay) aparece de verdad en el turno. Un turno que el
 // detector de riesgo marca no se usa como fuente (el nivel de riesgo no se guarda ni se registra). No se guarda texto: solo id, marca de
@@ -155,8 +158,12 @@ async function resolveOrigins(userId, origins, transaction) {
     const entry = { type: 'chat_turn', id: origin.id, stamp: new Date(turn.updatedAt).toISOString() };
     if (origin.quote !== undefined) {
       const quote = norm(origin.quote);
-      if (!quote || !norm(text).includes(quote)) {
-        throw new EvidenceError(422, 'quote_not_found', 'La cita no aparece en el turno indicado.', 'The quote does not appear in the referenced turn.');
+      if (!quote) throw quoteNotFound();
+      if (!norm(text).includes(quote)) {
+        // ES-548: la persona pudo corregir el resumen de esa respuesta; la corrección vigente es palabra suya y sirve de fuente (la IA la recibe junto a la respuesta). Sin riesgo; solo la vigente.
+        const correction = (await correctionTextsByTurn(userId, [origin.id], transaction)).get(origin.id);
+        if (!correction || !norm(correction).includes(quote)) throw quoteNotFound();
+        entry.corrHash = correctionHash(correction); // solo la huella: sirve para saber si la corrección cambió después
       }
       entry.quoteHash = createHash('sha256').update(quote).digest('hex');
     }
@@ -365,6 +372,25 @@ async function markSourceRevoked(userId, purpose, transaction) {
   }
   return marked;
 }
+// ES-548: la persona cambió o quitó la corrección de un resumen. Lo confirmado (versión vigente) cuya cita salió de la corrección ANTERIOR queda «para revisión» en la misma transacción
+// (misma marca privada que ES-296) y se registra la invalidación de lo derivado. Solo cuenta lo que citó la corrección (`corrHash`); si la huella no cambia, no se toca (idempotente).
+async function markCorrectionChanged(userId, turnId, newText, transaction) {
+  const next = newText ? correctionHash(newText) : null;
+  const rows = await EvidenceVersion.findAll({ where: { UserId: userId, status: 'confirmed', hasChatOrigin: true }, transaction, lock: Transaction.LOCK.UPDATE });
+  const at = new Date().toISOString();
+  let marked = 0;
+  for (const row of rows) {
+    const origins = Array.isArray(row.origins) ? row.origins : [];
+    const stale = (o) => o && o.type === 'chat_turn' && o.id === turnId && o.corrHash && o.corrHash !== next && !o.sourceRevokedAt;
+    if (!origins.some(stale)) continue;
+    const ev = await Evidence.findOne({ where: { id: row.EvidenceId, UserId: userId, deletedAt: null }, transaction });
+    if (!ev || ev.currentVersion !== row.version) continue; // solo la versión vigente
+    await row.update({ origins: origins.map((o) => (stale(o) ? { ...o, sourceRevokedAt: at } : o)) }, { transaction });
+    await DerivedInvalidation.create({ UserId: userId, sourceType: 'evidence', sourceId: ev.id, reason: 'source_changed' }, { transaction });
+    marked++;
+  }
+  return marked;
+}
 const sourceRevoked = (row) => (Array.isArray(row.origins) ? row.origins : []).some((o) => o && o.sourceRevokedAt);
 
 // ÚNICA puerta de lectura del motor: versiones confirmadas y vigentes, sin turnos, citas ni IDs del chat. Las que vienen del chat solo
@@ -397,5 +423,5 @@ async function getConfirmedEvidence(userId, consumer) {
 }
 
 module.exports = {
-  EvidenceError, create, update, list, get, remove, revokeForConsent, markSourceRevoked, getConfirmedEvidence, normalizePayload,
+  EvidenceError, create, update, list, get, remove, revokeForConsent, markSourceRevoked, markCorrectionChanged, getConfirmedEvidence, normalizePayload,
 };
