@@ -70,11 +70,11 @@ async function saveCorrection(userId, messageId, body) {
   return { saved: true, status: body.status, text };
 }
 
-/** Lo que va al proveedor en lugar del resumen que la persona corrigió: el resumen anterior no se le vuelve a mostrar a la IA. Comparación sin importar espacios. */
+/** Lo que va al proveedor en lugar del resumen que la persona corrigió: el resumen anterior no se le vuelve a mostrar a la IA. Comparación sin importar espacios ni el espacio antes de la puntuación (M4). */
 const SUPERSEDED = '[summary superseded by the person\'s own correction — see the SUMMARY CORRECTIONS block]';
 function supersedeSummary(content, summary) {
   if (!summary) return content;
-  const squash = (s) => s.replace(/\s+/g, ' ');
+  const squash = (s) => s.replace(/\s+/g, ' ').replace(/ +([.,;:!?])/g, '$1'); // igual que extractSummary: el texto guardado ya perdió el espacio antes de la puntuación
   const flat = squash(content); const at = flat.indexOf(squash(summary));
   return at < 0 ? content : `${flat.slice(0, at)}${SUPERSEDED}${flat.slice(at + squash(summary).length)}`;
 }
