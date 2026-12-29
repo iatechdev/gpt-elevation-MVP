@@ -3,13 +3,13 @@
 import { Link } from 'react-router-dom'
 import { useLanguage } from '../i18n/useLanguage'
 
-export const privacyLinkCopy = {
+const privacyLinkCopy = {
   es: { lead: 'Quién ve tu información, qué procesa la IA y cómo borrarla:', privacy: 'Aviso de privacidad', permissions: 'Tus permisos', newTab: 'se abre en una pestaña nueva' },
   en: { lead: 'Who sees your information, what the AI processes and how to delete it:', privacy: 'Privacy notice', permissions: 'Your permissions', newTab: 'opens in a new tab' },
 } as const
 
-export const PRIVACY_NOTICE_ROUTE = '/privacidad'
-export const PERMISSIONS_ROUTE = '/app/permisos'
+const PRIVACY_NOTICE_ROUTE = '/privacidad'
+const PERMISSIONS_ROUTE = '/app/permisos'
 
 export function PrivacyDetailsLink({ className = 'pv-hint' }: { className?: string }) {
   const { lang } = useLanguage(); const c = privacyLinkCopy[lang === 'en' ? 'en' : 'es']
