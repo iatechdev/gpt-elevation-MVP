@@ -104,5 +104,6 @@
   "PUT /api/recommendations/:id/seen",
   "PUT /api/sessions/therapist/:id",
   "PUT /api/superadmin/prompt-rules/:id",
-  "PUT /api/therapist/notas/:noteId"
+  "PUT /api/therapist/notas/:noteId",
+  "PUT /api/user/talk/summary/:messageId"
 ]
