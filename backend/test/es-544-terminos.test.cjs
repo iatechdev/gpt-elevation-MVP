@@ -74,7 +74,7 @@ test('PDF real: «Objetivo profesional» bajo el nombre y los términos como tex
     const text = (await extractResumeText(await renderResumePdf(m, ''))).text;
     const objective = lang === 'es' ? 'Objetivo profesional: Analista de datos' : 'Professional objective: Data analyst';
     assert.ok(text.includes(objective), text);
-    assert.ok(text.includes(lang === 'es' ? 'Términos del cargo: Análisis de datos · Power BI' : 'Role terms: Data analysis · Power BI'), text);
+    assert.ok(text.includes(lang === 'es' ? 'Términos del cargo: Análisis de datos · Power BI' : 'Target-role keywords: Data analysis · Power BI'), text);
     assert.ok(text.indexOf('Ana') < text.indexOf(objective) && text.indexOf(objective) < text.indexOf(lang === 'es' ? 'Experiencia profesional' : 'Professional experience'));
   }
 });

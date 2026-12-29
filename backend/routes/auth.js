@@ -128,7 +128,7 @@ router.post('/register', registerLimiter, validateBody({ name: nonempty, email: 
 
     // ES-221: una cuenta inactiva responde IGUAL que una activa (400, mismo cuerpo): el registro público no revela que existió una cuenta desactivada ni es prueba de propiedad.
     // «ya registrado» sigue siendo distinguible de «nuevo» (compromiso de UX hasta que haya correo de verificación, ES-12; decisión del 12-nov, opción A).
-    if (existing) return res.status(400).json({ error: 'El correo ya está registrado.' });
+    if (existing) return res.status(400).json({ code: 'email_taken', error: 'El correo ya está registrado.' });
 
     await User.create({ name: name.trim(), email: normalizeEmail(email), password: hashedPassword, role: 'user', ...(accepted ? { termsVersion: accepted.termsVersion, acceptedAt: accepted.acceptedAt } : {}), ...(adultDeclaration || {}) });
     res.status(201).json({ message: 'Usuario creado exitosamente. ¡Bienvenido a Elevation!' });
@@ -136,7 +136,7 @@ router.post('/register', registerLimiter, validateBody({ name: nonempty, email: 
   } catch (error) {
     if (error instanceof ServerBusyError) return res.status(503).json({ code: error.code, error: error.message });
     // ES-301: dos registros simultáneos del mismo correo: gana uno; el otro choca con el índice único y es el MISMO caso que «ya registrado» (antes un 500).
-    if (error && error.name === 'SequelizeUniqueConstraintError') return res.status(400).json({ error: 'El correo ya está registrado.' });
+    if (error && error.name === 'SequelizeUniqueConstraintError') return res.status(400).json({ code: 'email_taken', error: 'El correo ya está registrado.' });
     console.error('Error en register.');
     res.status(500).json({ error: 'Error en el servidor al registrar.' });
   }
@@ -177,6 +177,7 @@ router.post('/login', loginLimiter, validateBody({ email: nonempty, password: no
     if (!real) {
       return res.status(403).json({
         error: 'Cuenta inactiva. Contacta con soporte. / Inactive account. Contact support.',
+        code: 'account_inactive',
         deactivated: true,
       });
     }

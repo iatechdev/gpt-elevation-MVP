@@ -109,7 +109,7 @@ const en: Record<string, string> = {
   admin_alerts: 'Alerts',
   admin_pending_prompts: 'Pending prompts',
   admin_therapists_without_profile: 'Therapists without profile',
-  admin_ethical_manifesto: 'Ethics Manifest',
+  admin_ethical_manifesto: 'Ethical Manifesto',
   admin_review: 'Review →',
   admin_users: 'Users',
   admin_content: 'Content',
@@ -228,7 +228,7 @@ const en: Record<string, string> = {
   admin_nav_content: 'Content',
   admin_nav_users: 'Users',
   admin_nav_metrics: 'Metrics',
-  admin_nav_manifest: 'Ethics Manifest',
+  admin_nav_manifest: 'Ethical Manifesto',
 
   // ── Therapist — general ───────────────────────────────────────────────────
   therapist_my_patients: 'My patients',
@@ -357,8 +357,8 @@ const en: Record<string, string> = {
   rec_category_resource: '📚 Resource',
   rec_generated_at: 'Generated',
 
-  // ── Board — Ethics Manifest ────────────────────────────────────────────────
-  board_manifest_title: 'Ethics Manifest',
+  // ── Board — Ethical Manifesto ────────────────────────────────────────────────
+  board_manifest_title: 'Ethical Manifesto',
   board_manifest_subtitle: 'Binding document that guides Elevation\'s AI behavior',
   board_active_version: 'Active version',
   board_active_badge: 'ACTIVE',
@@ -368,7 +368,7 @@ const en: Record<string, string> = {
   board_form_note: 'Version note (optional)',
   board_form_note_placeholder: 'e.g. Post-review update Q1 2026',
   board_form_content: 'Manifest content',
-  board_form_content_placeholder: 'Write the full ethics manifest here...',
+  board_form_content_placeholder: 'Write the full ethical manifesto here...',
   board_form_chars: 'characters',
   board_publish: 'Publish and activate',
   board_publishing: 'Publishing...',

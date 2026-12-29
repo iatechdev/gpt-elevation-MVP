@@ -57,7 +57,7 @@
   {
     "key": "landing.hero.subtitle",
     "es": "Hay cosas que necesitas poner en palabras. Y otras que todavía no has reconocido en ti. Podemos empezar por cualquiera.",
-    "en": "Some things you need to put into words. Others you have not yet recognised in yourself. We can start with either."
+    "en": "Some things you need to put into words. Others you have not yet recognized in yourself. We can start with either."
   },
   {
     "key": "landing.doors.1.label",
@@ -82,12 +82,12 @@
   {
     "key": "landing.doors.2.title",
     "es": "Reconocer lo que puedo aportar",
-    "en": "Recognise what I can contribute"
+    "en": "Recognize what I can contribute"
   },
   {
     "key": "landing.doors.2.desc",
     "es": "Convierte tu experiencia en capacidades con evidencia que tú revisas.",
-    "en": "Turn your experience into capabilities with evidence that you review."
+    "en": "Turn your experience into skills with evidence that you review."
   },
   {
     "key": "landing.doors.go",
@@ -102,7 +102,7 @@
   {
     "key": "landing.example.title",
     "es": "Acciones → posibles capacidades",
-    "en": "Actions → possible capabilities"
+    "en": "Actions → possible skills"
   },
   {
     "key": "landing.example.flow",
@@ -142,13 +142,13 @@
   {
     "key": "landing.modules.skillmap.body",
     "es": "Un mapa de tus capacidades construido con tu experiencia y muestras de tu trabajo. Explica qué evidencia hay detrás de cada capacidad y te ayuda a comparar opciones, elegir qué aprender y probar una ruta.",
-    "en": "A map of your capabilities built from your experience and work samples. It shows what evidence is behind each capability and helps you compare options, choose what to learn and test a route."
+    "en": "A map of your skills built from your experience and work samples. It shows what evidence is behind each skill and helps you compare options, choose what to learn and test a route."
   },
   { "key": "landing.modules.nontechnical", "es": "Funciona también para profesiones no tecnológicas.", "en": "It also works for non-technical professions." },
   {
     "key": "landing.modules.connection",
     "es": "Elevation es la experiencia principal y SkillMap es su módulo profesional. El espacio del profesional acreditado permanece separado del chat con IA. La conexión del SkillMap con ese espacio, mediante conclusiones profesionales revisadas y autorizadas por la persona, está prevista y aún no está disponible.",
-    "en": "Elevation is the main experience and SkillMap is its professional module. The accredited professional’s space remains separate from the AI chat. A connection from SkillMap to that space, through professional conclusions reviewed and authorised by the participant, is planned and is not yet available."
+    "en": "Elevation is the main experience and SkillMap is its professional module. The accredited professional’s space remains separate from the AI chat. A connection from SkillMap to that space, through professional conclusions reviewed and authorized by the participant, is planned and is not yet available."
   },
   { "key": "landing.journey.number", "es": "05", "en": "05" },
   { "key": "landing.journey.label", "es": "Cómo funciona", "en": "How it works" },
@@ -262,7 +262,7 @@
   {
     "key": "landing.skillmap.title",
     "es": "Organiza tus experiencias en un mapa de capacidades",
-    "en": "Organise your experiences into a map of capabilities"
+    "en": "Organize your experiences into a map of skills"
   },
   {
     "key": "landing.skillmap.routes.title",
@@ -293,7 +293,7 @@
   {
     "key": "landing.skillmap.intro",
     "es": "SkillMap te ayuda a relacionar ejemplos de tu experiencia con capacidades que podrías estar demostrando. Puedes revisar la evidencia asociada y decidir qué aceptar.",
-    "en": "SkillMap helps you link examples from your experience to capabilities you may be showing. You can review the related evidence and decide what to accept."
+    "en": "SkillMap helps you link examples from your experience to skills you may be showing. You can review the related evidence and decide what to accept."
   },
   {
     "key": "landing.skillmap.p1.title",
@@ -313,7 +313,7 @@
   {
     "key": "landing.skillmap.p2.body",
     "es": "Si todavía no hay evidencia, el mapa lo muestra como información pendiente, no como falta de capacidad.",
-    "en": "If there is no evidence yet, the map shows it as pending information, not as a lack of capability."
+    "en": "If there is no evidence yet, the map shows it as pending information, not as a lack of skill."
   },
   {
     "key": "landing.skillmap.p3.title",
@@ -370,7 +370,7 @@
   {
     "key": "landing.faq.q5",
     "es": "¿El SkillMap certifica mis capacidades?",
-    "en": "Does SkillMap certify my capabilities?"
+    "en": "Does SkillMap certify my skills?"
   },
   {"key":"landing.faq.a5","es":"No. Muestra qué evidencia hay detrás de cada capacidad. Aceptar una capacidad candidata no acredita un nivel.","en":"No. It shows what evidence is behind each capability. Accepting a candidate capability does not certify a level."},
   {"key":"landing.faq.q6","es":"¿Me garantizan un empleo?","en":"Do you guarantee a job?"},
@@ -460,7 +460,7 @@
   {
     "key": "landing.portada.hero_pre",
     "es": "Reconoce lo que sabes hacer a partir de tu",
-    "en": "Recognise what you can do, starting from your"
+    "en": "Recognize what you can do, starting from your"
   },
   {
     "key": "landing.portada.hero_em",
@@ -470,7 +470,7 @@
   {
     "key": "landing.portada.lead",
     "es": "Cuenta una situación real de tu trabajo. SkillMap te ayuda a reconocer las capacidades que aparecen en ella y a revisar qué evidencia hay detrás de ellas. Tú decides qué sugerencias aceptar.",
-    "en": "Describe a real situation from your work. SkillMap helps you recognise the capabilities in it and review the evidence behind them. You decide which suggestions to accept."
+    "en": "Describe a real situation from your work. SkillMap helps you recognize the skills in it and review the evidence behind them. You decide which suggestions to accept."
   },
   {
     "key": "landing.portada.here",
@@ -635,12 +635,12 @@
   {
     "key": "landing.portada.steps_heading",
     "es": "De una experiencia a una capacidad",
-    "en": "From an experience to a capability"
+    "en": "From an experience to a skill"
   },
   {
     "key": "landing.portada.steps_note",
     "es": "El mapa organiza la evidencia que compartes. No es una certificación profesional ni una medida de tu valor o potencial.",
-    "en": "The map organises the evidence you share. It is not a professional certification or a measure of your worth or potential."
+    "en": "The map organizes the evidence you share. It is not a professional certification or a measure of your worth or potential."
   },
   {
     "key": "landing.status.available",

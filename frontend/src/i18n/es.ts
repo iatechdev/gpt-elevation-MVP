@@ -83,7 +83,7 @@ const es: Record<string, string> = {
   admin_reject: '✗ Rechazar',
   admin_reject_note: 'Nota de rechazo (opcional)',
   admin_confirm_reject: 'Confirmar rechazo',
-  admin_rollback: 'Rollback',
+  admin_rollback: 'Revertir',
   admin_versions_pending: 'Versiones pendientes de aprobación',
   admin_versions_history: 'Historial de versiones',
   admin_no_pending: 'No hay versiones pendientes.',
@@ -187,10 +187,10 @@ const es: Record<string, string> = {
   admin_reset_hint: 'Comunica la contraseña temporal al usuario por otro medio.',
   admin_resetting: 'Guardando...',
   admin_reset_confirm: 'Confirmar reset',
-  admin_plan_requests: 'plan request',
-  admin_plan_requests_plural: 'plan requests',
-  admin_matching_pending: 'matching pending',
-  admin_confirm_assignment: 'Confirm assignment',
+  admin_plan_requests: 'solicitud de plan',
+  admin_plan_requests_plural: 'solicitudes de plan',
+  admin_matching_pending: 'emparejamiento pendiente',
+  admin_confirm_assignment: 'Confirmar asignación',
   admin_confirming: 'Confirmando...',
 
   // ── Admin — Prompts ───────────────────────────────────────────────────────
@@ -223,7 +223,7 @@ const es: Record<string, string> = {
   admin_loading_prompts: 'Cargando prompts...',
 
   // ── Admin — Sidebar nav ───────────────────────────────────────────────────
-  admin_nav_dashboard: 'Dashboard',
+  admin_nav_dashboard: 'Panel',
   admin_nav_prompts: 'Prompts',
   admin_nav_content: 'Contenido',
   admin_nav_users: 'Usuarios',

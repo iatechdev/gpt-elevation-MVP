@@ -109,7 +109,7 @@ export function ProfessionalApplicationPage() {
                   aria-describedby={has('consent') ? 'pro-consent-error' : undefined} onChange={e => { reopen(); setConsent(e.target.checked) }} label={c.consent} />
                 {has('consent') && <p id="pro-consent-error" className="cg-error">{c.consentRequired}</p>}
               </div>
-              <div className="pa-trap" aria-hidden="true"><label>Leave empty<input tabIndex={-1} autoComplete="off" name="bot_trap" value={trap} onChange={e => setTrap(e.target.value)} /></label></div>
+              <div className="pa-trap" aria-hidden="true"><label>{c.trapLabel}<input tabIndex={-1} autoComplete="off" name="bot_trap" value={trap} onChange={e => setTrap(e.target.value)} /></label></div>
               <div className="pa-actions">
                 <Button type="submit" disabled={phase === 'sending' || phase === 'closed'} aria-busy={phase === 'sending' || undefined}>{phase === 'sending' ? c.sending : c.submit}</Button>
               </div>

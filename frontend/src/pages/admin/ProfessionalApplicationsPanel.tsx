@@ -5,6 +5,8 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Banner, Button, Chip, Dialog, ItemList, TextAreaField, type ChipTone } from '../../cartografia'
 import { useAdminText } from '../../i18n/useAdminText'
+import { useLanguage } from '../../i18n/useLanguage'
+import { localizeServerError } from '../../i18n/serverError'
 import { capacityNotice, parseCapacity, type Capacity } from './applicationsCapacity'
 import './adminContent.css'
 
@@ -28,6 +30,7 @@ const fmtDate = (iso: string | null, locale: string) => iso ? new Date(iso).toLo
 
 export function ProfessionalApplicationsPanel({ onChanged }: { onChanged?: () => void }) {
   const tr = useAdminText()
+  const { lang } = useLanguage()
   const locale = tr('es')
   const token = localStorage.getItem('elevation_token') ?? ''
   const [filter, setFilter] = useState<Status | 'all'>('pending')
@@ -71,7 +74,7 @@ export function ProfessionalApplicationsPanel({ onChanged }: { onChanged?: () =>
       const data = await r.json().catch(() => ({}))
       if (r.ok) { closeReview(); setMsg(action === 'approve' ? 'Solicitud aprobada.' : 'Solicitud rechazada.') }
       else if (r.status === 409) { closeReview(); setMsg('Otra persona ya revisó esta solicitud.') }
-      else setDialogMsg(data.error ?? 'No se pudo registrar la revisión.') // el diálogo sigue abierto y conserva la nota
+      else setDialogMsg(localizeServerError(data.error, lang === 'es' ? 'es' : 'en', 'No se pudo registrar la revisión.')) // el diálogo sigue abierto y conserva la nota
       await load(); changed.current?.()
     } catch { setDialogMsg('Error de conexión.') } finally { setBusy(null) }
   }

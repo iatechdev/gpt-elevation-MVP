@@ -22,7 +22,7 @@ const LABELS = {
     sections: { profile: 'Perfil profesional', experience: 'Experiencia profesional', education: 'Formación', certification: 'Certificaciones', skill: 'Competencias clave', language: 'Idiomas', achievement: 'Logros', contribution: 'Qué puedo aportar' },
   },
   en: {
-    title: 'Résumé', objective: 'Professional objective', roleTerms: 'Role terms', present: 'Present', until: 'until', otherSkills: 'Other skills',
+    title: 'Résumé', objective: 'Professional objective', roleTerms: 'Target-role keywords', present: 'Present', until: 'until', otherSkills: 'Other skills',
     sections: { profile: 'Professional profile', experience: 'Professional experience', education: 'Education', certification: 'Certifications', skill: 'Key skills', language: 'Languages', achievement: 'Key achievements', contribution: 'What I can contribute' },
   },
 };

@@ -22,7 +22,7 @@ const own = {
     eyebrow: 'Your account', title: 'Your permissions', lead: 'You decide what the AI can read. You can change each permission whenever you like.',
     talkTitle: 'What you answer in “Talk”', resumeTitle: 'Résumé',
     noProfessional: 'Nothing reaches a professional.',
-    talkAlso: 'The same permission is used to suggest where your résumé could point: the AI uses what you answered and the names of the abilities you confirmed. If you withdraw it, saved suggestions are deleted.',
+    talkAlso: 'The same permission is used to suggest where your résumé could point: the AI uses what you answered and the names of the skills you confirmed. If you withdraw it, saved suggestions are deleted.',
     allow: 'Allow', withdraw: 'Withdraw permission', saving: 'Saving…', loadError: 'We could not load your permissions.',
     talkGranted: 'You allowed using what you answered.',
     talkWithdrawn: 'You withdrew the permission. The AI no longer reads what you answer in “Talk”.',

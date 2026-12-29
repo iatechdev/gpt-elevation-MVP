@@ -19,7 +19,7 @@ test('ES-426: el pie enlaza privacidad, términos y manifiesto, con textos ES/EN
 
 test('ES-426: título de la pestaña ES/EN; el estático de index.html es el español', () => {
   const title = byKey['landing.portada.page_title']
-  assert.equal(title.es, 'Elevation — Reconoce tu camino'); assert.equal(title.en, 'Elevation — Recognise your path')
+  assert.equal(title.es, 'Elevation — Reconoce tu camino'); assert.equal(title.en, 'Elevation — Recognize your path')
   assert.ok(read('../index.html').includes(`<title>${title.es}</title>`))
   assert.match(box, /document\.title = title/)
 })

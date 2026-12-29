@@ -118,7 +118,7 @@
   },
   "ad_n_mf": {
    "es": "Manifiesto ético",
-   "en": "Ethical manifest",
+   "en": "Ethical manifesto",
    "archivo": "p-admin.js"
   },
   "ad_grp": {
@@ -328,7 +328,7 @@
   },
   "ad_alMan": {
    "es": "Manifiesto ético {v}",
-   "en": "Ethical manifest {v}",
+   "en": "Ethical manifesto {v}",
    "archivo": "p-admin.js"
   },
   "ad_alManSub": {
@@ -758,7 +758,7 @@
   },
   "mf_t": {
    "es": "Manifiesto ético",
-   "en": "Ethical manifest",
+   "en": "Ethical manifesto",
    "archivo": "p-admin.js"
   },
   "mf_sub": {
@@ -808,7 +808,7 @@
   },
   "mf_empty": {
    "es": "Aún no hay versiones del manifiesto.",
-   "en": "There are no manifest versions yet.",
+   "en": "There are no manifesto versions yet.",
    "archivo": "p-admin.js"
   },
   "mf_loadErr": {
@@ -833,7 +833,7 @@
   },
   "mf_ftxt": {
    "es": "Contenido del manifiesto",
-   "en": "Manifest content",
+   "en": "Manifesto content",
    "archivo": "p-admin.js"
   },
   "mf_fct": {
@@ -843,7 +843,7 @@
   },
   "mf_e_txt": {
    "es": "El manifiesto debe tener al menos 50 caracteres.",
-   "en": "The manifest must have at least 50 characters.",
+   "en": "The manifesto must have at least 50 characters.",
    "archivo": "p-admin.js"
   },
   "mf_pubb": {
@@ -878,7 +878,7 @@
   },
   "mf_ok_pub": {
    "es": "Manifiesto publicado y activo: {v}.",
-   "en": "Manifest published and active: {v}.",
+   "en": "Manifesto published and active: {v}.",
    "archivo": "p-admin.js"
   },
   "mf_ok_react": {
@@ -888,7 +888,7 @@
   },
   "mf_e_pub": {
    "es": "No se pudo publicar el manifiesto. Tu texto sigue aquí.",
-   "en": "The manifest could not be published. Your text is still here.",
+   "en": "The manifesto could not be published. Your text is still here.",
    "archivo": "p-admin.js"
   },
   "mf_e_react": {
@@ -2428,12 +2428,12 @@
   },
   "cf_caps": {
    "es": "Capacidades requeridas",
-   "en": "Required capabilities",
+   "en": "Required skills",
    "archivo": "p-admin2.js"
   },
   "cf_capK": {
    "es": "Clave de capacidad",
-   "en": "Capability key",
+   "en": "Skill key",
    "archivo": "p-admin2.js"
   },
   "cf_imp": {
@@ -2763,7 +2763,7 @@
   },
   "hr_map_p": {
    "es": "Tu relieve de capacidades: solo sube donde hay ejemplos de tu trabajo.",
-   "en": "Your relief of capabilities: it only rises where there are examples of your work.",
+   "en": "Your relief of skills: it only rises where there are examples of your work.",
    "archivo": "p-brujula.js"
   },
   "hr_catalog": {
@@ -3528,7 +3528,7 @@
   },
   "cg_caps": {
    "es": "Capacidades requeridas",
-   "en": "Required capabilities",
+   "en": "Required skills",
    "archivo": "p-catalogo.js"
   },
   "cg_req": {
@@ -4008,7 +4008,7 @@
   },
   "dr_priv": {
    "es": "Lo que escribes aquí es solo tuyo. No se comparte con nadie sin que tú lo autorices.",
-   "en": "What you write here is yours alone. It is not shared with anyone unless you authorise it.",
+   "en": "What you write here is yours alone. It is not shared with anyone unless you authorize it.",
    "archivo": "p-diario.js"
   },
   "dr_new": {
@@ -4188,7 +4188,7 @@
   },
   "dr_seed1": {
    "es": "Hoy tuve que explicar el cambio de turno a alguien nuevo. Me di cuenta de que ya sé el orden en que se hacen las cosas.",
-   "en": "Today I had to explain the shift handover to someone new. I realised I already know the order things get done in.",
+   "en": "Today I had to explain the shift handover to someone new. I realized I already know the order things get done in.",
    "archivo": "p-diario.js"
   },
   "dr_seed2": {
@@ -4653,7 +4653,7 @@
   },
   "s2_title": {
    "es": "Reorganicé la entrega de un pedido atrasado",
-   "en": "I reorganised the delivery of a late order",
+   "en": "I reorganized the delivery of a late order",
    "archivo": "p-evidencia.js"
   },
   "s2_goal": {
@@ -4798,7 +4798,7 @@
   },
   "cv_wd_cp": {
    "es": "No volveremos a analizar tus hojas de vida hasta que lo des de nuevo.",
-   "en": "We will not analyse your résumés again until you give it again.",
+   "en": "We will not analyze your résumés again until you give it again.",
    "archivo": "p-hojas.js"
   },
   "cv_wd_ok": {
@@ -4853,12 +4853,12 @@
   },
   "rs_class": {
    "es": "Se parece a la capacidad",
-   "en": "Resembles the capability",
+   "en": "Resembles the skill",
    "archivo": "p-hojas.js"
   },
   "rs_uncl": {
    "es": "Sin clasificar en el catálogo",
-   "en": "Not classified in the catalogue",
+   "en": "Not classified in the catalog",
    "archivo": "p-hojas.js"
   },
   "rs_src": {
@@ -5163,17 +5163,17 @@
   },
   "mp_rad_alt": {
    "es": "Radar de capacidades: un eje por capacidad, del nivel 1 al 4. Los niveles están también en la tabla de abajo.",
-   "en": "Capability radar: one axis per capability, from level 1 to 4. The levels are also in the table below.",
+   "en": "Skill radar: one axis per skill, from level 1 to 4. The levels are also in the table below.",
    "archivo": "p-mapa.js"
   },
   "mp_rad_p": {
    "es": "Cada eje es una capacidad y el anillo exterior es el nivel 4. Una capacidad sin punto no tiene nivel con evidencia: no es un cero.",
-   "en": "Each axis is a capability and the outer ring is level 4. A capability with no point has no level with evidence: it is not a zero.",
+   "en": "Each axis is a skill and the outer ring is level 4. A skill with no point has no level with evidence: it is not a zero.",
    "archivo": "p-mapa.js"
   },
   "mp_rad_gap": {
    "es": "{n} capacidades sin nivel todavía. Se unen solo los puntos vecinos que sí tienen nivel.",
-   "en": "{n} capabilities have no level yet. Only neighbouring points that do have a level are joined.",
+   "en": "{n} skills have no level yet. Only neighboring points that do have a level are joined.",
    "archivo": "p-mapa.js"
   },
   "mp_rad_no": {
@@ -5188,7 +5188,7 @@
   },
   "mp_rad_c": {
    "es": "Capacidad",
-   "en": "Capability",
+   "en": "Skill",
    "archivo": "p-mapa.js"
   },
   "mp_rad_l": {
@@ -9803,12 +9803,12 @@
   },
   "rs_hp": {
    "es": "Opcional. Analizamos el texto y te proponemos datos. Nada se guarda hasta que tú guardes.",
-   "en": "Optional. We analyse the text and suggest data. Nothing is saved until you save.",
+   "en": "Optional. We analyze the text and suggest data. Nothing is saved until you save.",
    "archivo": "p-punto.js"
   },
   "rs_btn": {
    "es": "Analizar mi hoja de vida (ejemplo)",
-   "en": "Analyse my résumé (sample)",
+   "en": "Analyze my résumé (sample)",
    "archivo": "p-punto.js"
   },
   "rs_manual": {
@@ -10113,7 +10113,7 @@
   },
   "sp_reg": {
    "es": "¿Aceptarías un trabajo que exige licencia o certificación?",
-   "en": "Would you accept a job that requires a licence or certification?",
+   "en": "Would you accept a job that requires a license or certification?",
    "archivo": "p-siguiente.js"
   },
   "sp_unk": {
@@ -10228,7 +10228,7 @@
   },
   "sp_lic": {
    "es": "Esta ruta exige una licencia. Está pendiente de revisar y no se puede probar con un experimento.",
-   "en": "This route requires a licence. It is pending review and cannot be tried with an experiment.",
+   "en": "This route requires a license. It is pending review and cannot be tried with an experiment.",
    "archivo": "p-siguiente.js"
   },
   "sp_stale": {
@@ -10743,7 +10743,7 @@
   },
   "sp_pend_p": {
    "es": "Esta parte es vista previa con datos de ejemplo. Antes de producción hace falta el catálogo real de rutas con fuente y fecha, y definir si habrá recordatorios por correo.",
-   "en": "This part is a preview with sample data. Before production it needs the real route catalogue with source and date, and a decision on whether reminders go by email.",
+   "en": "This part is a preview with sample data. Before production it needs the real route catalog with source and date, and a decision on whether reminders go by email.",
    "archivo": "p-siguiente.js"
   },
   "sp_r1": {
@@ -10773,7 +10773,7 @@
   },
   "sy_col": {
    "es": "Color",
-   "en": "Colour",
+   "en": "Color",
    "archivo": "p-sistema.js"
   },
   "sy_col_p": {
@@ -10853,7 +10853,7 @@
   },
   "sy_ty2": {
    "es": "Nombres de capacidades y voz de la plataforma: Spectral cursiva",
-   "en": "Capability names and platform voice: Spectral italic",
+   "en": "Skill names and platform voice: Spectral italic",
    "archivo": "p-sistema.js"
   },
   "sy_ty3": {
@@ -10863,7 +10863,7 @@
   },
   "sy_ty_s": {
    "es": "Licencias de las tipografías: por confirmar antes de producción.",
-   "en": "Typeface licences: to be confirmed before production.",
+   "en": "Typeface licenses: to be confirmed before production.",
    "archivo": "p-sistema.js"
   },
   "sy_btn": {
@@ -11023,7 +11023,7 @@
   },
   "sy_a1": {
    "es": "Foco visible en todo control: contorno de 3 px con el color de marca.",
-   "en": "Visible focus on every control: 3 px outline in the brand colour.",
+   "en": "Visible focus on every control: 3 px outline in the brand color.",
    "archivo": "p-sistema.js"
   },
   "sy_a2": {
@@ -11033,7 +11033,7 @@
   },
   "sy_a3": {
    "es": "El color nunca es la única señal: siempre hay texto o forma.",
-   "en": "Colour is never the only signal: there is always text or shape.",
+   "en": "Color is never the only signal: there is always text or shape.",
    "archivo": "p-sistema.js"
   },
   "sy_a4": {

@@ -272,7 +272,7 @@ const parts: Record<string, Label> = {
   q_need: { es: 'Pregunta sobre lo necesario', en: 'Question about requirements' },
   a_need: { es: 'Respuesta sobre lo necesario', en: 'Answer about requirements' },
   entry: { es: 'Cierre con acceso', en: 'Closing entry' },
-  manifest: { es: 'Manifiesto ético', en: 'Ethics manifesto' },
+  manifest: { es: 'Manifiesto ético', en: 'Ethical manifesto' },
   terms: { es: 'Términos', en: 'Terms' },
 }
 

@@ -38,6 +38,8 @@ export function LoginPage() {
   const [showPassword,  setShowPassword]  = useState(false)
   const [authMessage,   setAuthMessage]   = useState<{ key: string; success: boolean; missing?: PasswordProblem[] } | null>(null)
   const [errors,        setErrors]        = useState<FieldErrors>({})
+  // ES-547 (A9): llegar a «Crear cuenta» por un enlace del marco (/login?mode=register) no debe arrastrar el error del formulario anterior; el aviso de éxito se conserva.
+  useEffect(() => { setAuthMessage(m => (m && m.success ? m : null)); setErrors({}) }, [isRegistering])
   const [isLocked,      setIsLocked]      = useState(false)
   const [submitting,    setSubmitting]    = useState(false)
   const [rejections,    setRejections]    = useState(0)
