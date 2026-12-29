@@ -10,10 +10,12 @@ import { SpaceError } from '../../space/api'
 import { useSpaceToken } from '../../space/hooks'
 import { usePersonalChat } from '../../space/usePersonalChat'
 import { copy as spaceCopy } from '../../space/copy'
-import { readTalk, saveTalkPlan, talkAction, type PlanInput, type TalkFact, type TalkPlan } from './talkApi'
+import { readTalk, saveTalkPlan, saveTalkSummary, talkAction, type PlanInput, type SummaryState, type TalkFact, type TalkPlan } from './talkApi'
 import { talkCopy } from './talkCopy'
 import { talkPlanCopy } from './talkPlanCopy'
 import { PlanBar, PlanSetup } from './TalkPlanParts'
+import { TalkSummaryActions, type SaveSummary } from './TalkSummaryActions'
+import { talkSummaryCopy } from './talkSummaryCopy'
 import type { SavePlan } from './talkPlanLogic'
 import './talk.css'
 
@@ -30,6 +32,7 @@ export function TalkPage() {
   const [plan, setPlan] = useState<TalkPlan | null>(null) // ES-540: objetivo y contexto elegidos (null: sin elegir, o conversación de antes)
   const [suggestedId, setSuggestedId] = useState<number | null>(null)
   const [unavailable, setUnavailable] = useState(false) // QA2-540-E1: la experiencia elegida ya no está disponible; el servidor no envía historial a la IA hasta que la persona elija otra
+  const [reviewed, setReviewed] = useState<Record<number, SummaryState>>({}) // ES-542: lo último que la persona hizo con cada resumen, hasta que la pantalla relee del servidor
   const [keepExploring, setKeepExploring] = useState(false) // ES-540: «Seguir explorando» oculta el aviso de «ya puedes revisar»; no cambia nada más
   const [directions, setDirections] = useState(false) // ES-533: tope o reserva alcanzado y con capacidades confirmadas
   const load = useCallback(async (session: string) => {
@@ -98,6 +101,8 @@ export function TalkPage() {
   const p = talkPlanCopy[lang === 'en' ? 'en' : 'es']
   const jobs = facts.filter(fact => fact.kind === 'experience')
   const savePlan: SavePlan = useCallback(async (input: PlanInput) => saveTalkPlan(token, input, lang === 'en' ? 'en' : 'es'), [token, lang])
+  const sc = talkSummaryCopy[lang === 'en' ? 'en' : 'es']
+  const saveSummary: SaveSummary = useCallback(async (messageId, input) => saveTalkSummary(token, messageId, input, lang === 'en' ? 'en' : 'es'), [token, lang])
   const setupNeeded = messages.length === 0 && !chat.intent && !planChosen && action.status === 'idle'
   const submit = () => {
     if (locked || !chat.input.trim()) return
@@ -133,7 +138,8 @@ export function TalkPage() {
               <div className="cm-chat" role="log" aria-live="polite" aria-label={l.conversation}>
                 {messages.map((message, index) => (
                   <div key={index} className={message.role === 'user' ? 'cm-bubble cm-bubble--me' : 'cm-bubble'}>
-                    <span className="cm-bubble__who">{message.role === 'user' ? l.you : l.ai}</span><p>{message.text}</p>
+                    <span className="cm-bubble__who">{message.role === 'user' ? l.you : l.ai}</span><p id={message.summary ? `cm-sum-${message.summary.messageId}` : undefined}>{message.text}</p>
+                    {message.summary && <TalkSummaryActions c={sc} summary={reviewed[message.summary.messageId] ?? message.summary} describedBy={`cm-sum-${message.summary.messageId}`} save={saveSummary} onSaved={next => setReviewed(current => ({ ...current, [next.messageId]: next }))} />}
                   </div>
                 ))}
                 {pendingShown && <div className="cm-bubble cm-bubble--me"><span className="cm-bubble__who">{l.you}</span><p>{chat.intent!.message}</p></div>}

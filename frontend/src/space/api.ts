@@ -1,5 +1,7 @@
 export type Entry = { id: number; date: string; content: string; createdAt: string; updatedAt: string }
-export type ChatMessage = { role: 'user' | 'bot'; text: string; truncated?: boolean }
+// ES-542: `summary` (solo en «Hablar») marca un mensaje de la IA cuyo resumen la persona puede confirmar o corregir; `status` null = sin revisar.
+export type SummaryState = { messageId: number; status: 'confirmed' | 'corrected' | null; text: string | null }
+export type ChatMessage = { role: 'user' | 'bot'; text: string; truncated?: boolean; summary?: SummaryState }
 export type Intent = Readonly<{ message: string; lang: string; requestId: string; contextEntryIds?: readonly number[]; mode?: ChatMode; country?: string }>
 export type ChatMode = 'compass' | 'guided' // ES-469: `guided` = paso 2 «Hablar», con historial propio en el servidor
 export class SpaceError extends Error {
