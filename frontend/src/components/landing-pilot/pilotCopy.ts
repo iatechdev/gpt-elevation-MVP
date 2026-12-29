@@ -101,8 +101,8 @@ const en: PilotCopy = {
   steps: [
     { n: 1, title: 'Résumé', heading: 'Tell us where you come from', does: 'You upload your résumé as a PDF (up to 5 MB), or tell us by typing. You review what we understood: confirm, correct or remove each item.', gets: 'A summary of you that you validated.', limit: 'Only what you confirm moves on to the next step.' },
     { n: 2, title: 'Talk', heading: 'Let’s chat for a while', does: 'You talk with an AI that starts from what you confirmed. It asks about real situations from your work.', gets: 'Your own words, turned into examples of your work that you review.', limit: 'The AI is always labelled as AI and can be wrong. You review.' },
-    { n: 3, title: 'Map', heading: 'See what you can already do', does: 'You confirm the examples of your work and look at your skill map: your abilities as a relief.', gets: 'A picture of what you can already show with what you lived.', limit: 'Flat is not a deficit and a level certifies nothing.' },
-    { n: 4, title: 'Direction', heading: 'See where you could aim', does: 'If you allow it, an AI reads what you shared and the abilities you confirmed, and suggests 2 or 3 directions for your résumé. You pick one or go on without a direction.', gets: 'Ideas to think about, grounded in your own words.', limit: 'They are suggestions, not a result: no job openings and no promise of employment.' },
+    { n: 3, title: 'Map', heading: 'See what you can already do', does: 'You confirm the examples of your work and look at your skill map: your skills as a relief.', gets: 'A picture of what you can already show with what you lived.', limit: 'Flat is not a deficit and a level certifies nothing.' },
+    { n: 4, title: 'Direction', heading: 'See where you could aim', does: 'If you allow it, an AI reads what you shared and the skills you confirmed, and suggests 2 or 3 directions for your résumé. You pick one or go on without a direction.', gets: 'Ideas to think about, grounded in your own words.', limit: 'They are suggestions, not a result: no job openings and no promise of employment.' },
     { n: 5, title: 'Delivery', heading: 'Take your new résumé with you', does: 'You review your new résumé and download it.', gets: 'Your enriched résumé, built only from what you confirmed.', limit: 'It does not promise to pass filters or to get a job.' },
   ],
   howTag: 'How it works', howTitle: 'What you will see when you sign in',
@@ -120,7 +120,7 @@ const en: PilotCopy = {
   ],
   principles: [
     { title: 'You confirm', body: 'Nothing moves to the next step unless you confirm it. You can correct or remove any item.' },
-    { title: 'The AI proposes, you decide', body: 'An AI asks questions and suggests abilities. It can be wrong: you review what it proposes.' },
+    { title: 'The AI proposes, you decide', body: 'An AI asks questions and suggests skills. It can be wrong: you review what it proposes.' },
     { title: 'At your pace', body: 'You can stop and pick up where you left off. “My path” tells you which step you are on.' },
   ],
   privTag: 'Privacy', privTitle: 'Privacy, in plain words',

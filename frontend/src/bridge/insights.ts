@@ -9,7 +9,7 @@ const EXAMPLES: { es: Insight; en: Insight }[] = [
   },
   {
     es: { id: 'ejemplo-2', date: '2024-11-03', status: 'hypothesis', key: 'values', example: true, fragment: 'Reorganicé el tablero del equipo y por fin sentí que el trabajo era mío.', text: 'Pensamiento sistémico y apropiación del trabajo' },
-    en: { id: 'ejemplo-2', date: '2024-11-03', status: 'hypothesis', key: 'values', example: true, fragment: 'I reorganised the team board and finally felt the work was mine.', text: 'Systems thinking and ownership of the work' },
+    en: { id: 'ejemplo-2', date: '2024-11-03', status: 'hypothesis', key: 'values', example: true, fragment: 'I reorganized the team board and finally felt the work was mine.', text: 'Systems thinking and ownership of the work' },
   },
   {
     es: { id: 'ejemplo-3', date: '2024-10-28', status: 'unassessed', key: 'interests', example: true, fragment: 'El cliente cambió los requisitos por tercera vez. Armé un mapa de decisiones para el equipo.', text: 'Claridad al estructurar decisiones con incertidumbre' },

@@ -1,5 +1,6 @@
 import { useAdminText } from '../../i18n/useAdminText'
 import { useLanguage } from '../../i18n/useLanguage'
+import { localizeServerError } from '../../i18n/serverError'
 import baseFields from '../../../../shared/landing-content.json'
 import v7Fields from '../../../../shared/landing-content-v7.json' // ES-422: también se editan los textos de la v7 (esta pantalla se carga aparte)
 import { LandingPendingPanel } from './LandingPendingPanel'
@@ -168,7 +169,7 @@ function ValidationsTab({ onChanged }: { onChanged?: () => void }) {
         body: JSON.stringify({ note }),
       })
       const data = await r.json().catch(() => ({}))
-      if (!r.ok) { setDialogMsg(data.error ?? 'Error.'); return } // el diálogo sigue abierto y conserva la nota
+      if (!r.ok) { setDialogMsg(localizeServerError(data.error, lang === 'es' ? 'es' : 'en', 'Error.')); return } // el diálogo sigue abierto y conserva la nota
       setMsg(actionType === 'approve' ? 'Profesional aprobado y activado.' : 'Documento rechazado.')
       closeAction()
       load(); onChanged?.()

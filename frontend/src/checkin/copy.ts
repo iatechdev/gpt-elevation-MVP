@@ -23,7 +23,7 @@ export const checkinEn: Record<keyof typeof checkinEs, string> = {
   'checkin.title': 'How are you arriving today?',
   'checkin.intro': 'Pick the word that fits best. You can see this. If you allowed sharing with your professional, they can too. Your average mood can be seen by the platform team and is used, with AI support, to generate your recommendations.',
   'checkin.legend': 'How you are arriving today',
-  'checkin.mood_1': 'Weighed down', 'checkin.mood_2': 'Low', 'checkin.mood_3': 'So-so', 'checkin.mood_4': 'Good', 'checkin.mood_5': 'Energised',
+  'checkin.mood_1': 'Weighed down', 'checkin.mood_2': 'Low', 'checkin.mood_3': 'So-so', 'checkin.mood_4': 'Good', 'checkin.mood_5': 'Energized',
   'checkin.note': 'This is not a diagnosis or a health measurement. It is your own record.',
   'checkin.save': 'Save and go to the conversation', 'checkin.saving': 'Saving…', 'checkin.skip': 'Skip for today',
   'checkin.need': 'Pick an option to save it, or skip for today.',

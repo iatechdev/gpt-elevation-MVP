@@ -101,7 +101,7 @@ test('ES-544 cargo y términos: PostgreSQL + HTTP', { timeout: 600000 }, async (
     if (!inOther) assert.ok(!blockEs.text.includes(c2.label.es), 'una competencia que no es de ese cargo no entra');
     const en = await http(A, 'GET', '/api/user/delivery?lang=en&enriched=1');
     assert.equal(en.body.document.header.objective.text, occ.occupation.title.en);
-    assert.ok(en.body.document.sections.find((s) => s.key === 'skill').blocks.find((b) => b.heading === 'Role terms').text.includes(c1.label.en));
+    assert.ok(en.body.document.sections.find((s) => s.key === 'skill').blocks.find((b) => b.heading === 'Target-role keywords').text.includes(c1.label.en));
     assert.deepEqual(blockEs.sources.map((x) => x.origin), ['catalog', 'person']);
   });
 

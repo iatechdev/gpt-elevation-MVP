@@ -72,7 +72,7 @@ export const copy = {
   reviewSelection: ['Revisar selección', 'Review selection'], confirmPlan: ['Confirmar plan', 'Confirm plan'], edit: ['Volver a editar', 'Back to editing'],
   invalidPlan: ['Revisa fechas, dependencias, esfuerzo y costos. El plan debe caber en 60 minutos por semana; un precio desconocido no permite confirmar el presupuesto.', 'Review dates, dependencies, effort and costs. The plan must fit within 60 minutes per week; an unknown price cannot confirm the budget.'],
   completion: ['Evidencia de finalización', 'Completion evidence'], complete: ['Registrar finalización', 'Record completion'], completed: ['Finalización declarada', 'Completion reported'],
-  completionLimit: ['Completar una acción no acredita capacidad por sí solo.', 'Completing an action does not establish capability by itself.'],
+  completionLimit: ['Completar una acción no acredita capacidad por sí solo.', 'Completing an action does not establish a skill by itself.'],
   reminder: ['Recordatorio dentro de la app', 'In-app reminder'], notificationConsent: ['Permitir notificaciones en esta simulación', 'Allow notifications in this simulation'],
   reminderHelp: ['No enviamos email ni push; se muestra al abrir esta sección.', 'No email or push is sent; it appears when you open this section.'],
   localTime: ['Hora local elegida', 'Chosen local time'], acceptReminder: ['Aceptar recordatorio', 'Accept reminder'], acknowledge: ['Acusar recibo', 'Acknowledge'], cancel: ['Cancelar', 'Cancel'],

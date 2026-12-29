@@ -2,7 +2,7 @@
   {
     "key": "landing.portada.page_title",
     "es": "Elevation — Reconoce tu camino",
-    "en": "Elevation — Recognise your path"
+    "en": "Elevation — Recognize your path"
   },
   {
     "key": "landing.portada.nav.what",
@@ -42,17 +42,17 @@
   {
     "key": "landing.portada.eyebrow",
     "es": "Autoconocimiento y capacidades · acompañamiento no clínico",
-    "en": "Self-knowledge and capabilities · non-clinical support"
+    "en": "Self-knowledge and skills · non-clinical support"
   },
   {
     "key": "landing.portada.promise.p1",
     "es": "Reconoce tu camino",
-    "en": "Recognise your path"
+    "en": "Recognize your path"
   },
   {
     "key": "landing.portada.hero.sentence",
     "es": "Cuentas situaciones reales de tu trabajo. Elevation te ayuda a ver qué capacidades muestran y a armar un mapa de lo que ya puedes mostrar.",
-    "en": "You describe real situations from your work. Elevation helps you see which capabilities they show, and builds a map of what you can already show."
+    "en": "You describe real situations from your work. Elevation helps you see which skills they show, and builds a map of what you can already show."
   },
   {
     "key": "landing.portada.hero.cta_demo",
@@ -122,7 +122,7 @@
   {
     "key": "landing.portada.hero.caption",
     "es": "Ilustración: cuanto más muestras con evidencia, más se levanta tu mapa y más terreno reconoces como tuyo. No predice ni promete empleo.",
-    "en": "Illustration: the more you show with evidence, the more your map rises and the more ground you recognise as yours. It does not predict or promise a job."
+    "en": "Illustration: the more you show with evidence, the more your map rises and the more ground you recognize as yours. It does not predict or promise a job."
   },
   {
     "key": "landing.portada.hero.replay",
@@ -167,7 +167,7 @@
   {
     "key": "landing.portada.glance.do.b",
     "es": "Te ayudamos a convertir situaciones reales de tu trabajo en evidencia, y la evidencia en un mapa de tus capacidades.",
-    "en": "We help you turn real situations from your work into evidence, and evidence into a map of your capabilities."
+    "en": "We help you turn real situations from your work into evidence, and evidence into a map of your skills."
   },
   {
     "key": "landing.portada.glance.who.t",
@@ -187,7 +187,7 @@
   {
     "key": "landing.portada.glance.get.b",
     "es": "Un registro de evidencias que es tuyo, un mapa que muestra la evidencia de cada capacidad y, cuando haya catálogo publicado, rutas para comparar.",
-    "en": "A record of evidence that is yours, a map showing the evidence behind each capability and, once a catalogue is published, routes to compare."
+    "en": "A record of evidence that is yours, a map showing the evidence behind each skill and, once a catalog is published, routes to compare."
   },
   {
     "key": "landing.portada.not.title",
@@ -267,7 +267,7 @@
   {
     "key": "landing.portada.demo.s2.b",
     "es": "Se apoya en una frase tuya y propone una capacidad para que la revises. No es una evaluación.",
-    "en": "It relies on a phrase of yours and proposes a capability for you to review. It is not an assessment."
+    "en": "It relies on a phrase of yours and proposes a skill for you to review. It is not an assessment."
   },
   {
     "key": "landing.portada.demo.s3.t",
@@ -277,7 +277,7 @@
   {
     "key": "landing.portada.demo.s3.yes",
     "es": "Confirmas la capacidad con tu evidencia y tu mapa se levanta: es el primer nivel.",
-    "en": "You confirm the capability with your evidence and your map rises: it is the first level."
+    "en": "You confirm the skill with your evidence and your map rises: it is the first level."
   },
   {
     "key": "landing.portada.demo.s3.no",
@@ -297,7 +297,7 @@
   {
     "key": "landing.portada.demo.cap_label",
     "es": "Capacidad de ejemplo",
-    "en": "Example capability"
+    "en": "Example skill"
   },
   {
     "key": "landing.portada.demo.cap.coord",
@@ -337,7 +337,7 @@
   {
     "key": "landing.portada.demo.alt1",
     "es": "Mapa de ejemplo: la capacidad «Coordinar» se levanta (nivel 1). El resto sigue plano, sin evidencia.",
-    "en": "Example map: the “Coordinating” capability rises (level 1). The rest stays flat, with no evidence."
+    "en": "Example map: the “Coordinating” skill rises (level 1). The rest stays flat, with no evidence."
   },
   {
     "key": "landing.portada.demo.note",
@@ -387,7 +387,7 @@
   {
     "key": "landing.portada.journey.s3.b",
     "es": "Las capacidades se ven como un relieve. Solo las evidencias confirmadas cuentan para evaluarlas.",
-    "en": "Capabilities appear as a relief map. Only confirmed evidence counts when assessing them."
+    "en": "Skills appear as a relief map. Only confirmed evidence counts when assessing them."
   },
   {
     "key": "landing.portada.journey.s4.t",
@@ -397,7 +397,7 @@
   {
     "key": "landing.portada.journey.s4.b",
     "es": "La Brújula profesional te deja elegir qué texto autorizas. Para una revisión profesional, autorizas qué evidencias ve la persona revisora, con un código.",
-    "en": "The Career compass lets you choose which text you authorise. For a professional review, you authorise which evidence the reviewer sees, using a code."
+    "en": "The Career compass lets you choose which text you authorize. For a professional review, you authorize which evidence the reviewer sees, using a code."
   },
   {
     "key": "landing.portada.journey.s5.t",
@@ -407,7 +407,7 @@
   {
     "key": "landing.portada.journey.s5.b",
     "es": "Cuando haya un catálogo publicado, dirás tus restricciones y verás rutas, comparando lo que pide cada una con lo que ya mostraste con evidencia. Podrás elegir una y anotar un experimento corto. Los recordatorios todavía no existen.",
-    "en": "Once a catalogue is published, you will state your constraints and see routes, comparing what each one asks for with what you have already shown with evidence. You will be able to choose one and note a short experiment. Reminders do not exist yet."
+    "en": "Once a catalog is published, you will state your constraints and see routes, comparing what each one asks for with what you have already shown with evidence. You will be able to choose one and note a short experiment. Reminders do not exist yet."
   },
   {
     "key": "landing.portada.journey.s1.g",
@@ -437,7 +437,7 @@
   {
     "key": "landing.portada.routes.unavailable",
     "es": "El catálogo de rutas aún no está disponible. Mientras tanto puedes registrar evidencias: son la base para comparar rutas.",
-    "en": "The route catalogue is not available yet. Meanwhile you can record evidence: it is the basis for comparing routes."
+    "en": "The route catalog is not available yet. Meanwhile you can record evidence: it is the basis for comparing routes."
   },
   {
     "key": "landing.portada.privacy.title",
@@ -522,12 +522,12 @@
   {
     "key": "landing.portada.today.resume",
     "es": "Hoja de vida y habilidades que declara",
-    "en": "Résumé and the skills it states"
+    "en": "Your résumé and the skills it shows"
   },
   {
     "key": "landing.portada.today.map",
     "es": "Mapa de capacidades",
-    "en": "Capability map"
+    "en": "Skill map"
   },
   {
     "key": "landing.portada.today.compass",
@@ -647,7 +647,7 @@
   {
     "key": "landing.portada.journey.s3.short",
     "es": "Ve tus capacidades como un relieve.",
-    "en": "See your capabilities as a relief map."
+    "en": "See your skills as a relief map."
   },
   {
     "key": "landing.portada.journey.s3.limit",
@@ -662,7 +662,7 @@
   {
     "key": "landing.portada.journey.s4.limit",
     "es": "Para una revisión, autorizas qué evidencias se ven.",
-    "en": "For a review, you authorise which evidence is seen."
+    "en": "For a review, you authorize which evidence is seen."
   },
   {
     "key": "landing.portada.journey.s5.short",

@@ -23,8 +23,8 @@ const COPY = {
       subject: 'Your path starts with something you already did',
       preview: 'You have been invited to Elevation. Create your account and tell your first real situation.',
       kicker: 'You have been invited to Elevation', title: 'Your path starts with something you already did',
-      body: 'A problem you solved. A team you coordinated. A customer you listened to. Tell it in Elevation and see which capabilities show up.',
-      steps: [['Tell a real situation', 'In your own words. It does not need to be remarkable.'], ['Review what shows up', 'The AI suggests capabilities. You decide which ones you confirm with examples of your work.'], ['Watch your map grow', 'With what you can show, at your own pace.']],
+      body: 'A problem you solved. A team you coordinated. A customer you listened to. Tell it in Elevation and see which skills show up.',
+      steps: [['Tell a real situation', 'In your own words. It does not need to be remarkable.'], ['Review what shows up', 'The AI suggests skills. You decide which ones you confirm with examples of your work.'], ['Watch your map grow', 'With what you can show, at your own pace.']],
       button: 'Create my account', note: 'The link works once and expires in {hours} hours.',
       safety: 'If you did not expect this invitation, ignore this message: no account is created.', adults: true,
     },
@@ -50,7 +50,7 @@ const COPY = {
 };
 const COMMON = {
   es: { copy: 'Si el botón no funciona, copia este enlace en tu navegador:', footer: 'Elevation es acompañamiento y autoconocimiento. No es terapia ni diagnóstico, y no promete empleo.', adults: 'El piloto es solo para mayores de 18 años.', privacy: 'Aviso de privacidad', terms: 'Términos de uso', alt: 'Montaña al amanecer con un camino que sube hasta la cumbre' },
-  en: { copy: 'If the button does not work, copy this link into your browser:', footer: 'Elevation is support and self-knowledge. It is not therapy or diagnosis, and it does not promise a job.', adults: 'The pilot is only for people 18 or older.', privacy: 'Privacy notice', terms: 'Terms of use', alt: 'Mountain at dawn with a path climbing to the summit' },
+  en: { copy: 'If the button does not work, copy this link into your browser:', footer: 'Elevation is support and self-discovery. It is not therapy or diagnosis, and it does not promise a job.', adults: 'The pilot is only for people 18 or older.', privacy: 'Privacy notice', terms: 'Terms of use', alt: 'Mountain at dawn with a path climbing to the summit' },
 };
 
 const ENTITIES = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };

@@ -1,5 +1,5 @@
 // frontend/src/App.tsx
-import { lazy, Suspense } from 'react'
+import { lazy, Suspense, useEffect } from 'react'
 import { Routes, Route, Navigate, useLocation } from 'react-router-dom'
 import { useLanguage } from './i18n/useLanguage'
 import { LandingPage } from './pages/LandingPage.tsx'
@@ -101,8 +101,19 @@ function RouteFallback() {
   return <div role="status" aria-live="polite" className="flex min-h-[40vh] items-center justify-center text-sm opacity-70">{t('loading')}</div>
 }
 
+// ES-547 (A11): el título estático de index.html está en español; en inglés, las rutas que no fijan su propio título muestran «Elevation» a secas.
+const STATIC_TITLE = 'Elevation — Reconoce tu camino'
+function useNeutralTitle(pathname: string) {
+  const { lang } = useLanguage()
+  useEffect(() => {
+    if (lang === 'en' && document.title === STATIC_TITLE) document.title = 'Elevation'
+    else if (lang === 'es' && document.title === 'Elevation') document.title = STATIC_TITLE
+  }, [lang, pathname])
+}
+
 export default function App() {
   const { pathname } = useLocation()
+  useNeutralTitle(pathname)
   return (
     <><PublicScroll />{/* ES-448 */}
     <RegisteredRoutes><RouteErrorBoundary resetKey={pathname}><Suspense fallback={<RouteFallback />}><Routes>

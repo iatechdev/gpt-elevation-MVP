@@ -12,7 +12,7 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '../src')
 test('ES-212: el menú de usuario del marco de persona trae el enlace al manifiesto ético en ES y EN', () => {
   const item = PERSON_MENU.find(entry => entry.to === '/manifiesto')
   assert.ok(item, 'PERSON_MENU enlaza /manifiesto')
-  assert.equal(shellCopy.es[item.label], 'Manifiesto ético'); assert.equal(shellCopy.en[item.label], 'Ethical manifest')
+  assert.equal(shellCopy.es[item.label], 'Manifiesto ético'); assert.equal(shellCopy.en[item.label], 'Ethical manifesto')
   assert.ok(!shellCopy.en[item.label].includes('Manifiesto'), 'sin texto en español en EN')
 })
 

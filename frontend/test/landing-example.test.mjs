@@ -17,7 +17,7 @@ test('ES-64: la franja está oculta salvo que la bandera valga exactamente "true
 
 test('ES-64: el nombre accesible convierte la flecha en pausa, en ES y EN', () => {
   assert.equal(exampleAccessibleTitle(byKey['landing.example.title'].es), 'Acciones, posibles capacidades')
-  assert.equal(exampleAccessibleTitle(byKey['landing.example.title'].en), 'Actions, possible capabilities')
+  assert.equal(exampleAccessibleTitle(byKey['landing.example.title'].en), 'Actions, possible skills')
   assert.equal(exampleAccessibleTitle('Sin flecha'), 'Sin flecha')
 })
 

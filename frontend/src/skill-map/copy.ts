@@ -195,7 +195,7 @@ export const skillMapEn: Record<keyof typeof skillMapEs, string> = {
   'skill_map.radar_none': 'Not assessed', 'skill_map.radar_level_of': 'Level {n} of {max}',
   'skill_map.radar_poly_alt': 'Skills radar: one axis per skill, from level 1 to 4. The levels are also in the table.', 'skill_map.radar_with': '{with} of {n} skills have a level.',
   'skill_map.radar_poly_intro': 'Each axis is a skill and the outer ring is level 4. A skill with no point has no level with evidence: it is not a zero.',
-  'skill_map.radar_gap': '{n} skills do not have a level yet. Only neighbouring points that do have a level are joined.', 'skill_map.radar_gap_one': '1 skill does not have a level yet. Only neighbouring points that do have a level are joined.',
+  'skill_map.radar_gap': '{n} skills do not have a level yet. Only neighboring points that do have a level are joined.', 'skill_map.radar_gap_one': '1 skill does not have a level yet. Only neighboring points that do have a level are joined.',
   'skill_map.radar_no_level': 'No level', 'skill_map.radar_table': 'See the levels as a table', 'skill_map.radar_col_skill': 'Skill', 'skill_map.radar_col_level': 'Level',
   'skill_map.radar_many': 'There are {n} skills: too many to label the chart. Choose a skill in the table.',
   'skill_map.radar_evid': '{n} evidence items', 'skill_map.radar_evid_one': '{n} evidence item',

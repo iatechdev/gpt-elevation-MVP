@@ -32,7 +32,7 @@ test('ES-184: el documento y la hoja de vida solo se abren con sesión y sin dat
 
 test('ES-184: rechazar exige el motivo y lo conserva; el diálogo sigue abierto si el servidor falla', () => {
   assert.match(own, /actionType === 'reject' && !note\.trim\(\)\) \{ setNoteError\('Escribe el motivo del rechazo\.'\)/)
-  assert.match(own, /if \(!r\.ok\) \{ setDialogMsg\(data\.error \?\? 'Error\.'\); return \}/)
+  assert.match(own, /if \(!r\.ok\) \{ setDialogMsg\(localizeServerError\(data\.error, lang === 'es' \? 'es' : 'en', 'Error\.'\)\); return \}/)
   assert.match(panel, /if \(action === 'reject' && !note\.trim\(\)\) \{ setNoteError\('Escribe el motivo del rechazo\.'\); return \}/)
   assert.match(panel, /r\.status === 409\) \{ closeReview\(\); setMsg\('Otra persona ya revisó esta solicitud\.'\)/)
 })

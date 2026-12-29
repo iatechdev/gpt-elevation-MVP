@@ -3,6 +3,7 @@
 
 import { useState } from 'react'
 import { useLanguage } from '../i18n/useLanguage'
+import { localizeServerError } from '../i18n/serverError'
 
 const API      = import.meta.env.VITE_BACKEND_URL || ''
 const getToken = () => localStorage.getItem('elevation_token') ?? ''
@@ -72,7 +73,7 @@ export function MatchingModal({ onClose, onSuccess }: Props) {
       })
       const data = await res.json()
       if (!res.ok) {
-        setError(data.error ?? (lang === 'es' ? 'Error buscando terapeutas.' : 'Error searching therapists.'))
+        setError(localizeServerError(data.error, lang === 'es' ? 'es' : 'en', lang === 'es' ? 'Error buscando terapeutas.' : 'Error searching therapists.'))
         return
       }
       setRequestId(data.requestId)

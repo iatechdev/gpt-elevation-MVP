@@ -33,11 +33,11 @@ const en: typeof es = {
   title: 'Design system',
   intro: 'Elevation tokens and components. Everything in the platform comes from here. Contrast ratios are computed from the real values in the theme you have active.',
   skip: 'Skip to content', language: 'Language', theme: 'Theme', themeSystem: 'System', themeLight: 'Light', themeDark: 'Dark',
-  colour: 'Colour', colourIntro: 'The brand is a survey-ink blue. Red exists only for errors. Sienna contours are the map relief.',
-  token: 'Token', use: 'Use', ratio: 'Contrast on the ground', tokens: 'Colour tokens', ratioNA: 'Not applicable',
+  colour: 'Color', colourIntro: 'The brand is a survey-ink blue. Red exists only for errors. Sienna contours are the map relief.',
+  token: 'Token', use: 'Use', ratio: 'Contrast on the ground', tokens: 'Color tokens', ratioNA: 'Not applicable',
   ground: 'Sheet ground', panel: 'Panels and cards', ink: 'Main text and strokes', muted: 'Supporting text', mark: 'Brand: links, focus, hints, selection',
   err: 'Errors and destructive actions', good: 'Confirmed', contour: 'Map contour lines', line: 'Hairlines',
-  typography: 'Typography', ty1: 'Labels and titles: Barlow Condensed, caps', ty2: 'Capability names and platform voice: Spectral italic',
+  typography: 'Typography', ty1: 'Labels and titles: Barlow Condensed, caps', ty2: 'Skill names and platform voice: Spectral italic',
   ty3: 'Body text: Barlow, 17 px, line height 1.55', tyLicence: 'The three families are served from our own domain under the SIL Open Font License 1.1 (stated in the package). Legal review: not verified.',
   buttons: 'Buttons', primary: 'Primary', secondary: 'Secondary', danger: 'Destructive', disabled: 'Disabled', actionLink: 'Action link',
   buttonsNote: 'One primary button per view. Buttons say what happens. Minimum height 46 px.',
@@ -53,7 +53,7 @@ const en: typeof es = {
   dialog: 'Modal dialog', dialogOpen: 'Open dialog', dialogTitle: 'Withdraw this permission?', dialogBody: 'Focus enters on open, stays trapped, Escape closes and returns to this button.', dialogCancel: 'Cancel', dialogConfirm: 'Withdraw',
   figures: 'Figures and bars', figA: 'Evidence items', figB: 'Levels recorded', figC: 'Days with a record', barsLabel: 'Records per day over the last seven days: 1, 3, 2, 5, 4, 6, 3.', barsTable: 'The same data as a table', barsDay: 'Day', barsCount: 'Records',
   relief: 'Relief', reliefIntro: 'Each thick line is a level the person recorded. What has no evidence stays flat.', reliefLabel: 'Sample relief with three capabilities at level 2, 3 and 1', reliefLoading: 'Loading the relief', reliefFlat: 'No evidence: flat relief',
-  a11y: 'Accessibility', a1: 'Visible focus on every control: 3 px outline in the brand colour.', a2: 'Touch targets of 46 px or more.', a3: 'Colour is never the only signal: there is always text or shape.', a4: 'Respects reduced motion: no animation if the system asks.', a5: 'ES and EN texts with the same structure. The English is a draft.',
+  a11y: 'Accessibility', a1: 'Visible focus on every control: 3 px outline in the brand color.', a2: 'Touch targets of 46 px or more.', a3: 'Color is never the only signal: there is always text or shape.', a4: 'Respects reduced motion: no animation if the system asks.', a5: 'ES and EN texts with the same structure. The English is a draft.',
 }
 
 export const cgCopy: Record<CgLang, typeof es> = { es, en }
