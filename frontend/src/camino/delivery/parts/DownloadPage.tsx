@@ -2,7 +2,7 @@
 import { useEffect, useId, useRef } from 'react'
 import { CaminoButton, StateMessage } from '../../components'
 import { useDelivery } from '../deliveryStore'
-import { Bar, ContactFields, Gate, BASE, useV2 } from './shared'
+import { Bar, ContactFields, Gate, ReviewNotice, BASE, useV2 } from './shared'
 import type { DeliveryV2Copy } from '../deliveryV2Copy'
 
 const hour = (iso: string) => { const d = new Date(iso); return Number.isNaN(d.getTime()) ? '' : d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) }
@@ -36,7 +36,7 @@ export function DownloadPage() {
   const chip = (cls: string, text: string) => <span className={`cm-chip ${cls}`}>{text}</span>
   const enChip = s.trState === 'approved' ? chip('cm-chip--ok', l.stApproved) : s.trState === 'pending' ? chip('dl-chip--rev', l.stPending) : s.trState === 'stale' ? chip('dl-chip--rev', l.stStale) : s.trState === 'busy' ? chip('dl-chip--rev', l.stBusy) : s.trState === 'failed' ? chip('dl-chip--no', l.stFailed) : chip('', l.stNone)
   return (
-    <Gate part={4} title="dl">{() => <>
+    <Gate part={4} title="dl">{d => <>
       <p className="cm-lede">{l.ledes.dl}</p>
       <section className="cm-card"><h2 className="dl-h2">{l.dlLangTitle}</h2><p className="dl-note">{l.dlLangHint}</p>
         <div className="dl-opts" role="radiogroup" aria-label={l.dlLangTitle}>
@@ -59,6 +59,7 @@ export function DownloadPage() {
           <CaminoButton variant={s.trState === 'pending' ? 'quiet' : 'primary'} busy={tBusy} disabled={!s.approveAi || tBusy} onClick={s.translate}>{tBusy ? l.translatingBtn : s.trState === 'stale' || s.trState === 'pending' ? l.translateAgain : l.translateBtn}</CaminoButton></div>}
       </section>}
       {s.needsEn && <section className="cm-card"><h2 className="dl-h2">{l.aboutTitle}</h2><ul className="dl-list">{l.about.map(x => <li key={x}>{x}</li>)}</ul></section>}
+      <ReviewNotice doc={d.document} contact={s.contact} selection={d.selection} pages={d.pages} target={s.both ? 'both' : s.outLang} profileOn={s.profileOn} contribOn={s.contribOn} l={l} />
       <ContactFields contact={s.contact} onChange={c => { s.setContact(c); if (code === 'invalid_contact') s.setDownload({ status: 'idle' }) }} disabled={busy} invalid={code === 'invalid_contact'} describedBy={`${id}-m`} l={l} />
       <Bar info={s.both ? l.bothNote : !s.canDownload ? l.needReview : undefined}>
         <CaminoButton to={`${BASE}/vista-previa`} variant="secondary">{l.back}</CaminoButton>
