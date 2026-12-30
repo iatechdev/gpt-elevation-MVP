@@ -93,5 +93,7 @@
 .dl-tag--summary { border-color: var(--v7-ind); color: var(--v7-ind); }
 .dl-review__list { margin: .6rem 0 0; display: grid; gap: .5rem; } .dl-review__list div { display: grid; gap: .1rem; }
 .dl-review__list dt { font-weight: 700; font-size: .9rem; } .dl-review__list dd { margin: 0; font-size: .92rem; overflow-wrap: anywhere; }
+/* QA2-553-A1: un enlace dentro de una frase se distingue por algo más que el color (axe link-in-text-block) */
+.dl-review__list dd a { text-decoration: underline; text-underline-offset: 2px; }
 @media (max-width: 640px) { .dl-tag { display: table; margin: .15rem 0 0; } }
 @media print { .dl-tag { display: none; } }
