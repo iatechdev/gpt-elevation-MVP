@@ -61,11 +61,11 @@ export function DownloadPage() {
       {s.needsEn && <section className="cm-card"><h2 className="dl-h2">{l.aboutTitle}</h2><ul className="dl-list">{l.about.map(x => <li key={x}>{x}</li>)}</ul></section>}
       <ReviewNotice doc={d.document} contact={s.contact} selection={d.selection} pages={d.pages} target={s.both ? 'both' : s.outLang} profileOn={s.profileOn} contribOn={s.contribOn} l={l} />
       <ContactFields contact={s.contact} onChange={c => { s.setContact(c); if (code === 'invalid_contact') s.setDownload({ status: 'idle' }) }} disabled={busy} invalid={code === 'invalid_contact'} describedBy={`${id}-m`} l={l} />
-      <Bar info={s.both ? l.bothNote : !s.canDownload ? l.needReview : undefined}>
+      <Bar info={!s.entryConfirmed ? l.needConfirm : s.both ? l.bothNote : !s.canDownload ? l.needReview : undefined}>
         <CaminoButton to={`${BASE}/vista-previa`} variant="secondary">{l.back}</CaminoButton>
         {s.needsEn && s.trState === 'pending' && <CaminoButton to={`${BASE}/traduccion`}>{l.reviewIt}</CaminoButton>}
         {s.both ? <>
-          <CaminoButton variant={s.trState === 'pending' ? 'secondary' : 'primary'} busy={s.downloads.es.status === 'busy'} disabled={busy} onClick={() => void s.run('es')}>{s.downloads.es.status === 'busy' ? l.downloadingBtn : s.downloads.es.status === 'done' ? l.dlEsAgain : l.dlEs}</CaminoButton>
+          <CaminoButton variant={s.trState === 'pending' ? 'secondary' : 'primary'} busy={s.downloads.es.status === 'busy'} disabled={!s.canDownloadLang('es') || busy} onClick={() => void s.run('es')}>{s.downloads.es.status === 'busy' ? l.downloadingBtn : s.downloads.es.status === 'done' ? l.dlEsAgain : l.dlEs}</CaminoButton>
           <CaminoButton variant={s.trState === 'pending' ? 'secondary' : 'primary'} busy={s.downloads.en.status === 'busy'} disabled={!s.canDownloadLang('en') || busy} onClick={() => void s.run('en')}>{s.downloads.en.status === 'busy' ? l.downloadingBtn : s.downloads.en.status === 'done' ? l.dlEnAgain : l.dlEn}</CaminoButton>
         </> : <CaminoButton variant={s.outLang === 'en' && s.trState === 'pending' ? 'secondary' : 'primary'} busy={busy} disabled={!s.canDownload || busy} onClick={() => void s.run()}>{busy ? l.downloadingBtn : s.download.status === 'done' ? l.downloadAgain : l.downloadBtn}</CaminoButton>}
       </Bar>

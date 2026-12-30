@@ -3,6 +3,7 @@
 import { defaultAchievementExclusions } from './deliveryDefaults.ts'
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { SpaceError } from '../../space/api'
+import { entering, entryKey } from './origins'
 import { downloadResume, EMPTY_CONTACT, NO_TERMS, readDelivery, readSelection, saveSelection, type SavedTerms, type Contact, type Delivery, type DeliveryLang, type PdfExtras } from './deliveryApi'
 import { failureOf, fingerprint, proposeTranslation, reviewedItems, type Proposal, type TranslationFailure } from './deliveryTranslation'
 
@@ -144,7 +145,14 @@ function useDeliveryState() {
   }, [exclude, contribOn, profileOn, profileText, tr.proposal, tr.edits])
 
   const needsEn = both || outLang === 'en'
-  const canDownloadLang = useCallback((lang: DeliveryLang) => lang === 'es' || trState === 'approved', [trState])
+  // ES-553: antes de descargar la persona ve «X de Y elementos entran» y lo confirma; si cambia la selección o el contenido, se pide de nuevo. Nada se guarda: es solo de esta pantalla.
+  const [confirmedKey, setConfirmedKey] = useState('')
+  const entry = useMemo(() => (read.status === 'ready' && read.delivery.state === 'ready' ? entering(read.delivery.document, read.delivery.selection) : null), [read])
+  const currentKey = read.status === 'ready' && read.delivery.state === 'ready' && entry ? entryKey({ doc: read.delivery.document, exclude, profileOn, contribOn, profileText, lang: outLang }) : ''
+  const entryConfirmed = entry === null || (currentKey !== '' && confirmedKey === currentKey && saveState !== 'saving')
+  const entryChanged = entry !== null && confirmedKey !== '' && confirmedKey !== currentKey // estaba confirmado y lo que entra cambió
+  const confirmEntry = useCallback((on: boolean) => setConfirmedKey(on ? currentKey : ''), [currentKey])
+  const canDownloadLang = useCallback((lang: DeliveryLang) => entryConfirmed && (lang === 'es' || trState === 'approved'), [trState, entryConfirmed])
   const canDownload = canDownloadLang(both ? 'es' : outLang) // «Los dos»: el español nunca espera a la traducción
   const run = useCallback(async (lang: DeliveryLang = outLang) => {
     if (lock.current || !canDownloadLang(lang)) return
@@ -160,6 +168,6 @@ function useDeliveryState() {
   const download = downloads[both ? 'es' : outLang]
   return useMemo(() => ({
     outLang, setOutLang, exclude, setKeys, terms, setTerms, saveState, retrySave, profileOn, setProfileOn, contribOn, setContribOn, profileText, setProfileText, read, reload,
-    approveAi, setApproveAi, tr, trState, translate, setEdit, restore, approve, contact, setContact, download, downloads, setDownload, run, canDownload, canDownloadLang, both, needsEn, chooseTarget,
-  }), [outLang, setOutLang, exclude, setKeys, terms, setTerms, saveState, retrySave, profileOn, contribOn, profileText, read, reload, approveAi, tr, trState, translate, contact, downloads, download, run, canDownload, canDownloadLang, both, needsEn, chooseTarget, setDownload])
+    entry, entryConfirmed, entryChanged, confirmEntry, approveAi, setApproveAi, tr, trState, translate, setEdit, restore, approve, contact, setContact, download, downloads, setDownload, run, canDownload, canDownloadLang, both, needsEn, chooseTarget,
+  }), [entry, entryConfirmed, entryChanged, confirmEntry, outLang, setOutLang, exclude, setKeys, terms, setTerms, saveState, retrySave, profileOn, contribOn, profileText, read, reload, approveAi, tr, trState, translate, contact, downloads, download, run, canDownload, canDownloadLang, both, needsEn, chooseTarget, setDownload])
 }

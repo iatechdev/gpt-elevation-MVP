@@ -31,3 +31,22 @@ export function reviewFacts(p: { doc: DeliveryDocument; contact: Contact; select
   const omitted = Math.max(0, p.doc.omitted || 0)
   return { target: p.target, omitted, undated, missing, leftOut, pages, clean: omitted === 0 && undated === 0 && missing.length === 0 && leftOut === 0 }
 }
+
+/** ES-553 · «X de Y elementos entran». X sale de lo que de verdad lleva el DOCUMENTO que se descarga (las fuentes de sus bloques: datos de la hoja, logros y palabras clave, sin repetir); Y suma todo lo elegible de la selección. Puro. */
+export function entering(doc: DeliveryDocument, selection: Selection | null): { x: number; y: number } | null {
+  if (!selection) return null
+  const inDoc = new Set<string>()
+  const add = (sources: Block['sources']) => { for (const s of sources) { if ('factId' in s) inDoc.add(`f${s.factId}`); else if ('evidenceId' in s) inDoc.add(`e${s.evidenceId}`); else if ('skillKey' in s) inDoc.add(`k${s.skillKey}`) } }
+  if (doc.header.headline) add(doc.header.headline.sources)
+  for (const section of doc.sections) for (const block of section.blocks) add(block.sources)
+  const all = new Set<string>([...selection.facts, ...selection.stories, ...selection.keywords].map(item => item.key))
+  for (const key of inDoc) all.add(key) // nunca «5 de 4»: si el documento lleva algo que la lista no trae, también cuenta en el total
+  return { x: inDoc.size, y: all.size }
+}
+
+/** ES-553 · Huella de lo que se va a descargar: documento, selección, bloques opcionales y texto del perfil. Si cambia, hay que volver a confirmar. */
+export function entryKey(parts: { doc: DeliveryDocument; exclude: string[]; profileOn: boolean; contribOn: boolean; profileText: string | null; lang: string }): string {
+  const text = JSON.stringify([parts.doc, [...parts.exclude].sort(), parts.profileOn, parts.contribOn, parts.profileText, parts.lang])
+  let h = 5381; for (let i = 0; i < text.length; i++) h = ((h * 33) ^ text.charCodeAt(i)) >>> 0
+  return `${text.length}:${h}`
+}
