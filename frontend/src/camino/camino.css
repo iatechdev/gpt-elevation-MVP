@@ -116,3 +116,6 @@ textarea.cm-input { min-height: 8.5rem; resize: vertical; }
 
 /* ES-503: recuento de respaldos por confirmar en el paso 3 (texto del propio paso, sin tarjeta nueva). */
 .cm-pending { margin: .5rem 0 0; font-weight: 600; color: var(--v7-ink, inherit); }
+
+/* QA2-554-A1: un enlace dentro de una frase se distingue por algo más que el color (axe link-in-text-block). Regla común para enlaces en párrafos de las pantallas del camino; los botones-enlace (.cm-btn) ya llevan su propio estilo. */
+.cm-page p a:not(.cm-btn) { text-decoration: underline; text-underline-offset: 2px; }

@@ -59,3 +59,9 @@ test('la vista previa pinta las líneas bajo el cargo', () => {
   const shared = read('../src/camino/delivery/parts/shared.tsx')
   assert.match(shared, /b\.lines && b\.lines\.length > 0 && <ul>\{b\.lines\.map/)
 })
+
+test('QA2-554-A1: el enlace «Subir mi hoja otra vez» dentro del párrafo va subrayado (regla común, no solo color)', () => {
+  const css = read('../src/camino/camino.css')
+  assert.match(css, /\.cm-page p a:not\(\.cm-btn\) \{ text-decoration: underline;/)
+  assert.match(read('../src/camino/understood/UnderstoodPage.tsx'), /<p className="cm-item__origin cm-lines__note">[^\n]*<Link to=\{UPLOAD_PATH\}>/)
+})
