@@ -167,9 +167,13 @@ function buildDocument({ lang, name, facts, backing = null, options = {}, terms 
   const add = (key, blocks) => { if (blocks.length > 0) sections.push({ key, heading: l.sections[key], blocks }); };
 
   const experiences = of('experience').sort(compareExperience);
-  add('experience', experiences.map((f) => ({
-    kind: 'entry', emphasis: true, title: clean(f.value.role, 120), detail: clean(f.value.organization, 120), dates: yearsLabel(lang, f.value), sources: [source(f)],
-  })));
+  // ES-554: las líneas confirmadas de cada experiencia (lo que la hoja decía bajo su cargo) salen bajo ese cargo. Una línea cuya experiencia no está confirmada no sale en ninguna parte.
+  const lineFacts = of('achievement', (v) => Number.isInteger(v.experienceId)).sort(byId);
+  const linesOf = (experienceId) => lineFacts.filter((f) => f.value.experienceId === experienceId).map((f) => ({ text: clean(f.value.text, 300), sources: [source(f)] })).filter((line) => line.text);
+  add('experience', experiences.map((f) => {
+    const lines = linesOf(f.id);
+    return { kind: 'entry', emphasis: true, title: clean(f.value.role, 120), detail: clean(f.value.organization, 120), dates: yearsLabel(lang, f.value), ...(lines.length ? { lines } : {}), sources: [source(f), ...lines.flatMap((line) => line.sources)] };
+  }));
   add('education', of('education', (v) => v.kind === 'education').sort(compareEducation).map((f) => ({
     kind: 'entry', emphasis: true, title: clean(f.value.title, 160), detail: clean(f.value.institution, 120), dates: yearsLabel(lang, { startYear: num(f.value.year) }), sources: [source(f)],
   })));
@@ -180,7 +184,7 @@ function buildDocument({ lang, name, facts, backing = null, options = {}, terms 
   add('skill', skills.length ? [{ kind: 'inline', text: skills.map((f) => clean(f.value.name, 60)).filter(Boolean).join(' · '), sources: skills.map(source) }] : []);
   const languages = of('language').sort(byId);
   add('language', languages.length ? [{ kind: 'inline', text: languages.map((f) => { const name = clean(f.value.name, 40); const level = clean(f.value.level, 40); return name && level ? `${name} (${level})` : name; }).filter(Boolean).join(' · '), sources: languages.map(source) }] : []);
-  add('achievement', of('achievement').sort(byId).map((f) => ({ kind: 'bullet', text: clean(f.value.text, 500), sources: [source(f)] })));
+  add('achievement', of('achievement', (v) => !v.experienceId).sort(byId).map((f) => ({ kind: 'bullet', text: clean(f.value.text, 500), sources: [source(f)] })));
 
   // ES-489 (solo si quien llama pasa `backing`, ya leído con utils/resumeBacking): logros confirmados con su origen y palabras clave con respaldo.
   // Los orígenes son `{ evidenceId, version, origin: 'talk' | 'map' }` y `{ skillKey, origin: 'map' }`: nunca la cita del chat.
@@ -275,14 +279,19 @@ function buildDocument({ lang, name, facts, backing = null, options = {}, terms 
   let profile = null;
   const wantProfile = Boolean(backing) && !(options.profile && options.profile.include === false);
   const latest = experiences.find((f) => clean(f.value.role, 120));
-  if (wantProfile && latest) {
-    const parts = { role: clean(latest.value.role, 120), organization: clean(latest.value.organization, 120), years: yearsLabel(lang, latest.value), skills: keywords.slice(0, MAX_PROFILE_SKILLS).map((k) => k.label) };
-    const proposed = profileSentence(lang, parts);
+  // ES-554: el resumen de la hoja subida, confirmado o corregido por la persona (el más reciente), se usa en lugar de la frase fija.
+  const summaryFact = of('summary').sort(byId).filter((f) => clean(f.value.text, PROFILE_TEXT_MAX)).pop() ?? null;
+  if (wantProfile && (latest || summaryFact)) {
+    const parts = latest ? { role: clean(latest.value.role, 120), organization: clean(latest.value.organization, 120), years: yearsLabel(lang, latest.value), skills: keywords.slice(0, MAX_PROFILE_SKILLS).map((k) => k.label) } : null;
+    const summaryText = summaryFact ? clean(summaryFact.value.text, PROFILE_TEXT_MAX) : '';
+    const proposed = summaryText || profileSentence(lang, parts);
     const mine = options.profile && typeof options.profile.text === 'string' ? clean(options.profile.text, PROFILE_TEXT_MAX) : '';
     const text = mine || proposed;
-    const usedSkills = mine ? [] : keywords.slice(0, MAX_PROFILE_SKILLS);
+    const usedSkills = mine || summaryText ? [] : keywords.slice(0, MAX_PROFILE_SKILLS);
     profile = { proposed, edited: Boolean(mine) };
-    sections.unshift({ key: 'profile', heading: l.sections.profile, blocks: [{ kind: 'inline', text, generated: !mine, parts, sources: [source(latest), ...usedSkills.map((k) => ({ skillKey: k.skillKey, origin: 'map' }))] }] });
+    const fromSummary = !mine && Boolean(summaryText);
+    const block = { kind: 'inline', text, generated: !mine && !fromSummary, ...(fromSummary ? { fromSummary: true } : {}), ...(parts ? { parts } : {}), sources: [...(fromSummary ? [source(summaryFact)] : []), ...(latest ? [source(latest)] : []), ...usedSkills.map((k) => ({ skillKey: k.skillKey, origin: 'map' }))] };
+    sections.unshift({ key: 'profile', heading: l.sections.profile, blocks: [block] });
   }
 
   // Trazabilidad por construcción: ningún bloque sin origen confirmado, ni con un origen que no esté en el conjunto usable.

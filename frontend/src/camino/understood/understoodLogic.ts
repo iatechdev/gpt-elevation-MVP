@@ -1,5 +1,5 @@
 // ES-468: lógica pura de «Lo que entendimos» (se prueba en `npm test`). Las decisiones de la persona viven en la pantalla hasta que se guardan todas juntas.
-export type FactKind = 'experience' | 'education' | 'skill' | 'language' | 'achievement'
+export type FactKind = 'experience' | 'education' | 'skill' | 'language' | 'achievement' | 'summary'
 export type FactStatus = 'suggested' | 'confirmed' | 'corrected'
 export type FactValue = Record<string, string | number | boolean | null>
 export type Fact = { id: number; kind: FactKind; origin: 'resume' | 'person'; status: FactStatus; value: FactValue; original: FactValue | null; version: number; needsReview?: boolean }
@@ -9,7 +9,7 @@ export type Change = { id: number; expectedVersion: number; action: Decision['ac
 
 /** El campo que la persona corrige con sus palabras, por tipo de dato, con el mismo tope que valida el servidor. */
 export const MAIN_FIELD: Record<FactKind, { key: string; max: number }> = {
-  experience: { key: 'role', max: 120 }, education: { key: 'title', max: 160 }, skill: { key: 'name', max: 60 }, language: { key: 'name', max: 40 }, achievement: { key: 'text', max: 500 },
+  experience: { key: 'role', max: 120 }, education: { key: 'title', max: 160 }, skill: { key: 'name', max: 60 }, language: { key: 'name', max: 40 }, achievement: { key: 'text', max: 500 }, summary: { key: 'text', max: 600 },
 }
 const KINDS = Object.keys(MAIN_FIELD)
 const STATUSES: readonly unknown[] = ['suggested', 'confirmed', 'corrected']
@@ -26,6 +26,11 @@ export function parseFacts(body: unknown): Fact[] | null {
   }
   return facts
 }
+
+/** ES-554: una línea ligada a una experiencia (lo que la hoja decía bajo su cargo). Va dentro de su experiencia, no suelta. */
+export const isLine = (fact: Pick<Fact, 'kind' | 'value'>) => fact.kind === 'achievement' && Number.isSafeInteger(fact.value.experienceId)
+/** Tope del campo que se corrige: el de una línea (300) es menor que el de un logro suelto (500), como valida el servidor. */
+export const maxOf = (fact: Pick<Fact, 'kind' | 'value'>) => (isLine(fact) ? 300 : MAIN_FIELD[fact.kind].max)
 
 export const mainText = (kind: FactKind, value: FactValue) => String(value[MAIN_FIELD[kind].key] ?? '')
 

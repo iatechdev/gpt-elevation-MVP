@@ -1,13 +1,13 @@
 // ES-468: «Lo que entendimos» (diseño aprobado en ES-466, pantalla 3). La persona confirma, corrige o quita cada dato leído de su hoja; lo decidido se guarda todo junto
 // (todo o nada en el servidor) con «Seguir con lo confirmado». Solo lo confirmado y lo corregido pasan al siguiente paso.
-import { useCallback, useEffect, useId, useRef, useState } from 'react'
-import { useNavigate, useSearchParams } from 'react-router-dom'
+import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from 'react'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { CaminoButton, CaminoScope, StateMessage } from '../components'
 import { NewExperienceForm } from './NewExperienceForm'
 import { useLanguage } from '../../i18n/useLanguage'
 import { readFacts, saveReview, type SaveResult } from './understoodApi'
 import { understoodCopy, type UnderstoodCopy } from './understoodCopy'
-import { MAIN_FIELD, changesOf, correctedValue, counts, detailText, mainText, shownFact, type Decision, type Decisions, type Fact } from './understoodLogic'
+import { changesOf, correctedValue, counts, detailText, isLine, mainText, maxOf, shownFact, type Decision, type Decisions, type Fact } from './understoodLogic'
 import './understood.css'
 
 const RESUMES_PATH = '/app/context/resumes'
@@ -17,9 +17,9 @@ const fill = (text: string, values: Record<string, number>) => text.replace(/\{(
 type Read = { status: 'loading' } | { status: 'error' } | { status: 'ready'; facts: Fact[] }
 type Problem = Exclude<SaveResult['status'], 'saved'> | null
 
-function Item({ l, fact, decision, editing, disabled, onDecide, onEdit }: {
+function Item({ l, fact, decision, editing, disabled, onDecide, onEdit, children }: {
   l: UnderstoodCopy; fact: Fact; decision: Decision | undefined; editing: boolean; disabled: boolean
-  onDecide: (decision: Decision | null) => void; onEdit: (open: boolean) => void
+  onDecide: (decision: Decision | null) => void; onEdit: (open: boolean) => void; children?: ReactNode
 }) {
   const id = useId()
   const shown = shownFact(fact, decision)
@@ -49,11 +49,11 @@ function Item({ l, fact, decision, editing, disabled, onDecide, onEdit }: {
   const chip = shown.status === 'suggested' ? 'cm-chip cm-chip--now' : shown.status === 'removed' ? 'cm-chip cm-chip--off' : 'cm-chip cm-chip--ok'
   return (
     <li className="cm-item" ref={root} data-fact={fact.id} tabIndex={-1}>
-      <p className="cm-item__kind" id={`${id}-kind`}>{l.kinds[fact.kind]}</p>
+      <p className="cm-item__kind" id={`${id}-kind`}>{isLine(fact) ? l.kinds.line : l.kinds[fact.kind]}</p>
       {editing ? <form onSubmit={event => { event.preventDefault(); save() }} noValidate>
         <div className="cm-field">
           <label htmlFor={`${id}-edit`}>{l.editLabel}</label>
-          <textarea id={`${id}-edit`} ref={field} className="cm-input cm-input--edit" rows={3} maxLength={MAIN_FIELD[fact.kind].max} value={draft}
+          <textarea id={`${id}-edit`} ref={field} className="cm-input cm-input--edit" rows={3} maxLength={maxOf(fact)} value={draft}
             aria-describedby={`${id}-kind ${id}-hint${empty ? ` ${id}-err` : ''}`} aria-invalid={empty || undefined}
             onChange={event => { setDraft(event.target.value); setEmpty(false) }}
             onKeyDown={event => { if (event.key === 'Escape') close() }} />
@@ -80,6 +80,7 @@ function Item({ l, fact, decision, editing, disabled, onDecide, onEdit }: {
           </>}
         </div>
       </>}
+      {children}
     </li>
   )
 }
@@ -149,6 +150,17 @@ export function UnderstoodPage() {
     if (result.facts.some(fact => fact.status !== 'suggested' && !fact.needsReview)) navigate('/app/talk'); else setSavedNone(true)
   }
 
+  // ES-554: las líneas van dentro de su experiencia; el resumen de la hoja, primero.
+  const linesOf = (experienceId: number) => facts.filter(fact => isLine(fact) && fact.value.experienceId === experienceId)
+  // una línea cuya experiencia se quitó no se lista suelta
+  const topLevel = facts.filter(fact => !isLine(fact))
+    .sort((a, b) => Number(b.kind === 'summary') - Number(a.kind === 'summary'))
+  const confirmLines = (experienceId: number) => setDecisions(current => {
+    const next: Record<number, Decision> = { ...current }
+    for (const line of linesOf(experienceId)) if (shownFact(line, current[line.id]).status === 'suggested') next[line.id] = { action: 'confirm' }
+    return next
+  })
+  const noLinesYet = facts.some(fact => fact.kind === 'experience' && fact.origin === 'resume') && !facts.some(fact => isLine(fact) || fact.kind === 'summary')
   const empty = read.status === 'ready' && facts.length === 0
   const onAdded = (fact: Fact) => {
     // Se suma a la lista sin recargarla: lo que la persona ya decidió y aún no guardó no se pierde.
@@ -186,9 +198,24 @@ export function UnderstoodPage() {
           {problem && problem !== 'changed' && <StateMessage kind="error" title={l.saveErrorTitle} actions={problem === 'error' ? <CaminoButton variant="secondary" disabled={saving} onClick={() => void go()}>{l.retry}</CaminoButton> : undefined}>
             {problem === 'contact' ? l.contactBody : problem === 'duplicate' ? l.duplicateBody : l.saveErrorBody}
           </StateMessage>}
+          {noLinesYet && <p className="cm-item__origin cm-lines__note">{l.noLinesYet} <Link to={UPLOAD_PATH}>{l.noLinesAction}</Link></p>}
           <ul className="cm-card cm-items" ref={addedItem}>
-            {facts.map(fact => <Item key={`${fact.id}-${fact.version}`} l={l} fact={fact} decision={decisions[fact.id]} editing={editing.has(fact.id)} disabled={saving || problem === 'changed'}
-              onDecide={decision => decide(fact.id, decision)} onEdit={open => edit(fact.id, open)} />)}
+            {topLevel.map(fact => {
+              const lines = fact.kind === 'experience' ? linesOf(fact.id) : []
+              const pending = lines.some(line => shownFact(line, decisions[line.id]).status === 'suggested')
+              return <Item key={`${fact.id}-${fact.version}`} l={l} fact={fact} decision={decisions[fact.id]} editing={editing.has(fact.id)} disabled={saving || problem === 'changed'}
+                onDecide={decision => decide(fact.id, decision)} onEdit={open => edit(fact.id, open)}>
+                {lines.length > 0 && <div className="cm-lines">
+                  <p className="cm-lines__title">{l.linesTitle}</p>
+                  <p className="cm-item__origin">{l.linesNote}</p>
+                  {pending && <div className="cm-actions cm-actions--item"><CaminoButton variant="secondary" disabled={saving || problem === 'changed'} aria-label={`${l.confirmLines}: ${mainText(fact.kind, fact.value)}`} onClick={() => confirmLines(fact.id)}>{l.confirmLines}</CaminoButton></div>}
+                  <ul className="cm-items cm-items--lines" aria-label={`${l.linesTitle}: ${mainText(fact.kind, fact.value)}`}>
+                    {lines.map(line => <Item key={`${line.id}-${line.version}`} l={l} fact={line} decision={decisions[line.id]} editing={editing.has(line.id)} disabled={saving || problem === 'changed'}
+                      onDecide={decision => decide(line.id, decision)} onEdit={open => edit(line.id, open)} />)}
+                  </ul>
+                </div>}
+              </Item>
+            })}
           </ul>
           {problem !== 'changed' && <div className="cm-bottom">
             {!saving && <>

@@ -25,3 +25,9 @@ textarea.cm-input.cm-input--edit { min-height: 5.5rem; }
 .cm-newexp__check { display: flex; align-items: center; gap: .6rem; min-height: var(--elv-touch); margin: 0 0 .6rem; }
 .cm-newexp__check input { width: 1.4rem; height: 1.4rem; accent-color: var(--v7-ind); }
 .cm-add { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; margin: 0 0 1rem; }
+
+/* ES-554: las líneas de una experiencia, dentro de su tarjeta. Mismos tokens; solo sangría y un borde a la izquierda. */
+.cm-lines { display: grid; gap: .4rem; margin-top: .4rem; padding-left: .8rem; border-left: 2px solid var(--v7-line); min-width: 0; }
+.cm-lines__title { font: 600 .9rem var(--v7-font-body, inherit); margin: 0; }
+.cm-items--lines { padding: 0; margin: 0; }
+.cm-lines__note { margin: 0 0 .8rem; }

@@ -109,6 +109,13 @@ function render(model, contactText) {
       const yEnd = doc.y;
       if (block.dates) { doc.font('R').fontSize(SIZE.body).fillColor(COLOR.muted).text(block.dates, MARGIN + width - dateWidth, y0, { width: dateWidth + 1, lineBreak: false }); }
       doc.x = MARGIN; doc.y = yEnd;
+      // ES-554: las líneas confirmadas de la experiencia, como viñetas bajo su cargo.
+      if (Array.isArray(block.lines) && block.lines.length) {
+        const texts = block.lines.map((line) => line.text);
+        room(heightOf(texts[0], width - 11) + 2);
+        doc.font('R').fontSize(SIZE.body).fillColor(COLOR.ink).list(texts, MARGIN, doc.y + 1, { width, bulletRadius: 1.4, textIndent: 11, bulletIndent: 2, lineGap: 1.5 });
+        doc.x = MARGIN;
+      }
     }
     flush();
   }

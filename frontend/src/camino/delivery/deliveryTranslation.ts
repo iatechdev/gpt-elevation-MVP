@@ -81,6 +81,8 @@ export function applyTexts(doc: DeliveryDocument, texts: Map<string, string>): D
     if (block.kind === 'card') { const ev = block.sources.find((x): x is { evidenceId: number; version: number; origin: 'talk' | 'map' } => 'evidenceId' in x); const ck = ev ? [...texts.keys()].find(k => k.startsWith(`c${ev.evidenceId}_`)) : undefined; const ct = ck ? texts.get(ck) : undefined; if (ct !== undefined) block.text = ct; continue } // ES-537: el texto de la tarjeta se traduce por su cuenta
     const id = blockId(block); if (!id) continue
     const t = texts.get(`${id}t`)
+    if (block.kind === 'inline' && block.fromSummary) { if (t !== undefined) block.text = t; continue } // ES-554: el resumen de la hoja sí se traduce
+    if (block.kind === 'entry' && block.lines) block.lines = block.lines.map(line => { const lid = (line.sources[0] as { factId?: number }).factId; const lt = lid === undefined ? undefined : texts.get(`f${lid}t`); return lt === undefined ? line : { ...line, text: lt } }) // ES-554: líneas de la experiencia
     if (t !== undefined) { if (block.kind === 'bullet') block.text = t; else if (block.kind === 'entry' || block.kind === 'story') block.title = t }
     if (block.kind === 'story') block.lines = block.lines.map((line, k) => texts.get(`${id}l${k}`) ?? line)
   }

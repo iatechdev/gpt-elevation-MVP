@@ -49,7 +49,8 @@ function applyExclusions({ usable, backing }, exclude) {
 }
 
 const FACT_LABEL = { experience: (v) => v.role, education: (v) => v.title, skill: (v) => v.name, language: (v) => v.name, achievement: (v) => v.text };
-const sectionOf = (fact) => (fact.kind === 'education' ? (fact.value && fact.value.kind === 'certification' ? 'certification' : 'education') : fact.kind);
+// ES-554: una línea ligada a una experiencia se lista con la experiencia (no en «Logros»).
+const sectionOf = (fact) => (fact.kind === 'education' ? (fact.value && fact.value.kind === 'certification' ? 'certification' : 'education') : fact.kind === 'achievement' && fact.value && fact.value.experienceId ? 'experience' : fact.kind);
 
 /** Todo lo elegible, con su clave y si hoy está excluido. Nivel solo si ya existe en el servidor (SkillAssessment); nunca entra en el documento. */
 function buildSelection({ lang, usable, backing, exclude }) {
