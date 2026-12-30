@@ -124,7 +124,7 @@ test('Los dos: cada PDF se pide con su idioma y solo el inglés lleva la traducc
   const store = src('deliveryStore.tsx'); const page = src('parts/DownloadPage.tsx')
   assert.match(store, /if \(lang === 'en' && tr\.proposal\) out\.translation/)
   assert.match(store, /downloadResume\(lang, contact, extrasFor\(lang\)\)/)
-  assert.match(store, /canDownloadLang = useCallback\(\(lang: DeliveryLang\) => lang === 'es' \|\| trState === 'approved'/)
+  assert.match(store, /canDownloadLang = useCallback\(\(lang: DeliveryLang\) => entryConfirmed && \(lang === 'es' \|\| trState === 'approved'\)/) // ES-553: además exige confirmar lo que entra
   assert.match(page, /void s\.run\('es'\)/); assert.match(page, /void s\.run\('en'\)/)
   assert.match(page, /disabled=\{!s\.canDownloadLang\('en'\) \|\| busy\}/)
 })

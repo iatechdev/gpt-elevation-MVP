@@ -89,16 +89,21 @@ export function Preview({ doc, contact, l, profileText, showOrigins = false }: {
 
 /** ES-543: aviso antes de descargar. Informa, no bloquea: solo cuenta lo que ya está en el documento y en la selección; no infiere fechas ni afirma que la hoja esté completa. */
 export function ReviewNotice({ doc, contact, selection, pages, target, profileOn, contribOn, l }: { doc: DeliveryDocument; contact: Contact; selection: import('../deliveryApi').Selection | null; pages?: number | null; target: 'es' | 'en' | 'both'; profileOn: boolean; contribOn: boolean; l: DeliveryV2Copy }) {
-  const id = useId(); const f = reviewFacts({ doc, contact, selection, pages, target, profileOn, contribOn })
+  const id = useId(); const s = useDelivery(); const f = reviewFacts({ doc, contact, selection, pages, target, profileOn, contribOn })
   const content = [...f.missing.map(k => l.rvMissing[k]), ...(f.leftOut > 0 ? [l.rvLeft(f.leftOut)] : [])].filter(Boolean)
   return (
     <section className="cm-card dl-review" aria-labelledby={`${id}-t`}>
       <h2 className="dl-h2" id={`${id}-t`}>{l.rvTitle}</h2><p className="dl-note">{l.rvLede}</p>
       <dl className="dl-review__list">
+        {s.entry && <div><dt>{l.rvInH}</dt><dd>{l.rvIn(s.entry.x, s.entry.y)} <Link to={`${BASE}/entra`}>{l.rvChange}</Link></dd></div>}
         <div><dt>{l.rvLangH}</dt><dd>{l.rvLang[f.target]}{f.omitted > 0 && <> {l.rvOmitted(f.omitted)}</>}</dd></div>
         <div><dt>{l.rvDatesH}</dt><dd>{f.undated > 0 && <>{l.rvUndated(f.undated)} </>}{l.rvOrder}</dd></div>
         <div><dt>{l.rvContentH}</dt><dd>{content.length > 0 ? content.join(' ') : l.rvNone}</dd></div>
       </dl>
+      {s.entry && <>
+        {s.entryChanged && <div role="status"><StateMessage kind="info" title={l.rvChanged} /></div>}
+        <label className="dl-opt dl-opt--plain"><input type="checkbox" checked={s.entryConfirmed} disabled={s.entry.x === 0} onChange={e => s.confirmEntry(e.target.checked)} /><span>{l.rvConfirm}</span></label>
+      </>}
     </section>
   )
 }
