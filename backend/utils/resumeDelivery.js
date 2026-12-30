@@ -19,6 +19,12 @@ const { unseal, resolveTerms } = require('./deliveryTerms');
 const forbidden = () => new DeliveryError(403, 'delivery_forbidden', 'Acceso no permitido.', 'Access not allowed.');
 const FILENAME = { es: 'hoja-de-vida.pdf', en: 'resume.pdf' };
 
+// ES-552: con la dirección elegida «por revisar», ni vista previa, ni PDF, ni traducción: 409 con un motivo fijo (sin contenido). La persona la revisa sin IA en «Dirección»; nada se cambia solo.
+async function assertDirectionCurrent(userId) {
+  const { directionReview } = require('./directions'); // aquí: este módulo se importa en pruebas puras sin secretos
+  if (await directionReview(userId)) throw new DeliveryError(409, 'direction_for_review', 'Revisa tu dirección antes de ver o descargar tu hoja.', 'Review your direction before previewing or downloading your résumé.');
+}
+
 // Todo en una transacción de lectura: el modelo se arma con una vista coherente de los datos.
 async function readSource(userId, enriched = false) {
   return sequelize.transaction(async (transaction) => {
@@ -65,6 +71,7 @@ async function getDelivery(userId, lang, { enriched = false, options = {}, exclu
   if (!isLang(lang)) throw new DeliveryError(400, 'invalid_language', 'Idioma inválido.', 'Invalid language.');
   const ex = parseExclude(exclude, { csv: true });
   if (ex.size > 0 && !enriched) throw new DeliveryError(400, 'invalid_request', 'Solicitud inválida.', 'Invalid request.'); // la exclusión por línea es del modo enriquecido
+  await assertDirectionCurrent(userId);
   const source = await readSource(userId, enriched);
   const { name, counts } = source;
   const { usable, backing } = applyExclusions(source, ex);
@@ -95,6 +102,7 @@ async function generateResume(userId, body) {
   const contact = normalizeContact(body.contact);
   const ex = parseExclude(body.exclude);
   if (ex.size > 0 && body.enriched !== true) throw badRequest();
+  await assertDirectionCurrent(userId);
   const source = await readSource(userId, body.enriched === true);
   const { name } = source;
   const { usable, backing } = applyExclusions(source, ex);
@@ -124,6 +132,7 @@ async function proposeTranslation(userId, body) {
   if (body.approveAi !== true) throw new ProposalError(403, 'ai_approval_required', 'Aprueba el envío de tu texto a la IA para traducirlo.', 'Approve sending your text to the AI to translate it.');
   const ex = parseExclude(body.exclude);
   if (ex.size > 0 && body.enriched !== true) throw badRequest();
+  await assertDirectionCurrent(userId);
   const source = await readSource(userId, body.enriched === true);
   const { name } = source;
   const { usable, backing } = applyExclusions(source, ex); // lo excluido no entra en los textos que viajan a la IA

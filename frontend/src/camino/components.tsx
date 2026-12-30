@@ -15,9 +15,9 @@ export function CaminoScope({ children, className }: { children: ReactNode; clas
 export type StepState = 'done' | 'now' | 'next' | 'locked'
 
 /** Tarjeta de un paso. El estado llega de fuera; «now» se anuncia con aria-current="step". Va dentro de <StepList> (o de una <ol class="cm-path">). */
-export function StepCard({ number, title, state, children, actions }: { number: number; title: ReactNode; state: StepState; children?: ReactNode; actions?: ReactNode }) {
+export function StepCard({ number, title, state, children, actions, chipLabel }: { number: number; title: ReactNode; state: StepState; children?: ReactNode; actions?: ReactNode; chipLabel?: string }) {
   const { c } = useCaminoCopy()
-  const label = { done: c.stepDone, now: c.stepNow, next: c.stepNext, locked: c.stepLocked }[state]
+  const label = chipLabel ?? { done: c.stepDone, now: c.stepNow, next: c.stepNext, locked: c.stepLocked }[state] // ES-552: «Por revisar» es un «now» con otra etiqueta
   const chip = state === 'done' ? 'cm-chip cm-chip--ok' : state === 'now' ? 'cm-chip cm-chip--now' : state === 'locked' ? 'cm-chip cm-chip--off' : 'cm-chip'
   return (
     <li className={`cm-step cm-step--${state === 'next' ? 'next' : state}`} aria-current={state === 'now' ? 'step' : undefined}>

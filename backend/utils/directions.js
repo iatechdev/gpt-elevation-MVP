@@ -202,6 +202,20 @@ async function readDirections(userId) {
   return { ...base, state: row.sourceHash === sourceHash ? 'ready' : 'for_review', version: row.version, locale: row.locale, generatedAt: row.generatedAt, directions, chosenId: chosen ? chosen.id : null, chosen: chosen ? { id: chosen.id, title: chosen.title } : null };
 }
 
+/**
+ * ES-552 · ¿La dirección ELEGIDA quedó por revisar? Solo lectura, sin IA: hay una elegida que sigue guardada, el permiso está vigente y las entradas (respuestas y capacidades) ya no son las que se leyeron.
+ * Quien no eligió o siguió sin dirección nunca está «por revisar». Es la misma regla de `for_review` de readDirections; la usan el camino (paso 4) y Entrega (vista previa, PDF y traducción).
+ */
+async function directionReview(userId) {
+  const row = await DirectionSuggestion.findOne({ where: { UserId: userId } });
+  if (!row || !row.chosenId || !row.payload || !row.sourceHash) return false;
+  if (!await consent.hasConsent(userId, 'insights_chat')) return false;
+  const stored = parseStored(row);
+  if (!stored || !stored.directions.some((d) => d.id === row.chosenId)) return false;
+  const { sourceHash } = await readInputs(userId, await skillMap.shared.requireCatalog());
+  return row.sourceHash !== sourceHash;
+}
+
 // ---- Generar ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 function parseGenerate(body) {
@@ -308,7 +322,13 @@ async function chooseDirection(userId, rawBody) {
     if (row.sourceHash !== sourceHash) await row.update({ sourceHash });
     return { chosenId: id, title: stored.directions.find((d) => d.id === id).title, decided: true };
   }
-  if (row) await row.update(id === null ? { chosenId: null, decidedAt: null } : { chosenId: id, decidedAt: row.decidedAt || new Date() });
+  if (row && id === null) await row.update({ chosenId: null, decidedAt: null });
+  else if (row) {
+    // ES-552: elegir OTRA de las guardadas es revisar: la persona la eligió viendo lo de hoy, así que queda vigente (se renueva la huella, igual que «Confirmar»). Sin IA, sin gasto.
+    const update = { chosenId: id, decidedAt: row.decidedAt || new Date() };
+    if (row.sourceHash && await consent.hasConsent(userId, 'insights_chat')) update.sourceHash = (await readInputs(userId, await skillMap.shared.requireCatalog())).sourceHash;
+    await row.update(update);
+  }
   const chosen = id && stored ? stored.directions.find((d) => d.id === id) : null;
   return { chosenId: id, title: chosen ? chosen.title : null, decided: id !== null };
 }
@@ -346,5 +366,5 @@ async function revokeForConsent(userId, transaction) {
 
 module.exports = {
   MAX_ANSWERS, MIN_ANSWERS, MAX_DIRECTIONS, MAX_TOKENS, CLAIM_MS, MARKET_TERMS, instructions, validateDirections, hasMarketTerm, hasGenderOrAgeMark, GENDER_TERMS, hasUnknownProperNoun, directionId,
-  confirmedCapacities, readDirections, generateDirections, chooseDirection, skipDirections, deleteDirections, revokeForConsent,
+  confirmedCapacities, readDirections, directionReview, generateDirections, chooseDirection, skipDirections, deleteDirections, revokeForConsent,
 };

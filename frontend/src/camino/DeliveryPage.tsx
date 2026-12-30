@@ -16,11 +16,11 @@ function Foot() { const { l } = useV2(); return <p className="dl-note dl-foot">{
 
 export function DeliveryPage() {
   return (
-    <DeliveryProvider>
-      <CaminoScope>
-        <DirectionProvider>
+    <CaminoScope>
+      <DirectionProvider>
         <div className="cm-page">
           <DirectionGate>
+          <DeliveryProvider>{/* ES-552: la lectura de Entrega empieza solo cuando la dirección no está por revisar (el servidor responde 409 si no) */}
           <Routes>
             <Route index element={<Navigate to="entra" replace />} />
             <Route path="entra" element={<WhatGoesIn />} />
@@ -30,11 +30,11 @@ export function DeliveryPage() {
             <Route path="traduccion" element={<ReviewPage />} />
             <Route path="*" element={<Navigate to="entra" replace />} />
           </Routes>
+          </DeliveryProvider>
           </DirectionGate>
           <Foot />
         </div>
-        </DirectionProvider>
-      </CaminoScope>
-    </DeliveryProvider>
+      </DirectionProvider>
+    </CaminoScope>
   )
 }

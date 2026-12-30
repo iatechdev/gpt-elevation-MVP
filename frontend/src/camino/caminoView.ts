@@ -13,6 +13,7 @@ export function trackerSteps(c: CaminoCopy, camino: Camino): TrackerStep[] {
 
 export function stepBody(c: CaminoCopy, step: CaminoStep): string {
   if (step.state === 'done') return { resume: c.doneResume, talk: c.doneTalk, map: c.doneMap, direction: c.doneDirection, delivery: c.doneDelivery }[step.key]
+  if (step.reason === 'for_review') return c.reviewDirectionBody // ES-552
   if (step.reason === 'nothing_confirmed') return step.state === 'blocked' ? c.blockedNothing : c.nowNothing
   if (step.state === 'now') return { resume: c.aboutResume, talk: c.aboutTalk, map: c.aboutMap, direction: c.aboutDirection, delivery: c.aboutDelivery }[step.key]
   return { waits_for_resume: c.waitsResume, waits_for_talk: c.waitsTalk, waits_for_map: c.waitsMap, waits_for_direction: c.waitsDirection }[step.reason ?? 'waits_for_resume']
