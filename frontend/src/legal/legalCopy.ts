@@ -17,7 +17,7 @@ const VERSION_NUMBER = TERMS_VERSION.replace('piloto-', '')
 const privacyEs: LegalContent = {
   title: 'Aviso de privacidad',
   draft: `Versión piloto ${VERSION_NUMBER} · sin revisión legal`,
-  updated: 'Última actualización: 28 de diciembre de 2026',
+  updated: 'Última actualización: 30 de diciembre de 2026',
   also: 'Ver también', alsoLink: 'Términos de uso', backToRegister: 'Volver a crear cuenta', newTab: 'se abre en una pestaña nueva',
   sections: [
     { heading: 'Etapa de piloto', paragraphs: ['Elevation está en una etapa de piloto: puede cambiar y todavía estamos completando algunas protecciones. Este aviso dice lo que la plataforma hace hoy.'] },
@@ -26,16 +26,17 @@ const privacyEs: LegalContent = {
     { heading: 'Solo para mayores de 18', paragraphs: ['Elevation es solo para personas de 18 años o más. No crees una cuenta si eres menor.'] },
     { heading: 'Qué datos tratamos', bullets: [
       '**De tu cuenta:** nombre, correo y contraseña (la contraseña se guarda como un resumen irreversible —hash—, nunca en texto legible), y la versión de este aviso que aceptaste con su fecha.',
-      '**De lo que haces en la plataforma:** tus conversaciones, tu diario, tu ánimo, tus evidencias, tu mapa de habilidades, las hojas de vida que subas, tus respuestas de emparejamiento y el registro de uso de la IA (cuántas veces se usa, no su contenido).',
+      '**De lo que haces en la plataforma:** tus conversaciones, tu diario, tu ánimo, tus evidencias, tu mapa de habilidades, las hojas de vida que subas, tus respuestas de emparejamiento y el registro de uso de la IA (cuántas veces se usa, no su contenido). En «Hablar» guardamos además el objetivo que elijas o escribas, la experiencia desde la que empiezas, los resúmenes que hace la IA y lo que confirmes o corrijas de ellos.',
       'Te pedimos no escribir datos de salud ni de otras personas. Tu ánimo y lo que escribas pueden revelar información sobre tu salud.'] },
     { heading: 'Para qué los usamos', paragraphs: ['Para darte el acompañamiento, el mapa de habilidades y los experimentos, mantener tu cuenta segura y atender tus solicitudes. **No vendemos tus datos ni los usamos para publicidad.**'] },
     { heading: 'Qué recibe la inteligencia artificial', paragraphs: ['Las respuestas del asistente las genera un modelo de lenguaje de un proveedor externo, **Anthropic (api.anthropic.com)**. Al usar el chat, aceptas que su contenido se envíe a Anthropic para generar la respuesta. Para cada función enviamos esto:'] },
     { bullets: [
       '**Chat:** hasta tus últimos 20 mensajes de la conversación y las entradas de diario que tú elijas para esa conversación (hasta 3). Antes de enviar, enmascaramos claves y tokens que hayas pegado.',
       '**Si un mensaje tuyo muestra un indicio grave de crisis,** ese turno no se envía al modelo: te respondemos con un mensaje de seguridad fijo. El detector puede equivocarse, y los mensajes con un malestar menos grave sí se envían.',
-      '**Hablar:** hasta tus últimos 20 mensajes de esa conversación y lo que confirmaste de tu hoja de vida, para proponerte la siguiente pregunta. No tiene un permiso de IA aparte: se activa al usarlo.',
-      '**Respaldos de tu mapa (solo con tu permiso de IA sobre «Hablar»):** tus últimas 20 respuestas, sin los mensajes de crisis, las preguntas saltadas ni las pausas, y lo que confirmaste de tu hoja de vida.',
-      '**Sugerencias de dirección (mismo permiso):** tus últimas 20 respuestas, con las mismas exclusiones, y los nombres de tus capacidades confirmadas. El resultado se guarda cifrado, con citas textuales tuyas.',
+      '**Hablar:** hasta tus últimos 20 mensajes de esa conversación, el objetivo que elegiste o escribiste, lo que confirmaste de tu hoja de vida (si eliges una experiencia, solo esa; si eliges no usar tu historial, nada de él) y tus correcciones a los resúmenes, para proponerte la siguiente pregunta. No tiene un permiso de IA aparte: se activa al usarlo. Si tu objetivo o una corrección muestran un indicio de crisis, no los guardamos ni los enviamos.',
+      '**Ejemplos de tu mapa (solo con tu permiso de IA sobre «Hablar»):** tus últimas 20 respuestas, con las correcciones que hayas hecho a sus resúmenes, sin los mensajes de crisis, las preguntas saltadas ni las pausas, y lo que confirmaste de tu hoja de vida.',
+      '**Sugerencias de dirección (mismo permiso):** tus últimas 20 respuestas, con las mismas correcciones y exclusiones, y los nombres de tus capacidades confirmadas. El resultado se guarda cifrado, con citas textuales tuyas.',
+      '**Traducción de tu hoja de vida (solo si la apruebas, cada vez):** los textos de la hoja que vas a descargar, como cargos, títulos y logros. No enviamos tus datos de contacto ni los campos de empresa, institución, ciudad o fechas. Si escribiste alguno de esos datos dentro de un logro, viaja con ese texto. No guardamos la traducción propuesta.',
       '**Recomendaciones de bienestar:** un resumen de tus últimos 7 registros de ánimo (cuántos hay, promedio y tendencia), sin texto tuyo.',
       '**Análisis de habilidades a partir de tus evidencias:** solo cuando tú lo pides, las evidencias que confirmaste y la rúbrica del catálogo.',
       '**Lectura de tus fuentes (solo si lo autorizas, fuente por fuente):** hasta 20 mensajes de tu chat, hasta 10 entradas de tu diario o el texto de tu hoja de vida, para proponerte ideas.',
@@ -64,7 +65,7 @@ const privacyEs: LegalContent = {
 const privacyEn: LegalContent = {
   title: 'Privacy notice',
   draft: `Pilot version ${VERSION_NUMBER} · not legally reviewed`,
-  updated: 'Last updated: December 28, 2026',
+  updated: 'Last updated: December 30, 2026',
   also: 'See also', alsoLink: 'Terms of use', backToRegister: 'Back to create account', newTab: 'opens in a new tab',
   sections: [
     { heading: 'Pilot stage', paragraphs: ['Elevation is in a pilot stage: it may change and we are still completing some protections. This notice describes what the platform does today.'] },
@@ -73,16 +74,17 @@ const privacyEn: LegalContent = {
     { heading: 'Adults only (18+)', paragraphs: ['Elevation is only for people aged 18 or older. Do not create an account if you are under 18.'] },
     { heading: 'What data we process', bullets: [
       '**From your account:** name, email and password (the password is stored as an irreversible digest —a hash—, never in readable text), and the version of this notice you accepted with its date.',
-      '**From what you do on the platform:** your conversations, your journal, your mood, your evidence, your skills map, the résumés you upload, your matching answers and a record of AI usage (how many times it is used, not its content).',
+      '**From what you do on the platform:** your conversations, your journal, your mood, your evidence, your skills map, the résumés you upload, your matching answers and a record of AI usage (how many times it is used, not its content). In “Talk” we also keep the goal you choose or write, the experience you start from, the summaries the AI writes and what you confirm or correct in them.',
       'Please do not write health information or other people’s details. Your mood and what you write may reveal information about your health.'] },
     { heading: 'What we use it for', paragraphs: ['To give you the support, the skills map and the experiments, to keep your account secure and to answer your requests. **We do not sell your data or use it for advertising.**'] },
     { heading: 'What the artificial intelligence receives', paragraphs: ['The assistant’s replies are generated by a language model from an external provider, **Anthropic (api.anthropic.com)**. By using the chat, you accept that its content is sent to Anthropic to generate the reply. For each feature we send this:'] },
     { bullets: [
       '**Chat:** up to your last 20 messages of the conversation and the journal entries you choose for that conversation (up to 3). Before sending, we mask keys and tokens you may have pasted.',
       '**If a message of yours shows a serious sign of crisis,** that turn is not sent to the model: we reply with a fixed safety message. The detector can be wrong, and messages showing less serious distress are sent.',
-      '**Talk:** up to your last 20 messages in that conversation and what you confirmed from your résumé, to suggest the next question. It has no separate AI permission: it starts when you use it.',
-      '**Support for your map (only with your AI permission for Talk):** your last 20 answers, without crisis messages, skipped questions or pauses, and what you confirmed from your résumé.',
-      '**Direction suggestions (same permission):** your last 20 answers, with the same exclusions, and the names of your confirmed capabilities. The result is stored encrypted, with literal quotes from you.',
+      '**Talk:** up to your last 20 messages in that conversation, the goal you chose or wrote, what you confirmed from your résumé (if you choose one experience, only that one; if you choose not to use your history, none of it) and your corrections to the summaries, to suggest the next question. It has no separate AI permission: it starts when you use it. If your goal or a correction shows a sign of crisis, we do not save or send it.',
+      '**Examples for your map (only with your AI permission for Talk):** your last 20 answers, with the corrections you made to their summaries, without crisis messages, skipped questions or pauses, and what you confirmed from your résumé.',
+      '**Direction suggestions (same permission):** your last 20 answers, with the same corrections and exclusions, and the names of your confirmed capabilities. The result is stored encrypted, with literal quotes from you.',
+      '**Résumé translation (only if you approve it, each time):** the texts of the résumé you are about to download, such as job titles, degrees and achievements. We do not send your contact details or the company, institution, city or date fields. If you typed any of those inside an achievement, it goes with that text. We do not store the proposed translation.',
       '**Wellbeing suggestions:** a summary of your last 7 mood entries (how many there are, average and trend), with no text of yours.',
       '**Skills analysis from your evidence:** only when you ask for it, the evidence you confirmed and the catalog rubric.',
       '**Reading your sources (only if you allow it, source by source):** up to 20 messages from your chat, up to 10 entries from your journal or the text of your résumé, to suggest ideas to you.',

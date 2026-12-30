@@ -9,7 +9,7 @@ const read = path => readFileSync(new URL(path, import.meta.url), 'utf8')
 const flat = doc => doc.sections.map(section => [section.heading, ...(section.bullets ?? []), ...(section.paragraphs ?? [])].join('\n')).join('\n')
 
 test('ES-337/ES-452: la versión es la del piloto en cliente y servidor', () => {
-  assert.equal(TERMS_VERSION, 'piloto-0.3'); assert.match(read('../../backend/utils/terms.js'), /version: 'piloto-0\.3', required: true/)
+  assert.equal(TERMS_VERSION, 'piloto-0.4'); assert.match(read('../../backend/utils/terms.js'), /version: 'piloto-0\.4', required: true/)
 })
 
 test('ES-337: el aviso ES/EN enumera cada flujo que envía datos al modelo, con sus límites', () => {
@@ -53,13 +53,13 @@ test('ES-337/ES-452: «Cambios» dice que se guarda la versión aceptada y que h
 
 test('ES-545: el aviso describe Hablar, respaldos del mapa, dirección y el efecto de retirar permisos (texto aprobado en los comentarios 13526 y 13528)', () => {
   const es = flat(LEGAL.es.privacy), en = flat(LEGAL.en.privacy)
-  for (const t of ['**Hablar:** hasta tus últimos 20 mensajes de esa conversación y lo que confirmaste de tu hoja de vida, para proponerte la siguiente pregunta. No tiene un permiso de IA aparte: se activa al usarlo.',
-    '**Respaldos de tu mapa (solo con tu permiso de IA sobre «Hablar»):** tus últimas 20 respuestas, sin los mensajes de crisis, las preguntas saltadas ni las pausas, y lo que confirmaste de tu hoja de vida.',
-    '**Sugerencias de dirección (mismo permiso):** tus últimas 20 respuestas, con las mismas exclusiones, y los nombres de tus capacidades confirmadas. El resultado se guarda cifrado, con citas textuales tuyas.',
+  for (const t of ['**Hablar:** hasta tus últimos 20 mensajes de esa conversación, el objetivo que elegiste o escribiste, lo que confirmaste de tu hoja de vida (si eliges una experiencia, solo esa; si eliges no usar tu historial, nada de él) y tus correcciones a los resúmenes, para proponerte la siguiente pregunta. No tiene un permiso de IA aparte: se activa al usarlo. Si tu objetivo o una corrección muestran un indicio de crisis, no los guardamos ni los enviamos.',
+    '**Ejemplos de tu mapa (solo con tu permiso de IA sobre «Hablar»):** tus últimas 20 respuestas, con las correcciones que hayas hecho a sus resúmenes, sin los mensajes de crisis, las preguntas saltadas ni las pausas, y lo que confirmaste de tu hoja de vida.',
+    '**Sugerencias de dirección (mismo permiso):** tus últimas 20 respuestas, con las mismas correcciones y exclusiones, y los nombres de tus capacidades confirmadas. El resultado se guarda cifrado, con citas textuales tuyas.',
     'Si retiras el permiso de IA sobre «Hablar», borramos las sugerencias de dirección y lo que salió de él queda marcado para revisión; no se generan propuestas nuevas hasta que lo autorices otra vez. Si retiras el permiso de lectura de la hoja de vida, borramos todas tus hojas de vida y lo que dependía de ellas queda para revisión.']) assert.ok(es.includes(t), t.slice(0, 40))
-  for (const t of ['**Talk:** up to your last 20 messages in that conversation and what you confirmed from your résumé, to suggest the next question. It has no separate AI permission: it starts when you use it.',
-    '**Support for your map (only with your AI permission for Talk):** your last 20 answers, without crisis messages, skipped questions or pauses, and what you confirmed from your résumé.',
-    '**Direction suggestions (same permission):** your last 20 answers, with the same exclusions, and the names of your confirmed capabilities. The result is stored encrypted, with literal quotes from you.',
+  for (const t of ['**Talk:** up to your last 20 messages in that conversation, the goal you chose or wrote, what you confirmed from your résumé (if you choose one experience, only that one; if you choose not to use your history, none of it) and your corrections to the summaries, to suggest the next question. It has no separate AI permission: it starts when you use it. If your goal or a correction shows a sign of crisis, we do not save or send it.',
+    '**Examples for your map (only with your AI permission for Talk):** your last 20 answers, with the corrections you made to their summaries, without crisis messages, skipped questions or pauses, and what you confirmed from your résumé.',
+    '**Direction suggestions (same permission):** your last 20 answers, with the same corrections and exclusions, and the names of your confirmed capabilities. The result is stored encrypted, with literal quotes from you.',
     'If you withdraw the AI permission for Talk, we delete the direction suggestions and what came from it is marked for review; no new proposals are generated until you allow it again. If you withdraw the résumé reading permission, we delete all your résumés and whatever depended on them is marked for review.']) assert.ok(en.includes(t), t.slice(0, 40))
-  assert.match(LEGAL.es.privacy.updated, /28 de diciembre de 2026/); assert.match(LEGAL.en.privacy.updated, /December 28, 2026/)
+  assert.match(LEGAL.es.privacy.updated, /30 de diciembre de 2026/); assert.match(LEGAL.en.privacy.updated, /December 30, 2026/)
 })
