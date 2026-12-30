@@ -33,8 +33,11 @@ async function mapStepSignal(userId) {
 }
 
 // Paso 4 · Dirección (ES-513): listo cuando la persona DECIDIÓ: eligió una dirección o pulsó «Seguir sin dirección». Ver sugerencias no basta, y no exige IA ni permiso (siempre hay salida). Solo lee una marca de fecha.
+// ES-552: con la dirección elegida «por revisar» (respuestas o mapa cambiaron desde que la eligió) el paso NO está hecho: 'for_review'. Quien no eligió o siguió sin dirección no pasa por aquí.
 async function directionStepSignal(userId) {
-  return (await exists(DirectionSuggestion, { UserId: userId, decidedAt: { [Op.ne]: null } })) ? 'done' : 'none';
+  if (!(await exists(DirectionSuggestion, { UserId: userId, decidedAt: { [Op.ne]: null } }))) return 'none';
+  const { directionReview } = require('./directions'); // aquí y no arriba: este módulo se importa en pruebas puras sin secretos
+  return (await directionReview(userId)) ? 'for_review' : 'done';
 }
 
 // Paso 5 · Entrega (ES-471): listo con al menos un PDF generado sin error (ResumeDelivery, solo fecha y número de veces; no se sabe si la persona lo abrió).
@@ -51,7 +54,7 @@ function buildSteps(signals) {
   const current = KEYS.findIndex((key) => signals[key] !== 'done');
   const steps = KEYS.map((key, index) => {
     if (signals[key] === 'done') return { key, state: 'done', reason: null };
-    if (index === current) return { key, state: 'now', reason: signals[key] === 'nothing_confirmed' ? 'nothing_confirmed' : null };
+    if (index === current) return { key, state: 'now', reason: signals[key] === 'nothing_confirmed' || signals[key] === 'for_review' ? signals[key] : null };
     if (index === current + 1 && signals[KEYS[current]] === 'nothing_confirmed') return { key, state: 'blocked', reason: 'nothing_confirmed' };
     return { key, state: 'pending', reason: `waits_for_${KEYS[index - 1]}` };
   });

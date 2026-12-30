@@ -6,7 +6,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import { CaminoButton, StateMessage } from '../components'
 import { STEP_ROUTES } from '../caminoApi'
 import { useLanguage } from '../../i18n/useLanguage'
-import { readDirecciones, skipDirecciones } from '../../skill-map/direccion/direccionApi'
+import { confirmDireccion, readDirecciones, skipDirecciones } from '../../skill-map/direccion/direccionApi'
 import { DirectionContext, focusSentence, useDirection, type DirectionInfo } from './directionContext'
 import { v2Copy } from './deliveryV2Copy'
 import { direccionCopy, type DireccionCopy } from '../../skill-map/direccion/direccionCopy'
@@ -19,18 +19,25 @@ export function DirectionProvider({ children }: { children: ReactNode }) {
   const [info, setInfo] = useState<DirectionInfo>({ status: 'loading', decided: false, chosen: null })
   const alive = useRef(true)
   useEffect(() => { alive.current = true; return () => { alive.current = false } }, [])
+  const [attempt, setAttempt] = useState(0)
+  const retry = useCallback(() => { setInfo({ status: 'loading', decided: false, chosen: null }); setAttempt(n => n + 1) }, [])
   useEffect(() => {
     const controller = new AbortController()
     readDirecciones({ baseUrl: backend, token: readToken(), signal: controller.signal }).then(
       state => { if (!controller.signal.aborted) { const chosen = state.directions.find(d => d.id === state.chosenId); setInfo({ status: 'ready', decided: state.decided, chosen: chosen ? { id: chosen.id, title: chosen.title } : null, stale: Boolean(chosen) && state.state === 'for_review' && state.consent }) } },
-      () => { if (!controller.signal.aborted) setInfo({ status: 'unknown', decided: true, chosen: null }) }, // sin lectura no se bloquea Entrega
+      () => { if (!controller.signal.aborted) setInfo({ status: 'unknown', decided: true, chosen: null }) }, // ES-552: sin poder comprobar la dirección tampoco se muestra Entrega (el servidor la exige igual): error con «Reintentar»
     )
     return () => controller.abort()
-  }, [])
+  }, [attempt])
   const skip = useCallback(async () => {
     try { await skipDirecciones({ baseUrl: backend, token: readToken() }); if (alive.current) setInfo({ status: 'ready', decided: true, chosen: null }); return true } catch { return false }
   }, [])
-  const value = useMemo(() => ({ info, skip }), [info, skip])
+  // ES-552: «Sigue vigente» (sin IA, sin gasto): renueva lo que la persona vio; si falla, nada cambia.
+  const confirm = useCallback(async () => {
+    if (!info.chosen) return false
+    try { await confirmDireccion({ baseUrl: backend, token: readToken() }, info.chosen.id); if (alive.current) setInfo(prev => ({ ...prev, stale: false })); return true } catch { return false }
+  }, [info.chosen])
+  const value = useMemo(() => ({ info, skip, confirm, retry }), [info, skip, confirm, retry])
   return <DirectionContext.Provider value={value}>{children}</DirectionContext.Provider>
 }
 
@@ -38,15 +45,26 @@ const useCopy = (): { c: DireccionCopy; lang: 'es' | 'en' } => { const { lang } 
 
 /** Mientras no haya decisión, Entrega espera: se muestra esto y no las partes. */
 export function DirectionGate({ children }: { children: ReactNode }) {
-  const { info, skip } = useDirection(); const { c, lang } = useCopy()
-  const [busy, setBusy] = useState(false); const [failed, setFailed] = useState(false)
+  const { info, skip, confirm, retry } = useDirection(); const { c, lang } = useCopy()
+  const [busy, setBusy] = useState<'' | 'confirm' | 'skip'>(''); const [failed, setFailed] = useState(false)
   const head = <><p className="cm-eyebrow">{v2Copy[lang].eyebrow}</p><h1 className="cm-h1">{c.gateH1}</h1></> // ES-517: título y «Paso 5 de 5» también mientras Entrega espera
   if (info.status === 'loading') return <>{head}<StateMessage kind="loading" title={c.working} /></>
+  if (info.status === 'unknown') return <>{head}<StateMessage kind="error" title={c.blockErrT} actions={<CaminoButton onClick={retry}>{c.retry}</CaminoButton>}>{c.errB}</StateMessage></>
+  if (info.chosen && info.stale) { // ES-552: la elegida quedó por revisar → no se ve ni se descarga nada hasta resolverlo (sin IA); el servidor también lo exige (409)
+    const run = (kind: 'confirm' | 'skip') => { setBusy(kind); setFailed(false); void (kind === 'confirm' ? confirm() : skip()).then(ok => { setBusy(''); setFailed(!ok) }) }
+    return (
+      <>{head}<StateMessage kind="info" title={c.blockT} actions={<>
+        <CaminoButton busy={busy === 'confirm'} onClick={() => run('confirm')}>{c.stillRight}</CaminoButton>
+        <CaminoButton variant="secondary" to={STEP_ROUTES.direction}>{c.pickOther}</CaminoButton>
+        <CaminoButton variant="secondary" busy={busy === 'skip'} onClick={() => run('skip')}>{c.skipBtn}</CaminoButton>
+      </>}>{c.blockB.replace('{title}', info.chosen.title)}{failed ? ` ${c.cfErrB}` : ''}</StateMessage></>
+    )
+  }
   if (info.decided) return <>{children}</>
   return (
     <>{head}<StateMessage kind="info" title={c.gateT} actions={<>
       <CaminoButton to={STEP_ROUTES.direction}>{c.gateGo}</CaminoButton>
-      <CaminoButton variant="secondary" busy={busy} onClick={() => { setBusy(true); setFailed(false); void skip().then(ok => { setBusy(false); setFailed(!ok) }) }}>{c.skipBtn}</CaminoButton>
+      <CaminoButton variant="secondary" busy={busy === 'skip'} onClick={() => { setBusy('skip'); setFailed(false); void skip().then(ok => { setBusy(''); setFailed(!ok) }) }}>{c.skipBtn}</CaminoButton>
     </>}>{c.gateB}{failed ? ` ${c.errB}` : ''}</StateMessage></>
   )
 }
@@ -55,7 +73,6 @@ export function DirectionGate({ children }: { children: ReactNode }) {
 export function DirectionNotice() {
   const { info } = useDirection(); const { c } = useCopy()
   if (info.status !== 'ready') return null
-  if (info.chosen && info.stale) return <StateMessage kind="info" title={`${c.delStaleT}: ${info.chosen.title}`} actions={<CaminoButton variant="secondary" to={STEP_ROUTES.direction}>{c.delReview}</CaminoButton>}>{c.delStaleB}</StateMessage> // ES-539
   return info.chosen
     ? <StateMessage kind="saved" title={`${c.delChosen}: ${info.chosen.title}`} actions={<CaminoButton variant="secondary" to={STEP_ROUTES.direction}>{c.delChange}</CaminoButton>} />
     : <StateMessage kind="info" title={c.delNone} actions={<CaminoButton variant="secondary" to={STEP_ROUTES.direction}>{c.ask}</CaminoButton>} />

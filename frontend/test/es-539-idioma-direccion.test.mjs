@@ -48,8 +48,8 @@ test('dirección: por revisar, «Dirección» no dice «elegida» en verde y Ent
   assert.match(page, /\{stale\s*\n?\s*\? <StateMessage kind="info" title=\{c\.staleT\}/, 'el aviso de revisión va en lugar del mensaje verde')
   assert.match(page, /confirmDireccion\(opts\(\), data\.chosenId\)/); assert.match(page, /review[^\n]*state = 'ready'/) // elegir otra estando por revisar también confirma
   assert.match(del, /stale: Boolean\(chosen\) && state\.state === 'for_review' && state\.consent/)
-  assert.match(del, /info\.chosen && info\.stale\) return <StateMessage kind="info"/); assert.match(del, /info\.chosen \|\| info\.stale\) return null/)
-  assert.match(del, /DirectionGate/); assert.doesNotMatch(del, /stale[^\n]*decided: false/, 'por revisar no bloquea Entrega')
+  assert.match(del, /info\.chosen && info\.stale\) \{/); assert.match(del, /info\.chosen \|\| info\.stale\) return null/)
+  assert.match(del, /DirectionGate/); assert.match(del, /c\.blockT/, 'ES-552: por revisar SÍ bloquea Entrega (ver es-552-direccion-revisar.test.mjs)')
 })
 
 test('O589-1: tras «Actualizar» el aviso con botón se ve en la pantalla de cambios y nunca cambia solo', () => {

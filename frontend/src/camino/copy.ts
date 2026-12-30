@@ -2,7 +2,8 @@
 // y siguen sujetos a la revisión de tono con la guía Brújula antes de QA. El inglés es borrador.
 const es = {
   // estados de un paso
-  stepDone: 'Listo', stepNow: 'En curso', stepNext: 'Pendiente', stepLocked: 'Bloqueado', step: 'Paso',
+  stepDone: 'Listo', stepNow: 'En curso', stepNext: 'Pendiente', stepLocked: 'Bloqueado', stepReview: 'Por revisar', step: 'Paso', // ES-552: la dirección elegida cambió de contexto
+  reviewDirectionBody: 'Tu dirección quedó por revisar: lo que contaste o tu mapa cambió. Confírmala, elige otra o sigue sin dirección.', reviewDirectionBtn: 'Revisar dirección',
   // indicador de pasos
   trackerLabel: 'Tu camino', trackerOf: 'de', trackerDone: 'Hecho:', trackerNext: 'Sigue', // ES-506: «Sigue: Hablar» en el indicador compacto (maqueta ES-466)
   // estados genéricos
@@ -58,7 +59,8 @@ const es = {
   whoSees: '¿Quién ve mi información?', whoSeesBody: 'Tu hoja de vida y tus conversaciones son privadas. Una IA te ayuda a procesarlas y tú decides qué compartes.',
 }
 const en: typeof es = {
-  stepDone: 'Done', stepNow: 'In progress', stepNext: 'Not started', stepLocked: 'Blocked', step: 'Step',
+  stepDone: 'Done', stepNow: 'In progress', stepNext: 'Not started', stepLocked: 'Blocked', stepReview: 'To review', step: 'Step',
+  reviewDirectionBody: 'Your direction needs a review: what you shared or your map changed. Confirm it, pick another, or continue without one.', reviewDirectionBtn: 'Review direction',
   trackerLabel: 'Your path', trackerOf: 'of', trackerDone: 'Done:', trackerNext: 'Next',
   loadingDefault: 'Loading…', savedDefault: 'Saved.', errorDefault: 'We could not complete this.', retry: 'Try again', working: 'One moment…',
   offerLabel: 'Job posting (optional)',

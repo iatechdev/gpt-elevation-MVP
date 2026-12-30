@@ -1,7 +1,7 @@
 // ES-467: lectura del estado del camino. El estado lo calcula el servidor; aquí solo se comprueba la forma de la respuesta.
 export type StepKey = 'resume' | 'talk' | 'map' | 'direction' | 'delivery'
 export type ServerStepState = 'done' | 'now' | 'pending' | 'blocked'
-export type StepReason = null | 'nothing_confirmed' | 'waits_for_resume' | 'waits_for_talk' | 'waits_for_map' | 'waits_for_direction'
+export type StepReason = null | 'nothing_confirmed' | 'for_review' | 'waits_for_resume' | 'waits_for_talk' | 'waits_for_map' | 'waits_for_direction'
 export type CaminoStep = { key: StepKey; state: ServerStepState; reason: StepReason }
 export type Camino = { steps: CaminoStep[]; next: StepKey | null }
 
@@ -16,7 +16,7 @@ export const MAP_CONFIRM_ROUTE = '/app/skill-map/confirmar'
 /** ES-468: adonde lleva el paso 1 cuando ya hay hoja pero ningún dato confirmado. */
 export const REVIEW_ROUTE = '/app/context/resumes/review'
 const STATES: readonly string[] = ['done', 'now', 'pending', 'blocked']
-const REASONS: readonly unknown[] = [null, 'nothing_confirmed', 'waits_for_resume', 'waits_for_talk', 'waits_for_map', 'waits_for_direction']
+const REASONS: readonly unknown[] = [null, 'nothing_confirmed', 'for_review', 'waits_for_resume', 'waits_for_talk', 'waits_for_map', 'waits_for_direction']
 
 /** Devuelve el camino o null si la respuesta no tiene la forma esperada (se trata como error: nunca se inventa un paso). */
 export function parseCamino(value: unknown): Camino | null {

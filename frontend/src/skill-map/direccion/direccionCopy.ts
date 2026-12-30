@@ -72,6 +72,7 @@ export type DireccionCopy = {
   staleT: string; staleB: string; confirm: string; confirmedT: string; cfErrT: string; cfErrB: string; cfChgT: string; cfChgB: string; cfReload: string // ES-539 (O589-2): fallos al CONFIRMAR, sin IA; textos nuevos para revisión del PO
   // ES-539: textos nuevos (revisión del PO): dirección elegida por revisar en «Dirección»
   delStaleT: string; delStaleB: string; delReview: string // ES-539: ídem en Entrega
+  blockT: string; blockB: string; stillRight: string; pickOther: string; blockErrT: string // ES-552: Entrega BLOQUEADA con la dirección por revisar ({title} se reemplaza)
   gateH1: string // ES-517: texto nuevo, título de «Entrega» mientras falta decidir la dirección
 }
 export const direccionCopy: Record<'es' | 'en', DireccionCopy> = {
@@ -145,6 +146,11 @@ export const direccionCopy: Record<'es' | 'en', DireccionCopy> = {
     delStaleT: "Tu dirección está por revisar",
     delStaleB: "Tus respuestas o tu mapa cambiaron después de elegirla. Confírmala antes de usarla.",
     delReview: "Revisar dirección",
+    blockT: "Revisa tu dirección antes de ver o descargar tu hoja",
+    blockB: "Desde que la elegiste (“{title}”), lo que contaste o tu mapa cambió. No la cambiamos por ti.",
+    stillRight: "Sigue vigente",
+    pickOther: "Elegir otra",
+    blockErrT: "No pudimos comprobar tu dirección",
     delChosen: "Dirección elegida",
     delNone: "Sin dirección: tu hoja sale sin enfoque. Puedes elegir una cuando quieras.",
     delChange: "Cambiar dirección",
@@ -231,6 +237,11 @@ export const direccionCopy: Record<'es' | 'en', DireccionCopy> = {
     delStaleT: "Your direction needs review",
     delStaleB: "Your answers or your map changed after you chose it. Confirm it before using it.",
     delReview: "Review direction",
+    blockT: "Review your direction before previewing or downloading your résumé",
+    blockB: "Since you chose it (“{title}”), what you shared or your map changed. We did not change it for you.",
+    stillRight: "Still right",
+    pickOther: "Pick another",
+    blockErrT: "We could not check your direction",
     delChosen: "Chosen direction",
     delNone: "No direction: your résumé comes out without a focus. You can choose one any time.",
     delChange: "Change direction",

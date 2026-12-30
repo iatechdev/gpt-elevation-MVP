@@ -27,11 +27,11 @@ function Ready({ c, camino, refreshKey }: { c: CaminoCopy; camino: Camino; refre
           const action = step.key === camino.next
             ? step.key === 'map'
               ? (pending !== null && pending > 0 ? <CaminoButton to={MAP_CONFIRM_ROUTE}>{c.confirmBackings}</CaminoButton> : <CaminoButton to={MAP_BUILD_ROUTE}>{c.continue}</CaminoButton>)
-              : <CaminoButton to={step.reason === 'nothing_confirmed' ? REVIEW_ROUTE : STEP_ROUTES[step.key]}>{step.reason === 'nothing_confirmed' ? c.reviewAgain : c.continue}</CaminoButton>
+              : <CaminoButton to={step.reason === 'nothing_confirmed' ? REVIEW_ROUTE : STEP_ROUTES[step.key]}>{step.reason === 'nothing_confirmed' ? c.reviewAgain : step.reason === 'for_review' ? c.reviewDirectionBtn : c.continue}</CaminoButton>
             : step.key === 'map' && step.state === 'done' ? <CaminoButton variant="quiet" to={STEP_ROUTES.map}>{c.backToMap}</CaminoButton>
             : step.key === 'resume' && step.state === 'done' ? <CaminoButton variant="quiet" to={`${REVIEW_ROUTE}?agregar=experiencia`}>{c.addExperience}</CaminoButton> // ES-532
             : variant === 'finished' && step.key === 'delivery' ? <CaminoButton to={STEP_ROUTES.delivery}>{c.seeResume}</CaminoButton> : undefined
-          return <StepCard key={step.key} number={index + 1} state={state} title={stepName(c, step.key)} actions={action}>{stepBody(c, step)}{step.key === 'map' && step.key === camino.next && pending !== null && pending > 0 && <p className="cm-pending" role="status">{pending === 1 ? c.pendingBackings1 : c.pendingBackingsN.replace('{n}', String(pending))}</p>}</StepCard>
+          return <StepCard key={step.key} number={index + 1} state={state} chipLabel={step.reason === 'for_review' ? c.stepReview : undefined} title={stepName(c, step.key)} actions={action}>{stepBody(c, step)}{step.key === 'map' && step.key === camino.next && pending !== null && pending > 0 && <p className="cm-pending" role="status">{pending === 1 ? c.pendingBackings1 : c.pendingBackingsN.replace('{n}', String(pending))}</p>}</StepCard>
         })}
       </StepList>
       {variant === 'first' && <details className="cm-why"><summary>{c.whoSees}</summary><div><p>{c.whoSeesBody}</p></div></details>}
