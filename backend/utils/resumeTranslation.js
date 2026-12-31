@@ -30,10 +30,12 @@ function collectItems(model) {
   for (const section of model.sections) for (const block of section.blocks) {
     if (block.kind === 'card') { push(cardId(block), block.text); continue; } // ES-537: el texto de la tarjeta ya no es el título de un logro: se traduce por su cuenta
     const id = blockId(block);
+    if (id && block.kind === 'inline' && block.fromSummary) { push(`${id}t`, block.text); continue; } // ES-554: el resumen de la hoja (suyo, confirmado) sí se traduce
     if (!id || !['entry', 'story', 'bullet'].includes(block.kind)) continue; // perfil, tarjetas, palabras clave: no se traducen por su cuenta
     if (block.kind === 'entry' || block.kind === 'story') push(`${id}t`, block.title); // la organización/institución y los años (block.detail, block.dates) no viajan
     else if (block.kind === 'bullet') push(`${id}t`, block.text);
     if (block.kind === 'story') block.lines.forEach((line, k) => push(`${id}l${k}`, line));
+    if (block.kind === 'entry' && Array.isArray(block.lines)) for (const line of block.lines) push(`f${line.sources[0].factId}t`, line.text); // ES-554: las líneas de la experiencia, por el id de su dato
     // `inline` (habilidades, idiomas, palabras clave del catálogo): no se traduce con IA; las del catálogo ya vienen en el idioma pedido.
   }
   return items;
@@ -90,6 +92,8 @@ function applyTexts(model, texts) {
     if (block.kind === 'card') { const cid = cardId(block); if (cid && texts.has(cid)) block.text = texts.get(cid); continue; }
     const id = blockId(block);
     if (!id) continue;
+    if (block.kind === 'inline' && block.fromSummary && texts.has(`${id}t`)) { block.text = texts.get(`${id}t`); continue; } // ES-554
+    if (block.kind === 'entry' && Array.isArray(block.lines)) block.lines = block.lines.map((line) => { const key = `f${line.sources[0].factId}t`; return texts.has(key) ? { ...line, text: texts.get(key) } : line; });
     if (texts.has(`${id}t`)) { if (block.kind === 'bullet') block.text = texts.get(`${id}t`); else if (block.kind === 'entry' || block.kind === 'story') block.title = texts.get(`${id}t`); }
     if (block.kind === 'story') block.lines = block.lines.map((line, k) => (texts.has(`${id}l${k}`) ? texts.get(`${id}l${k}`) : line));
   }

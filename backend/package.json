@@ -119,6 +119,7 @@
     "test:directions:pg": "node --test test/integration/es-513-postgres.cjs",
     "test:backing:pg": "node --test --test-concurrency=1 test/integration/es-470-postgres.cjs test/integration/es-470-servidor-postgres.cjs",
     "test:resume-facts:pg": "node --test test/integration/es-468-postgres.cjs",
+    "test:resume-lines:pg": "node --test test/integration/es-554-postgres.cjs",
     "test:resume:pg": "node --test test/integration/es-109-postgres.cjs",
     "test:resume-skills:pg": "node --test test/integration/es-110-postgres.cjs",
     "test:pro-cv-binary:pg": "node --test test/integration/es-107-postgres.cjs",

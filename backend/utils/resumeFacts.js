@@ -21,7 +21,7 @@ class ResumeFactsError extends Error {
 }
 const bad = (code = 'invalid_request') => new ResumeFactsError(400, code, 'Solicitud inválida.', 'Invalid request.');
 
-const KINDS = ['experience', 'education', 'skill', 'language', 'achievement'];
+const KINDS = ['experience', 'education', 'skill', 'language', 'achievement', 'summary'];
 const MAX_FACTS = 300;
 const REQUEST_ID = /^[A-Za-z0-9_-]{8,64}$/;
 const yearNow = () => new Date().getUTCFullYear();
@@ -55,7 +55,13 @@ const VALIDATE = {
   },
   skill(v) { only(v, ['name', 'support']); return { name: str(v.name, 60, { required: true }), support: str(v.support, 200) }; },
   language(v) { only(v, ['name', 'level']); return { name: str(v.name, 40, { required: true }), level: str(v.level, 40) }; },
-  achievement(v) { only(v, ['text']); return { text: str(v.text, 500, { required: true }) }; },
+  // ES-554: un logro con `experienceId` es una LÍNEA de esa experiencia (lo que decía la hoja bajo su cargo); sin él, un logro suelto de la persona. El vínculo no se cambia al corregir el texto.
+  achievement(v) {
+    only(v, ['text', 'experienceId']);
+    if (v.experienceId !== undefined && v.experienceId !== null && !(Number.isSafeInteger(v.experienceId) && v.experienceId >= 1)) throw bad('invalid_value');
+    return { text: str(v.text, v.experienceId ? 300 : 500, { required: true }), ...(v.experienceId ? { experienceId: v.experienceId } : {}) };
+  },
+  summary(v) { only(v, ['text']); return { text: str(v.text, 600, { required: true }) }; }, // ES-554: el resumen de la hoja subida
 };
 const fold = (s) => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
 const IDENTITY = {
@@ -63,7 +69,8 @@ const IDENTITY = {
   education: (v) => [v.kind, v.title, v.institution, v.year],
   skill: (v) => [v.name],
   language: (v) => [v.name],
-  achievement: (v) => [v.text],
+  achievement: (v) => (v.experienceId ? [v.text, `exp${v.experienceId}`] : [v.text]), // sin vínculo, la huella de siempre
+  summary: (v) => [v.text],
 };
 const fingerprint = (kind, value) => createHash('sha256').update(`${kind}|${IDENTITY[kind](value).map(fold).join('|')}`).digest('hex');
 
@@ -111,27 +118,48 @@ const lockOwner = (userId, transaction) => User.findOne({ where: { id: userId, a
 
 // Tras el análisis: lo leído entra como `suggested`. Lo repetido se reconoce (no se duplica ni se resucita lo descartado); un dato ya confirmado
 // que reaparece en una hoja nueva queda respaldado por ella. Devuelve { added, skipped }: `skipped` = datos nuevos que no cupieron en el tope (MAX_FACTS).
-async function recordSuggestions(userId, suggestions, resumeVersion) {
+async function recordSuggestions(userId, suggestions, resumeVersion, details = null) {
   const items = [];
   const push = (kind, list, map) => { for (const raw of Array.isArray(list) ? list : []) { try { const value = VALIDATE[kind](map(raw)); items.push({ kind, value, fp: fingerprint(kind, value) }); } catch { /* lo que no valida no se guarda */ } } };
   push('experience', suggestions?.experience, (e) => e);
   push('education', suggestions?.education, (e) => e);
   push('skill', suggestions?.declaredSkills, (s) => ({ name: s.name, support: s.support ?? null }));
   push('language', suggestions?.languages, (l) => l);
+  // ES-554: el resumen de la hoja y, por experiencia, las líneas tal como estaban escritas (ya verificadas por resumeAnalysis). Entran como «por revisar»; se identifican con la huella de su experiencia.
+  const linesByExperience = new Map();
+  for (const e of Array.isArray(details?.experience) ? details.experience : []) {
+    try { linesByExperience.set(fingerprint('experience', VALIDATE.experience({ role: e.role, organization: e.organization ?? null, startYear: e.startYear ?? null, endYear: e.endYear ?? null, isCurrent: e.isCurrent === true })), Array.isArray(e.lines) ? e.lines : []); } catch { /* no valida: sin líneas */ }
+  }
+  let summaryItem = null;
+  try { if (typeof details?.summary === 'string' && details.summary.trim()) { const value = VALIDATE.summary({ text: details.summary }); summaryItem = { kind: 'summary', value, fp: fingerprint('summary', value) }; } } catch { summaryItem = null; }
   return sequelize.transaction(async (transaction) => {
     if (!(await lockOwner(userId, transaction))) throw new ResumeFactsError(403, 'resume_forbidden', 'Acceso no permitido.', 'Access not allowed.');
     const existing = new Map((await ResumeFact.findAll({ where: { UserId: userId }, attributes: ['id', 'fingerprint', 'status', 'origin', 'sourceRevokedAt'], transaction })).map((r) => [r.fingerprint, r]));
     let added = 0; let skipped = 0; let room = MAX_FACTS - existing.size;
+    const addSuggested = async (kind, value, fp) => {
+      if (existing.has(fp)) return null;
+      if (room <= 0) { skipped += 1; return null; }
+      const created = await ResumeFact.create({ UserId: userId, kind, origin: 'resume', status: 'suggested', fingerprint: fp, payload: encode(value), original: null, resumeVersion }, { transaction });
+      existing.set(fp, { id: created.id, fingerprint: fp, status: 'suggested' }); room -= 1; added += 1;
+      return created.id;
+    };
     for (const { kind, value, fp } of items) {
       const row = existing.get(fp);
       if (row) {
         if (row.origin === 'resume' && row.sourceRevokedAt) { await row.update({ resumeVersion, sourceRevokedAt: null }, { transaction }); }
-        continue;
+      } else {
+        const id = await addSuggested(kind, value, fp);
+        if (id === null) continue;
       }
-      if (room <= 0) { skipped += 1; continue; }
-      await ResumeFact.create({ UserId: userId, kind, origin: 'resume', status: 'suggested', fingerprint: fp, payload: encode(value), original: null, resumeVersion }, { transaction });
-      existing.set(fp, { fingerprint: fp }); room -= 1; added += 1;
+      // ES-554: las líneas de esta experiencia. Una experiencia que la persona quitó no las recupera; una ya confirmada o corregida las recibe igual como «por revisar» sin cambiarse a sí misma.
+      const owner = existing.get(fp);
+      if (kind !== 'experience' || !owner || !owner.id || owner.status === 'removed') continue;
+      for (const text of linesByExperience.get(fp) ?? []) {
+        let line; try { line = VALIDATE.achievement({ text, experienceId: owner.id }); } catch { continue; }
+        await addSuggested('achievement', line, fingerprint('achievement', line));
+      }
     }
+    if (summaryItem) await addSuggested('summary', summaryItem.value, summaryItem.fp);
     return { added, skipped };
   });
 }
@@ -145,6 +173,11 @@ async function addFact(userId, body) {
     if (!(await lockOwner(userId, transaction))) throw new ResumeFactsError(403, 'resume_forbidden', 'Acceso no permitido.', 'Access not allowed.');
     const same = await ResumeFact.findOne({ where: { UserId: userId, requestId: body.requestId }, transaction });
     if (same) return { fact: present(same), created: false };
+    // ES-554: una línea solo se liga a una experiencia vigente de la misma persona.
+    if (body.kind === 'achievement' && value.experienceId) {
+      const owner = await ResumeFact.findOne({ where: { id: value.experienceId, UserId: userId, kind: 'experience', status: { [Op.ne]: 'removed' } }, attributes: ['id'], transaction });
+      if (!owner) throw bad('invalid_value');
+    }
     const dup = await ResumeFact.findOne({ where: { UserId: userId, fingerprint: fp }, transaction });
     if (dup) {
       if (dup.status !== 'removed') throw new ResumeFactsError(409, 'duplicate', 'Ese dato ya está en tu lista.', 'That item is already on your list.');
@@ -255,7 +288,9 @@ async function applyChange(userId, id, body, transaction) {
   if (body.action === 'confirm') { next.status = row.origin === 'resume' && row.original ? 'corrected' : 'confirmed'; }
   else if (body.action === 'remove') { next.status = 'removed'; }
   else if (body.action === 'correct') {
-    const value = VALIDATE[row.kind](body.value);
+    // ES-554: el vínculo de una línea con su experiencia lo fija el servidor: corregir el texto no lo cambia ni lo quita, y el cliente no puede apuntarla a otra.
+    const prev = row.kind === 'achievement' ? decode(row.payload) : null;
+    const value = VALIDATE[row.kind](prev && prev.experienceId && object(body.value) ? { ...body.value, experienceId: prev.experienceId } : body.value);
     if (fingerprint(row.kind, value) !== row.fingerprint && row.origin === 'person') {
       if (await ResumeFact.findOne({ where: { UserId: userId, fingerprint: fingerprint(row.kind, value) }, attributes: ['id'], transaction })) throw new ResumeFactsError(409, 'duplicate', 'Ese dato ya está en tu lista.', 'That item is already on your list.');
       next.fingerprint = fingerprint(row.kind, value);

@@ -77,8 +77,8 @@ export function Preview({ doc, contact, l, profileText, showOrigins = false }: {
             : section.blocks.map((b, i) => {
               if (b.kind === 'bullet') return <ul key={i}><li>{b.text}{tag(section.key, b)}</li></ul>
               if (b.kind === 'story') return <div key={i}><p><b>{b.title}</b>{tag(section.key, b)}</p>{b.lines.length > 0 && <ul>{b.lines.map((x, k) => <li key={k}>{x}</li>)}</ul>}</div>
-              if (b.kind === 'entry') return <p key={i}>{b.emphasis ? <b>{b.title}</b> : b.title}{b.detail ? ` · ${b.detail}` : ''}{b.dates ? <span className="dl-cv__yr"> ({b.dates})</span> : null}{tag(section.key, b)}</p>
-              if (b.kind === 'inline') return <p key={i}>{b.heading && <b>{b.heading}: </b>}{section.key === 'profile' && b.generated && profileText ? profileText : b.text}{tag(section.key, b)}</p>
+              if (b.kind === 'entry') return <div key={i}><p>{b.emphasis ? <b>{b.title}</b> : b.title}{b.detail ? ` · ${b.detail}` : ''}{b.dates ? <span className="dl-cv__yr"> ({b.dates})</span> : null}{tag(section.key, b)}</p>{b.lines && b.lines.length > 0 && <ul>{b.lines.map((x, k) => <li key={k}>{x.text}</li>)}</ul>}</div>
+              if (b.kind === 'inline') return <p key={i}>{b.heading && <b>{b.heading}: </b>}{section.key === 'profile' && (b.generated || b.fromSummary) && profileText ? profileText : b.text}{tag(section.key, b)}</p>
               return null
             })}
         </section>

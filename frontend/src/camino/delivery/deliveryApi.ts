@@ -11,9 +11,11 @@ export type SkillSource = { skillKey: string; origin: 'map' }
 export type TermSource = { term: string; origin: 'catalog' | 'person' }
 export type Source = FactSource | EvidenceSource | SkillSource | TermSource
 export type ProfileParts = { role: string; organization: string; years: string; skills: string[] }
+// ES-554: una línea confirmada de la experiencia (lo que la hoja subida decía bajo su cargo), con su origen.
+export type EntryLine = { text: string; sources: Source[] }
 export type Block =
-  | { kind: 'entry'; title: string; detail: string; dates: string; emphasis: boolean; sources: Source[] }
-  | { kind: 'inline'; text: string; heading?: string; generated?: boolean; parts?: ProfileParts; sources: Source[] }
+  | { kind: 'entry'; title: string; detail: string; dates: string; emphasis: boolean; lines?: EntryLine[]; sources: Source[] }
+  | { kind: 'inline'; text: string; heading?: string; generated?: boolean; fromSummary?: boolean; parts?: ProfileParts; sources: Source[] }
   | { kind: 'bullet'; text: string; sources: Source[] }
   | { kind: 'story'; title: string; lines: string[]; sources: Source[] }
   | { kind: 'card'; title: string; text: string; sources: Source[] }
@@ -48,11 +50,14 @@ const isSources = (v: unknown, enriched = false) => Array.isArray(v) && v.length
 function parseBlock(raw: unknown, enriched: boolean): Block {
   const b = raw as Record<string, unknown> | null
   if (!b || !isSources(b.sources, enriched)) throw new SpaceError(502)
-  if (b.kind === 'entry' && isText(b.title) && isText(b.detail) && isText(b.dates) && typeof b.emphasis === 'boolean') return b as unknown as Block
+  if (b.kind === 'entry' && isText(b.title) && isText(b.detail) && isText(b.dates) && typeof b.emphasis === 'boolean') {
+    if (b.lines !== undefined && !(Array.isArray(b.lines) && b.lines.every(line => { const x = line as Record<string, unknown> | null; return !!x && isText(x.text) && isSources(x.sources, enriched) }))) throw new SpaceError(502)
+    return b as unknown as Block
+  }
   if (b.kind === 'bullet' && isText(b.text)) return b as unknown as Block
   if (b.kind === 'inline' && isText(b.text)) {
     if (!enriched && (b.heading !== undefined || b.generated !== undefined)) throw new SpaceError(502)
-    if ((b.heading !== undefined && !isText(b.heading)) || (b.generated !== undefined && typeof b.generated !== 'boolean')) throw new SpaceError(502)
+    if ((b.heading !== undefined && !isText(b.heading)) || (b.generated !== undefined && typeof b.generated !== 'boolean') || (b.fromSummary !== undefined && typeof b.fromSummary !== 'boolean')) throw new SpaceError(502)
     return b as unknown as Block
   }
   if (enriched && b.kind === 'story' && isText(b.title) && Array.isArray(b.lines) && b.lines.every(isText)) return b as unknown as Block

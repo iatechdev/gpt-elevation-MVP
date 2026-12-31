@@ -32,7 +32,9 @@ const SYSTEM = [
   'JSON shape (all keys required):',
   '{"profession": string|null, "interests": string|null, "sector": string|null,',
   ' "totalYearsExperience": {"years": integer, "quote": string}|null  /* only if the document says it explicitly, with the exact sentence as quote */,',
-  ' "experience": [{"role": string, "organization": string|null, "startYear": integer|null, "endYear": integer|null, "isCurrent": boolean}],',
+  ' "experience": [{"role": string, "organization": string|null, "startYear": integer|null, "endYear": integer|null, "isCurrent": boolean,',
+  '   "lines": [string] /* ES-554: the tasks, results or bullet points written under THIS job, each copied EXACTLY as written without the bullet symbol (join a bullet that the page split in two lines into one string), at most 8, [] if there are none; never invent, merge, summarize or improve them */}],',
+  ' "summary": string|null /* the profile / summary / objective paragraph of the document, copied exactly; null if it has none */,',
   ' "education": [{"kind": "education"|"certification", "title": string, "institution": string|null, "year": integer|null}],',
   ' "declaredSkills": [{"name": string, "support": string|null /* the exact short phrase from the document that mentions it, max 200 chars */}],',
   ' "languages": [{"name": string, "level": string|null /* exactly as written, e.g. "native", "C1" */}]}',
@@ -40,6 +42,8 @@ const SYSTEM = [
 
 // Comparación literal tolerante a mayúsculas, espacios y saltos de línea (los PDF parten las líneas), pero NO a acentos ni a palabras distintas.
 const squash = (value) => normalizeText(String(value)).toLowerCase().replace(/\s+/g, ' ').trim();
+// ES-554: viñetas y guiones al inicio de una línea (el modelo debe quitarlos; por si no).
+const stripBullet = (value) => (typeof value === 'string' ? value.replace(/^[\s•·●○◦▪■□►➢✓✔*\-–—]+/u, '').trim() : value);
 const present = (haystack, needle) => typeof needle === 'string' && needle.trim().length > 0 && haystack.includes(squash(needle));
 const str = (value, max) => (typeof value === 'string' && value.trim().length > 0 && value.trim().length <= max && !containsContact(value) ? value.trim() : null);
 const literal = (haystack, value, max) => { const s = str(value, max); return s !== null && present(haystack, s) ? s : null; };
@@ -51,13 +55,33 @@ function lineWith(rawText, name) {
   return hit ? str(hit.slice(0, 200), 200) : null;
 }
 
-// -> { suggestions, discarded } con `suggestions` en la forma del contexto v2 (solo los campos que el documento respalda).
+const MAX_LINES = 8; const MIN_LINE = 8; const MAX_LINE = 300; const MAX_SUMMARY = 600;
+// ES-554: las líneas de UNA experiencia, tal como están escritas: literales en el documento (se tolera mayúsculas, espacios y el salto de línea del PDF, no palabras distintas),
+// sin datos de contacto, DENTRO del tramo de su cargo (desde que aparece el cargo hasta que aparece el de otra experiencia: así no se asigna a otro empleo), sin repetir el cargo ni la organización y sin duplicados.
+const occursBetween = (haystack, key, from, to) => { for (let i = haystack.indexOf(key); i >= 0; i = haystack.indexOf(key, i + 1)) if (i >= from && i < to) return true; return false; };
+function verifiedLines(haystack, role, organization, rawLines, otherRoles = []) {
+  const from = haystack.indexOf(squash(role)); const seen = new Set(); const out = [];
+  const to = otherRoles.map((r) => haystack.indexOf(squash(r))).filter((i) => i > from).reduce((a, b) => Math.min(a, b), Infinity);
+  for (const raw of asArray(rawLines).slice(0, MAX_LINES * 2)) {
+    const text = str(stripBullet(raw), MAX_LINE);
+    if (!text || text.length < MIN_LINE || !present(haystack, text)) continue;
+    const key = squash(text);
+    if (seen.has(key) || key === squash(role) || (organization && key === squash(organization)) || !occursBetween(haystack, key, from, to)) continue;
+    seen.add(key); out.push(text);
+    if (out.length >= MAX_LINES) break;
+  }
+  return out;
+}
+
+// -> { suggestions, discarded, details } con `suggestions` en la forma del contexto v2 (solo los campos que el documento respalda).
 function buildSuggestions(parsed, rawText, resumeVersion) {
   const text = squash(rawText);
   const p = parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {};
   let discarded = 0;
   const keep = (value) => { if (value === null) discarded += 1; return value; };
   const out = emptyV2();
+  const linesOf = new Map(); // ES-554: objeto de experiencia -> sus líneas verificadas (fuera de `out`: el contrato del contexto v2 no las conoce)
+  const pending = [];
   out.profession = keep(literal(text, p.profession, 120));
   out.interests = keep(literal(text, p.interests, 500));
   out.sector = keep(literal(text, p.sector, 80));
@@ -72,8 +96,11 @@ function buildSuggestions(parsed, rawText, resumeVersion) {
     if (startYear !== null && endYear !== null && startYear > endYear) { discarded += 1; continue; }
     // Mismo cargo y mismos años que otra entrada: es la misma experiencia repetida (p. ej. con otra organización descartada); no se duplica.
     if (out.experience.some((e) => e.role === role && e.startYear === startYear && e.endYear === endYear)) { discarded += 1; continue; }
-    out.experience.push({ role, organization: literal(text, item.organization, 120), startYear, endYear, isCurrent });
+    const entry = { role, organization: literal(text, item.organization, 120), startYear, endYear, isCurrent };
+    out.experience.push(entry);
+    pending.push([entry, item.lines]);
   }
+  for (const [entry, rawLines] of pending) linesOf.set(entry, verifiedLines(text, entry.role, entry.organization, rawLines, out.experience.filter((e) => e !== entry && e.role !== entry.role).map((e) => e.role)));
   for (const item of asArray(p.education).slice(0, 15)) {
     const title = literal(text, item?.title, 160);
     const kind = item?.kind === 'certification' ? 'certification' : item?.kind === 'education' ? 'education' : null;
@@ -104,7 +131,9 @@ function buildSuggestions(parsed, rawText, resumeVersion) {
   }
   const { preferredLanguage, residenceCountry, targetMarket, timeZone, availabilityMinutesPerWeek, careerGoal, careerConstraints, ...suggestions } = out; // nunca propone decisiones de la persona
   void preferredLanguage; void residenceCountry; void targetMarket; void timeZone; void availabilityMinutesPerWeek; void careerGoal; void careerConstraints;
-  return { suggestions, discarded };
+  // ES-554: lo que el contrato del contexto no lleva (líneas por experiencia y resumen) viaja aparte, con la identidad de cada experiencia; solo lo que sobrevivió a la validación.
+  const details = { summary: literal(text, stripBullet(p.summary), MAX_SUMMARY), experience: out.experience.map((e) => ({ role: e.role, organization: e.organization, startYear: e.startYear, endYear: e.endYear, isCurrent: e.isCurrent, lines: linesOf.get(e) ?? [] })) };
+  return { suggestions, discarded, details };
 }
 
 function parseModelOutput(raw) {

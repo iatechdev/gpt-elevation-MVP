@@ -138,10 +138,10 @@ router.post('/analyze', analyzeLimiter, receive, async (req, res) => {
     }
     // 5) Análisis. Lo sugerido vuelve al cliente y, desde ES-468, queda además como «por revisar»; la persona decide qué confirma.
     try {
-      const { suggestions, discarded } = await analyzeResume({ userId, requestId, text: sanitized.text, resumeVersion: stored.resume.version });
+      const { suggestions, discarded, details } = await analyzeResume({ userId, requestId, text: sanitized.text, resumeVersion: stored.resume.version });
       // ES-468: lo leído queda guardado como «por revisar» (nada pasa adelante hasta que la persona lo confirme). Si no se pudo guardar, la respuesta de siempre sigue válida.
       let factsSaved = true; let factsSkipped = 0;
-      try { ({ skipped: factsSkipped } = await resumeFacts.recordSuggestions(userId, suggestions, stored.resume.version)); factsSaved = factsSkipped === 0; } catch (error) { factsSaved = false; console.error('No se pudieron guardar los datos leídos:', error && (error.code || error.name)); }
+      try { ({ skipped: factsSkipped } = await resumeFacts.recordSuggestions(userId, suggestions, stored.resume.version, details)); factsSaved = factsSkipped === 0; } catch (error) { factsSaved = false; console.error('No se pudieron guardar los datos leídos:', error && (error.code || error.name)); }
       return res.json({ resume: stored.resume, reused: stored.reused, suggestions, discarded, factsSaved, factsSkipped, detectedLanguage: detectResumeLanguage(sanitized.text) }); // ES-531: sin IA, sin guardar
     } catch (error) {
       const resume = stored.resume; // la hoja de vida quedó guardada aunque el análisis falle
