@@ -95,3 +95,42 @@ test('el análisis: las líneas se verifican literales, dentro del tramo de su c
   assert.equal(JSON.stringify(suggestions).includes('Lideré'), false, 'la respuesta de siempre (contexto v2) no lleva las líneas');
   assert.equal(buildSuggestions({ ...parsed, summary: 'Un resumen que la hoja nunca dijo.' }, doc, 1).details.summary, null);
 });
+
+// ── ES-555 · competencias e idiomas se traducen (una entrada por lista), sin perder ni inventar entradas
+test('ES-555: competencias e idiomas viajan como una lista cada una, se validan por número de entradas y se aplican de vuelta; el resto de la hoja no cambia', () => {
+  const facts = [...ES.jobs, F(10, 'skill', { name: 'Excel avanzado' }), F(11, 'skill', { name: 'Planeación de rutas' }), F(12, 'language', { name: 'Español', level: 'nativo' }), F(13, 'language', { name: 'Inglés', level: 'B2' })];
+  const model = buildDocument({ lang: 'en', name: 'Ana', facts });
+  const items = T.collectItems(model);
+  const skills = items.find((i) => i.id === 'f10L0'); const langs = items.find((i) => i.id === 'f12L0');
+  assert.equal(skills.text, 'Excel avanzado · Planeación de rutas');
+  assert.equal(langs.text, 'Español (nativo) · Inglés (B2)');
+  const sent = T.prepare(items);
+  const reply = (over) => ({ items: sent.map((i) => ({ id: i.id, text: over[i.id] ?? i.text })) });
+  const ok = T.validateTranslation(reply({ f10L0: 'Advanced Excel · Route planning', f12L0: 'Spanish (native) · English (B2)' }), sent);
+  assert.ok(ok, 'una traducción con el mismo número de entradas y las mismas cifras pasa');
+  assert.equal(T.validateTranslation(reply({ f10L0: 'Advanced Excel' }), sent), null, 'una competencia perdida descarta la respuesta');
+  assert.equal(T.validateTranslation(reply({ f10L0: 'Advanced Excel · Route planning · Leadership' }), sent), null, 'una competencia inventada descarta la respuesta');
+  const out = T.applyTexts(model, ok);
+  assert.equal(out.sections.find((s) => s.key === 'skill').blocks[0].text, 'Advanced Excel · Route planning');
+  assert.equal(out.sections.find((s) => s.key === 'language').blocks[0].text, 'Spanish (native) · English (B2)');
+  assert.deepEqual(out.sections.find((s) => s.key === 'experience'), model.sections.find((s) => s.key === 'experience'));
+  const edited = new Map([['f10L0', 'Advanced Excel']]);
+  assert.equal(T.applyTexts(model, edited).sections.find((s) => s.key === 'skill').blocks[0].text, 'Advanced Excel', 'QA2-555-A2: lo que la persona revisó se aplica tal cual, aunque cambie el número de entradas (sale en vista previa y PDF)');
+  assert.equal(JSON.stringify(model).includes('Advanced'), false, 'la copia no muta el original');
+});
+
+test('QA2-555-A1: una lista larga (más de 1000 caracteres) se parte en tramos de entradas completas y la traducción no da error', () => {
+  const names = Array.from({ length: 40 }, (_, k) => `Competencia número ${String(k).padStart(2, '0')} de planeación logística`);
+  const facts = [...ES.jobs, ...names.map((name, k) => F(100 + k, 'skill', { name }))];
+  const model = buildDocument({ lang: 'en', name: 'Ana', facts });
+  const items = T.collectItems(model).filter((i) => T.isListId(i.id));
+  assert.ok(items.length >= 2, 'varios tramos');
+  assert.ok(items.every((i) => i.text.length <= 600), 'cada tramo cabe en el tope por ítem');
+  assert.equal(items.map((i) => i.text).join(' · '), model.sections.find((s) => s.key === 'skill').blocks[0].text, 'los tramos son la lista completa, sin perder ni repetir entradas');
+  const sent = T.prepare(items);
+  const ok = T.validateTranslation({ items: sent.map((i) => ({ id: i.id, text: i.text.replace(/Competencia número/g, 'Skill number').replace(/de planeación logística/g, 'of logistics planning') })) }, sent);
+  assert.ok(ok);
+  const out = T.applyTexts(model, ok).sections.find((s) => s.key === 'skill').blocks[0].text;
+  assert.equal(out.split(' · ').length, 40);
+  assert.ok(out.startsWith('Skill number 00 of logistics planning') && !out.includes('Competencia'));
+});

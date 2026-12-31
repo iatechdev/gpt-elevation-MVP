@@ -20,11 +20,11 @@ const model = () => buildDocument({
 });
 const reply = (items, f = (t) => `T:${t}`) => ({ items: items.map((i) => ({ id: i.id, text: f(i.text) })) });
 
-test('solo viajan los textos libres: ni organización, ni institución, ni años, ni habilidades, ni idiomas, ni palabras clave', () => {
+test('solo viajan los textos libres: ni organización, ni institución, ni años, ni palabras clave (las competencias y los idiomas viajan como lista, ES-555)', () => {
   const items = T.collectItems(model());
   const all = items.map((i) => i.text).join(' | ');
   for (const yes of ['Auxiliar administrativa', 'Técnico en gestión', 'Reduje el cierre de mes de 5 a 4 días.', 'Armé un calendario', 'Nadie olvidaba las entregas']) assert.ok(all.includes(yes), yes);
-  for (const no of ['Logística Andina', 'Instituto Ejemplo', '2022', '2021', 'Excel', 'Inglés', 'Communication', 'Ana', 'Actual', 'Present']) assert.ok(!all.includes(no), no);
+  for (const no of ['Logística Andina', 'Instituto Ejemplo', '2022', '2021', 'Communication', 'Ana', 'Actual', 'Present']) assert.ok(!all.includes(no), no);
   assert.equal(new Set(items.map((i) => i.id)).size, items.length);
 });
 

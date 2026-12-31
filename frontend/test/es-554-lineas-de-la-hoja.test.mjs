@@ -65,3 +65,10 @@ test('QA2-554-A1: el enlace «Subir mi hoja otra vez» dentro del párrafo va su
   assert.match(css, /\.cm-page p a:not\(\.cm-btn\) \{ text-decoration: underline;/)
   assert.match(read('../src/camino/understood/UnderstoodPage.tsx'), /<p className="cm-item__origin cm-lines__note">[^\n]*<Link to=\{UPLOAD_PATH\}>/)
 })
+
+test('ES-555: la vista previa aplica la traducción de competencias e idiomas por tramos y respeta lo que la persona editó', () => {
+  const src = read('../src/camino/delivery/deliveryTranslation.ts')
+  assert.match(src, /section\.key === 'skill' \|\| section\.key === 'language'/)
+  assert.match(src, /listChunks\(block\.text\)\.map\(\(chunk, k\) => texts\.get\(`\$\{id\}L\$\{k\}`\) \?\? chunk\)\.join\(' · '\)/)
+  assert.match(src, /> 600/)
+})
