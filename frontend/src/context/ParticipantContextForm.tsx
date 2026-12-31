@@ -17,6 +17,9 @@ import { markLanguageChosen } from './resume/languageChosen'
 import { ContextExtras, ScalarMeta } from './resume/ContextExtras'
 import { applySuggestions, cleanExtras, countSuggested, emptyFlags, removeAllSuggested, summarize, type ExtrasKey, type Flags, type Pending, type ScalarKey } from './resume/resumeLogic'
 import { fill } from './resume/resumeCopy'
+import { readCamino } from '../camino/caminoApi'
+import { readFacts } from '../camino/understood/understoodApi'
+import { nextStepAfterSave, type NextStep } from './nextStep'
 import { minutesToHours, parseHours } from './availability'
 
 const HISTORY_PATH = '/app/context/resumes'
@@ -80,6 +83,16 @@ function OnboardingContent() {
     if (firstInvalid) { firstInvalid.focus(); firstInvalid.scrollIntoView({ block: 'center' }) } else errorRef.current?.focus()
   }, [message, errors])
   useEffect(() => { if (phase === 'confirmed') statusRef.current?.focus() }, [phase])
+  // ES-556: «Siguiente paso» se decide con lo que el servidor ya tiene (datos por revisar y paso que sigue); mientras se lee no se ofrece ningún destino.
+  const [next, setNext] = useState<NextStep | null>(null)
+  useEffect(() => {
+    if (phase !== 'confirmed') { setNext(null); return }
+    const controller = new AbortController()
+    void Promise.allSettled([readFacts(controller.signal), readCamino(controller.signal)]).then(([facts, camino]) => {
+      if (!controller.signal.aborted) setNext(nextStepAfterSave(facts.status === 'fulfilled' ? facts.value : null, camino.status === 'fulfilled' ? camino.value : null))
+    })
+    return () => controller.abort()
+  }, [phase])
   const countryOptions = useMemo(() => {
     const names = new Intl.DisplayNames([lang], { type: 'region' })
     return countries.map(code => ({ code, label: names.of(code) ?? code })).sort((a, b) => a.label.localeCompare(b.label, lang))
@@ -168,8 +181,9 @@ function OnboardingContent() {
           : phase === 'expired' ? <div role="alert"><p>{t('context_expired')}{lostDraft ? ` ${t('context_expired_lost')}` : ''}</p><button className="elv-btn" onClick={() => leave('/login')}>{t('context_signin')}</button></div>
             : phase === 'confirmed' ? <div ref={statusRef} tabIndex={-1} role="status" className="elv-card context-confirmed">
               <h2>{t('context_saved')}</h2>{draft.experience.length + draft.education.length + draft.declaredSkills.length + draft.languages.length === 0 && <p role="note" className="context-needs">{t('context_needs_items')}</p>}<div className="context-actions"><button className="elv-btn elv-btn-primary" onClick={() => setPhase('ready')}>{t('context_edit')}</button><Link className="elv-btn" to={HISTORY_PATH}>{t('resume_manage')}</Link><Link className="elv-btn" to="/app/evidence/resume-skills">{t('evidence.rs_banner_cta')}</Link></div>
-              {(draft.experience.length + draft.education.length + draft.declaredSkills.length + draft.languages.length > 0) && <section className="context-next" aria-labelledby="context-next-title"><h3 id="context-next-title">{t('context_next_title')}</h3><p>{t('context_next_text')}</p>
-                <button className="elv-btn elv-btn-primary" onClick={() => leave('/app/skill-map')}>{t('context_next_map')}</button> <button className="elv-btn" onClick={() => leave('/app/dashboard')}>{t('context_next_home')}</button></section>}
+              {(draft.experience.length + draft.education.length + draft.declaredSkills.length + draft.languages.length > 0) && <section className="context-next" aria-labelledby="context-next-title"><h3 id="context-next-title">{t('context_next_title')}</h3>{next === null ? <p role="status">{t('context_loading')}</p> : <>
+                <p>{t(next.kind === 'review' ? 'context_next_review_text' : next.kind === 'map' ? 'context_next_text' : 'context_next_path_text')}</p>
+                <button className="elv-btn elv-btn-primary" onClick={() => leave(next.to)}>{t(next.kind === 'review' ? 'context_next_review' : next.kind === 'map' ? 'context_next_map' : 'context_next_path')}</button></>} <button className="elv-btn" onClick={() => leave('/app/dashboard')}>{t('context_next_home')}</button></section>}
             </div> : <>
               <ResumeStarter t={t} disabled={busy || conflict} historyPath={HISTORY_PATH} onResult={receive} onManual={goManual} allowAutoLanguage={!snapshot?.context?.preferredLanguage} onLanguage={language => change('preferredLanguage', language)} />
               {analysis && <div ref={resultRef} tabIndex={-1} className="rs-card rs-tint" aria-labelledby="rs-found">

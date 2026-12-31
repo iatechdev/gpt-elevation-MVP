@@ -45,7 +45,7 @@ test('ES-30 acceso: la tarjeta no pide datos al servidor ni muestra datos de la 
 })
 test('ES-30 acceso: el registro guardado ofrece «Siguiente paso» hacia el mapa y el inicio; la página del mapa muestra la guía solo si corresponde', () => {
   const form = read('../src/context/ParticipantContextForm.tsx')
-  assert.match(form, /context-next-title[\s\S]*leave\('\/app\/skill-map'\)[\s\S]*leave\('\/app\/dashboard'\)/)
+  assert.match(form, /context-next-title[\s\S]*leave\(next\.to\)[\s\S]*leave\('\/app\/dashboard'\)/) // ES-556: el destino lo decide nextStepAfterSave (el mapa solo cuando el camino dice mapa y no hay nada por revisar)
   const page = read('../src/pages/SkillMapPage.tsx')
   assert.match(page, /noLevelAnywhere\(map\.skills\) && <MapGuide \/>/)
 })
