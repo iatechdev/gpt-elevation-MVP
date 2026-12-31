@@ -21,6 +21,9 @@ test('datos escritos a mano o ya confirmados: el paso que de verdad sigue, nunca
   assert.deepEqual(nextStepAfterSave([], camino(['done', null], 'talk')), { kind: 'path', to: PATH_ROUTE })
   assert.deepEqual(nextStepAfterSave([{ status: 'confirmed' }], camino(['done', null], null)), { kind: 'path', to: PATH_ROUTE })
 })
+test('si falla la lectura de los datos, aunque el camino diga mapa NO se ofrece el mapa', () => {
+  assert.deepEqual(nextStepAfterSave(null, camino(['done', null], 'map')), { kind: 'path', to: PATH_ROUTE })
+})
 test('sin poder leer nada: «Mi camino», no el mapa', () => {
   assert.deepEqual(nextStepAfterSave(null, null), { kind: 'path', to: PATH_ROUTE })
   assert.deepEqual(nextStepAfterSave([], null), { kind: 'path', to: PATH_ROUTE })
