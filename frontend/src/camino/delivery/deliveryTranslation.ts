@@ -64,6 +64,13 @@ export function reviewedItems(proposal: Proposal, edits: Record<string, string>)
 /** Largo máximo que acepta el servidor por ítem: min(1000, ceil(original*2.5)+40). */
 export const maxChars = (original: string) => Math.min(1000, Math.ceil(original.length * 2.5) + 40)
 
+/** Mismo reparto que el servidor (resumeTranslation.listChunks): entradas completas, ≤ 600 caracteres por tramo. */
+export function listChunks(text: string): string[] {
+  const chunks: string[] = []; let cur: string[] = []; let len = 0
+  for (const part of text.split(' · ')) { if (cur.length && len + 3 + part.length > 600) { chunks.push(cur.join(' · ')); cur = []; len = 0 } len += (cur.length ? 3 : 0) + part.length; cur.push(part) }
+  if (cur.length) chunks.push(cur.join(' · '))
+  return chunks
+}
 // ── Vista previa con el texto traducido (misma regla que el servidor: ids por ORIGEN del bloque; el PDF lo arma el servidor) ──
 import type { Block, DeliveryDocument, ProfileParts } from './deliveryApi.ts'
 const blockId = (b: Block) => { const s = b.sources[0] as { factId?: number; evidenceId?: number }; return s.factId !== undefined ? `f${s.factId}` : s.evidenceId !== undefined ? `e${s.evidenceId}` : null }
@@ -81,7 +88,7 @@ export function applyTexts(doc: DeliveryDocument, texts: Map<string, string>): D
     if (block.kind === 'card') { const ev = block.sources.find((x): x is { evidenceId: number; version: number; origin: 'talk' | 'map' } => 'evidenceId' in x); const ck = ev ? [...texts.keys()].find(k => k.startsWith(`c${ev.evidenceId}_`)) : undefined; const ct = ck ? texts.get(ck) : undefined; if (ct !== undefined) block.text = ct; continue } // ES-537: el texto de la tarjeta se traduce por su cuenta
     const id = blockId(block); if (!id) continue
     const t = texts.get(`${id}t`)
-    if (block.kind === 'inline' && (section.key === 'skill' || section.key === 'language')) { const lt = texts.get(`${id}L`); if (lt !== undefined && lt.split(' · ').length === block.text.split(' · ').length) block.text = lt; continue } // ES-555: competencias e idiomas
+    if (block.kind === 'inline' && (section.key === 'skill' || section.key === 'language')) { block.text = listChunks(block.text).map((chunk, k) => texts.get(`${id}L${k}`) ?? chunk).join(' · '); continue } // ES-555: competencias e idiomas (lo que la persona revisó es suyo)
     if (block.kind === 'inline' && block.fromSummary) { if (t !== undefined) block.text = t; continue } // ES-554: el resumen de la hoja sí se traduce
     if (block.kind === 'entry' && block.lines) block.lines = block.lines.map(line => { const lid = (line.sources[0] as { factId?: number }).factId; const lt = lid === undefined ? undefined : texts.get(`f${lid}t`); return lt === undefined ? line : { ...line, text: lt } }) // ES-554: líneas de la experiencia
     if (t !== undefined) { if (block.kind === 'bullet') block.text = t; else if (block.kind === 'entry' || block.kind === 'story') block.title = t }
