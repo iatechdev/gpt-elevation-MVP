@@ -34,6 +34,8 @@ export const contextEs = {
   context_next_text: 'Con tu contexto guardado, ya puedes ver tu mapa de competencias y empezar a reunir evidencia.',
   context_needs_items: 'Falta un paso para tu camino: con solo profesión e intereses aún no tenemos datos tuyos. Agrega al menos una experiencia, un estudio, una habilidad o un idioma y vuelve a guardar.', // ES-525 (texto nuevo)
   context_next_map: 'Abrir mi mapa',
+  context_next_review: 'Revisar lo que entendimos', context_next_review_text: 'Con tu contexto guardado, revisa lo que entendimos antes de seguir.', // ES-556
+  context_next_path: 'Ir a mi camino', context_next_path_text: 'Con tu contexto guardado, sigue con tu camino: ahí ves el paso que sigue.',
   context_next_home: 'Volver al inicio',
 }
 export const contextEn: Record<keyof typeof contextEs, string> = {
@@ -70,5 +72,7 @@ export const contextEn: Record<keyof typeof contextEs, string> = {
   context_next_text: 'With your context saved, you can see your skills map and start gathering evidence.',
   context_needs_items: 'One step left for your path: with only a profession and interests we do not have anything from you yet. Add at least one experience, a study, a skill or a language and save again.', // ES-525 (new text)
   context_next_map: 'Open my map',
+  context_next_review: 'Review what we understood', context_next_review_text: 'With your context saved, review what we understood before going on.', // ES-556
+  context_next_path: 'Go to my path', context_next_path_text: 'With your context saved, continue along your path: you will see the next step there.',
   context_next_home: 'Back to dashboard',
 }
