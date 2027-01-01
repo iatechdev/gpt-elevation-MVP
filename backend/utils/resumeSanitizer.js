@@ -88,17 +88,56 @@ function phoneLike(candidate) {
   return true;
 }
 
-// Quita lo que encaja con `pattern` (salvo lo que `keep` conserve). `state` = { text, marks, wounds }: `marks` son los nombres de tecnología
-// pendientes de devolver y `wounds` los puntos donde una regla (que no sea la de dominios) quitó algo; ambos se mueven con el texto.
-function cut(state, pattern, { keep = () => false, wound = true, onCut = null } = {}) {
+// ES-476: dos reglas se llevan texto profesional: «TI» es también «tecnologías de la información» (ID_LABEL borra lo que sigue) y «Web» abre
+// cargos como «Web developer» (LABELS borra la línea). Las reglas NO cambian: se quita exactamente lo mismo, en el mismo punto, y solo al final
+// se devuelve la línea, y únicamente si la línea ENTERA ya recompuesta está formada por palabras de estas listas cerradas. No hay texto libre:
+// cualquier otra palabra, dígito o signo deja la línea como en main. No ampliar con comodines ni convertir en lista de bloqueo (QA, PR 521).
+const oneOf = (words) => `(?:${words.join('|')})`;
+const TECHS = oneOf(['asp\\.net core', 'asp\\.net', 'socket\\.io', 'spring\\.io', 'bun\\.sh', 'node\\.js', 'react', 'angular', 'vue', 'javascript', 'typescript', 'python', 'java', 'php',
+  'html', 'css', 'sql', 'postgresql', 'mysql', 'mongodb', 'azure', 'aws', 'docker', 'kubernetes', 'django', 'laravel', 'linux', 'scrum', 'itil', 'sap', 'wordpress']);
+const TECH_LIST = `${TECHS}(?:(?:, ?| y | e | and )${TECHS}){0,7}`;
+const SECTORS = oneOf(['banca', 'seguros', 'retail', 'salud', 'log[ií]stica', 'educaci[oó]n', 'telecomunicaciones', 'manufactura',
+  'banking', 'insurance', 'healthcare', 'logistics', 'education', 'telecommunications', 'manufacturing']);
+const SECTOR_LIST = `${SECTORS}(?:(?:, ?| y | e | and )${SECTORS}){0,3}`;
+const ROLES = oneOf(['l[ií]der', 'gerente', 'director', 'directora', 'jefe', 'jefa', 'coordinador', 'coordinadora', 'analista', 'consultor', 'consultora',
+  '[aá]rea', 'equipo', 'departamento', 'soporte', 'head', 'manager', 'director', 'lead']);
+const RESTORABLE_LINES = [
+  new RegExp(`^(?:[-•*·] ?)?${ROLES} (?:de|of) TI(?: (?:en|in) ${SECTOR_LIST})?(?: (?:con|with) ${TECH_LIST})?\\.?$`, 'iu'),
+  new RegExp(`^(?:[-•*·] ?)?web (?:developer|development|designer|design)(?: (?:with|using|con|en) ${TECH_LIST})?\\.?$`, 'iu'),
+];
+function restorableLine(line) {
+  if (line.length > 300) return false;
+  const value = line.trim().replace(/[ \t]+/g, ' ');
+  if (/\bti\b/i.test(value) && !/\bTI\b/.test(value)) return false;
+  return RESTORABLE_LINES.some((form) => form.test(value));
+}
+// Qué tramos quedan pendientes de devolver; la decisión se toma al final, sobre la línea entera.
+const claimTI = (match) => /^TI[^\S\n][^\n]*$/.test(match);
+const claimWeb = (match) => /^[^\S\n]*web[^\S\n][^\n]*$/i.test(match);
+const mightRestore = (text) => hasTechToken(text) || /\bTI\b/.test(text) || /^[^\S\n]*web\b/im.test(text);
+
+// Quita lo que encaja con `pattern` (salvo lo que `keep` conserve). `state` = { text, marks, wounds }: `marks` es lo pendiente de devolver
+// (nombres de tecnología y, con `claim`, frases de ES-476) y `wounds` los puntos donde una regla quitó algo que no se va a devolver.
+function cut(state, pattern, { keep = () => false, wound = true, onCut = null, claim = null } = {}) {
   const ranges = [];
+  const lost = [];
   let gone = 0;
   const found = [];
   state.text = state.text.replace(pattern, (...args) => {
     const match = args[0]; const at = args[args.length - 2];
     if (!match.length || keep(match)) return match;
     ranges.push([at, at + match.length]);
-    if (onCut) onCut(match, at - gone, found);
+    if (claim && claim(match)) {
+      // lo que ya estaba pendiente dentro de este tramo (un nombre de tecnología) viaja dentro de la frase, en su sitio
+      let token = match;
+      const inside = state.marks.filter((mark) => mark.at > at && mark.at <= at + match.length).sort((a, b) => b.at - a.at);
+      for (const mark of inside) token = token.slice(0, mark.at - at) + mark.token + token.slice(mark.at - at);
+      if (inside.length) state.marks = state.marks.filter((mark) => !inside.includes(mark));
+      found.push({ at: at - gone, token, phrase: true });
+    } else {
+      lost.push(at - gone);
+      if (onCut) onCut(match, at - gone, found);
+    }
     gone += match.length;
     return '';
   });
@@ -113,14 +152,12 @@ function cut(state, pattern, { keep = () => false, wound = true, onCut = null } 
   };
   move(state.marks); move(state.wounds);
   state.marks.push(...found);
-  if (wound) {
-    let before = 0;
-    for (const [from, to] of ranges) { state.wounds.push({ at: from - before }); before += to - from; }
-  }
+  if (wound) for (const at of lost) state.wounds.push({ at });
 }
 
 function strip(state, firstPass) {
-  cut(state, LABELS); cut(state, PERSONAL_LABEL); cut(state, PERSONAL_LINE);
+  const restoring = firstPass && state.track && !state.namesOnly;
+  cut(state, LABELS, { claim: restoring ? claimWeb : null }); cut(state, PERSONAL_LABEL); cut(state, PERSONAL_LINE);
   cut(state, EMAIL);
   cut(state, URL);
   cut(state, /\S+/g, {
@@ -128,28 +165,38 @@ function strip(state, firstPass) {
     onCut: firstPass && state.track ? (token, at, found) => { if (isTechToken(token)) found.push({ at, token }); } : null,
   });
   cut(state, HANDLE);
-  cut(state, ID_LABEL);
+  cut(state, ID_LABEL, { claim: restoring ? claimTI : null });
   for (const shape of ID_SHAPES) cut(state, shape);
   cut(state, POSTAL); cut(state, STREET); cut(state, STREET_US);
   cut(state, PHONE, { keep: (match) => !phoneLike(match) });
 }
 
-// Devuelve a su sitio los nombres cuya línea no tocó ninguna otra regla.
-function withTechNames({ text, marks, wounds }) {
+// Devuelve a su sitio lo pendiente, línea por línea: nada si otra regla quitó algo en esa línea y, cuando hay una frase de ES-476,
+// nada tampoco si la línea ya recompuesta no es una de las formas cerradas. `names` es el mismo texto con las líneas de ES-476 tal como las deja main:
+// es lo que pasa por la comprobación final de ES-475, que no cambia.
+function withRestored({ text, marks, wounds }) {
   marks.sort((a, b) => a.at - b.at); wounds.sort((a, b) => a.at - b.at);
-  let out = ''; let done = 0; let w = 0; let lineStart = 0; let lineEnd = -1;
-  for (const mark of marks) {
-    if (mark.at > lineEnd) {
-      lineStart = mark.at === 0 ? 0 : text.lastIndexOf('\n', mark.at - 1) + 1;
-      lineEnd = text.indexOf('\n', mark.at);
-      if (lineEnd < 0) lineEnd = text.length;
+  let out = ''; let names = ''; let done = 0; let w = 0; let i = 0;
+  while (i < marks.length) {
+    const lineStart = marks[i].at === 0 ? 0 : text.lastIndexOf('\n', marks[i].at - 1) + 1;
+    let lineEnd = text.indexOf('\n', marks[i].at);
+    if (lineEnd < 0) lineEnd = text.length;
+    let line = ''; let from = lineStart; let phrase = false;
+    for (; i < marks.length && marks[i].at <= lineEnd; i++) {
+      line += text.slice(from, marks[i].at) + marks[i].token;
+      from = marks[i].at;
+      phrase = phrase || Boolean(marks[i].phrase);
     }
+    line += text.slice(from, lineEnd);
     while (w < wounds.length && wounds[w].at < lineStart) w += 1;
     if (w < wounds.length && wounds[w].at <= lineEnd) continue;
-    out += text.slice(done, mark.at) + mark.token;
-    done = mark.at;
+    if (phrase && !restorableLine(line)) continue;
+    const before = text.slice(done, lineStart);
+    out += before + line;
+    names += before + (phrase ? text.slice(lineStart, lineEnd) : line);
+    done = lineEnd;
   }
-  return out + text.slice(done);
+  return { restored: out + text.slice(done), names: names + text.slice(done) };
 }
 
 // Señales que NO deben sobrevivir a la limpieza (el servidor las comprueba de nuevo y falla cerrado).
@@ -168,7 +215,7 @@ function leftover(text, except) {
 function containsContact(text) {
   if (!hasTechToken(text)) return leftover(text);
   if (leftover(text, isTechToken)) return true;
-  const state = { text, track: true, marks: [], wounds: [] };
+  const state = { text, track: true, namesOnly: true, marks: [], wounds: [] };
   strip(state, true);
   return state.wounds.length > 0 || leftover(state.text);
 }
@@ -181,7 +228,7 @@ function sanitizeResumeText(raw) {
   let text = normalizeText(raw.normalize('NFKC'));
   if (text.length > MAX_CHARS) throw new ResumeSanitizeError('too_long');
   let removed = 0;
-  const state = { text, track: hasTechToken(text), marks: [], wounds: [] };
+  const state = { text, track: mightRestore(text), marks: [], wounds: [] };
   // Dos pasadas: lo que una regla deja al quitar otra (p. ej. un teléfono tras quitar su etiqueta) se limpia en la segunda.
   for (let pass = 0; pass < 2; pass++) {
     const before = state.text;
@@ -193,8 +240,8 @@ function sanitizeResumeText(raw) {
   if (leftover(text)) throw new ResumeSanitizeError('contact_remaining');
   if (text.length < MIN_CHARS) throw new ResumeSanitizeError('no_text');
   if (state.marks.length) {
-    const restored = tidy(withTechNames(state));
-    if (!containsContact(restored)) text = restored; // ante la duda, se entrega el texto sin los nombres
+    const { restored, names } = withRestored(state);
+    if (!containsContact(tidy(names))) text = tidy(restored); // ante la duda, se entrega el texto sin devolver nada
   }
   return { text, removed };
 }
