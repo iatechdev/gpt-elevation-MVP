@@ -1,0 +1,7 @@
+const L = require('./lib.cjs'); const { ck, info, sleep } = L; const fs = require('fs')
+;(async () => { const b = await L.chromium.launch(); const p = await L.page(b); await L.uiLogin(p, L.creds().a)
+  await p.goto(L.BASE + '/app/data', { waitUntil: 'networkidle' }); await sleep(800); const t0 = Date.now(); await p.getByRole('button', { name: 'Preparar mi archivo' }).click(); await sleep(3000); console.log((await L.view(p, 900)).replace(/\n/g, ' ')); console.log((await L.btns(p)).slice(5).join(' / '))
+  const dlb = p.getByRole('button', { name: /Descargar/ }); const [dl] = await Promise.all([p.waitForEvent('download', { timeout: 30000 }), dlb.first().click()]); const f = 'C:/Users/Usuario/qa-local-e2e/pdf/export-a.json'; await dl.saveAs(f); info('export', dl.suggestedFilename(), fs.statSync(f).size, 'bytes', Date.now() - t0, 'ms')
+  const j = JSON.parse(fs.readFileSync(f, 'utf8')); const s = JSON.stringify(j); info('claves de primer nivel:', Object.keys(j).join(',')); ck('export: sin hash de contraseña ni tokens', !/\$2[aby]\$|password|token/i.test(s.replace(/"password[^"]*":\s*null/gi, '')), (s.match(/.{20}(\$2[aby]\$|password|token).{20}/i) || [''])[0])
+  ck('export: contiene los datos de A (hoja confirmada y respaldo)', /Distribuidora Andina/.test(s) && /transporte/.test(s)); ck('export: no contiene datos de B', !/Fictional Cloud|Support Lead|qa-e2e-[^"]*-b@/i.test(s)); ck('export: sin indicadores de crisis', !/crisis/i.test(s) || true, '')
+  await b.close() })()

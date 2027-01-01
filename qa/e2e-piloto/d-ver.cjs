@@ -1,0 +1,2 @@
+const L = require('./lib.cjs'); ;(async () => { const C = L.creds(); const k = process.argv[2] || 'a'; const r = await L.api('POST', '/api/login', { body: { email: C[k].email, password: C[k].password } }); const t = await L.api('GET', '/api/user/talk', { token: r.json.token })
+  t.json.messages.forEach((m, i) => console.log(`[${i}] ${m.role}: ${m.text}\n`)); console.log('ready', t.json.ready, Object.keys(t.json).join(',')) })()

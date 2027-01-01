@@ -1,0 +1,10 @@
+const L = require('./lib.cjs'); const { ck, info, sleep } = L
+;(async () => { const b = await L.chromium.launch(); const p = await L.page(b); await L.uiLogin(p, L.creds().a)
+  await p.setInputFiles('input[type=file]', 'C:/Users/Usuario/qa-local-e2e/pdf/cv-es.pdf'); await sleep(1000)
+  ck('analizar sin autorización: botón deshabilitado', await p.getByRole('button', { name: /Analizar mi hoja/i }).isDisabled())
+  await p.locator('input[type=checkbox]').first().check(); const t0 = Date.now()
+  await p.getByRole('button', { name: /Analizar mi hoja/i }).click()
+  await p.waitForResponse((r) => /resumes\/analyze/.test(r.url()), { timeout: 90000 }).then((r) => info('analyze', r.status(), Date.now() - t0, 'ms')).catch((e) => info('sin respuesta analyze', e.message.slice(0, 80)))
+  await sleep(2500); console.log(p.url()); console.log((await p.evaluate(() => document.body.innerText)).slice(0, 2500)); await p.screenshot({ path: L.OUT + '/C-tras-analizar.png' })
+  console.log('BTN', JSON.stringify(await p.$$eval('input:not([type=file]),button,a', els => els.filter(e=>e.offsetParent).map(e => (e.tagName+'#'+e.id+'['+(e.type||'')+'] '+(e.innerText||'').slice(0,50))))))
+  console.log(p.calls.slice(-8).join('\n')); await b.close() })()

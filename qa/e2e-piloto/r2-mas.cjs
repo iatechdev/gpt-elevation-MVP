@@ -1,0 +1,7 @@
+const L = require('./lib.cjs'); const { ck, info, sleep } = L
+const T = ['En mi cargo coordinaba 8 personas en bodega y despachos. Cuando las entregas se retrasaban, revisé las rutas en una hoja de cálculo, las reorganicé por zonas y los tiempos de entrega bajaron un 20%.', 'Además negocié con 12 proveedores y llevaba el presupuesto mensual de transporte; renegocié las tarifas de tres rutas con una comparación de costos y un contrato por volumen.']
+;(async () => { const b = await L.chromium.launch(); const p = await L.page(b); await L.uiLogin(p, L.creds().a); const tk = await L.token(p)
+  await p.goto(L.BASE + '/app/talk', { waitUntil: 'networkidle' }); await sleep(1000)
+  for (const m of T) { await p.fill('#cm-talk-answer', m); await p.getByRole('button', { name: /^Enviar$/ }).click(); await p.waitForResponse((r) => /\/api\/chat/.test(r.url()) && r.request().method() === 'POST', { timeout: 90000 }); await sleep(2500) }
+  await p.goto(L.BASE + '/app/skill-map/armar', { waitUntil: 'networkidle' }); await sleep(800); const t0 = Date.now(); await p.getByRole('button', { name: 'Autorizar' }).click()
+  await p.waitForResponse((r) => /backing\/proposals/.test(r.url()), { timeout: 90000 }).then((r) => info('proposals', r.status(), Date.now() - t0, 'ms')); await sleep(3000); console.log((await L.view(p, 2500)).replace(/\n/g, ' ')); console.log((await L.btns(p)).slice(5).join(' / ')); await p.screenshot({ path: L.OUT + '/R2-propuestas.png', fullPage: true }); await b.close() })()

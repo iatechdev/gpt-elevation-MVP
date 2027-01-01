@@ -1,0 +1,12 @@
+const L = require('./lib.cjs'); const { ck, info, sleep } = L; const fs = require('fs')
+;(async () => { const b = await L.chromium.launch(); const p = await L.page(b); await L.uiLogin(p, L.creds().a)
+  await p.goto(L.BASE + '/app/delivery/competencias', { waitUntil: 'networkidle' }); await sleep(1000)
+  const cbs = p.locator('input[type=checkbox]'); await cbs.nth(1).uncheck(); await cbs.nth(3).uncheck()
+  await p.getByRole('link', { name: 'Continuar' }).click(); await sleep(1200); await p.getByRole('link', { name: 'Ir a descargar' }).click(); await sleep(1500)
+  await p.locator('input[type=radio]').nth(2).check(); await p.locator('input[type=checkbox]').first().check(); await p.getByRole('button', { name: 'Traducir y revisar' }).click(); await sleep(5000)
+  await p.getByRole('link', { name: 'Revisar la traducción' }).first().click(); await sleep(1500)
+  await p.locator('textarea').nth(3).fill('Explaining the transport company change to clients (edited by QA)')
+  await p.getByRole('checkbox').last().check(); await p.getByRole('button', { name: 'Aprobar la traducción' }).click(); await sleep(2000); info('url tras aprobar', p.url())
+  console.log((await L.view(p, 1500)).slice(0, 900)); console.log((await L.btns(p)).slice(8).join('\n'))
+  const dls = []; for (const name of [/Descargar español/, /Descargar English/]) { const btn = p.getByRole('button', { name }); if (await btn.count() && await btn.isEnabled()) { const [dl] = await Promise.all([p.waitForEvent('download', { timeout: 60000 }), btn.click()]); const f = 'C:/Users/Usuario/qa-local-e2e/pdf/out-' + dl.suggestedFilename(); await dl.saveAs(f); dls.push(f); info('descarga', dl.suggestedFilename(), fs.statSync(f).size); await sleep(1500) } else info('botón no disponible', String(name)) }
+  ck('«Los dos» genera 2 PDF', dls.length === 2, dls.join(',')); await b.close() })()

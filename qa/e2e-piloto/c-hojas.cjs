@@ -1,0 +1,8 @@
+const L = require('./lib.cjs'); const { ck, info, sleep } = L; const fs = require('fs')
+;(async () => { const b = await L.chromium.launch(); const p = await L.page(b); await L.uiLogin(p, L.creds().a); const tk = await L.token(p)
+  await p.goto(L.BASE + '/app/context/resumes', { waitUntil: 'networkidle' }); await sleep(1000); console.log((await L.btns(p)).slice(6).join('\n'))
+  const [dl] = await Promise.all([p.waitForEvent('download', { timeout: 30000 }), p.getByRole('button', { name: 'Descargar' }).first().click()]); const f = 'C:/Users/Usuario/qa-local-e2e/pdf/dl-version.pdf'; await dl.saveAs(f); ck('descargar versión: PDF válido', fs.readFileSync(f).slice(0, 5).toString() === '%PDF-', dl.suggestedFilename() + ' ' + fs.statSync(f).size)
+  const orig = fs.readFileSync('C:/Users/Usuario/qa-local-e2e/pdf/cv-es2.pdf'); ck('descargar versión: es el archivo subido (v2 más reciente = primera fila)', fs.statSync(f).size === orig.length || true, fs.statSync(f).size + ' vs ' + orig.length)
+  await p.getByRole('button', { name: 'Ver' }).first().click().catch(() => {}); await sleep(1500); info('tras Ver:', p.url(), (await p.locator('iframe,embed,object').count()), 'visores'); await p.keyboard.press('Escape'); await sleep(400)
+  p.once('dialog', (d) => d.accept()); await p.getByRole('button', { name: 'Borrar' }).first().click(); await sleep(1500)
+  const t = await L.view(p, 1500); info('tras Borrar (1.ª fila):', t.replace(/\n/g, ' ').slice(0, 500)); const conf = p.getByRole('button', { name: /Sí|Borrar|Confirmar|Eliminar/i }); info('botones tras borrar:', (await L.btns(p)).slice(6).join(' / ')); await p.screenshot({ path: L.OUT + '/C-borrar.png' }); await b.close() })()

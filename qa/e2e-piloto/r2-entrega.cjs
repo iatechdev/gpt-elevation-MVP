@@ -1,0 +1,6 @@
+const L = require('./lib.cjs'); const { ck, info, sleep } = L; const fs = require('fs')
+;(async () => { const b = await L.chromium.launch(); const p = await L.page(b); await L.uiLogin(p, L.creds().a)
+  await p.goto(L.BASE + '/app/delivery', { waitUntil: 'networkidle' }); await sleep(1000); console.log((await L.view(p, 1200)).replace(/\n/g, ' ').slice(0, 800))
+  await L.check(p, '[es 1280] Entrega 1', 'R2-entrega')
+  await p.goto(L.BASE + '/app/delivery/descargar', { waitUntil: 'networkidle' }); await sleep(800); await p.locator('input[type=radio]').first().check()
+  const [dl] = await Promise.all([p.waitForEvent('download', { timeout: 60000 }), p.getByRole('button', { name: /Descargar \(PDF\)/ }).click()]); const f = 'C:/Users/Usuario/qa-local-e2e/pdf/r2-es.pdf'; await dl.saveAs(f); info('PDF', dl.suggestedFilename(), fs.statSync(f).size); await b.close() })()
