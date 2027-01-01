@@ -158,6 +158,37 @@ test('ES-559 dirección: cambios, confirmación y descartes: PostgreSQL + HTTP',
     assert.equal((await http(two, 'DELETE', '/api/skill-map/directions')).status, 200); assert.equal((await q('SELECT count(*)::int AS c FROM "DirectionSuggestions" WHERE "UserId"=$1', [two.id]))[0].c, 0);
   });
 
+  await t.test('QA2-559-C1/C2 concurrencia: descartes en paralelo no pierden ninguno, y descartar y elegir a la vez nunca dejan una dirección elegida y descartada', async () => {
+    const who = await withMap(); const turns = await getTalkAnswers(who.id);
+    script.directions = () => JSON.stringify({ directions: [
+      { title: 'Orden y clasificación de información del área', why: 'Contaste que clasificaste los papeles del área por proveedor.', quotes: [{ turnId: turns[0].id, quote: 'Clasifiqué los papeles del área por proveedor' }], skillKeys: ['organizacion'] },
+      { title: 'Coordinación de turnos de un equipo', why: 'Contaste que armaste el cuadro de turnos del equipo.', quotes: [{ turnId: turns[2].id, quote: 'Armé el cuadro de turnos para el equipo' }], skillKeys: ['organizacion'] },
+      { title: 'Seguimiento de pedidos con proveedores', why: 'Contaste que llamaste a tres proveedores hasta conseguir el pedido.', quotes: [{ turnId: turns[1].id, quote: 'Llamé a tres proveedores hasta conseguir el pedido' }], skillKeys: ['organizacion'] },
+    ] });
+    const made = await ask(who); assert.equal(made.status, 200, JSON.stringify(made.body));
+    const [d0, d1, d2] = made.body.directions.map((d) => d.id);
+    const discarded = async () => JSON.parse((await row(who)).discarded || '[]').map((x) => x.id).sort();
+    assert.equal((await choose(who, d0)).status, 200);
+    for (let round = 0; round < 10; round++) {
+      await discard(who, d1, false); await discard(who, d2, false);
+      const out = await Promise.all([discard(who, d1), discard(who, d2)]);
+      assert.deepEqual(out.map((r) => r.status), [200, 200]);
+      assert.deepEqual(await discarded(), [d1, d2].sort(), `ronda ${round}: los dos descartes quedan guardados`);
+    }
+    for (let round = 0; round < 10; round++) {
+      await discard(who, d1, false); assert.equal((await choose(who, d0)).status, 200);
+      const out = await Promise.all([discard(who, d1), choose(who, d1)]);
+      assert.ok(out.every((r) => [200, 409].includes(r.status)), JSON.stringify(out.map((r) => r.status)));
+      const r = await row(who); const list = JSON.parse(r.discarded || '[]').map((x) => x.id);
+      assert.ok(!(r.chosenId === d1 && list.includes(d1)), `ronda ${round}: una dirección no puede estar elegida y descartada a la vez (chosen=${r.chosenId}, discarded=${list})`);
+    }
+    // confirmar en paralelo con descartar otra: ambos quedan
+    assert.equal((await choose(who, d0)).status, 200); await discard(who, d1, false);
+    const both = await Promise.all([choose(who, d0, { reconfirm: true }), discard(who, d2)]);
+    assert.deepEqual(both.map((r) => r.status), [200, 200]); const final = await get(who);
+    assert.equal(statuses(final)[d0], 'confirmed'); assert.equal(statuses(final)[d2], 'discarded');
+  });
+
   await t.test('US-03.6: si «Actualizar sugerencias» falla, la dirección anterior sigue disponible y marcada «requiere revisión»', async () => {
     const { who, ids } = await withDirections();
     assert.equal((await choose(who, ids[0])).status, 200); await stale(who);

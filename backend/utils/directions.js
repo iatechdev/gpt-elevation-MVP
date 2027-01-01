@@ -32,6 +32,15 @@ const LANGUAGE = { es: 'Spanish', en: 'English' };
 const REQUEST_ID = /^[A-Za-z0-9_-]{8,64}$/;
 const DIRECTION_ID = /^d-[0-9a-f]{12}$/;
 
+/**
+ * ES-559 (QA2-559-C1/C2) · Toda lectura-decisión-escritura sobre la fila de la persona (elegir, confirmar, descartar, guardar lo regenerado) va en UNA transacción con la fila bloqueada (FOR UPDATE):
+ * dos peticiones a la vez se turnan, así que ningún descarte se pierde y una dirección no puede quedar elegida y descartada a la vez. Una excepción revierte todo.
+ */
+const withRow = (userId, work) => sequelize.transaction(async (transaction) => {
+  const row = await DirectionSuggestion.findOne({ where: { UserId: userId }, transaction, lock: transaction.LOCK.UPDATE });
+  return work(row, transaction);
+});
+
 const isPlain = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 const bad = () => new ProposalError(400, 'invalid_input', 'Datos inválidos.', 'Invalid data.');
 const sha = (text) => createHash('sha256').update(text).digest('hex');
@@ -314,15 +323,18 @@ async function generateDirections(userId, rawBody, meta = {}) {
     const { directions } = validateDirections(output, { usable, allowed, sentText: answers.map((a) => a.text).join('\n'), labels: [...allowed.values()].flatMap((l) => [l.es, l.en]) });
     // Se guarda también el resultado vacío: así volver a entrar o reintentar no vuelve a gastar IA («sin resultado» es un resultado).
     const payload = encriptarV2(JSON.stringify({ directions }));
-    const keepChosen = directions.some((d) => d.id === row?.chosenId) ? row.chosenId : null;
-    const keepDiscarded = JSON.stringify(parseDiscarded(row).filter((x) => directions.some((d) => d.id === x.id))); // ES-559: el id sale del título: un descarte sigue valiendo si la dirección vuelve a salir
     const sourceSnapshot = encriptarV2(JSON.stringify(snapshot));
-    const [updated] = await sequelize.query(
+    // Lo que se conserva (elegida, descartadas) se lee de la fila YA bloqueada, no de la lectura de antes de la IA: una elección o un descarte hechos mientras la IA trabajaba no se pierden.
+    const [updated] = await withRow(userId, (fresh, transaction) => {
+      const keepChosen = directions.some((d) => d.id === fresh?.chosenId) ? fresh.chosenId : null;
+      const keepDiscarded = JSON.stringify(parseDiscarded(fresh).filter((x) => directions.some((d) => d.id === x.id) && x.id !== keepChosen)); // ES-559: el id sale del título: un descarte sigue valiendo si la dirección vuelve a salir
+      return sequelize.query(
       `UPDATE "DirectionSuggestions" SET "payload" = :payload, "sourceHash" = :sourceHash, "locale" = :locale, "version" = "version" + 1, "lastRequestId" = :requestId, "chosenId" = :chosenId,
          "sourceSnapshot" = :sourceSnapshot, "discarded" = :discarded, "confirmedId" = NULL, "confirmedAt" = NULL, "confirmedHash" = NULL,
          "pendingRequestId" = NULL, "pendingUntil" = NULL, "generatedAt" = now(), "updatedAt" = now()
        WHERE "UserId" = :userId AND "pendingRequestId" = :requestId RETURNING "id"`,
-      { replacements: { payload, sourceHash, locale, requestId, chosenId: keepChosen, sourceSnapshot, discarded: keepDiscarded === '[]' ? null : keepDiscarded, userId } });
+      { replacements: { payload, sourceHash, locale, requestId, chosenId: keepChosen, sourceSnapshot, discarded: keepDiscarded === '[]' ? null : keepDiscarded, userId }, transaction });
+    });
     if (updated.length === 0) throw gone(); // el permiso se retiró (o la persona borró) mientras la IA trabajaba: nada se guarda
     if (!await consent.hasConsent(userId, 'insights_chat')) { // el retiro llegó entre la comprobación y el guardado: no queda texto del chat sin permiso
       await wipeContent(userId);
@@ -348,7 +360,7 @@ async function chooseDirection(userId, rawBody) {
   // ES-539: «Confirmar esta dirección» (sin IA). Solo vale con `reconfirm: true` y el id de la dirección que YA es la elegida de esta persona.
   const reconfirm = rawBody.reconfirm;
   if (reconfirm !== undefined && (reconfirm !== true || id === null)) throw bad();
-  const row = await DirectionSuggestion.findOne({ where: { UserId: userId } });
+  return withRow(userId, async (row, transaction) => {
   const stored = parseStored(row);
   if (id !== null && (!stored || !stored.directions.some((d) => d.id === id))) throw new ProposalError(404, 'direction_not_found', 'No encontramos esa dirección.', 'We could not find that direction.');
   if (reconfirm) {
@@ -358,10 +370,10 @@ async function chooseDirection(userId, rawBody) {
     const renewed = await renewal(userId, await skillMap.shared.requireCatalog());
     const already = row.confirmedId === id && row.confirmedAt && row.confirmedHash === renewed.sourceHash && row.sourceHash === renewed.sourceHash;
     // ES-559: confirmar es una acción explícita que deja fecha y la huella de las fuentes revisadas; repetirla con las mismas fuentes no cambia nada.
-    if (!already) await row.update({ ...renewed, confirmedId: id, confirmedAt: new Date(), confirmedHash: renewed.sourceHash });
+    if (!already) await row.update({ ...renewed, confirmedId: id, confirmedAt: new Date(), confirmedHash: renewed.sourceHash }, { transaction });
     return { chosenId: id, title: stored.directions.find((d) => d.id === id).title, decided: true };
   }
-  if (row && id === null) await row.update({ chosenId: null, decidedAt: null, confirmedId: null, confirmedAt: null, confirmedHash: null });
+  if (row && id === null) await row.update({ chosenId: null, decidedAt: null, confirmedId: null, confirmedAt: null, confirmedHash: null }, { transaction });
   else if (row) {
     // ES-552: elegir OTRA de las guardadas es revisar: la persona la eligió viendo lo de hoy, así que queda vigente (se renueva la huella, igual que «Confirmar»). Sin IA, sin gasto.
     const update = { chosenId: id, decidedAt: row.decidedAt || new Date() };
@@ -369,10 +381,11 @@ async function chooseDirection(userId, rawBody) {
     if (row.sourceHash && await consent.hasConsent(userId, 'insights_chat')) Object.assign(update, await renewal(userId, await skillMap.shared.requireCatalog()));
     const left = parseDiscarded(row).filter((x) => x.id !== id); // elegir una descartada la recupera
     if (left.length !== parseDiscarded(row).length) update.discarded = left.length ? JSON.stringify(left) : null;
-    await row.update(update);
+    await row.update(update, { transaction });
   }
   const chosen = id && stored ? stored.directions.find((d) => d.id === id) : null;
   return { chosenId: id, title: chosen ? chosen.title : null, decided: id !== null };
+  });
 }
 
 /**
@@ -382,7 +395,7 @@ async function chooseDirection(userId, rawBody) {
 async function discardDirection(userId, rawBody) {
   if (!isPlain(rawBody) || Object.keys(rawBody).some((k) => k !== 'directionId' && k !== 'discarded') || typeof rawBody.discarded !== 'boolean' || !(typeof rawBody.directionId === 'string' && DIRECTION_ID.test(rawBody.directionId))) throw bad();
   const id = rawBody.directionId;
-  const row = await DirectionSuggestion.findOne({ where: { UserId: userId } });
+  return withRow(userId, async (row, transaction) => {
   const stored = parseStored(row);
   if (!stored || !stored.directions.some((d) => d.id === id)) throw new ProposalError(404, 'direction_not_found', 'No encontramos esa dirección.', 'We could not find that direction.');
   if (!await consent.hasConsent(userId, 'insights_chat')) throw new ProposalError(403, 'source_consent_required', 'Autoriza el análisis de la conversación antes de usarla como origen.', 'Authorize the analysis of the conversation before using it as an origin.', { purpose: 'insights_chat' });
@@ -392,11 +405,12 @@ async function discardDirection(userId, rawBody) {
     if (row.chosenId === id) throw new ProposalError(409, 'direction_chosen', 'Primero quita la elección de esta dirección.', 'First remove your choice of this direction.');
     if (has) return { directionId: id, discarded: true, discardedAt: has.at };
     const at = new Date().toISOString();
-    await row.update({ discarded: JSON.stringify([...current, { id, at }]) });
+    await row.update({ discarded: JSON.stringify([...current, { id, at }]) }, { transaction });
     return { directionId: id, discarded: true, discardedAt: at };
   }
-  if (has) { const left = current.filter((x) => x.id !== id); await row.update({ discarded: left.length ? JSON.stringify(left) : null }); }
+  if (has) { const left = current.filter((x) => x.id !== id); await row.update({ discarded: left.length ? JSON.stringify(left) : null }, { transaction }); }
   return { directionId: id, discarded: false, discardedAt: null };
+  });
 }
 
 /** «Seguir sin dirección»: la persona decide no elegir. No necesita permiso ni IA; quita cualquier elección previa. Idempotente (conserva la primera fecha). */
