@@ -6,3 +6,7 @@
 .elv-v7 .dr-card.is-chosen { border: 2px solid var(--v7-ind); background: var(--v7-soft-ind); }
 .elv-v7 .dr-k { margin: 0.4rem 0 0; font: 600 0.72rem var(--v7-font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--v7-muted); }
 .elv-v7 .dr-p { margin: 0; overflow-wrap: anywhere; }
+/* ES-559: qué cambió y descartadas (solo tokens v7 del camino) */
+.elv-v7 .dr-changes { display: grid; gap: 0.4rem; }
+.elv-v7 .dr-disc > summary { cursor: pointer; min-height: var(--elv-touch, 2.75rem); display: flex; align-items: center; font-weight: 600; color: var(--v7-ind); }
+.elv-v7 .dr-disc > summary:focus-visible { outline: 2px solid var(--v7-ind); outline-offset: 2px; }

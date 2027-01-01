@@ -14,6 +14,12 @@ module.exports = sequelize.define('DirectionSuggestion', {
   pendingRequestId: { type: DataTypes.STRING(64), allowNull: true },
   pendingUntil: { type: DataTypes.DATE, allowNull: true },
   generatedAt: { type: DataTypes.DATE, allowNull: true },
+  // ES-559: qué se leyó (cifrado v2: ids y huellas, nunca texto), la confirmación (dirección, fecha y huella de las fuentes revisadas) y las descartadas ([{id, at}]).
+  sourceSnapshot: { type: DataTypes.TEXT, allowNull: true },
+  confirmedId: { type: DataTypes.STRING(32), allowNull: true },
+  confirmedAt: { type: DataTypes.DATE, allowNull: true },
+  confirmedHash: { type: DataTypes.STRING(64), allowNull: true },
+  discarded: { type: DataTypes.TEXT, allowNull: true },
   decidedAt: { type: DataTypes.DATE, allowNull: true }, // eligió una dirección o siguió sin dirección: el paso «Dirección» del camino cuenta como hecho
 }, {
   indexes: [{ unique: true, name: 'direction_suggestions_user_unique', fields: ['UserId'] }],

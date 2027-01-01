@@ -79,6 +79,7 @@ router.post('/build', handle(async (req, res) => {
 //   GET    /api/skill-map/directions         → estado + sugerencias guardadas
 //   POST   /api/skill-map/directions         { requestId, locale?, force? } → pide sugerencias (sin force y con resultado guardado: no llama a la IA)
 //   PUT    /api/skill-map/directions/choice  { directionId: string|null } → elige la dirección que usará «Entrega» (elegir = decidir; null quita la elección)
+//   PUT    /api/skill-map/directions/discard { directionId, discarded: boolean } → ES-559: «No me representa» guardado (409 si es la elegida)
 //   POST   /api/skill-map/directions/skip    {} → «Seguir sin dirección» (decide sin IA ni permiso)
 //   DELETE /api/skill-map/directions         → borra lo guardado
 const personOnly = (req, res, next) => (Number.isSafeInteger(req.user.id) && req.user.id > 0 && req.user.role === 'user' ? next() : res.status(403).json({ code: 'directions_forbidden', error: 'Acceso no permitido. / Access not allowed.' }));
@@ -97,6 +98,7 @@ router.post('/directions', personOnly, hourLimiter, dayLimiter, handle(async (re
   try { res.json(await directions.generateDirections(req.user.id, req.body, meta)); } finally { res.locals.countedAi = meta.aiCalled === true; }
 }));
 router.put('/directions/choice', personOnly, handle(async (req, res) => { res.json(await directions.chooseDirection(req.user.id, req.body)); }));
+router.put('/directions/discard', personOnly, handle(async (req, res) => { res.json(await directions.discardDirection(req.user.id, req.body)); })); // ES-559
 router.post('/directions/skip', personOnly, handle(async (req, res) => { res.json(await directions.skipDirections(req.user.id, req.body)); }));
 router.delete('/directions', personOnly, handle(async (req, res) => { res.json(await directions.deleteDirections(req.user.id)); }));
 

@@ -10,10 +10,15 @@ export class DireccionError extends Error {
 export const ASK_TIMEOUT_MS = 60000
 
 export type DireccionSkill = { skillKey: string; label: { es?: string; en?: string } }
-export type Direccion = { id: string; title: string; why: string; quotes: string[]; skills: DireccionSkill[] }
+// ES-559: estado de cada dirección (lo calcula el servidor): borrador, elegida, requiere revisión, confirmada o descartada.
+export type DireccionStatus = 'draft' | 'chosen' | 'needs_review' | 'confirmed' | 'discarded'
+export const STATUSES: readonly DireccionStatus[] = ['draft', 'chosen', 'needs_review', 'confirmed', 'discarded']
+export type Direccion = { id: string; title: string; why: string; quotes: string[]; skills: DireccionSkill[]; status: DireccionStatus; confirmedAt: string | null; discardedAt: string | null }
+/** ES-559: qué cambió desde que se leyó (solo conteos y etiquetas del catálogo; nunca texto de la conversación). null = no hay detalle (filas antiguas). */
+export type DireccionChanges = { answers: { added: number; edited: number; removed: number }; capacities: { added: DireccionSkill[]; removed: DireccionSkill[] }; links: { talk: boolean; map: boolean } }
 export type DireccionState = {
   consent: boolean; answers: number; minAnswers: number; capacities: number; decided: boolean
-  state: 'none' | 'ready' | 'for_review'; directions: Direccion[]; chosenId: string | null
+  state: 'none' | 'ready' | 'for_review'; directions: Direccion[]; chosenId: string | null; changes: DireccionChanges | null
 }
 type Opts = { baseUrl: string; token: string; signal?: AbortSignal; fetcher?: typeof fetch }
 
@@ -44,12 +49,18 @@ export function parseState(value: unknown): DireccionState | null {
     const quotes = raw.quotes.map(item => (object(item) && text(item.quote) ? item.quote : null))
     if (quotes.includes(null)) return null
     const skills = raw.skills.flatMap(item => (object(item) && text(item.skillKey) ? [{ skillKey: item.skillKey, label: object(item.label) ? { es: text(item.label.es) ? item.label.es : undefined, en: text(item.label.en) ? item.label.en : undefined } : {} }] : []))
-    directions.push({ id: raw.id, title: raw.title, why: raw.why, quotes: quotes as string[], skills })
+    const status = STATUSES.includes(raw.status as DireccionStatus) ? (raw.status as DireccionStatus) : 'draft'
+    directions.push({ id: raw.id, title: raw.title, why: raw.why, quotes: quotes as string[], skills, status, confirmedAt: text(raw.confirmedAt) ? raw.confirmedAt : null, discardedAt: text(raw.discardedAt) ? raw.discardedAt : null })
   }
   const n = (x: unknown) => (typeof x === 'number' && Number.isFinite(x) ? x : 0)
+  const skillList = (x: unknown): DireccionSkill[] => (Array.isArray(x) ? x.flatMap(item => (object(item) && text(item.skillKey) ? [{ skillKey: item.skillKey, label: object(item.label) ? { es: text(item.label.es) ? item.label.es : undefined, en: text(item.label.en) ? item.label.en : undefined } : {} }] : [])) : [])
+  const ch = value.changes
+  const changes: DireccionChanges | null = object(ch) && object(ch.answers) && object(ch.capacities) && object(ch.links)
+    ? { answers: { added: n(ch.answers.added), edited: n(ch.answers.edited), removed: n(ch.answers.removed) }, capacities: { added: skillList(ch.capacities.added), removed: skillList(ch.capacities.removed) }, links: { talk: ch.links.talk === true, map: ch.links.map === true } }
+    : null
   return {
     consent: value.consent, answers: n(value.answers), minAnswers: n(value.minAnswers) || 3, capacities: n(value.capacities), decided: value.decided,
-    state: value.state as DireccionState['state'], directions, chosenId: text(value.chosenId) ? value.chosenId : null,
+    state: value.state as DireccionState['state'], directions, chosenId: text(value.chosenId) ? value.chosenId : null, changes,
   }
 }
 
@@ -94,6 +105,13 @@ export async function chooseDireccion(opts: Opts, directionId: string | null): P
 export async function confirmDireccion(opts: Opts, directionId: string): Promise<void> {
   const value = await call('/choice', opts, { method: 'PUT', body: { directionId, reconfirm: true } })
   if (!object(value) || value.chosenId !== directionId) throw new DireccionError('error')
+}
+
+/** ES-559: «No me representa» guardado (o recuperar con `discarded: false`). Sin IA. 409 = es la elegida; 404 = ya no existe. */
+export async function discardDireccion(opts: Opts, directionId: string, discarded: boolean): Promise<string | null> {
+  const value = await call('/discard', opts, { method: 'PUT', body: { directionId, discarded } })
+  if (!object(value) || value.discarded !== discarded) throw new DireccionError('error')
+  return text(value.discardedAt) ? value.discardedAt : null
 }
 
 /** «Seguir sin dirección»: decide sin IA y sin permiso. */

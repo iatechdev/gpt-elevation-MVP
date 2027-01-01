@@ -14,7 +14,7 @@ const read = path => readFileSync(new URL(path, import.meta.url), 'utf8')
 test('ES-513: ES y EN tienen las mismas claves, ningún texto vacío y las 5 líneas de consentimiento', () => {
   assert.deepEqual(Object.keys(direccionCopy.es).sort(), Object.keys(direccionCopy.en).sort())
   for (const lang of ['es', 'en']) {
-    for (const [key, value] of Object.entries(direccionCopy[lang])) assert.ok(Array.isArray(value) ? value.every(v => v.trim()) : value.trim(), `${lang}.${key}`)
+    for (const [key, value] of Object.entries(direccionCopy[lang])) assert.ok(Array.isArray(value) ? value.every(v => v.trim()) : typeof value === 'function' ? value(2, 1, 1, 'x', 'y').trim() : value.trim(), `${lang}.${key}`) // ES-559: hay textos con conteos (funciones)
     assert.equal(direccionCopy[lang].pts.length, 5)
   }
 })

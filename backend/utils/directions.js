@@ -32,6 +32,15 @@ const LANGUAGE = { es: 'Spanish', en: 'English' };
 const REQUEST_ID = /^[A-Za-z0-9_-]{8,64}$/;
 const DIRECTION_ID = /^d-[0-9a-f]{12}$/;
 
+/**
+ * ES-559 (QA2-559-C1/C2) · Toda lectura-decisión-escritura sobre la fila de la persona (elegir, confirmar, descartar, guardar lo regenerado) va en UNA transacción con la fila bloqueada (FOR UPDATE):
+ * dos peticiones a la vez se turnan, así que ningún descarte se pierde y una dirección no puede quedar elegida y descartada a la vez. Una excepción revierte todo.
+ */
+const withRow = (userId, work) => sequelize.transaction(async (transaction) => {
+  const row = await DirectionSuggestion.findOne({ where: { UserId: userId }, transaction, lock: transaction.LOCK.UPDATE });
+  return work(row, transaction);
+});
+
 const isPlain = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 const bad = () => new ProposalError(400, 'invalid_input', 'Datos inválidos.', 'Invalid data.');
 const sha = (text) => createHash('sha256').update(text).digest('hex');
@@ -181,8 +190,35 @@ async function confirmedCapacities(userId, catalog) {
 async function readInputs(userId, catalog) {
   const answers = (await getTalkAnswers(userId)).slice(-MAX_ANSWERS).map(({ id, text }) => ({ id, text: capText(text, MAX_ANSWER_CHARS) }));
   const capacities = await confirmedCapacities(userId, catalog);
-  const sourceHash = sha(JSON.stringify({ a: answers.map((a) => [a.id, sha(a.text)]), s: capacities }));
-  return { answers, capacities, sourceHash };
+  const snapshot = { a: answers.map((a) => [a.id, sha(a.text)]), s: capacities };
+  const sourceHash = sha(JSON.stringify(snapshot)); // misma huella de siempre: {a, s} en ese orden
+  return { answers, capacities, sourceHash, snapshot };
+}
+
+/** ES-559: lo que se renueva cuando la persona revisa (elegir, confirmar) o se genera: la huella y la foto de lo leído (cifrada: ids y huellas, nunca texto). */
+async function renewal(userId, catalog) {
+  const { sourceHash, snapshot } = await readInputs(userId, catalog);
+  return { sourceHash, sourceSnapshot: encriptarV2(JSON.stringify(snapshot)) };
+}
+
+const parseSnapshot = (row) => { try { const s = row && row.sourceSnapshot ? JSON.parse(desencriptar(row.sourceSnapshot)) : null; return s && Array.isArray(s.a) && Array.isArray(s.s) ? s : null; } catch { return null; } };
+const parseDiscarded = (row) => { try { const list = row && row.discarded ? JSON.parse(row.discarded) : []; return Array.isArray(list) ? list.filter((x) => x && DIRECTION_ID.test(x.id) && typeof x.at === 'string') : []; } catch { return []; } };
+
+/**
+ * ES-559 · Qué cambió entre lo que se leyó y lo de hoy. PURA. Solo conteos y etiquetas del catálogo: nunca texto de la conversación.
+ * Devuelve null si no hay foto anterior (filas de antes de ES-559): la pantalla muestra entonces el aviso general.
+ */
+function diffSources(previous, current, catalog) {
+  if (!previous || !current) return null;
+  const before = new Map(previous.a.map(([id, h]) => [String(id), h])); const now = new Map(current.a.map(([id, h]) => [String(id), h]));
+  let added = 0; let edited = 0; let removed = 0;
+  for (const [id, h] of now) { if (!before.has(id)) added += 1; else if (before.get(id) !== h) edited += 1; }
+  for (const id of before.keys()) if (!now.has(id)) removed += 1;
+  const label = (k) => (catalog.skills.has(k) ? { skillKey: k, label: catalog.skills.get(k).labels } : null);
+  const had = new Set(previous.s); const has = new Set(current.s);
+  const capAdded = current.s.filter((k) => !had.has(k)).map(label).filter(Boolean);
+  const capRemoved = previous.s.filter((k) => !has.has(k)).map(label).filter(Boolean);
+  return { answers: { added, edited, removed }, capacities: { added: capAdded, removed: capRemoved }, links: { talk: added + edited + removed > 0, map: capAdded.length + capRemoved.length > 0 } };
 }
 
 const parseStored = (row) => (row && row.payload ? JSON.parse(desencriptar(row.payload)) : null);
@@ -190,16 +226,23 @@ const parseStored = (row) => (row && row.payload ? JSON.parse(desencriptar(row.p
 /** Lo que ve la pantalla. NUNCA llama a la IA ni gasta presupuesto. */
 async function readDirections(userId) {
   const catalog = await skillMap.shared.requireCatalog();
-  const [{ answers, capacities, sourceHash }, granted, row] = await Promise.all([readInputs(userId, catalog), consent.hasConsent(userId, 'insights_chat'), DirectionSuggestion.findOne({ where: { UserId: userId } })]);
+  const [{ answers, capacities, sourceHash, snapshot }, granted, row] = await Promise.all([readInputs(userId, catalog), consent.hasConsent(userId, 'insights_chat'), DirectionSuggestion.findOne({ where: { UserId: userId } })]);
   const base = { consent: granted, answers: answers.length, minAnswers: MIN_ANSWERS, capacities: capacities.length, decided: Boolean(row && row.decidedAt) };
   const stored = granted ? parseStored(row) : null; // sin permiso vigente no se muestra nada de lo guardado (el retiro ya lo borra; esto es solo por si acaso)
-  if (!stored) return { ...base, state: 'none', version: 0, locale: null, generatedAt: null, directions: [], chosenId: null, chosen: null };
+  if (!stored) return { ...base, state: 'none', version: 0, locale: null, generatedAt: null, directions: [], chosenId: null, chosen: null, changes: null };
   const directions = stored.directions.map((d) => ({
     id: d.id, title: d.title, why: d.why, quotes: d.quotes.map((q) => ({ quote: q.quote })),
     skills: d.skillKeys.filter((k) => catalog.skills.has(k)).map((k) => ({ skillKey: k, label: catalog.skills.get(k).labels })),
   }));
   const chosen = directions.find((d) => d.id === row.chosenId) || null;
-  return { ...base, state: row.sourceHash === sourceHash ? 'ready' : 'for_review', version: row.version, locale: row.locale, generatedAt: row.generatedAt, directions, chosenId: chosen ? chosen.id : null, chosen: chosen ? { id: chosen.id, title: chosen.title } : null };
+  const state = row.sourceHash === sourceHash ? 'ready' : 'for_review';
+  // ES-559: estado de cada dirección. needs_review = la elegida con fuentes que cambiaron; confirmed = la elegida que la persona confirmó con las fuentes de hoy; discarded = «No me representa» guardado.
+  const discarded = new Map(parseDiscarded(row).map((x) => [x.id, x.at]));
+  const confirmedNow = Boolean(chosen && row.confirmedId === chosen.id && row.confirmedAt && row.confirmedHash && row.confirmedHash === sourceHash && state === 'ready');
+  const statusOf = (d) => (discarded.has(d.id) ? 'discarded' : chosen && d.id === chosen.id ? (state === 'for_review' ? 'needs_review' : confirmedNow ? 'confirmed' : 'chosen') : 'draft');
+  const shown = directions.map((d) => ({ ...d, status: statusOf(d), confirmedAt: d.id === (chosen && chosen.id) && confirmedNow ? row.confirmedAt : null, discardedAt: discarded.get(d.id) || null }));
+  const changes = state === 'for_review' ? diffSources(parseSnapshot(row), snapshot, catalog) : null;
+  return { ...base, state, version: row.version, locale: row.locale, generatedAt: row.generatedAt, directions: shown, chosenId: chosen ? chosen.id : null, chosen: chosen ? { id: chosen.id, title: chosen.title } : null, changes };
 }
 
 /**
@@ -263,7 +306,7 @@ async function generateDirections(userId, rawBody, meta = {}) {
   const row = await DirectionSuggestion.findOne({ where: { UserId: userId } });
   if (row && row.payload && (row.lastRequestId === requestId || !force)) return readDirections(userId); // reintento del mismo requestId, o resultado ya guardado: sin IA
   const catalog = await skillMap.shared.requireCatalog();
-  const { answers, capacities, sourceHash } = await readInputs(userId, catalog);
+  const { answers, capacities, sourceHash, snapshot } = await readInputs(userId, catalog);
   if (answers.length === 0) throw new ProposalError(422, 'no_talk_answers', 'Todavía no hay respuestas tuyas en la conversación.', 'There are no answers from you in the conversation yet.');
   if (answers.length < MIN_ANSWERS) throw new ProposalError(422, 'too_few_answers', 'Todavía hay pocas respuestas tuyas. Cuéntanos un poco más en «Hablar».', 'There are still few answers from you. Tell us a bit more in “Talk”.', { answers: answers.length, minAnswers: MIN_ANSWERS });
   if (capacities.length === 0) throw new ProposalError(422, 'no_capacities', 'Primero arma tu mapa: las sugerencias usan las capacidades que confirmaste.', 'Build your map first: the suggestions use the abilities you confirmed.');
@@ -280,12 +323,18 @@ async function generateDirections(userId, rawBody, meta = {}) {
     const { directions } = validateDirections(output, { usable, allowed, sentText: answers.map((a) => a.text).join('\n'), labels: [...allowed.values()].flatMap((l) => [l.es, l.en]) });
     // Se guarda también el resultado vacío: así volver a entrar o reintentar no vuelve a gastar IA («sin resultado» es un resultado).
     const payload = encriptarV2(JSON.stringify({ directions }));
-    const keepChosen = directions.some((d) => d.id === row?.chosenId) ? row.chosenId : null;
-    const [updated] = await sequelize.query(
+    const sourceSnapshot = encriptarV2(JSON.stringify(snapshot));
+    // Lo que se conserva (elegida, descartadas) se lee de la fila YA bloqueada, no de la lectura de antes de la IA: una elección o un descarte hechos mientras la IA trabajaba no se pierden.
+    const [updated] = await withRow(userId, (fresh, transaction) => {
+      const keepChosen = directions.some((d) => d.id === fresh?.chosenId) ? fresh.chosenId : null;
+      const keepDiscarded = JSON.stringify(parseDiscarded(fresh).filter((x) => directions.some((d) => d.id === x.id) && x.id !== keepChosen)); // ES-559: el id sale del título: un descarte sigue valiendo si la dirección vuelve a salir
+      return sequelize.query(
       `UPDATE "DirectionSuggestions" SET "payload" = :payload, "sourceHash" = :sourceHash, "locale" = :locale, "version" = "version" + 1, "lastRequestId" = :requestId, "chosenId" = :chosenId,
+         "sourceSnapshot" = :sourceSnapshot, "discarded" = :discarded, "confirmedId" = NULL, "confirmedAt" = NULL, "confirmedHash" = NULL,
          "pendingRequestId" = NULL, "pendingUntil" = NULL, "generatedAt" = now(), "updatedAt" = now()
        WHERE "UserId" = :userId AND "pendingRequestId" = :requestId RETURNING "id"`,
-      { replacements: { payload, sourceHash, locale, requestId, chosenId: keepChosen, userId } });
+      { replacements: { payload, sourceHash, locale, requestId, chosenId: keepChosen, sourceSnapshot, discarded: keepDiscarded === '[]' ? null : keepDiscarded, userId }, transaction });
+    });
     if (updated.length === 0) throw gone(); // el permiso se retiró (o la persona borró) mientras la IA trabajaba: nada se guarda
     if (!await consent.hasConsent(userId, 'insights_chat')) { // el retiro llegó entre la comprobación y el guardado: no queda texto del chat sin permiso
       await wipeContent(userId);
@@ -311,26 +360,57 @@ async function chooseDirection(userId, rawBody) {
   // ES-539: «Confirmar esta dirección» (sin IA). Solo vale con `reconfirm: true` y el id de la dirección que YA es la elegida de esta persona.
   const reconfirm = rawBody.reconfirm;
   if (reconfirm !== undefined && (reconfirm !== true || id === null)) throw bad();
-  const row = await DirectionSuggestion.findOne({ where: { UserId: userId } });
+  return withRow(userId, async (row, transaction) => {
   const stored = parseStored(row);
   if (id !== null && (!stored || !stored.directions.some((d) => d.id === id))) throw new ProposalError(404, 'direction_not_found', 'No encontramos esa dirección.', 'We could not find that direction.');
   if (reconfirm) {
     if (!row || row.chosenId !== id) throw new ProposalError(409, 'direction_not_chosen', 'Esa dirección no es la que elegiste.', 'That is not the direction you chose.');
     if (!await consent.hasConsent(userId, 'insights_chat')) throw new ProposalError(403, 'source_consent_required', 'Autoriza el análisis de la conversación antes de usarla como origen.', 'Authorize the analysis of the conversation before using it as an origin.', { purpose: 'insights_chat' });
     // Lo que la persona confirma es lo que ve ahora: se renueva solo la huella de las entradas (respuestas y capacidades). Sin IA, sin gasto; idempotente.
-    const { sourceHash } = await readInputs(userId, await skillMap.shared.requireCatalog());
-    if (row.sourceHash !== sourceHash) await row.update({ sourceHash });
+    const renewed = await renewal(userId, await skillMap.shared.requireCatalog());
+    const already = row.confirmedId === id && row.confirmedAt && row.confirmedHash === renewed.sourceHash && row.sourceHash === renewed.sourceHash;
+    // ES-559: confirmar es una acción explícita que deja fecha y la huella de las fuentes revisadas; repetirla con las mismas fuentes no cambia nada.
+    if (!already) await row.update({ ...renewed, confirmedId: id, confirmedAt: new Date(), confirmedHash: renewed.sourceHash }, { transaction });
     return { chosenId: id, title: stored.directions.find((d) => d.id === id).title, decided: true };
   }
-  if (row && id === null) await row.update({ chosenId: null, decidedAt: null });
+  if (row && id === null) await row.update({ chosenId: null, decidedAt: null, confirmedId: null, confirmedAt: null, confirmedHash: null }, { transaction });
   else if (row) {
     // ES-552: elegir OTRA de las guardadas es revisar: la persona la eligió viendo lo de hoy, así que queda vigente (se renueva la huella, igual que «Confirmar»). Sin IA, sin gasto.
     const update = { chosenId: id, decidedAt: row.decidedAt || new Date() };
-    if (row.sourceHash && await consent.hasConsent(userId, 'insights_chat')) update.sourceHash = (await readInputs(userId, await skillMap.shared.requireCatalog())).sourceHash;
-    await row.update(update);
+    if (row.chosenId !== id) Object.assign(update, { confirmedId: null, confirmedAt: null, confirmedHash: null }); // otra dirección: la confirmación anterior no la cubre
+    if (row.sourceHash && await consent.hasConsent(userId, 'insights_chat')) Object.assign(update, await renewal(userId, await skillMap.shared.requireCatalog()));
+    const left = parseDiscarded(row).filter((x) => x.id !== id); // elegir una descartada la recupera
+    if (left.length !== parseDiscarded(row).length) update.discarded = left.length ? JSON.stringify(left) : null;
+    await row.update(update, { transaction });
   }
   const chosen = id && stored ? stored.directions.find((d) => d.id === id) : null;
   return { chosenId: id, title: chosen ? chosen.title : null, decided: id !== null };
+  });
+}
+
+/**
+ * ES-559 · «No me representa» guardado: {directionId, discarded: boolean}. Solo de SU resultado (id ajeno o inexistente: 404), con el permiso vigente; la elegida no se descarta (409: primero quita la elección).
+ * No toca las respuestas originales ni llama a la IA. Idempotente: repetir no cambia la fecha.
+ */
+async function discardDirection(userId, rawBody) {
+  if (!isPlain(rawBody) || Object.keys(rawBody).some((k) => k !== 'directionId' && k !== 'discarded') || typeof rawBody.discarded !== 'boolean' || !(typeof rawBody.directionId === 'string' && DIRECTION_ID.test(rawBody.directionId))) throw bad();
+  const id = rawBody.directionId;
+  return withRow(userId, async (row, transaction) => {
+  const stored = parseStored(row);
+  if (!stored || !stored.directions.some((d) => d.id === id)) throw new ProposalError(404, 'direction_not_found', 'No encontramos esa dirección.', 'We could not find that direction.');
+  if (!await consent.hasConsent(userId, 'insights_chat')) throw new ProposalError(403, 'source_consent_required', 'Autoriza el análisis de la conversación antes de usarla como origen.', 'Authorize the analysis of the conversation before using it as an origin.', { purpose: 'insights_chat' });
+  const current = parseDiscarded(row);
+  const has = current.find((x) => x.id === id);
+  if (rawBody.discarded) {
+    if (row.chosenId === id) throw new ProposalError(409, 'direction_chosen', 'Primero quita la elección de esta dirección.', 'First remove your choice of this direction.');
+    if (has) return { directionId: id, discarded: true, discardedAt: has.at };
+    const at = new Date().toISOString();
+    await row.update({ discarded: JSON.stringify([...current, { id, at }]) }, { transaction });
+    return { directionId: id, discarded: true, discardedAt: at };
+  }
+  if (has) { const left = current.filter((x) => x.id !== id); await row.update({ discarded: left.length ? JSON.stringify(left) : null }, { transaction }); }
+  return { directionId: id, discarded: false, discardedAt: null };
+  });
 }
 
 /** «Seguir sin dirección»: la persona decide no elegir. No necesita permiso ni IA; quita cualquier elección previa. Idempotente (conserva la primera fecha). */
@@ -352,7 +432,7 @@ async function deleteDirections(userId) {
 async function wipeContent(userId, transaction) {
   await DirectionSuggestion.destroy({ where: { UserId: userId, decidedAt: null }, transaction });
   await DirectionSuggestion.update(
-    { payload: null, sourceHash: null, locale: null, lastRequestId: null, chosenId: null, pendingRequestId: null, pendingUntil: null, generatedAt: null, version: 0 },
+    { payload: null, sourceHash: null, locale: null, lastRequestId: null, chosenId: null, pendingRequestId: null, pendingUntil: null, generatedAt: null, version: 0, sourceSnapshot: null, confirmedId: null, confirmedAt: null, confirmedHash: null, discarded: null },
     { where: { UserId: userId }, transaction });
 }
 
@@ -366,5 +446,5 @@ async function revokeForConsent(userId, transaction) {
 
 module.exports = {
   MAX_ANSWERS, MIN_ANSWERS, MAX_DIRECTIONS, MAX_TOKENS, CLAIM_MS, MARKET_TERMS, instructions, validateDirections, hasMarketTerm, hasGenderOrAgeMark, GENDER_TERMS, hasUnknownProperNoun, directionId,
-  confirmedCapacities, readDirections, directionReview, generateDirections, chooseDirection, skipDirections, deleteDirections, revokeForConsent,
+  confirmedCapacities, readDirections, directionReview, generateDirections, chooseDirection, discardDirection, diffSources, skipDirections, deleteDirections, revokeForConsent,
 };

@@ -1407,6 +1407,10 @@
     "denied": [],
     "session": true
   },
+  "PUT /api/skill-map/directions/discard": {
+    "denied": [],
+    "session": true
+  },
   "POST /api/skill-map/directions/skip": {
     "denied": [],
     "session": true
