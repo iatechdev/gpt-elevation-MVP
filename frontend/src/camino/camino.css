@@ -35,7 +35,8 @@
 
 /* ---- Chips ---- */
 .cm-chip { display: inline-flex; align-items: center; min-height: 2rem; padding: .15rem .8rem; border: 1px solid var(--v7-line); border-radius: var(--elv-r-pill); background: var(--v7-card); font: 500 .85rem var(--v7-font-body); color: var(--v7-ink); }
-.cm-chip--ok { background: var(--v7-soft-teal); } .cm-chip--now { background: var(--v7-soft-gold); } .cm-chip--off { border-style: dashed; background: transparent; color: var(--v7-muted); }
+.cm-chip--ok { background: var(--v7-soft-teal); } .cm-chip--now { background: var(--v7-soft-gold); } .cm-chip--rev { background: var(--v7-soft-gold); border: 2px solid var(--v7-ind); font-weight: 700; } /* ES-558: borde grueso + «!» + texto: no depende del color */
+.cm-chip--off { border-style: dashed; background: transparent; color: var(--v7-muted); }
 
 /* ---- Tarjeta de paso ---- */
 .cm-path { list-style: none; margin: 0 0 1rem; padding: 0; display: grid; gap: .7rem; }
@@ -45,7 +46,7 @@
 .cm-step__t { font: 600 1.05rem/1.3 var(--v7-font-body); margin: 0; display: flex; flex-wrap: wrap; gap: .3rem .6rem; align-items: center; }
 .cm-step__d { margin: 0; color: var(--v7-muted); font-size: .93rem; }
 .cm-step .cm-actions { margin-top: .5rem; }
-.cm-step--now { border: 2px solid var(--v7-ind); }
+.cm-step--now { border: 2px solid var(--v7-ind); } .cm-step--review { border: 2px dashed var(--v7-ind); }
 .cm-step--done .cm-step__n { background: var(--v7-ind); color: var(--v7-on-ind); }
 .cm-step--lock { background: transparent; border-style: dashed; box-shadow: none; }
 .cm-step--lock .cm-step__n { border-color: var(--elv-control); color: var(--v7-muted); }
@@ -62,6 +63,7 @@
 .cm-tr-w li { flex: 1; display: flex; flex-direction: column; gap: .35rem; font-size: .85rem; line-height: 1.3; color: var(--v7-muted); }
 .cm-tr-w li::before { content: ''; height: .4rem; border-radius: 99px; background: var(--v7-line); }
 .cm-tr-w li.is-done::before { background: var(--v7-ind); } .cm-tr-w li.is-now::before { background: var(--v7-gold); outline: 1px solid var(--v7-ind); }
+.cm-tr-c li.is-review { background: var(--v7-gold); outline: 2px dashed var(--v7-ind); } .cm-tr-w li.is-review::before { background: var(--v7-gold); outline: 2px dashed var(--v7-ind); } .cm-tr-w li.is-review { color: var(--v7-ink); font-weight: 600; } .cm-rv { font-weight: 700; }
 .cm-tr-w li.is-now { color: var(--v7-ink); font-weight: 600; }
 .cm-tr-w .cm-k { font: 600 .68rem var(--v7-font-mono); letter-spacing: .08em; text-transform: uppercase; }
 @container cm-tracker (min-width: 36rem) { .cm-tr-c { display: none; } .cm-tr-w { display: flex; } }
