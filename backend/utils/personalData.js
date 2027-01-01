@@ -39,7 +39,7 @@ const CORE = [
   ['skillLeaderships', 'SkillLeadership', 'UserId', ['id', 'skillKey', 'declared', 'createdAt', 'updatedAt']],
   ['backingDrafts', 'BackingDraft', 'UserId', ['id', 'payload', 'expiresAt', 'createdAt'], ['payload'], ['payload']],
   // ES-513: sugerencias de dirección (IA). `payload` cifrado v2 con citas de lo que la persona dijo: se entrega descifrado y como objeto al dueño. No se exportan huella, ids de petición ni el reclamo.
-  ['directionSuggestions', 'DirectionSuggestion', 'UserId', ['id', 'payload', 'locale', 'version', 'chosenId', 'generatedAt', 'createdAt'], ['payload'], ['payload']],
+  ['directionSuggestions', 'DirectionSuggestion', 'UserId', ['id', 'payload', 'locale', 'version', 'chosenId', 'generatedAt', 'createdAt', 'sourceSnapshot', 'confirmedId', 'confirmedAt', 'discarded'], ['payload', 'sourceSnapshot'], ['payload', 'sourceSnapshot']], // ES-559: foto de lo leído (cifrada), confirmación y descartadas
   ['resumeDelivery', 'ResumeDelivery', 'UserId', ['id', 'lang', 'factCount', 'count', 'generatedAt', 'createdAt', 'updatedAt']],
   // ES-534: la selección de la hoja de vida (qué quedó fuera y qué logros había visto): solo claves, sin texto (ES-544: terms lleva texto de la persona y va cifrado v2: se entrega descifrado y como objeto).
   ['deliverySelection', 'DeliverySelection', 'UserId', ['id', 'excluded', 'seen', 'terms', 'createdAt', 'updatedAt'], ['terms'], ['terms']],

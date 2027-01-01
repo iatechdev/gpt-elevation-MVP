@@ -71,6 +71,9 @@ export type DireccionCopy = {
   gateGo: string
   staleT: string; staleB: string; confirm: string; confirmedT: string; cfErrT: string; cfErrB: string; cfChgT: string; cfChgB: string; cfReload: string // ES-539 (O589-2): fallos al CONFIRMAR, sin IA; textos nuevos para revisión del PO
   // ES-539: textos nuevos (revisión del PO): dirección elegida por revisar en «Dirección»
+  // ES-559: qué cambió, estados por dirección y «No me representa» guardado (textos aprobados en el ticket; «Requiere revisión» es el término del PRD)
+  chgT: string; chgAns: (added: number, edited: number, removed: number) => string; chgMap: (added: string, removed: string) => string; goTalk: string; goMap: string
+  stConfirmed: string; stReview: string; diffNote: string; discT: string; discOn: string; recover: string; actErr: string
   delStaleT: string; delStaleB: string; delReview: string // ES-539: ídem en Entrega
   blockT: string; blockB: string; stillRight: string; pickOther: string; blockErrT: string // ES-552: Entrega BLOQUEADA con la dirección por revisar ({title} se reemplaza)
   gateH1: string // ES-517: texto nuevo, título de «Entrega» mientras falta decidir la dirección
@@ -143,6 +146,18 @@ export const direccionCopy: Record<'es' | 'en', DireccionCopy> = {
     cfChgT: "Tu dirección cambió",
     cfChgB: "Otra pestaña la cambió o ya no está disponible. Vuelve a cargar para ver la actual.",
     cfReload: "Volver a cargar",
+    chgT: "Tus datos cambiaron desde que la elegiste",
+    chgAns: (a, e, r) => ['Hablar: ', [a ? (a === 1 ? '1 respuesta nueva' : `${a} respuestas nuevas`) : '', e ? (e === 1 ? '1 cambiada' : `${e} cambiadas`) : '', r ? (r === 1 ? '1 ya no entra entre las últimas 20' : `${r} ya no entran entre las últimas 20`) : ''].filter(Boolean).join(', ')].join(''),
+    chgMap: (a, r) => `Mapa: ${[a ? `se agregó ${a}` : '', r ? `se quitó ${r}` : ''].filter(Boolean).join('; ')}`,
+    goTalk: "Revisar en Hablar",
+    goMap: "Revisar en el Mapa",
+    stConfirmed: "Confirmada el {date}",
+    stReview: "Requiere revisión",
+    diffNote: "Elegida: es la que usará tu hoja. Confirmada: la revisaste después de que cambiaran tus datos.",
+    discT: "Descartadas ({n})",
+    discOn: "Descartada el {date}",
+    recover: "Recuperar",
+    actErr: "No pudimos guardarlo. Tu elección sigue igual.",
     delStaleT: "Tu dirección está por revisar",
     delStaleB: "Tus respuestas o tu mapa cambiaron después de elegirla. Confírmala antes de usarla.",
     delReview: "Revisar dirección",
@@ -234,6 +249,18 @@ export const direccionCopy: Record<'es' | 'en', DireccionCopy> = {
     cfChgT: "Your direction changed",
     cfChgB: "Another tab changed it or it is no longer available. Reload to see the current one.",
     cfReload: "Reload",
+    chgT: "Your data changed since you picked it",
+    chgAns: (a, e, r) => ['Talk: ', [a ? (a === 1 ? '1 new answer' : `${a} new answers`) : '', e ? `${e} changed` : '', r ? (r === 1 ? '1 no longer among the last 20' : `${r} no longer among the last 20`) : ''].filter(Boolean).join(', ')].join(''),
+    chgMap: (a, r) => `Map: ${[a ? `added ${a}` : '', r ? `removed ${r}` : ''].filter(Boolean).join('; ')}`,
+    goTalk: "Review in Talk",
+    goMap: "Review in the Map",
+    stConfirmed: "Confirmed on {date}",
+    stReview: "Needs review",
+    diffNote: "Picked: the one your résumé will use. Confirmed: you reviewed it after your data changed.",
+    discT: "Discarded ({n})",
+    discOn: "Discarded on {date}",
+    recover: "Recover",
+    actErr: "We couldn’t save it. Your choice is unchanged.",
     delStaleT: "Your direction needs review",
     delStaleB: "Your answers or your map changed after you chose it. Confirm it before using it.",
     delReview: "Review direction",

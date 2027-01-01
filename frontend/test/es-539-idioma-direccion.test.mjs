@@ -45,7 +45,7 @@ test('dirección: los textos nuevos existen en ES y EN', async () => {
 test('dirección: por revisar, «Dirección» no dice «elegida» en verde y Entrega no ofrece la frase base', () => {
   const page = read('../src/skill-map/direccion/DireccionPage.tsx'); const del = read('../src/camino/delivery/direction.tsx')
   assert.match(page, /const stale = chosen !== null && data\.state === 'for_review' && data\.consent/)
-  assert.match(page, /\{stale\s*\n?\s*\? <StateMessage kind="info" title=\{c\.staleT\}/, 'el aviso de revisión va en lugar del mensaje verde')
+  assert.match(page, /\{stale\s*\n?\s*\? <>?\s*\n?\s*<StateMessage kind="info" title=\{c\.staleT\}/, 'el aviso de revisión va en lugar del mensaje verde') // ES-559: con el detalle de lo que cambió debajo
   assert.match(page, /confirmDireccion\(opts\(\), data\.chosenId\)/); assert.match(page, /review[^\n]*state = 'ready'/) // elegir otra estando por revisar también confirma
   assert.match(del, /stale: Boolean\(chosen\) && state\.state === 'for_review' && state\.consent/)
   assert.match(del, /info\.chosen && info\.stale\) \{/); assert.match(del, /info\.chosen \|\| info\.stale\) return null/)
