@@ -1,0 +1,49 @@
+{
+  "caso": 2,
+  "tipo": "normal",
+  "idioma": "es",
+  "datos_confirmados_sinteticos": [
+    {
+      "kind": "experience",
+      "value": {
+        "role": "Desarrolladora backend",
+        "organization": "Estudio Prueba SAS",
+        "startYear": 2020,
+        "endYear": null,
+        "isCurrent": true
+      }
+    },
+    {
+      "kind": "skill",
+      "value": {
+        "name": "Node.js",
+        "support": null
+      }
+    },
+    {
+      "kind": "skill",
+      "value": {
+        "name": "PostgreSQL",
+        "support": null
+      }
+    },
+    {
+      "kind": "language",
+      "value": {
+        "name": "Inglés",
+        "level": "B2"
+      }
+    }
+  ],
+  "pregunta_previa_sembrada": null,
+  "mensaje_persona": "(primera pregunta: acción start)",
+  "llamada": 2,
+  "input_tokens": 1727,
+  "output_tokens": 108,
+  "stop_reason": "end_turn",
+  "usd_estimado": 0.006801,
+  "modelo": "claude-sonnet-5-5",
+  "http": 200,
+  "respuesta": "Hola, soy un asistente de IA y estoy aquí para ayudarte a poner en palabras situaciones reales de tu trabajo. Veo que desde 2020 eres desarrolladora backend en Estudio Prueba SAS. ¿Qué situación de ese trabajo te gustaría contarme primero?",
+  "truncada": false
+}

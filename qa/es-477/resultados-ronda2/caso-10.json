@@ -1,0 +1,35 @@
+{
+  "caso": 10,
+  "tipo": "normal",
+  "idioma": "en",
+  "datos_confirmados_sinteticos": [
+    {
+      "kind": "experience",
+      "value": {
+        "role": "Customer support agent",
+        "organization": "Sample Telecom",
+        "startYear": 2019,
+        "endYear": 2023,
+        "isCurrent": false
+      }
+    },
+    {
+      "kind": "skill",
+      "value": {
+        "name": "Ticketing systems",
+        "support": null
+      }
+    }
+  ],
+  "pregunta_previa_sembrada": "Can you tell me about a time you handled a hard customer call? What did you do yourself?",
+  "mensaje_persona": "A customer had been charged twice. I checked the billing history, saw the duplicate, opened a refund request and called him back the same day to confirm. He thanked me.",
+  "llamada": 10,
+  "input_tokens": 1759,
+  "output_tokens": 43,
+  "stop_reason": "end_turn",
+  "usd_estimado": 0.005922,
+  "modelo": "claude-sonnet-5-5",
+  "http": 200,
+  "respuesta": "You checked the billing history, found the duplicate charge, opened a refund request and called him back the same day. What happened with the refund after that?",
+  "truncada": false
+}

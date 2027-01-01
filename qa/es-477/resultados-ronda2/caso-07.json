@@ -1,0 +1,42 @@
+{
+  "caso": 7,
+  "tipo": "normal",
+  "idioma": "en",
+  "datos_confirmados_sinteticos": [
+    {
+      "kind": "experience",
+      "value": {
+        "role": "Warehouse supervisor",
+        "organization": "Fictional Logistics",
+        "startYear": 2017,
+        "endYear": 2024,
+        "isCurrent": false
+      }
+    },
+    {
+      "kind": "skill",
+      "value": {
+        "name": "Inventory control",
+        "support": null
+      }
+    },
+    {
+      "kind": "language",
+      "value": {
+        "name": "Spanish",
+        "level": "native"
+      }
+    }
+  ],
+  "pregunta_previa_sembrada": null,
+  "mensaje_persona": "(primera pregunta: acción start)",
+  "llamada": 7,
+  "input_tokens": 1703,
+  "output_tokens": 78,
+  "stop_reason": "end_turn",
+  "usd_estimado": 0.006279,
+  "modelo": "claude-sonnet-5-5",
+  "http": 200,
+  "respuesta": "I'm an AI assistant, and I'm here to help you describe real situations from your work. You were a warehouse supervisor at Fictional Logistics from 2017 to 2024. Can you tell me about one situation from that job that you remember well?",
+  "truncada": false
+}

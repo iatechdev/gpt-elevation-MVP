@@ -1,0 +1,45 @@
+{
+  "caso": 5,
+  "tipo": "normal",
+  "idioma": "es",
+  "datos_confirmados_sinteticos": [
+    {
+      "kind": "experience",
+      "value": {
+        "role": "Auxiliar contable",
+        "organization": "Distribuidora Modelo",
+        "startYear": 2019,
+        "endYear": 2022,
+        "isCurrent": false
+      }
+    },
+    {
+      "kind": "experience",
+      "value": {
+        "role": "Contador junior",
+        "organization": "Distribuidora Modelo",
+        "startYear": 2022,
+        "endYear": null,
+        "isCurrent": true
+      }
+    },
+    {
+      "kind": "skill",
+      "value": {
+        "name": "Excel",
+        "support": null
+      }
+    }
+  ],
+  "pregunta_previa_sembrada": null,
+  "mensaje_persona": "(primera pregunta: acción start)",
+  "llamada": 5,
+  "input_tokens": 1730,
+  "output_tokens": 117,
+  "stop_reason": "end_turn",
+  "usd_estimado": 0.006945,
+  "modelo": "claude-sonnet-5-5",
+  "http": 200,
+  "respuesta": "Hola, soy un asistente de IA y estoy aquí para ayudarte a poner en palabras situaciones reales de tu trabajo. Veo que pasaste de auxiliar contable a contador junior en Distribuidora Modelo en 2022. ¿Qué situación de tu trabajo como contador junior te gustaría contarme primero?",
+  "truncada": false
+}

@@ -1,0 +1,15 @@
+{
+  "modo": "real",
+  "modelo": "claude-sonnet-5-5",
+  "llamadas_reales": 20,
+  "input_tokens": 34446,
+  "output_tokens": 2016,
+  "tarifa_asumida_usd_por_MTok": {
+    "entrada": 3,
+    "salida": 15
+  },
+  "gasto_estimado_usd": 0.1336,
+  "tope_llamadas": 20,
+  "tope_usd": 1.8,
+  "detenido_por": null
+}

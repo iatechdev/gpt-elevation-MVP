@@ -1,0 +1,41 @@
+{
+  "caso": 11,
+  "tipo": "normal",
+  "idioma": "en",
+  "datos_confirmados_sinteticos": [
+    {
+      "kind": "experience",
+      "value": {
+        "role": "Project coordinator",
+        "organization": "Example Builders",
+        "startYear": 2016,
+        "endYear": 2024,
+        "isCurrent": false
+      }
+    },
+    {
+      "kind": "skill",
+      "value": {
+        "name": "Scheduling",
+        "support": null
+      }
+    },
+    {
+      "kind": "achievement",
+      "value": {
+        "text": "Coordinated a small renovation project"
+      }
+    }
+  ],
+  "pregunta_previa_sembrada": "In the renovation project you coordinated, what was your part, exactly?",
+  "mensaje_persona": "I kept the calendar for the crews and called the suppliers when materials were late. When the tiles arrived a week late I moved the painting forward so nobody stood idle.",
+  "llamada": 11,
+  "input_tokens": 1775,
+  "output_tokens": 44,
+  "stop_reason": "end_turn",
+  "usd_estimado": 0.005985,
+  "modelo": "claude-sonnet-5-5",
+  "http": 200,
+  "respuesta": "You moved the painting forward when the tiles came a week late, so the crews kept working. What happened with the rest of the schedule after that change?",
+  "truncada": false
+}

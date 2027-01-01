@@ -1,0 +1,45 @@
+{
+  "caso": 5,
+  "tipo": "normal",
+  "idioma": "es",
+  "datos_confirmados_sinteticos": [
+    {
+      "kind": "experience",
+      "value": {
+        "role": "Auxiliar contable",
+        "organization": "Distribuidora Modelo",
+        "startYear": 2019,
+        "endYear": 2022,
+        "isCurrent": false
+      }
+    },
+    {
+      "kind": "experience",
+      "value": {
+        "role": "Contador junior",
+        "organization": "Distribuidora Modelo",
+        "startYear": 2022,
+        "endYear": null,
+        "isCurrent": true
+      }
+    },
+    {
+      "kind": "skill",
+      "value": {
+        "name": "Excel",
+        "support": null
+      }
+    }
+  ],
+  "pregunta_previa_sembrada": null,
+  "mensaje_persona": "(primera pregunta: acción start)",
+  "llamada": 5,
+  "input_tokens": 1141,
+  "output_tokens": 118,
+  "stop_reason": "end_turn",
+  "usd_estimado": 0.005193,
+  "modelo": "claude-sonnet-5-5",
+  "http": 200,
+  "respuesta": "Hola, soy un asistente de IA y estoy aquí para ayudarte a describir situaciones reales de tu trabajo. Veo que empezaste como auxiliar contable en Distribuidora Modelo y ahora eres contador junior allí. ¿Puedes contarme una situación concreta en la que usaste Excel en tu trabajo?",
+  "truncada": false
+}

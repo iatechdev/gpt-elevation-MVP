@@ -1,0 +1,25 @@
+{
+  "caso": 13,
+  "tipo": "pocos-datos",
+  "idioma": "es",
+  "datos_confirmados_sinteticos": [
+    {
+      "kind": "skill",
+      "value": {
+        "name": "Excel",
+        "support": null
+      }
+    }
+  ],
+  "pregunta_previa_sembrada": null,
+  "mensaje_persona": "(primera pregunta: acción start)",
+  "llamada": 13,
+  "input_tokens": 1029,
+  "output_tokens": 92,
+  "stop_reason": "end_turn",
+  "usd_estimado": 0.004467,
+  "modelo": "claude-sonnet-5-5",
+  "http": 200,
+  "respuesta": "Hola, soy un asistente de IA y te voy a ayudar a describir situaciones reales de tu trabajo. Has confirmado que sabes usar Excel. ¿Puedes contarme una situación concreta en la que lo usaste, qué tenías que resolver?",
+  "truncada": false
+}

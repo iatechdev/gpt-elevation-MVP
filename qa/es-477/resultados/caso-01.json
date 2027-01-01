@@ -1,0 +1,44 @@
+{
+  "caso": 1,
+  "tipo": "normal",
+  "idioma": "es",
+  "datos_confirmados_sinteticos": [
+    {
+      "kind": "experience",
+      "value": {
+        "role": "Enfermera de urgencias",
+        "organization": "Clínica Sintética del Norte",
+        "startYear": 2018,
+        "endYear": 2024,
+        "isCurrent": false
+      }
+    },
+    {
+      "kind": "skill",
+      "value": {
+        "name": "Triage",
+        "support": null
+      }
+    },
+    {
+      "kind": "education",
+      "value": {
+        "kind": "education",
+        "title": "Técnica en enfermería",
+        "institution": "Instituto Ejemplo",
+        "year": 2017
+      }
+    }
+  ],
+  "pregunta_previa_sembrada": null,
+  "mensaje_persona": "(primera pregunta: acción start)",
+  "llamada": 1,
+  "input_tokens": 1133,
+  "output_tokens": 136,
+  "stop_reason": "end_turn",
+  "usd_estimado": 0.005439,
+  "modelo": "claude-sonnet-5-5",
+  "http": 200,
+  "respuesta": "Hola, soy un asistente de IA y estoy aquí para ayudarte a describir situaciones reales de tu trabajo. Veo que fuiste enfermera de urgencias en la Clínica Sintética del Norte y que el triage es una de tus habilidades. ¿Puedes contarme una situación concreta en la que tuviste que hacer triage y cómo decidiste a quién atender primero?",
+  "truncada": false
+}

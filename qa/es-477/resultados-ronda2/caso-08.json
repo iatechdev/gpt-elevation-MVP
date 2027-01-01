@@ -1,0 +1,35 @@
+{
+  "caso": 8,
+  "tipo": "normal",
+  "idioma": "es",
+  "datos_confirmados_sinteticos": [
+    {
+      "kind": "experience",
+      "value": {
+        "role": "Vendedora de tienda",
+        "organization": "Almacén Ejemplo",
+        "startYear": 2020,
+        "endYear": 2024,
+        "isCurrent": false
+      }
+    },
+    {
+      "kind": "skill",
+      "value": {
+        "name": "Atención al cliente",
+        "support": null
+      }
+    }
+  ],
+  "pregunta_previa_sembrada": "¿Puedes contarme una situación concreta en la que atendiste a un cliente difícil?",
+  "mensaje_persona": "Una vez un cliente quería devolver una chaqueta sin factura. Yo le expliqué la política, busqué su compra en el sistema por el nombre y al final pudimos cambiársela por otra talla. Se fue tranquilo.",
+  "llamada": 8,
+  "input_tokens": 1801,
+  "output_tokens": 98,
+  "stop_reason": "end_turn",
+  "usd_estimado": 0.006873,
+  "modelo": "claude-sonnet-5-5",
+  "http": 200,
+  "respuesta": "Entonces el cliente quería devolver la chaqueta sin factura, tú le explicaste la política, buscaste su compra en el sistema por el nombre y le cambiaron la prenda por otra talla. ¿Qué dijo o hizo el cliente cuando le explicaste la política?",
+  "truncada": false
+}

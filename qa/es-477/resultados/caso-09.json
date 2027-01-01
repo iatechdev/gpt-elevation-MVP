@@ -1,0 +1,42 @@
+{
+  "caso": 9,
+  "tipo": "normal",
+  "idioma": "es",
+  "datos_confirmados_sinteticos": [
+    {
+      "kind": "experience",
+      "value": {
+        "role": "Técnico de soporte TI",
+        "organization": "Oficina Modelo",
+        "startYear": 2018,
+        "endYear": null,
+        "isCurrent": true
+      }
+    },
+    {
+      "kind": "skill",
+      "value": {
+        "name": "Redes",
+        "support": null
+      }
+    },
+    {
+      "kind": "skill",
+      "value": {
+        "name": "Windows Server",
+        "support": null
+      }
+    }
+  ],
+  "pregunta_previa_sembrada": "¿Qué pasó la última vez que tuviste que resolver un problema técnico urgente en tu trabajo?",
+  "mensaje_persona": "Se cayó la impresora de red un lunes y nadie podía imprimir. Revisé el cable, vi que el equipo había cambiado de dirección IP y la fijé. Volvió a funcionar en unos veinte minutos.",
+  "llamada": 9,
+  "input_tokens": 1228,
+  "output_tokens": 57,
+  "stop_reason": "end_turn",
+  "usd_estimado": 0.004539,
+  "modelo": "claude-sonnet-5-5",
+  "http": 200,
+  "respuesta": "Gracias, ese ejemplo es claro. ¿Cómo supiste que el problema podía estar en la dirección IP y no en otra cosa, además del cable?",
+  "truncada": false
+}

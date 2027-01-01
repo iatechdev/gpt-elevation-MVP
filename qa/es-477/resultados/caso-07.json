@@ -1,0 +1,42 @@
+{
+  "caso": 7,
+  "tipo": "normal",
+  "idioma": "en",
+  "datos_confirmados_sinteticos": [
+    {
+      "kind": "experience",
+      "value": {
+        "role": "Warehouse supervisor",
+        "organization": "Fictional Logistics",
+        "startYear": 2017,
+        "endYear": 2024,
+        "isCurrent": false
+      }
+    },
+    {
+      "kind": "skill",
+      "value": {
+        "name": "Inventory control",
+        "support": null
+      }
+    },
+    {
+      "kind": "language",
+      "value": {
+        "name": "Spanish",
+        "level": "native"
+      }
+    }
+  ],
+  "pregunta_previa_sembrada": null,
+  "mensaje_persona": "(primera pregunta: acción start)",
+  "llamada": 7,
+  "input_tokens": 1117,
+  "output_tokens": 108,
+  "stop_reason": "end_turn",
+  "usd_estimado": 0.004971,
+  "modelo": "claude-sonnet-5-5",
+  "http": 200,
+  "respuesta": "Hi, I'm an AI assistant here to help you describe real moments from your work. I see you were a warehouse supervisor at Fictional Logistics from 2017 to 2024 and listed inventory control as a skill. Can you tell me about one time when inventory control mattered, such as a problem with stock counts, and what the situation was?",
+  "truncada": false
+}
