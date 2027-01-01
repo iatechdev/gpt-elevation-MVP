@@ -3,6 +3,7 @@
 import { defaultAchievementExclusions } from './deliveryDefaults.ts'
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { SpaceError } from '../../space/api'
+import { DirectionContext, isDirectionReviewError } from './directionContext'
 import { entering, entryKey } from './origins'
 import { downloadResume, EMPTY_CONTACT, NO_TERMS, readDelivery, readSelection, saveSelection, type SavedTerms, type Contact, type Delivery, type DeliveryLang, type PdfExtras } from './deliveryApi'
 import { failureOf, fingerprint, proposeTranslation, reviewedItems, type Proposal, type TranslationFailure } from './deliveryTranslation'
@@ -38,6 +39,8 @@ function useDeliveryState() {
   const [profileOn, setProfileOn] = useState(true)
   const [contribOn, setContribOn] = useState(true)
   const [profileText, setProfileText] = useState<string | null>(null) // null = la frase fija del servidor
+  const refreshDirection = useContext(DirectionContext)?.refresh ?? (() => undefined) // ES-558: si el servidor dice «dirección por revisar», se vuelve a leer la dirección y el bloqueo aparece
+  const refreshRef = useRef(refreshDirection); refreshRef.current = refreshDirection
   const [read, setRead] = useState<Read>({ status: 'loading' })
   const [attempt, setAttempt] = useState(0)
   const [approveAi, setApproveAi] = useState(false)
@@ -90,7 +93,7 @@ function useDeliveryState() {
     const controller = new AbortController()
     readDelivery(outLang, controller.signal, { enriched: true, profile: profileOn, contributions: contribOn, exclude }).then(
       delivery => { if (!controller.signal.aborted) setRead({ status: 'ready', delivery }) },
-      error => { if (!controller.signal.aborted) setRead(error instanceof SpaceError && (error.status === 404 || error.status === 403) ? { status: 'off' } : prev => (prev.status === 'ready' ? prev : { status: 'error' })) },
+      error => { if (!controller.signal.aborted && isDirectionReviewError(error)) refreshRef.current() /* ES-558 */; if (!controller.signal.aborted) setRead(error instanceof SpaceError && (error.status === 404 || error.status === 403) ? { status: 'off' } : prev => (prev.status === 'ready' ? prev : { status: 'error' })) },
     )
     return () => controller.abort()
     // eslint-disable-next-line react-hooks/exhaustive-deps -- exclude entra por su clave ordenada
@@ -128,6 +131,7 @@ function useDeliveryState() {
       if (!controller.signal.aborted) setTr({ proposal, edits: {}, reviewed: false, fp: at, busy: false, failure: null, resetsAt: '' })
     } catch (error) {
       if (controller.signal.aborted) return
+      if (isDirectionReviewError(error)) refreshRef.current() // ES-558
       const e = error instanceof SpaceError ? error : new SpaceError(0)
       setTr(t => ({ ...t, busy: false, failure: failureOf(e.status, e.code), resetsAt: e.resetsAt }))
     }
@@ -160,6 +164,7 @@ function useDeliveryState() {
     try { await doSave(); if (termsDirty.current) throw new SpaceError(0, 'save_failed'); await downloadResume(lang, contact, extrasFor(lang)); setDownloads(p => ({ ...p, [lang]: { status: 'done' } })) }
     catch (error) {
       const e = error instanceof SpaceError ? error : null
+      if (isDirectionReviewError(error)) refreshRef.current() // ES-558
       if (e && e.code === 'source_changed') setTr(t => ({ ...t, fp: 'stale' })) // el servidor ve datos distintos a los de la traducción
       setDownloads(p => ({ ...p, [lang]: { status: 'error', code: e ? e.code || String(e.status) : '' } }))
     } finally { lock.current = false }

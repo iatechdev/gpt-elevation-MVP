@@ -63,7 +63,8 @@ test('clientes: GET /api/consents y PUT /api/consents/insights_chat con {status}
 test('la pantalla no inventa lo que hace el servidor al retirar «Hablar» y no manda ids', async () => {
   const page = read('../src/permisos/PermisosPage.tsx')
   const { permisosCopy } = await import('../src/permisos/permisosCopy.ts')
-  for (const lang of ['es', 'en']) { const c = permisosCopy(lang); assert.doesNotMatch([c.talkRead, c.talkNotRead, c.talkGranted, c.talkWithdrawn, c.talkUnsure].join(' '), /mapa|map\b|borr|delet|elimin|remov/i) } // no afirma nada sobre un mapa ya armado ni sobre borrados de «Hablar»
+  for (const lang of ['es', 'en']) { const c = permisosCopy(lang); assert.doesNotMatch([c.talkRead, c.talkNotRead, c.talkGranted].join(' '), /mapa|map\b|borr|delet|elimin|remov/i); assert.doesNotMatch([c.talkWithdrawn, c.talkUnsure].join(' '), /borr|delet|elimin|remov/i) } // no afirma nada sobre un mapa ya armado ni sobre borrados de «Hablar». ES-557: al retirar sí dice que deja de usarse para mapa y dirección y que el chat sigue enviando mensajes
+  assert.match(permisosCopy('es').talkWithdrawn, /se envían a la IA/); assert.match(permisosCopy('en').talkWithdrawn, /sent to the AI/); assert.doesNotMatch([permisosCopy('es').talkWithdrawn, permisosCopy('en').talkWithdrawn].join(' '), /ya no lee|no longer reads/)
   assert.doesNotMatch(page, /userId|UserId|\/api\/users?\//)
   assert.match(page, /visibilitychange/)
   assert.match(page, /role|Notice/)

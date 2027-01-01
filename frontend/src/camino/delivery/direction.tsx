@@ -8,12 +8,17 @@ import { STEP_ROUTES } from '../caminoApi'
 import { useLanguage } from '../../i18n/useLanguage'
 import { confirmDireccion, readDirecciones, skipDirecciones } from '../../skill-map/direccion/direccionApi'
 import { DirectionContext, focusSentence, useDirection, type DirectionInfo } from './directionContext'
+import { useRefreshOnFocus } from '../useRefreshOnFocus'
 import { v2Copy } from './deliveryV2Copy'
 import { direccionCopy, type DireccionCopy } from '../../skill-map/direccion/direccionCopy'
 
 
 const readToken = () => { try { return localStorage.getItem('elevation_token') ?? '' } catch { return '' } }
 const backend = import.meta.env?.VITE_BACKEND_URL || ''
+
+type DirectionState = Awaited<ReturnType<typeof readDirecciones>>
+const toInfo = (state: DirectionState): DirectionInfo => { const chosen = state.directions.find(d => d.id === state.chosenId); return { status: 'ready', decided: state.decided, chosen: chosen ? { id: chosen.id, title: chosen.title } : null, stale: Boolean(chosen) && state.state === 'for_review' && state.consent } }
+const same = (a: DirectionInfo, b: DirectionInfo) => a.status === b.status && a.decided === b.decided && a.chosen?.id === b.chosen?.id && a.chosen?.title === b.chosen?.title && Boolean(a.stale) === Boolean(b.stale)
 
 export function DirectionProvider({ children }: { children: ReactNode }) {
   const [info, setInfo] = useState<DirectionInfo>({ status: 'loading', decided: false, chosen: null })
@@ -24,11 +29,19 @@ export function DirectionProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const controller = new AbortController()
     readDirecciones({ baseUrl: backend, token: readToken(), signal: controller.signal }).then(
-      state => { if (!controller.signal.aborted) { const chosen = state.directions.find(d => d.id === state.chosenId); setInfo({ status: 'ready', decided: state.decided, chosen: chosen ? { id: chosen.id, title: chosen.title } : null, stale: Boolean(chosen) && state.state === 'for_review' && state.consent }) } },
+      state => { if (!controller.signal.aborted) setInfo(toInfo(state)) },
       () => { if (!controller.signal.aborted) setInfo({ status: 'unknown', decided: true, chosen: null }) }, // ES-552: sin poder comprobar la dirección tampoco se muestra Entrega (el servidor la exige igual): error con «Reintentar»
     )
     return () => controller.abort()
   }, [attempt])
+  // ES-558: relectura SIN «cargando» (al recuperar el foco o tras un 409 de Entrega). Si falla no cambia nada: el servidor igualmente exige la dirección vigente.
+  const live = useRef<AbortController | null>(null)
+  useEffect(() => () => live.current?.abort(), [])
+  const refresh = useCallback(() => {
+    live.current?.abort(); const controller = new AbortController(); live.current = controller
+    readDirecciones({ baseUrl: backend, token: readToken(), signal: controller.signal }).then(state => { if (!controller.signal.aborted) setInfo(prev => { const next = toInfo(state); return same(prev, next) ? prev : next }) }, () => undefined)
+  }, [])
+  useRefreshOnFocus(refresh)
   const skip = useCallback(async () => {
     try { await skipDirecciones({ baseUrl: backend, token: readToken() }); if (alive.current) setInfo({ status: 'ready', decided: true, chosen: null }); return true } catch { return false }
   }, [])
@@ -37,7 +50,7 @@ export function DirectionProvider({ children }: { children: ReactNode }) {
     if (!info.chosen) return false
     try { await confirmDireccion({ baseUrl: backend, token: readToken() }, info.chosen.id); if (alive.current) setInfo(prev => ({ ...prev, stale: false })); return true } catch { return false }
   }, [info.chosen])
-  const value = useMemo(() => ({ info, skip, confirm, retry }), [info, skip, confirm, retry])
+  const value = useMemo(() => ({ info, skip, confirm, retry, refresh }), [info, skip, confirm, retry, refresh])
   return <DirectionContext.Provider value={value}>{children}</DirectionContext.Provider>
 }
 

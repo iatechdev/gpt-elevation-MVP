@@ -98,10 +98,12 @@ test('ES-410: los datos obligatorios «en algunos casos» se exigen cuando toca'
   assertError(run(noDuration), 'Recursos', /duración/);
 });
 
+// Una fecha que SIEMPRE es futura (el validador compara con el día real): una fija como «2027-01-01» dejó de serlo el 1-ene-2027 y rompió el CI.
+const FUTURE_DAY = new Date(Date.now() + 400 * 24 * 3600 * 1000).toISOString().slice(0, 10);
 test('ES-410: cada valor que el servidor rechaza se señala con hoja, fila y columna', () => {
   const cases = [
     ['Fuentes', 'url', 'http://sitio.org/a'], ['Fuentes', 'url', 'https://usuario:clave@sitio.org'], ['Fuentes', 'type', 'blog'], ['Fuentes', 'country', 'co'], ['Fuentes', 'language', 'esp'],
-    ['Fuentes', 'consultedAt', '2027-01-01'], ['Fuentes', 'consultedAt', '20/11/2026'], ['Fuentes', 'accessible', 'quizá'], ['Fuentes', 'title', 'x'.repeat(201)],
+    ['Fuentes', 'consultedAt', FUTURE_DAY], ['Fuentes', 'consultedAt', '20/11/2026'], ['Fuentes', 'accessible', 'quizá'], ['Fuentes', 'title', 'x'.repeat(201)],
     ['Rutas', 'market', 'Colombia'], ['Rutas', 'modality', 'casa'], ['Rutas', 'languagesRequired', 'es;en;da;fr;de'], ['Rutas', 'labels.es', 'x'.repeat(101)],
     ['Tareas', 'aiExposure.status', 'seguro'], ['Capacidades', 'importance', 'media'], ['Capacidades', 'skillKey', 'Comunicación'],
     ['Ofertas', 'modality', 'mixta'], ['Recursos', 'level', 'experto'], ['Recursos', 'duration.minutes', '0'], ['Recursos', 'duration.minutes', 'media hora'],

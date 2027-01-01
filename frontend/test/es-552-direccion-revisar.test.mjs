@@ -10,7 +10,7 @@ test('el camino acepta el motivo for_review y lo dibuja como «por revisar», no
   const { parseCamino } = await import('../src/camino/caminoApi.ts')
   const { stepBody, trackerSteps } = await import('../src/camino/caminoView.ts')
   const { copyFor } = await import('../src/camino/copy.ts').then((m) => ({ copyFor: m.caminoCopy ?? m.default }))
-  const camino = parseCamino(steps(['now', 'for_review']))
+  const camino = parseCamino(steps(['review', 'for_review'])) // ES-558: estado propio
   assert.ok(camino, 'la forma es válida')
   assert.equal(parseCamino(steps(['now', 'otro'])), null, 'un motivo desconocido sigue siendo error')
   for (const lang of ['es', 'en']) {
