@@ -1,0 +1,12 @@
+// [QA-Claude-3] depuración puntual de #589 (texto visible tras subir en «Actualizar» y tras un 409 al confirmar)
+const L = require('./lib3.cjs'); const { mk, open, sleep } = L
+const json = (route, body, status = 200) => route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(body) })
+;(async () => {
+  await L.DB.connect(); await L.launch(); const srv = await L.serve(); const U = await mk('user', 'P-539d')
+  const ctx = { schemaVersion: 2, version: 3, savedAt: '2026-12-27T10:00:00Z', completedAt: '2026-12-27T10:00:00Z', context: { preferredLanguage: 'es', residenceCountry: 'CO', targetMarket: 'CO', timeZone: 'America/Bogota', profession: null, interests: null, availabilityMinutesPerWeek: null, careerGoal: null, careerConstraints: null, sector: null, totalYearsExperience: null, experience: [], education: [], declaredSkills: [], languages: [] } }
+  const p = await open(U, { lang: 'es', url: '/app/context/resumes/update', wait: 0, routes: async pg => { await pg.route('**/api/user/context', r => r.request().method() === 'GET' ? json(r, ctx) : r.continue()); await pg.route('**/api/user/resumes', r => json(r, { resumes: [], maxVersions: 5 })); await pg.route('**/api/user/resumes/analyze', r => json(r, { resume: { id: 7, version: 1, size: 5, createdAt: '2026-12-28T10:00:00Z' }, reused: false, discarded: 0, detectedLanguage: 'en', suggestions: { declaredSkills: [{ name: 'Gestión de proyectos', support: null, resumeVersion: 1 }], experience: [], education: [], languages: [] } })) } })
+  await p.waitForSelector('input[type=file]', { state: 'attached' }); const before = await p.evaluate(() => document.body.innerText.slice(0, 700)); console.log('--- ANTES de subir ---\n' + before)
+  await p.setInputFiles('input[type=file]', { name: 'cv.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4 sintetico') }); await p.getByRole('checkbox').first().check(); await p.getByRole('button', { name: /Analizar mi hoja de vida/ }).click(); await sleep(2000)
+  console.log('--- DESPUÉS de subir ---\n' + (await p.evaluate(() => document.body.innerText)).slice(0, 1800)); console.log('botones:', JSON.stringify(await p.evaluate(() => [...document.querySelectorAll('button')].map(b => (b.textContent || '').trim()).filter(Boolean))))
+  console.log('hay .rs-lang-notice:', await p.locator('.rs-lang-notice').count(), '| #cv-lang-detected:', await p.locator('#cv-lang-detected').count()); await p.c.close(); srv.close(); await L.done(); process.exit(0)
+})().catch(e => { console.error('FALLO', e); process.exit(1) })

@@ -1,0 +1,4 @@
+// [QA-Claude-3] Proveedor de IA SIMULADO: registra cada solicitud (JSONL) y responde un texto fijo. 0 IA real. Uso: node qa/fake-ai.cjs <log.jsonl> [puerto=9455]
+const http = require('http'), fs = require('fs'); const log = process.argv[2], port = +(process.argv[3] || 9455)
+http.createServer((q, r) => { let b = ''; q.on('data', d => b += d); q.on('end', () => { try { fs.appendFileSync(log, JSON.stringify({ t: Date.now(), url: q.url, body: b }) + '\n') } catch {}
+  r.writeHead(200, { 'content-type': 'application/json' }); r.end(JSON.stringify({ id: 'msg_qa', type: 'message', role: 'assistant', model: 'qa', content: [{ type: 'text', text: 'SIMULATED-AI-REPLY' }], stop_reason: 'end_turn', stop_sequence: null, usage: { input_tokens: 5, output_tokens: 5 } })) }) }).listen(port, '127.0.0.1', () => console.log('fake-ai listo ' + port))

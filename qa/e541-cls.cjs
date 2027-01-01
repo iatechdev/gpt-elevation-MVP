@@ -1,0 +1,6 @@
+// [QA-Claude-3] PR #593 (ES-541): CLS de «Hablar», «Mis hojas de vida» y el arranque a 390 px con CPU×4, UNA build por ejecución (se alterna PR/main desde fuera para intercalar). Salida: CLS <label> <pantalla> v1 v2 v3
+const L = require('./lib3.cjs'); const { mk, open } = L; const N = Number(process.env.N || 3)
+const initCls = () => { window.__cls = 0; new PerformanceObserver(l => { for (const e of l.getEntries()) if (!e.hadRecentInput) window.__cls += e.value }).observe({ type: 'layout-shift', buffered: true }) }
+;(async () => { await L.DB.connect(); await L.launch(); const srv = await L.serve(); const U = await mk('user', 'P-541c')
+  for (const [nm, url] of [['hablar', '/app/talk'], ['hojas', '/app/context/resumes'], ['arranque', '/app/onboarding']]) { const v = []; for (let i = 0; i < N; i++) { const p = await open(U, { lang: 'es', url, w: Number(process.env.W || 390), wait: 2800, init: initCls, routes: async pg => { const cdp = await pg.context().newCDPSession(pg); await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 }) } }); v.push(+(await p.evaluate(() => window.__cls)).toFixed(4)); await p.c.close() } console.log('CLS', process.env.LABEL, nm, JSON.stringify(v)) }
+  srv.close(); await L.done(); process.exit(0) })().catch(e => { console.error('FALLO', e); process.exit(1) })

@@ -1,0 +1,6 @@
+const es = await import('./src/i18n/es.ts'), en = await import('./src/i18n/en.ts')
+const E = es.default || es.es, N = en.default || en.en; const ke = Object.keys(E), kn = Object.keys(N)
+console.log('claves', ke.length, kn.length); console.log('falta en EN', ke.filter(k => !(k in N))); console.log('falta en ES', kn.filter(k => !(k in E)))
+console.log('iguales ES=EN', ke.filter(k => k in N && E[k] === N[k] && /[a-zA-Z]{4,}/.test(String(E[k]))).map(k => k + ' = ' + E[k]))
+console.log('español en EN (acentos)', kn.filter(k => /[áíóúñ¿¡ÁÍÓÚÑ]/.test(String(N[k]))).map(k => k + ' = ' + N[k]))
+console.log('posible español en EN', kn.filter(k => String(N[k]).length > 20 && /\b(el|la|los|las|del|para|con|por|tu|tus|una|que|se|más)\b/i.test(String(N[k])) && !/\b(the|and|your|you|with|for|this|to|of)\b/i.test(String(N[k]))).map(k => k + ' = ' + N[k]))
