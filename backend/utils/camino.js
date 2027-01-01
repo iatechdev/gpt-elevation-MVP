@@ -54,7 +54,8 @@ function buildSteps(signals) {
   const current = KEYS.findIndex((key) => signals[key] !== 'done');
   const steps = KEYS.map((key, index) => {
     if (signals[key] === 'done') return { key, state: 'done', reason: null };
-    if (index === current) return { key, state: 'now', reason: signals[key] === 'nothing_confirmed' || signals[key] === 'for_review' ? signals[key] : null };
+    if (signals[key] === 'for_review') return { key, state: 'review', reason: 'for_review' }; // ES-558: «Por revisar» es un estado propio (no es «ahora» ni «hecho»); cuenta como el paso actual si es el primero sin hacer
+    if (index === current) return { key, state: 'now', reason: signals[key] === 'nothing_confirmed' ? signals[key] : null };
     if (index === current + 1 && signals[KEYS[current]] === 'nothing_confirmed') return { key, state: 'blocked', reason: 'nothing_confirmed' };
     return { key, state: 'pending', reason: `waits_for_${KEYS[index - 1]}` };
   });
@@ -69,9 +70,14 @@ function gateDirection(signals) {
   return signals.direction === 'done' && !before ? { ...signals, direction: 'none' } : signals;
 }
 
-async function getCamino(userId) {
-  const [resume, talk, map, direction, delivery] = await Promise.all([resumeStepSignal(userId), talkStepSignal(userId), mapStepSignal(userId), directionStepSignal(userId), deliveryStepSignal(userId)]);
-  return buildSteps(gateDirection({ resume, talk, map, direction, delivery }));
+// ES-558 · Una hoja ya generada («Entrega» hecha) no sigue «hecha» si la dirección con la que se armó quedó por revisar: su dependencia cambió. Vuelve a «hecha» al resolver la dirección.
+function gateDelivery(signals) {
+  return signals.delivery === 'done' && signals.direction === 'for_review' ? { ...signals, delivery: 'for_review' } : signals;
 }
 
-module.exports = { KEYS, buildSteps, gateDirection, getCamino };
+async function getCamino(userId) {
+  const [resume, talk, map, direction, delivery] = await Promise.all([resumeStepSignal(userId), talkStepSignal(userId), mapStepSignal(userId), directionStepSignal(userId), deliveryStepSignal(userId)]);
+  return buildSteps(gateDelivery(gateDirection({ resume, talk, map, direction, delivery })));
+}
+
+module.exports = { KEYS, buildSteps, gateDirection, gateDelivery, getCamino };

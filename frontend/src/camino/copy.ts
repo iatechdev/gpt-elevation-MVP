@@ -3,7 +3,7 @@
 const es = {
   // estados de un paso
   stepDone: 'Listo', stepNow: 'En curso', stepNext: 'Pendiente', stepLocked: 'Bloqueado', stepReview: 'Por revisar', step: 'Paso', // ES-552: la dirección elegida cambió de contexto
-  reviewDirectionBody: 'Tu dirección quedó por revisar: lo que contaste o tu mapa cambió. Confírmala, elige otra o sigue sin dirección.', reviewDirectionBtn: 'Revisar dirección',
+  reviewDirectionBody: 'Tu dirección quedó por revisar: lo que contaste o tu mapa cambió. Confírmala, elige otra o sigue sin dirección.', reviewDirectionBtn: 'Revisar dirección', reviewDeliveryBody: 'Tu hoja se armó con la dirección anterior, que quedó por revisar. Revisa la dirección y vuelve a generar la hoja.',
   // indicador de pasos
   trackerLabel: 'Tu camino', trackerOf: 'de', trackerDone: 'Hecho:', trackerNext: 'Sigue', // ES-506: «Sigue: Hablar» en el indicador compacto (maqueta ES-466)
   // estados genéricos
@@ -60,7 +60,7 @@ const es = {
 }
 const en: typeof es = {
   stepDone: 'Done', stepNow: 'In progress', stepNext: 'Not started', stepLocked: 'Blocked', stepReview: 'To review', step: 'Step',
-  reviewDirectionBody: 'Your direction needs a review: what you shared or your map changed. Confirm it, pick another, or continue without one.', reviewDirectionBtn: 'Review direction',
+  reviewDirectionBody: 'Your direction needs a review: what you shared or your map changed. Confirm it, pick another, or continue without one.', reviewDirectionBtn: 'Review direction', reviewDeliveryBody: 'Your résumé was made with the previous direction, which now needs a review. Review the direction and generate your résumé again.',
   trackerLabel: 'Your path', trackerOf: 'of', trackerDone: 'Done:', trackerNext: 'Next',
   loadingDefault: 'Loading…', savedDefault: 'Saved.', errorDefault: 'We could not complete this.', retry: 'Try again', working: 'One moment…',
   offerLabel: 'Job posting (optional)',

@@ -17,7 +17,8 @@ test('ES-552 dirección por revisar: PostgreSQL + HTTP', { timeout: 900000 }, as
   const ask = (who, body = {}) => http(who, 'POST', '/api/skill-map/directions', { requestId: rid('es552-ask'), locale: 'es', ...body });
   const choose = (who, directionId, extra = {}) => http(who, 'PUT', '/api/skill-map/directions/choice', { directionId, ...extra });
   const skip = (who) => http(who, 'POST', '/api/skill-map/directions/skip', {});
-  const camino = async (who) => (await http(who, 'GET', '/api/user/camino')).body.steps.find((s) => s.key === 'direction');
+  const caminoStep = async (who, key) => (await http(who, 'GET', '/api/user/camino')).body.steps.find((s) => s.key === key);
+  const camino = (who) => caminoStep(who, 'direction');
   const preview = (who) => http(who, 'GET', '/api/user/delivery?lang=es');
   const pdf = (who) => http(who, 'POST', '/api/user/delivery/resume.pdf', { lang: 'es' });
   const translate = (who) => http(who, 'POST', '/api/user/delivery/translation', { sourceLang: 'es', targetLang: 'en', approveAi: true });
@@ -86,7 +87,8 @@ test('ES-552 dirección por revisar: PostgreSQL + HTTP', { timeout: 900000 }, as
     assert.equal((await camino(a)).state, 'done');
     await assertOpen(a, 'A vigente');
     await stale(a);
-    assert.equal((await camino(a)).state, 'now'); assert.equal((await camino(a)).reason, 'for_review', 'no aparece hecho');
+    assert.equal((await camino(a)).state, 'review'); assert.equal((await camino(a)).reason, 'for_review', 'no aparece hecho');
+    assert.deepEqual(await caminoStep(a, 'delivery'), { key: 'delivery', state: 'review', reason: 'for_review' }, 'ES-558: con un PDF ya generado, Entrega tampoco aparece completada');
     await assertBlocked(a, 'A por revisar');
     assert.equal((await selection(a)).status, 200, 'la selección no se bloquea');
     const view = await http(b.who, 'GET', '/api/skill-map/directions');
@@ -127,7 +129,7 @@ test('ES-552 dirección por revisar: PostgreSQL + HTTP', { timeout: 900000 }, as
       assert.notEqual((await ask(who, { force: true })).status, 200, 'sin cupo, pedir sugerencias de nuevo no funciona');
       // 1) Sigue vigente
       const conf = await choose(who, ids[0], { reconfirm: true }); assert.equal(conf.status, 200, JSON.stringify(conf.body));
-      assert.equal((await camino(who)).state, 'done'); await assertOpen(who, 'tras confirmar');
+      assert.equal((await camino(who)).state, 'done'); await assertOpen(who, 'tras confirmar'); assert.equal((await caminoStep(who, 'delivery')).state, 'done', 'ES-558: al resolver la dirección, Entrega vuelve a hecha');
       // 2) Elegir otra (la guardada que sigue ahí) deja la dirección vigente
       assert.equal((await choose(who, ids[0], { reconfirm: true })).status, 200, 'idempotente');
       assert.equal(aiCalls(), before, 'ninguna salida llamó a la IA');
