@@ -71,7 +71,7 @@ export type DireccionCopy = {
   gateGo: string
   staleT: string; staleB: string; confirm: string; confirmedT: string; cfErrT: string; cfErrB: string; cfChgT: string; cfChgB: string; cfReload: string // ES-539 (O589-2): fallos al CONFIRMAR, sin IA; textos nuevos para revisión del PO
   // ES-539: textos nuevos (revisión del PO): dirección elegida por revisar en «Dirección»
-  // ES-559: qué cambió, estados por dirección y «No me representa» guardado (textos aprobados en el ticket; «Requiere revisión» es el término del PRD)
+  // ES-559: qué cambió, estados por dirección y «No me representa» guardado (textos aprobados en el ticket; «Por revisar» / «To review» es la etiqueta que ya usa el camino (stepReview))
   chgT: string; chgAns: (added: number, edited: number, removed: number) => string; chgMap: (added: string, removed: string) => string; goTalk: string; goMap: string
   stConfirmed: string; stReview: string; diffNote: string; discT: string; discOn: string; recover: string; actErr: string
   delStaleT: string; delStaleB: string; delReview: string // ES-539: ídem en Entrega
@@ -152,7 +152,7 @@ export const direccionCopy: Record<'es' | 'en', DireccionCopy> = {
     goTalk: "Revisar en Hablar",
     goMap: "Revisar en el Mapa",
     stConfirmed: "Confirmada el {date}",
-    stReview: "Requiere revisión",
+    stReview: "Por revisar",
     diffNote: "Elegida: es la que usará tu hoja. Confirmada: la revisaste después de que cambiaran tus datos.",
     discT: "Descartadas ({n})",
     discOn: "Descartada el {date}",
@@ -255,7 +255,7 @@ export const direccionCopy: Record<'es' | 'en', DireccionCopy> = {
     goTalk: "Review in Talk",
     goMap: "Review in the Map",
     stConfirmed: "Confirmed on {date}",
-    stReview: "Needs review",
+    stReview: "To review",
     diffNote: "Picked: the one your résumé will use. Confirmed: you reviewed it after your data changed.",
     discT: "Discarded ({n})",
     discOn: "Discarded on {date}",

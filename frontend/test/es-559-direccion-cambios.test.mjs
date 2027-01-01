@@ -29,9 +29,9 @@ test('descartar y recuperar hablan con /discard, sin IA, y validan la respuesta'
   await assert.rejects(discardDireccion({ baseUrl: 'http://x', token: 't', fetcher: wrong }, 'd-aaaaaaaaaaaa', false))
 })
 
-test('textos aprobados ES/EN: «Requiere revisión» / «Needs review», la nota elegida vs confirmada y los avisos de qué cambió', async () => {
+test('textos aprobados ES/EN: «Por revisar» / «To review», la nota elegida vs confirmada y los avisos de qué cambió', async () => {
   const { direccionCopy } = await import('../src/skill-map/direccion/direccionCopy.ts')
-  assert.equal(direccionCopy.es.stReview, 'Requiere revisión'); assert.equal(direccionCopy.en.stReview, 'Needs review')
+  assert.equal(direccionCopy.es.stReview, 'Por revisar'); assert.equal(direccionCopy.en.stReview, 'To review')
   assert.equal(direccionCopy.es.diffNote, 'Elegida: es la que usará tu hoja. Confirmada: la revisaste después de que cambiaran tus datos.')
   assert.equal(direccionCopy.en.diffNote, 'Picked: the one your résumé will use. Confirmed: you reviewed it after your data changed.')
   assert.equal(direccionCopy.es.chgAns(2, 1, 1), 'Hablar: 2 respuestas nuevas, 1 cambiada, 1 ya no entra entre las últimas 20')
