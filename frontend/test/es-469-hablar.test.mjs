@@ -39,6 +39,7 @@ test('textos ES y EN completos, con el aviso de riesgo y lo que no se usa', () =
   for (const lang of ['es', 'en']) for (const value of Object.values(talkCopy[lang])) assert.ok(value.trim())
   assert.match(talkCopy.es.risk, /no es un servicio de urgencias/)
   assert.match(talkCopy.es.usesNote, /No usamos tu diario/)
+  assert.match(talkCopy.es.usesNote, /lo que escribes en esta conversaci/); assert.match(talkCopy.en.usesNote, /what you write in this conversation/) // ES-557: no sugiere que los mensajes no se envían
 })
 
 test('«Ir al mapa» solo se dibuja cuando el servidor dice ready, y la pantalla no ofrece diario', () => {

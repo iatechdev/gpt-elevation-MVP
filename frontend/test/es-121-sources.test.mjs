@@ -132,3 +132,8 @@ test('ES-121 estructura accesible: interruptor con role=switch, diálogo modal c
   assert.match(css, /prefers-reduced-motion/); assert.match(css, /min-height: var\(--elv-touch\)/); assert.match(css, /max-width: 639px/)
   assert.doesNotMatch(panel + sw, /localStorage|sessionStorage|console\.(log|info|debug)/) // las propuestas y los permisos no se guardan en el navegador
 })
+
+test('ES-557: retirar el permiso del chat o de la hoja no dice que la IA «ya no lee» (el chat sigue enviando mensajes para responder; la hoja tiene otro permiso)', () => {
+  assert.match(bridgeCopy.es.src_revoked_chat, /se envían a la IA para responderte/); assert.match(bridgeCopy.en.src_revoked_chat, /sent to the AI so it can reply/)
+  for (const lang of ['es', 'en']) for (const s of ['chat', 'resume']) assert.doesNotMatch(bridgeCopy[lang]['src_revoked_' + s], /ya no lee|no longer reads/)
+})
